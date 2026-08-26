@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export function renderTemplate(content, vars) {
@@ -24,8 +24,19 @@ export async function scaffoldFromSpec(targetDir, spec, { templatesDir, skillRef
         ? join(skillReferencesDir, name)
         : join(templatesDir, entry.dir, name);
 
+      // Um arquivo que já existe é sempre do cliente: numa retomada ou reparo,
+      // brand/context.md e afins já podem ter sido preenchidos à mão. Só
+      // criamos o que falta — nada é sobrescrito.
+      const destPath = join(dirPath, name);
+      try {
+        await access(destPath);
+        continue;
+      } catch {
+        // não existe — pode escrever
+      }
+
       const raw = await readFile(sourcePath, 'utf-8');
-      await writeFile(join(dirPath, name), renderTemplate(raw, vars), 'utf-8');
+      await writeFile(destPath, renderTemplate(raw, vars), 'utf-8');
     }
   }
 }

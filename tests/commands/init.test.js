@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, access } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, access, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -456,6 +456,61 @@ test('runInit: repairing a legacy project resumes normally and never re-scaffold
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.deepEqual(manifest.opensquad.ides, ['claude-code', 'antigravity']);
+});
+
+test('runInit: repairing a legacy project with one folder missing re-scaffolds only what is gone', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProject(dir);
+  await writeAntigravityMarker(dir);
+
+  const clientContent = 'contexto real escrito pelo cliente\n';
+  await writeFile(join(dir, 'brand', 'context.md'), clientContent, 'utf-8');
+
+  // One of the 17 folders was hand-deleted, so the coarse "does the whole tree
+  // exist" guard no longer holds and the scaffold runs again on the repair.
+  await rm(join(dir, 'analytics'), { recursive: true, force: true });
+
+  await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('should not run OpenSquad on the repair gate'); },
+  }));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: openSquadRunWriting(dir, ['claude-code']),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready', 'the missing folder is recreated and the repair completes');
+  await access(join(dir, 'analytics', 'README.md'));
+  assert.equal(
+    await readFile(join(dir, 'brand', 'context.md'), 'utf-8'),
+    clientContent,
+    'client-owned content survives byte-for-byte even when the scaffold re-runs'
+  );
+});
+
+test('runInit: an OpenSquad failure still records the IDEs really present on disk', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => {
+      // A partial previous state: OpenSquad left the Antigravity adapter behind
+      // before failing.
+      await writeAntigravityMarker(dir);
+      return { success: true, exitCode: 0 };
+    },
+    openSquadValidate: async () => ({ valid: false, reason: 'version-file-missing' }),
+  }));
+
+  assert.equal(result.status, 'incomplete');
+
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.status, 'incomplete');
+  assert.equal(manifest.opensquad.version, '', 'no version is invented when OpenSquad failed');
+  assert.deepEqual(
+    manifest.opensquad.ides,
+    ['antigravity'],
+    'ides reflect the real current disk state, not a stale value'
+  );
 });
 
 test('runInit: the IDE selection warning is printed before OpenSquad runs', async () => {

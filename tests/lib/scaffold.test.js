@@ -38,3 +38,38 @@ test('scaffoldFromSpec creates dirs, subdirs, and renders both template and skil
   assert.ok((await stat(join(target, 'channels', 'instagram'))).isDirectory());
   assert.ok((await stat(join(target, 'channels', 'other'))).isDirectory());
 });
+
+test('scaffoldFromSpec never overwrites a file that already exists, file by file', async () => {
+  const templatesDir = await mkdtemp(join(tmpdir(), 'creatio-os-templates-'));
+  const skillReferencesDir = await mkdtemp(join(tmpdir(), 'creatio-os-skillrefs-'));
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-target-'));
+
+  await mkdir(join(templatesDir, 'greeting'), { recursive: true });
+  await writeFile(join(templatesDir, 'greeting', 'hello.md'), 'Olá {{client.name}}');
+  await writeFile(join(templatesDir, 'greeting', 'outro.md'), 'Até logo {{client.name}}');
+
+  // Only one of the two destination files already exists, with content the
+  // operator wrote by hand.
+  const clientContent = 'CONTEÚDO REAL DO CLIENTE\n';
+  await mkdir(join(target, 'greeting'), { recursive: true });
+  await writeFile(join(target, 'greeting', 'hello.md'), clientContent, 'utf-8');
+
+  const spec = [{ dir: 'greeting', files: ['hello.md', 'outro.md'] }];
+
+  await scaffoldFromSpec(target, spec, {
+    templatesDir,
+    skillReferencesDir,
+    vars: { client: { name: 'Acme' } },
+  });
+
+  assert.equal(
+    await readFile(join(target, 'greeting', 'hello.md'), 'utf-8'),
+    clientContent,
+    'an existing file is preserved byte-for-byte'
+  );
+  assert.equal(
+    await readFile(join(target, 'greeting', 'outro.md'), 'utf-8'),
+    'Até logo Acme',
+    'a missing file in the same dir is still written normally'
+  );
+});

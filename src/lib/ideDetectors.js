@@ -26,7 +26,9 @@ async function detectClaudeCode(targetDir) {
     return false;
   }
 
-  const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  // Tolera CRLF: um SKILL.md gravado no Windows continua sendo um adaptador
+  // válido do Claude Code.
+  const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!fmMatch) return false;
   return /^name:\s*opensquad\s*$/m.test(fmMatch[1]);
 }

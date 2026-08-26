@@ -49,6 +49,20 @@ test('detectInstalledIdes ignores a SKILL.md whose front-matter name is not open
   assert.equal(isRequiredIdePresent(detected), false);
 });
 
+test('detectInstalledIdes detects claude-code from a SKILL.md written with CRLF line endings', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
+  await writeFile(
+    join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'),
+    '---\r\nname: opensquad\r\ndescription: teste\r\n---\r\n\r\n# Opensquad\r\n',
+    'utf-8'
+  );
+
+  const detected = await detectInstalledIdes(dir);
+  assert.deepEqual(detected, ['claude-code']);
+  assert.equal(isRequiredIdePresent(detected), true);
+});
+
 test('detectInstalledIdes detects antigravity when both rules and workflows exist', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
   await writeAntigravityRules(dir);

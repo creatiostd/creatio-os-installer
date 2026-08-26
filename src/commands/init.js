@@ -109,7 +109,13 @@ export async function runInit(targetDir, {
   }
 
   if (!validation.valid) {
-    await writeManifest(targetDir, manifest);
+    // Mesmo com o OpenSquad falhando, `ides` registra o que existe de verdade em
+    // disco agora — nunca um valor herdado de uma tentativa anterior.
+    const detectedIdesOnFailure = await detectInstalledIdes(targetDir);
+    await writeManifest(targetDir, {
+      ...manifest,
+      opensquad: { version: manifest.opensquad.version, ides: detectedIdesOnFailure },
+    });
     logger.error(
       `Falha ao inicializar o OpenSquad: ${describeOpenSquadFailure(validation)} ` +
       'O ambiente ficou marcado como incompleto. Rode "creatio-os init" novamente para tentar de novo.'
