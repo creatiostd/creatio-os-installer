@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Command } from 'commander';
+import { runInit } from '../src/commands/init.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -12,5 +13,20 @@ program
   .name('creatio-os')
   .description('CLI interno da Creatio Studio para inicializar ambientes de cliente')
   .version(pkg.version);
+
+program
+  .command('init')
+  .description('Inicializa o Creative & Marketing OS e o OpenSquad na pasta atual')
+  .action(async () => {
+    const result = await runInit(process.cwd(), {
+      installerVersion: pkg.version,
+      templatesDir: join(__dirname, '..', 'src', 'templates'),
+      skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
+    });
+
+    if (result.status !== 'ready') {
+      process.exitCode = 1;
+    }
+  });
 
 program.parse(process.argv);
