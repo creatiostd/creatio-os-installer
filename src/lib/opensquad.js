@@ -16,6 +16,21 @@ export function runOpenSquadInit(targetDir, { spawnFn = spawn } = {}) {
   });
 }
 
+export function describeOpenSquadFailure(validation) {
+  switch (validation.reason) {
+    case 'spawn-error':
+      return `não foi possível executar "npx" (${validation.detail}). Verifique se o Node.js/npm está instalado e disponível no PATH.`;
+    case 'exit-code':
+      return `o OpenSquad encerrou com erro (${validation.detail}). Revise a saída acima para o motivo.`;
+    case 'version-file-missing':
+      return 'o OpenSquad parece ter concluído, mas _opensquad/.opensquad-version não foi encontrado — isso pode indicar uma versão diferente do OpenSquad. Verifique manualmente antes de tentar de novo.';
+    case 'empty-version-file':
+      return 'o OpenSquad parece ter concluído, mas _opensquad/.opensquad-version está vazio. Verifique manualmente antes de tentar de novo.';
+    default:
+      return `motivo desconhecido (${validation.reason}).`;
+  }
+}
+
 export async function validateOpenSquadInit(targetDir) {
   const versionPath = join(targetDir, '_opensquad', '.opensquad-version');
   try {

@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
 import { readManifest } from './manifest.js';
 
-export async function runFinalValidation(targetDir) {
+// `checkManifest: false` is used by runInit, which calls this BEFORE the ready
+// manifest is written — at that moment the manifest is legitimately absent
+// (fresh) or still `incomplete` (resume), so asserting on it would be circular.
+export async function runFinalValidation(targetDir, { checkManifest = true } = {}) {
   const issues = [];
 
   for (const entry of CREATIVE_MARKETING_OS_SPEC) {
@@ -14,11 +17,13 @@ export async function runFinalValidation(targetDir) {
     }
   }
 
-  const manifest = await readManifest(targetDir);
-  if (!manifest) {
-    issues.push('manifesto ausente');
-  } else if (manifest.status !== 'ready') {
-    issues.push(`manifesto com status inesperado: ${manifest.status}`);
+  if (checkManifest) {
+    const manifest = await readManifest(targetDir);
+    if (!manifest) {
+      issues.push('manifesto ausente');
+    } else if (manifest.status !== 'ready') {
+      issues.push(`manifesto com status inesperado: ${manifest.status}`);
+    }
   }
 
   try {

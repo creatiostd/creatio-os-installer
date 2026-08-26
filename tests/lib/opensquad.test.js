@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runOpenSquadInit, validateOpenSquadInit } from '../../src/lib/opensquad.js';
+import { runOpenSquadInit, validateOpenSquadInit, describeOpenSquadFailure } from '../../src/lib/opensquad.js';
 
 function fakeSpawn({ closeCode = null, emitError = null } = {}) {
   return () => {
@@ -49,4 +49,23 @@ test('validateOpenSquadInit returns valid:false when the marker file is missing'
   const result = await validateOpenSquadInit(dir);
   assert.equal(result.valid, false);
   assert.equal(result.reason, 'version-file-missing');
+});
+
+test('describeOpenSquadFailure produces a distinct message per failure reason', () => {
+  const messages = [
+    describeOpenSquadFailure({ valid: false, reason: 'spawn-error', detail: 'spawn npx ENOENT' }),
+    describeOpenSquadFailure({ valid: false, reason: 'exit-code', detail: 'exit code 1' }),
+    describeOpenSquadFailure({ valid: false, reason: 'version-file-missing' }),
+    describeOpenSquadFailure({ valid: false, reason: 'empty-version-file' }),
+    describeOpenSquadFailure({ valid: false, reason: 'algo-novo' }),
+  ];
+
+  assert.equal(new Set(messages).size, messages.length, 'each reason gets its own message');
+  assert.match(messages[0], /npx/);
+  assert.match(messages[0], /PATH/);
+  assert.match(messages[1], /exit code 1/);
+  assert.match(messages[2], /\.opensquad-version/);
+  assert.doesNotMatch(messages[2], /npx/);
+  assert.match(messages[3], /vazio/);
+  assert.match(messages[4], /desconhecido/);
 });

@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { scaffoldFromSpec } from './scaffold.js';
 
 export const CREATIVE_MARKETING_OS_SPEC = [
