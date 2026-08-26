@@ -1,0 +1,56 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  MANIFEST_FILENAME,
+  createManifest,
+  markReady,
+  readManifest,
+  writeManifest,
+} from '../../src/lib/manifest.js';
+
+const client = { name: 'Acme', brand: 'Acme Co', industry: 'Varejo', website: '', social: { instagram: '', linkedin: '', facebook: '' } };
+
+test('readManifest returns null when no manifest file exists', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-'));
+  const result = await readManifest(dir);
+  assert.equal(result, null);
+});
+
+test('createManifest starts as incomplete with the given client', () => {
+  const manifest = createManifest({ installerVersion: '0.1.0', client });
+  assert.equal(manifest.status, 'incomplete');
+  assert.equal(manifest.installer.version, '0.1.0');
+  assert.deepEqual(manifest.client, client);
+  assert.equal(manifest.opensquad.version, '');
+  assert.deepEqual(manifest.skills, { claude: {}, opensquad: {} });
+});
+
+test('writeManifest then readManifest round-trips and stamps updatedAt', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-'));
+  const manifest = createManifest({ installerVersion: '0.1.0', client });
+  const written = await writeManifest(dir, manifest);
+  assert.ok(written.updatedAt);
+
+  const raw = await readFile(join(dir, MANIFEST_FILENAME), 'utf-8');
+  assert.match(raw, /"schemaVersion": 1/);
+
+  const readBack = await readManifest(dir);
+  assert.equal(readBack.status, 'incomplete');
+  assert.equal(readBack.client.name, 'Acme');
+});
+
+test('markReady sets status ready and fills opensquad/skills without losing other fields', () => {
+  const manifest = createManifest({ installerVersion: '0.1.0', client });
+  const ready = markReady(manifest, {
+    opensquadVersion: '0.1.15',
+    skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
+  });
+  assert.equal(ready.status, 'ready');
+  assert.equal(ready.opensquad.version, '0.1.15');
+  assert.deepEqual(ready.skills, { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} });
+  assert.equal(ready.client.name, 'Acme');
+  assert.equal(ready.installer.version, '0.1.0');
+});
