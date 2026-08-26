@@ -1,6 +1,6 @@
 # Creatio OS Installer — Design v1
 
-Status: draft, pending user review
+Status: approved, implemented (v1 shipped on branch `implement-v1`), amended post-final-review — see `docs/superpowers/plans/2026-08-26-creatio-os-installer.md`'s "Post-Implementation Amendments" section
 Date: 2026-08-26
 
 ## 1. Overview
