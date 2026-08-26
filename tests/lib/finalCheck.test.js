@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createManifest, markReady, writeManifest } from '../../src/lib/manifest.js';
 import { CREATIVE_MARKETING_OS_SPEC, scaffoldCreativeMarketingOS } from '../../src/lib/creativeMarketingOsSpec.js';
-import { runFinalValidation } from '../../src/lib/finalCheck.js';
+import { runFinalValidation, creativeMarketingOsExists } from '../../src/lib/finalCheck.js';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
@@ -21,6 +21,7 @@ async function buildReadyProject(dir) {
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n');
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
     opensquadVersion: '0.1.15',
+    ides: ['claude-code'],
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });
   await writeManifest(dir, manifest);
@@ -52,4 +53,15 @@ test('runFinalValidation reports a missing manifest', async () => {
   const result = await runFinalValidation(dir);
   assert.equal(result.ok, false);
   assert.ok(result.issues.includes('manifesto ausente'));
+});
+
+test('creativeMarketingOsExists is false for an empty directory and true after scaffolding', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  assert.equal(await creativeMarketingOsExists(dir), false);
+
+  await buildReadyProject(dir);
+  assert.equal(await creativeMarketingOsExists(dir), true);
+
+  await rm(join(dir, CREATIVE_MARKETING_OS_SPEC[0].dir), { recursive: true, force: true });
+  assert.equal(await creativeMarketingOsExists(dir), false, 'one missing folder is enough');
 });

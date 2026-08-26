@@ -1,5 +1,6 @@
-export function buildNextStepsMessage({ client, opensquadVersion, installedSkills }) {
+export function buildNextStepsMessage({ client, opensquadVersion, installedSkills, ides }) {
   const claudeSkills = Object.keys(installedSkills?.claude ?? {});
+  const idesLine = (ides ?? []).length ? ides.join(', ') : 'nenhuma detectada';
 
   return [
     '',
@@ -7,7 +8,7 @@ export function buildNextStepsMessage({ client, opensquadVersion, installedSkill
     '',
     'Criado:',
     '  - Creative & Marketing OS (17 pastas)',
-    `  - OpenSquad v${opensquadVersion}`,
+    `  - OpenSquad v${opensquadVersion} (IDEs: ${idesLine})`,
     claudeSkills.length
       ? `  - Skills Claude: ${claudeSkills.join(', ')}`
       : '  - Skills Claude: nenhuma',

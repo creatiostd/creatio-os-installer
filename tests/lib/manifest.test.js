@@ -43,6 +43,7 @@ test('createManifest starts as incomplete with the given client', () => {
   assert.equal(manifest.installer.version, '0.1.0');
   assert.deepEqual(manifest.client, client);
   assert.equal(manifest.opensquad.version, '');
+  assert.deepEqual(manifest.opensquad.ides, []);
   assert.deepEqual(manifest.skills, { claude: {}, opensquad: {} });
 });
 
@@ -64,10 +65,12 @@ test('markReady sets status ready and fills opensquad/skills without losing othe
   const manifest = createManifest({ installerVersion: '0.1.0', client });
   const ready = markReady(manifest, {
     opensquadVersion: '0.1.15',
+    ides: ['claude-code'],
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });
   assert.equal(ready.status, 'ready');
   assert.equal(ready.opensquad.version, '0.1.15');
+  assert.deepEqual(ready.opensquad.ides, ['claude-code']);
   assert.deepEqual(ready.skills, { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} });
   assert.equal(ready.client.name, 'Acme');
   assert.equal(ready.installer.version, '0.1.0');
