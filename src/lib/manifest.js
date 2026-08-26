@@ -27,12 +27,25 @@ export function markReady(manifest, { opensquadVersion, skills }) {
 }
 
 export async function readManifest(targetDir) {
+  let raw;
   try {
-    const raw = await readFile(join(targetDir, MANIFEST_FILENAME), 'utf-8');
-    return JSON.parse(raw);
+    raw = await readFile(join(targetDir, MANIFEST_FILENAME), 'utf-8');
   } catch (err) {
     if (err.code === 'ENOENT') return null;
     throw err;
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    const parseError = new Error(
+      `O manifesto ${MANIFEST_FILENAME} existe mas não é um JSON válido. ` +
+      'Revise o conteúdo do arquivo, restaure a partir de um backup, ou renomeie-o ' +
+      `(ex.: para ${MANIFEST_FILENAME}.bak) antes de rodar "creatio-os init" novamente.`
+    );
+    parseError.code = 'CREATIO_OS_INVALID_MANIFEST';
+    parseError.cause = err;
+    throw parseError;
   }
 }
 

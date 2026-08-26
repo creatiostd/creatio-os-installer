@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -17,6 +17,24 @@ test('readManifest returns null when no manifest file exists', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-'));
   const result = await readManifest(dir);
   assert.equal(result, null);
+});
+
+test('readManifest throws a guided error when the manifest is not valid JSON', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-'));
+  await writeFile(join(dir, MANIFEST_FILENAME), 'not json {', 'utf-8');
+
+  await assert.rejects(
+    () => readManifest(dir),
+    (err) => {
+      assert.ok(err instanceof Error);
+      assert.equal(err.code, 'CREATIO_OS_INVALID_MANIFEST');
+      assert.match(err.message, /Revise/);
+      assert.match(err.message, /restaure/);
+      assert.match(err.message, /renomeie/);
+      assert.doesNotMatch(err.message, /apague|delete|remova|exclua/i);
+      return true;
+    }
+  );
 });
 
 test('createManifest starts as incomplete with the given client', () => {

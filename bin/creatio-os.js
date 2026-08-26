@@ -18,13 +18,22 @@ program
   .command('init')
   .description('Inicializa o Creative & Marketing OS e o OpenSquad na pasta atual')
   .action(async () => {
-    const result = await runInit(process.cwd(), {
-      installerVersion: pkg.version,
-      templatesDir: join(__dirname, '..', 'src', 'templates'),
-      skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
-    });
+    try {
+      const result = await runInit(process.cwd(), {
+        installerVersion: pkg.version,
+        templatesDir: join(__dirname, '..', 'src', 'templates'),
+        skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
+      });
 
-    if (result.status !== 'ready') {
+      if (result.status !== 'ready') {
+        process.exitCode = 1;
+      }
+    } catch (err) {
+      if (err.code === 'CREATIO_OS_INVALID_MANIFEST') {
+        console.error(`\n❌ ${err.message}\n`);
+      } else {
+        console.error(`\n❌ Ocorreu um erro inesperado: ${err.message}\n`);
+      }
       process.exitCode = 1;
     }
   });
