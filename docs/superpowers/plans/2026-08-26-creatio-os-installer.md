@@ -2164,3 +2164,28 @@ Optionally verify the failure path by interrupting the network before the OpenSq
 - **Spec coverage:** all 12 sections of the design doc map to a task — folder naming/subtrees (Task 8), skills split (Tasks 5–6), 9-step order (Task 10), OpenSquad failure handling (Tasks 9–10), manifest shape (Task 2), wizard fields (Task 4), moodboard template (Task 8), out-of-scope items are simply not built.
 - **Placeholder scan:** no task step says "add error handling" or "similar to Task N" without code — every step ships the literal file content or command.
 - **Type/signature consistency:** `Client` shape (`name, brand, industry, website, social:{instagram,linkedin,facebook}`) is identical across `wizard.js`, `manifest.js`, and the template's `{{client.*}}` tokens. `installSkills`'s `{claude, opensquad}` return shape matches `manifest.skills` and `markReady`'s expected `skills` argument. `runInit`'s injectable `openSquadRun`/`openSquadValidate` names match `opensquad.js`'s exports.
+
+---
+
+## Post-Implementation Amendments (Final Review Fix Wave)
+
+Applied after the whole-branch final review, before merge. See the updated
+spec (`docs/superpowers/specs/2026-08-26-creatio-os-installer-design.md`)
+for the authoritative current behavior. Summary of what changed vs. the
+original Task 8/10 design above:
+
+- Added `src/lib/preflight.js` — a collision check between what
+  creatio-os is about to write and what already exists in the target
+  directory, gating the `fresh` path before the wizard runs.
+- `runInit`'s step order changed: final validation now runs BEFORE the
+  manifest is marked `ready` (previously ready was written first, then
+  validated after — a validation failure could leave a `ready` manifest
+  the tooling itself couldn't repair).
+- OpenSquad failure reporting now distinguishes spawn failure, non-zero
+  exit, and post-success marker-file problems, each with its own message,
+  instead of collapsing all non-success cases into one generic reason.
+- `readManifest` now distinguishes corrupt JSON from other I/O errors and
+  guides the operator to review/restore/rename the manifest — never to
+  delete it, and the tool never deletes it automatically.
+- `bin/creatio-os.js` now catches unexpected exceptions at the entrypoint
+  instead of letting them surface as raw stack traces.
