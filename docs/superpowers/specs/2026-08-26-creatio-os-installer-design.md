@@ -1,0 +1,360 @@
+# Creatio OS Installer — Design v1
+
+Status: draft, pending user review
+Date: 2026-08-26
+
+## 1. Overview
+
+`creatio-os` é um CLI Node.js interno da Creatio Studio. Ele transforma uma
+pasta vazia (uma pasta por cliente, criada manualmente pelo operador) num
+ambiente de operação completo: framework de agentes (OpenSquad) + estrutura
+proprietária de Design/Marketing/Comunicação (o "Creative & Marketing OS") +
+recursos homologados (skills).
+
+Fluxo alvo:
+
+```
+PASTA INDEPENDENTE DE CLIENTE
+  → creatio-os init
+  → OpenSquad
+  → Creative & Marketing OS
+  → recursos homologados
+  → contexto inicial
+  → ambiente pronto para operação
+```
+
+Uso:
+
+```bash
+mkdir nome-do-cliente
+cd nome-do-cliente
+creatio-os init
+```
+
+`creatio-os` é disponibilizado globalmente durante o desenvolvimento via
+`npm link`. Publicação em registry, se necessária, fica fora do escopo v1.
+
+## 2. Goals (v1)
+
+- Um único comando, `creatio-os init`, idempotente o suficiente para ser
+  reexecutado com segurança após uma falha.
+- Estrutura de pastas do Creative & Marketing OS versionada e consistente
+  entre todos os clientes.
+- Skills homologadas (hoje: `creatio-studio`) vendorizadas no próprio
+  instalador — nenhuma dependência silenciosa de `~/.claude/skills`.
+- Integração com o framework externo OpenSquad (`npx opensquad init`).
+- Um manifesto (`.creatio-os.json`) que registra o que foi instalado e com
+  qual versão, servindo de base para um futuro `creatio-os update`.
+
+## 3. Non-Goals (v1)
+
+Fora de escopo nesta versão:
+
+- `creatio-os update` funcional (o manifesto é preparado para viabilizá-lo,
+  mas o comando em si não é implementado).
+- Integrações com Figma, Canva, APIs Meta/LinkedIn, publicação social,
+  analytics externo, geração de imagem.
+- Automações avançadas ou um catálogo grande de agents/skills.
+- Modo não-interativo / flags de CI (o CLI é interativo por design na v1).
+- Rollback automático de artefatos parcialmente criados por dependências
+  externas (ver seção 8).
+
+## 4. Repositório do instalador
+
+```
+creatio-os-installer/
+  package.json              # name: creatio-os, bin: creatio-os -> bin/creatio-os.js
+  bin/
+    creatio-os.js            # entrypoint (commander)
+  src/
+    commands/
+      init.js                 # orquestra as 9 etapas
+    lib/
+      wizard.js                # perguntas via @inquirer/prompts
+      scaffold.js                # cria o Creative & Marketing OS
+      skills.js                    # copia resources/skills/** para os destinos corretos
+      opensquad.js                  # spawn "npx opensquad init"; validação pós-init
+      manifest.js                    # leitura/escrita de .creatio-os.json
+    templates/
+      brand/, strategy/, design-system/, ...   # arquivos-fonte com {{placeholders}}
+  resources/
+    skills/
+      claude/
+        creatio-studio/        # cópia homologada e versionada (SKILL.md + references/)
+      opensquad/                # reservado para skills nativas do OpenSquad (vazio na v1)
+  docs/
+    superpowers/specs/          # este documento
+  README.md
+```
+
+Dependências de runtime: `commander` (parsing de comando), `@inquirer/prompts`
+(mesma família usada pelo próprio OpenSquad). Substituição de `{{placeholder}}`
+nos templates via um helper simples (regex), sem template engine externa.
+
+Node.js 20+ (mesmo requisito do OpenSquad).
+
+## 5. Fluxo do `init` — ordem das 9 etapas
+
+1. **Validar diretório.** Lê `.creatio-os.json` se existir.
+   - Ausente → segue para a etapa 2 (init limpo).
+   - Presente com `status: "ready"` → aborta: "este diretório já foi
+     inicializado".
+   - Presente com `status: "incomplete"` → modo retomada: pula a etapa 2
+     (reusa os dados do cliente já salvos no manifesto) e vai direto para a
+     etapa 3.
+2. **Executar wizard.** 7 perguntas (seção 6). Respostas ficam em memória
+   (nada é gravado em disco ainda).
+3. **Inicializar OpenSquad.** `spawn('npx', ['opensquad', 'init'], { stdio:
+   'inherit', cwd })`. É interativo (o próprio OpenSquad pergunta idioma e
+   IDEs) e pode demorar minutos — ele roda `npm install` (raiz e
+   `dashboard/`) e baixa o browser do Playwright.
+4. **Validar inicialização do OpenSquad.** Sucesso exige: exit code 0 **e**
+   o arquivo `_opensquad/.opensquad-version` existir e ser legível no cwd
+   (confirmado lendo o pacote publicado — é assim que o próprio OpenSquad
+   detecta reinicialização). O conteúdo desse arquivo é a versão real
+   instalada, usada no manifesto — nunca inventada.
+   - Falhou (exit ≠ 0, ou arquivo ausente) → grava `.creatio-os.json` com
+     `status: "incomplete"` e os dados do cliente da etapa 2, imprime o erro
+     claramente, orienta a rodar `creatio-os init` novamente, e **encerra**.
+     Nenhuma pasta do Creative & Marketing OS é criada neste caminho.
+5. **Criar Creative & Marketing OS.** Cria as 17 pastas e subestruturas
+   (seção 7), populando templates com os dados do wizard onde aplicável.
+6. **Instalar recursos/skills gerenciados.**
+   - `resources/skills/claude/*` → `.claude/skills/*` (convenção de skill
+     de projeto do Claude Code).
+   - `resources/skills/opensquad/*` → `skills/*` na raiz do projeto
+     (convenção do próprio OpenSquad — é onde ele instala as skills dele
+     mesmo, confirmado no código-fonte do pacote). Vazio na v1.
+7. **Gravar manifesto.** Escreve `.creatio-os.json` final com
+   `status: "ready"` (seção 9).
+8. **Validação final.** Confere: as 17 pastas de topo existem; o manifesto é
+   JSON válido com `status: "ready"`; `.claude/skills/creatio-studio/SKILL.md`
+   existe. Qualquer falha aqui é reportada mas não desfaz nada já criado.
+9. **Próximos passos.** Imprime um resumo (estrutura criada, skills
+   instaladas, versão do OpenSquad) e sugestões (ex.: abrir o projeto no
+   Claude Code, preencher `brand/context.md`).
+
+## 6. Wizard v1 — perguntas
+
+1. Nome da empresa/cliente (obrigatório)
+2. Marca principal (obrigatório)
+3. Segmento/nicho (obrigatório)
+4. Site (opcional)
+5. Instagram (opcional)
+6. LinkedIn (opcional)
+7. Facebook (opcional)
+
+Sem campo de fundador. Os valores preenchem `client.*` no manifesto e os
+placeholders correspondentes em `brand/context.md`.
+
+## 7. Creative & Marketing OS — estrutura de pastas
+
+Nomenclatura: lowercase + kebab-case em todos os diretórios, sem exceção.
+
+```
+brand/
+├── README.md
+├── context.md            # identificação do cliente — prefundido pelo wizard
+├── positioning.md         # placeholders orientativos, sem conteúdo inventado
+├── audience.md
+├── voice.md
+└── messaging.md
+
+strategy/
+├── README.md
+├── objectives.md
+├── marketing-strategy.md
+├── communication-strategy.md
+└── content-pillars.md
+
+marketing/
+└── README.md
+
+communication/
+└── README.md
+
+channels/
+├── README.md
+├── instagram/
+├── facebook/
+├── linkedin/
+└── other/
+
+design-system/
+├── README.md
+├── foundations.md
+├── colors.md
+├── typography.md
+├── composition.md
+├── photography.md
+└── visual-language.md
+                            # todos com estrutura orientativa e placeholders —
+                            # nenhuma decisão de marca inexistente é preenchida
+
+references/
+├── README.md
+├── graphic/
+├── photography/
+├── typography/
+├── editorial/
+├── social/
+├── campaigns/
+└── competitors/
+
+moodboards/
+├── README.md
+└── moodboard-template.md   # template reutilizável (ver seção 7.1)
+
+assets/
+├── README.md
+├── logos/
+├── images/
+├── icons/
+├── fonts-reference/
+└── other/
+
+campaigns/     README.md apenas
+projects/      README.md apenas
+analytics/     README.md apenas
+memory/        README.md apenas
+knowledge/     README.md apenas
+standards/     README.md apenas — reaproveita checklist-qualidade.md da skill
+workflows/     README.md apenas — reaproveita briefing-diario.md da skill
+templates/     README.md apenas — reaproveita roteiro-autoridade.md da skill
+```
+
+**Ambiguidade resolvida:** a mensagem original citou `shared-assets/` na
+lista de exemplos da seção de nomenclatura, mas detalhou a subestrutura sob
+`assets/`. Adotei `assets/` como nome canônico, por ser o que carrega a
+definição completa da subestrutura. Sinalizando aqui para confirmação no
+review da spec — troca de nome é mudança de uma linha se `shared-assets/`
+for o pretendido.
+
+### 7.1 Template de moodboard
+
+`moodboards/moodboard-template.md` contém, como estrutura fixa (sem
+conteúdo preenchido):
+
+- Projeto
+- Objetivo
+- Conceito
+- Direção desejada
+- Características visuais
+- Características a evitar
+- Referências selecionadas
+- Observações de direção criativa
+
+Tratado como curadoria intencional — o operador duplica esse arquivo por
+moodboard criado (ex.: `moodboards/lancamento-q1.md`), não como uma pasta
+solta de imagens.
+
+## 8. Vendorização de recursos (skills)
+
+Claude Code Skills e OpenSquad Skills são conceitos distintos com destinos
+distintos — não são tratados como a mesma coisa em nenhum ponto do fluxo:
+
+- **Claude Code Skills** vivem em `resources/skills/claude/` no repositório
+  do instalador e são copiadas para `.claude/skills/` no projeto do
+  cliente. V1 inclui uma: `creatio-studio`, promovida a recurso homologado
+  e versionado pelo instalador (cópia estática do que hoje existe em
+  `~/.claude/skills/creatio-studio` — usada como referência de conteúdo
+  para construir a v1, mas sem virar dependência em runtime; o instalador
+  nunca lê `~/.claude/skills` em tempo de execução).
+- **OpenSquad Skills** vivem em `resources/skills/opensquad/` e são
+  copiadas para `skills/` na raiz do projeto do cliente — mesmo destino
+  onde o próprio `opensquad init` instala as skills que ele traz
+  embutidas (confirmado lendo `src/skills.js` do pacote publicado). V1
+  não inclui nenhuma; a pasta existe vazia, reservada.
+
+Cada skill vendorizada carrega um campo `version` no front-matter do seu
+`SKILL.md`, mantido pelos mantenedores do instalador quando a cópia é
+atualizada. `creatio-studio` começa em `1.0.0` — versionamento próprio do
+instalador sobre um recurso que ele agora possui, não um dado inventado
+sobre um sistema externo.
+
+## 9. Manifesto — `.creatio-os.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "status": "ready",
+  "installer": {
+    "name": "creatio-os",
+    "version": "0.1.0"
+  },
+  "client": {
+    "name": "",
+    "brand": "",
+    "industry": "",
+    "website": "",
+    "social": {
+      "instagram": "",
+      "linkedin": "",
+      "facebook": ""
+    }
+  },
+  "opensquad": {
+    "version": ""
+  },
+  "skills": {
+    "claude": { "creatio-studio": "1.0.0" },
+    "opensquad": {}
+  },
+  "createdAt": "",
+  "updatedAt": ""
+}
+```
+
+Origem de cada valor (nenhum é inventado em tempo de execução):
+
+- `installer.version` — lido do `package.json` do próprio `creatio-os`.
+- `client.*` — respostas do wizard (etapa 2).
+- `opensquad.version` — conteúdo de `_opensquad/.opensquad-version` no
+  projeto do cliente, escrito pelo próprio `opensquad init`.
+- `skills.claude.creatio-studio` — campo `version` do front-matter da skill
+  vendorizada em `resources/skills/claude/creatio-studio/SKILL.md`.
+- `status` — `"ready"` só na etapa 7 (após validação do OpenSquad ter
+  passado na etapa 4). `"incomplete"` quando a etapa 4 falha.
+- `createdAt` — gravado na primeira escrita do manifesto (seja no caminho
+  de falha, `status: "incomplete"`, seja no de sucesso).
+- `updatedAt` — atualizado a cada escrita subsequente (ex.: quando uma
+  retomada leva o `status` de `"incomplete"` para `"ready"`).
+
+## 10. Tratamento de falha do OpenSquad
+
+Uma falha em `npx opensquad init` (rede, exit code ≠ 0, ou artefato de
+validação ausente):
+
+- É reportada claramente no terminal (motivo + próxima ação sugerida).
+- Nunca resulta em `status: "ready"` no manifesto.
+- Não desfaz nada — nem os artefatos parciais que o próprio OpenSquad possa
+  ter gravado, nem nada nosso (porque, pela ordem da seção 5, nada nosso
+  existe ainda nesse ponto). Sem rollback destrutivo na v1.
+- Permite nova tentativa seguindo o modo retomada da etapa 1: `creatio-os
+  init` detecta `status: "incomplete"`, pula o wizard e tenta o OpenSquad de
+  novo. Isso é seguro porque o próprio `opensquad init` já é preparado para
+  reinicialização (ele mesmo detecta e pula arquivos que já existem).
+
+## 11. Testes
+
+- **Lógica pura** (`scaffold.js`, `manifest.js`, resolução de templates):
+  testada com `node:test` contra um diretório temporário — sem tocar rede
+  ou processos externos.
+- **`skills.js`**: testado copiando `resources/skills/**` fixture para um
+  diretório temporário e checando os destinos corretos por tipo (claude vs
+  opensquad).
+- **Wizard e integração com OpenSquad**: verificação manual — rodar
+  `creatio-os init` de fato numa pasta de teste vazia, incluindo o caminho
+  de falha (ex.: derrubar a rede antes da etapa 3) para confirmar que o
+  manifesto fica `incomplete` e a retomada funciona.
+
+## 12. Riscos / notas operacionais
+
+- `npx opensquad init` roda `npm install` duas vezes e baixa um browser do
+  Playwright — a etapa 3 pode levar minutos e exige rede. Isso é do
+  OpenSquad, fora do nosso controle; só reportamos.
+- O comportamento de `opensquad init` foi confirmado lendo o código-fonte
+  publicado do pacote `opensquad@0.1.15` (não documentado no README) — uma
+  versão futura do OpenSquad pode mudar o nome/local de
+  `.opensquad-version` ou o destino de `skills/`. Se isso quebrar a
+  validação da etapa 4, é o primeiro lugar a checar.
