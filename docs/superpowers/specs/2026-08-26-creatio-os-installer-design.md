@@ -1,7 +1,19 @@
 # Creatio OS Installer — Design v1
 
-Status: approved, implemented (v1 shipped on branch `implement-v1`), amended post-final-review — see `docs/superpowers/plans/2026-08-26-creatio-os-installer.md`'s "Post-Implementation Amendments" section
+Status: approved, implemented (v1 shipped on branch `implement-v1`), amended post-final-review and again for v0.1.1 — see `docs/superpowers/plans/2026-08-26-creatio-os-installer.md`'s "Post-Implementation Amendments" section
 Date: 2026-08-26
+
+**Emenda v0.1.1 (detecção de IDE).** Um piloto mostrou o `creatio-os init`
+terminando como `ready` num projeto em que o OpenSquad tinha sido
+configurado para **Antigravity**, não para **Claude Code** — porque o
+checkbox de IDEs do `npx opensquad init` já vem com Antigravity marcado e
+Claude Code desmarcado, e o OpenSquad não expõe nenhuma flag de CLI para
+escolher a IDE. Esta versão do documento incorpora a correção: aviso ao
+operador antes do OpenSquad, detecção das IDEs realmente configuradas a
+partir dos artefatos em disco (seção 5.2), Claude Code como componente
+obrigatório do estado `ready`, `opensquad.ides` no manifesto, e reparo
+seguro de projetos legados marcados como prontos sem Claude Code. As
+seções abaixo já descrevem o comportamento pós-0.1.1.
 
 ## 1. Overview
 
@@ -75,7 +87,8 @@ creatio-os-installer/
       scaffold.js                # cria o Creative & Marketing OS
       skills.js                    # copia resources/skills/** para os destinos corretos
       opensquad.js                  # spawn "npx opensquad init"; validação pós-init
-      manifest.js                    # leitura/escrita de .creatio-os.json
+      ideDetectors.js                # quais IDEs o OpenSquad realmente configurou
+      manifest.js                     # leitura/escrita de .creatio-os.json
     templates/
       brand/, strategy/, design-system/, ...   # arquivos-fonte com {{placeholders}}
   resources/
@@ -98,8 +111,20 @@ Node.js 20+ (mesmo requisito do OpenSquad).
 
 1. **Validar diretório.** Lê `.creatio-os.json` se existir.
    - Ausente → modo `fresh`, segue para a etapa 2.
-   - Presente com `status: "ready"` → aborta: "este diretório já foi
-     inicializado".
+   - Presente com `status: "ready"` → checa as IDEs realmente configuradas
+     (seção 5.2) antes de aceitar o estado do manifesto:
+     - Claude Code presente → aborta: "este diretório já foi
+       inicializado". Nada é executado.
+     - Claude Code ausente → o projeto está **inconsistente** (típico de
+       ambientes criados antes desta checagem existir). Regrava o
+       manifesto com `status: "incomplete"` e `opensquad.ides` igual ao
+       que foi detectado de verdade, preservando `client`, `skills` e a
+       `opensquad.version` que já estavam lá, reporta a inconsistência e
+       **encerra**. Só o status muda: nenhum arquivo é apagado, o
+       manifesto nunca é removido, nenhum conteúdo do cliente é tocado, e
+       o wizard e o OpenSquad não chegam a rodar nesta execução. A
+       execução seguinte encontra `status: "incomplete"` e cai no modo
+       retomada normal — reparo é retomada, não um estado à parte.
    - Presente com `status: "incomplete"` → modo retomada (`resume`): pula
      as etapas 2 e 3 (reusa os dados do cliente já salvos no manifesto) e
      vai direto para a etapa 4.
@@ -112,10 +137,15 @@ Node.js 20+ (mesmo requisito do OpenSquad).
    pasta que não pode ser usada.
 3. **Executar wizard.** 7 perguntas (seção 6). Respostas ficam em memória
    (nada é gravado em disco ainda).
-4. **Inicializar OpenSquad.** `spawn('npx', ['opensquad', 'init'], { stdio:
-   'inherit', cwd })`. É interativo (o próprio OpenSquad pergunta idioma e
-   IDEs) e pode demorar minutos — ele roda `npm install` (raiz e
-   `dashboard/`) e baixa o browser do Playwright.
+4. **Inicializar OpenSquad.** Imprime primeiro o **aviso de seleção de
+   IDEs** (seção 5.2): o checkbox do OpenSquad já vem com Antigravity
+   marcado e Claude Code desmarcado, então o operador é instruído a marcar
+   "Claude Code" (e quantas outras IDEs usar) antes que o prompt apareça.
+   Em seguida, `spawn('npx', ['opensquad', 'init'], { stdio: 'inherit',
+   cwd })` — exatamente como antes, sem flags e sem nenhuma automação da
+   interação. É interativo (o próprio OpenSquad pergunta idioma e IDEs) e
+   pode demorar minutos — ele roda `npm install` (raiz e `dashboard/`) e
+   baixa o browser do Playwright.
 5. **Validar inicialização do OpenSquad.** Sucesso exige: exit code 0 **e**
    o arquivo `_opensquad/.opensquad-version` existir, ser legível e não
    estar vazio no cwd (confirmado lendo o pacote publicado — é assim que o
@@ -131,14 +161,33 @@ Node.js 20+ (mesmo requisito do OpenSquad).
      claramente, orienta a rodar `creatio-os init` novamente, e **encerra**.
      Nenhuma pasta do Creative & Marketing OS é criada neste caminho, e
      `opensquad.version` permanece vazio.
+5b. **Validar a integração com o Claude Code.** Detecta as IDEs realmente
+   configuradas (seção 5.2) e exige que o Claude Code esteja entre elas.
+   Roda **antes** das etapas 6 e 7 — sem Claude Code não há ambiente
+   Creatio OS, então nada nosso é criado.
+   - Ausente → grava `.creatio-os.json` com `status: "incomplete"`,
+     `opensquad.version` (a versão real já validada na etapa 5) e
+     `opensquad.ides` com o que foi detectado, imprime as instruções de
+     correção (rodar `npx opensquad init` de novo, marcar Claude Code,
+     rodar `creatio-os init` de novo) e **encerra**. Nenhuma pasta do
+     Creative & Marketing OS é criada e nenhuma skill é instalada.
 6. **Criar Creative & Marketing OS.** Cria as 17 pastas e subestruturas
    (seção 7), populando templates com os dados do wizard onde aplicável.
+   **Só roda se a estrutura ainda não existir** — se todas as pastas de
+   topo já estiverem lá (retomada de um projeto que já passou por esta
+   etapa, incluindo o reparo de um projeto legado), a etapa é pulada
+   inteira, para nunca sobrescrever o que o cliente escreveu em
+   `brand/context.md` e afins.
 7. **Instalar recursos/skills gerenciados.**
    - `resources/skills/claude/*` → `.claude/skills/*` (convenção de skill
      de projeto do Claude Code).
    - `resources/skills/opensquad/*` → `skills/*` na raiz do projeto
      (convenção do próprio OpenSquad — é onde ele instala as skills dele
      mesmo, confirmado no código-fonte do pacote). Vazio na v1.
+   - Diferente da etapa 6, esta etapa roda sempre: são diretórios de skill
+     gerenciados pelo próprio instalador (não conteúdo autoral do
+     cliente), e a cópia é idempotente — mantê-los sempre atualizados é o
+     comportamento desejado quando uma skill homologada evolui.
 8. **Validação final.** Confere que as 17 pastas de topo existem e que
    `.claude/skills/creatio-studio/SKILL.md` existe. Roda **antes** de o
    manifesto ser marcado como pronto — nesse ponto o manifesto ainda está
@@ -146,15 +195,19 @@ Node.js 20+ (mesmo requisito do OpenSquad).
    próprio manifesto não se aplica aqui (é desligada via opção; ela
    continua valendo quando a validação é usada isoladamente sobre um
    projeto já pronto).
-9. **Gravar manifesto.** `status: "ready"` (seção 9) **só é gravado se a
-   validação final da etapa 8 passou.** Se falhar, o manifesto é gravado
-   com `status: "incomplete"` — preservando `opensquad.version` e `skills`
+9. **Gravar manifesto.** `status: "ready"` (seção 9) **só é gravado se
+   todos estes componentes estiverem válidos**: OpenSquad core válido
+   (etapa 5); adapter do Claude Code válido (etapa 5b); scaffold válido;
+   skills do Creatio OS válidas; validação final aprovada (etapa 8).
+   Se falhar, o manifesto é gravado com `status: "incomplete"` —
+   preservando `opensquad.version`, `opensquad.ides` e `skills`
    já obtidos, para que uma retomada não repita trabalho — as pendências
    são impressas, e o processo termina com exit code de erro. Nada já
    criado é desfeito.
 10. **Próximos passos.** Só no caminho `ready`: imprime um resumo
-    (estrutura criada, skills instaladas, versão do OpenSquad) e sugestões
-    (ex.: abrir o projeto no Claude Code, preencher `brand/context.md`).
+    (estrutura criada, skills instaladas, versão do OpenSquad e IDEs
+    detectadas) e sugestões (ex.: abrir o projeto no Claude Code,
+    preencher `brand/context.md`).
 
 ### 5.1 Proteção contra sobrescrita (preflight)
 
@@ -182,6 +235,55 @@ A checagem roda **apenas** em modo `fresh`, nunca em `resume`: uma vez que
 o manifesto existe, o diretório já é um projeto creatio-os e os arquivos
 anteriores pertencem a tentativas anteriores desta mesma ferramenta, não a
 uma pasta pré-existente de terceiros.
+
+### 5.2 Detecção de IDEs (`src/lib/ideDetectors.js`)
+
+O `npx opensquad init` mostra um checkbox de IDEs/ferramentas em que
+**Antigravity já vem marcado e Claude Code não**, e o `bin/opensquad.js`
+publicado não parseia flag nenhuma — não existe forma oficial de
+pré-selecionar uma IDE pela linha de comando (confirmado lendo o
+`opensquad@0.1.15`). O único caminho programático seria `options._ides` /
+`options._skipPrompts` na função `init()` do pacote: prefixado com
+underscore, não documentado, não exposto no CLI e acoplado a pular a
+instalação de dependências do próprio OpenSquad. **Não é usado.** Também
+não automatizamos a interação com o checkbox (nada de `expect`, injeção de
+stdin ou simulação de teclas): a chamada continua sendo exatamente
+`spawn('npx', ['opensquad', 'init'], { cwd, stdio: 'inherit' })`.
+
+A estratégia é outra: **avisar antes, conferir depois.** A conferência é
+feita apenas sobre artefatos reais que o próprio OpenSquad gravou em
+disco — nunca sobre o que o wizard respondeu, nunca sobre um padrão
+assumido.
+
+O módulo expõe uma lista de adapters:
+
+```js
+export const IDE_DETECTORS = [
+  { id: 'claude-code', required: true,  detect: detectClaudeCode },
+  { id: 'antigravity', required: false, detect: detectAntigravity },
+];
+```
+
+- `detectClaudeCode` — exige `.claude/skills/opensquad/SKILL.md` **e** que
+  o front-matter desse arquivo tenha `name: opensquad`. Um arquivo de
+  mesmo nome com outro front-matter (ou sem front-matter) não conta.
+- `detectAntigravity` — exige `.agent/rules/opensquad.md` **e**
+  `.agent/workflows/opensquad.md`; só um dos dois não conta.
+- `detectInstalledIdes(targetDir)` devolve os ids detectados **na ordem de
+  declaração** de `IDE_DETECTORS` (ex.: `['claude-code', 'antigravity']`).
+- `isRequiredIdePresent(detectedIdes)` é verdadeiro quando todo detector
+  marcado `required: true` foi detectado. Hoje isso significa Claude Code.
+
+**Ponto de extensão:** suportar uma IDE nova (ex.: Codex) é acrescentar uma
+entrada `{ id, required, detect }` a `IDE_DETECTORS` — nem o restante do
+módulo nem o fluxo do `init.js` mudam. Tornar outra IDE obrigatória é
+mudar um booleano.
+
+Note que o `.claude/skills/opensquad/SKILL.md` checado aqui é a skill do
+**próprio OpenSquad**, instalada por ele; não tem relação com o
+`.claude/skills/creatio-studio/SKILL.md` conferido na etapa 8, que é a
+nossa skill homologada. São checagens independentes, de arquivos
+diferentes e com propósitos diferentes.
 
 ## 6. Wizard v1 — perguntas
 
@@ -329,7 +431,7 @@ sobre um sistema externo.
   "status": "ready",
   "installer": {
     "name": "creatio-os",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "client": {
     "name": "",
@@ -343,7 +445,8 @@ sobre um sistema externo.
     }
   },
   "opensquad": {
-    "version": ""
+    "version": "",
+    "ides": ["claude-code"]
   },
   "skills": {
     "claude": { "creatio-studio": "1.0.0" },
@@ -360,11 +463,22 @@ Origem de cada valor (nenhum é inventado em tempo de execução):
 - `client.*` — respostas do wizard (etapa 3).
 - `opensquad.version` — conteúdo de `_opensquad/.opensquad-version` no
   projeto do cliente, escrito pelo próprio `opensquad init`.
+- `opensquad.ides` — resultado de `detectInstalledIdes` (seção 5.2), ou
+  seja, os adapters de IDE realmente encontrados em disco no projeto do
+  cliente. **Nunca vem do wizard, nunca é um valor fixo ou padrão, e
+  nunca é inferido do que o operador disse ter marcado.** Começa como `[]`
+  em `createManifest` e só recebe conteúdo depois de uma detecção real. Um
+  manifesto gravado antes da v0.1.1 não tem esse campo; ao reparar um
+  projeto assim, o campo é criado com o que a detecção encontrou naquele
+  momento e a `opensquad.version` já existente é carregada adiante como
+  está.
 - `skills.claude.creatio-studio` — campo `version` do front-matter da skill
   vendorizada em `resources/skills/claude/creatio-studio/SKILL.md`.
-- `status` — `"ready"` só na etapa 9, e só depois que **tanto** a validação
-  do OpenSquad (etapa 5) **quanto** a validação final (etapa 8) passaram.
-  `"incomplete"` quando a etapa 5 ou a etapa 8 falha.
+- `status` — `"ready"` só na etapa 9, e só depois que a validação do
+  OpenSquad (etapa 5), a validação do adapter do Claude Code (etapa 5b) e
+  a validação final (etapa 8) passaram. `"incomplete"` quando qualquer uma
+  delas falha, e também quando a etapa 1 encontra um manifesto `ready`
+  cujo adapter do Claude Code não existe mais (rebaixamento para reparo).
 - `createdAt` — gravado na primeira escrita do manifesto (seja no caminho
   de falha, `status: "incomplete"`, seja no de sucesso).
 - `updatedAt` — atualizado a cada escrita subsequente (ex.: quando uma
@@ -415,6 +529,10 @@ Em todas elas:
 - **`skills.js`**: testado copiando `resources/skills/**` fixture para um
   diretório temporário e checando os destinos corretos por tipo (claude vs
   opensquad).
+- **`ideDetectors.js` e os gates do `init.js`**: testados contra
+  diretórios temporários com os arquivos de adapter criados de verdade
+  (o `openSquadRun` injetado nos testes grava os mesmos arquivos que o
+  subprocesso real gravaria). Os detectores nunca são mockados.
 - **Wizard e integração com OpenSquad**: verificação manual — rodar
   `creatio-os init` de fato numa pasta de teste vazia, incluindo o caminho
   de falha (ex.: derrubar a rede antes da etapa 4) para confirmar que o
@@ -430,3 +548,8 @@ Em todas elas:
   versão futura do OpenSquad pode mudar o nome/local de
   `.opensquad-version` ou o destino de `skills/`. Se isso quebrar a
   validação da etapa 5, é o primeiro lugar a checar.
+- Pelo mesmo motivo, os caminhos dos adapters de IDE (seção 5.2) são
+  acoplados ao layout do OpenSquad publicado. Se uma versão futura mudar
+  onde grava o adapter do Claude Code, a etapa 5b passa a acusar Claude
+  Code ausente num projeto correto — `src/lib/ideDetectors.js` é o único
+  lugar a ajustar.

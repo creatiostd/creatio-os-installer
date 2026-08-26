@@ -2189,3 +2189,48 @@ original Task 8/10 design above:
   delete it, and the tool never deletes it automatically.
 - `bin/creatio-os.js` now catches unexpected exceptions at the entrypoint
   instead of letting them surface as raw stack traces.
+
+---
+
+## Post-Implementation Amendments (v0.1.1 — IDE Detection & Ready-State Gate)
+
+2026-08-26. Applied on branch `v0.1.1-ide-detection`, after v1 was merged.
+Closes a bug found in a pilot deployment: `creatio-os init` finished as
+`ready` on a project where OpenSquad had been configured for **Antigravity**
+instead of **Claude Code**. Root cause (confirmed by reading the published
+`opensquad@0.1.15` source): `npx opensquad init`'s IDE checkbox pre-checks
+Antigravity and leaves Claude Code unchecked, and the OpenSquad CLI parses
+no flags at all — there is no supported way to preselect an IDE. The
+undocumented `options._ides` / `options._skipPrompts` escape hatch on the JS
+`init()` function was deliberately NOT used, and the checkbox interaction is
+never scripted or automated. See the updated spec
+(`docs/superpowers/specs/2026-08-26-creatio-os-installer-design.md`,
+sections 5, 5.2 and 9) for the authoritative behavior.
+
+- New `src/lib/ideDetectors.js`: an adapter list (`IDE_DETECTORS`) that
+  detects which IDEs OpenSquad really configured, from the artifacts it
+  really wrote — Claude Code via `.claude/skills/opensquad/SKILL.md` with
+  `name: opensquad` in its front-matter, Antigravity via the
+  `.agent/rules` + `.agent/workflows` pair. Supporting another IDE later
+  is one new entry; nothing else changes.
+- `runInit` prints an IDE-selection warning right before spawning
+  OpenSquad, telling the operator to check "Claude Code".
+- New gate after the OpenSquad version validation and BEFORE the scaffold
+  and the skills install: without Claude Code the run stops as
+  `incomplete` and creates none of our own artifacts.
+- The `already-initialized` branch is no longer an unconditional abort: a
+  project marked `ready` whose Claude Code adapter is missing is reported
+  as inconsistent and downgraded to `incomplete`, so the next run resumes
+  and repairs it. Only the status changes — no file is deleted, no
+  manifest is removed, no client content is touched, and repair reuses the
+  existing resume path rather than a separate state machine.
+- The scaffold step is now guarded by `creativeMarketingOsExists`: a
+  directory whose 17 top-level folders already exist is never re-scaffolded,
+  so a retry or repair can't overwrite what the client wrote in
+  `brand/context.md` and friends.
+- Manifest schema: `opensquad` gains `ides`, always exactly what
+  `detectInstalledIdes` returned — never inferred from the wizard, never a
+  default. `markReady` takes it as a parameter; `createManifest` starts it
+  as `[]`.
+- `buildNextStepsMessage` reports the detected IDEs in the summary.
+- `package.json` bumped to 0.1.1.
