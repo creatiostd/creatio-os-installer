@@ -62,6 +62,7 @@ export async function runInit(targetDir, {
     if (!sameIdeSet(state.manifest.opensquad?.ides, currentIdes)) {
       await writeManifest(targetDir, {
         ...state.manifest,
+        installer: { ...state.manifest.installer, version: installerVersion },
         opensquad: { version: state.manifest.opensquad?.version ?? '', ides: currentIdes },
       });
     }
@@ -96,6 +97,7 @@ export async function runInit(targetDir, {
 
     const ides = await detectOpenSquadIdes(targetDir);
     const repairedManifest = markReady(manifest, {
+      installerVersion,
       opensquadVersion: validation.version,
       ides,
       skills: manifest.skills,
@@ -170,6 +172,7 @@ export async function runInit(targetDir, {
   }
 
   const readyManifest = markReady(manifest, {
+  installerVersion,
     opensquadVersion: validation.version,
     ides,
     skills: installedSkills,

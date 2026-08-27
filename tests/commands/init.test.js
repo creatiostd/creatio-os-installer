@@ -18,7 +18,7 @@ const silentLogger = { log: () => {}, error: () => {} };
 
 function baseOptions(overrides = {}) {
   return {
-    installerVersion: '0.1.0',
+    installerVersion: '0.1.1',
     templatesDir,
     skillsSourceDir,
     wizard: async () => fakeClient,
@@ -324,6 +324,7 @@ async function buildLegacyReadyProjectMissingClaudeCode(dir) {
   await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n', 'utf-8');
 
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client: fakeClient }), {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });
@@ -353,6 +354,7 @@ test('runInit: a legacy ready project missing Claude Code is not treated as alre
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'ready');
+  assert.equal(manifest.installer.version, '0.1.1');
   assert.deepEqual(manifest.opensquad.ides.sort(), ['antigravity', 'claude-code']);
 });
 
@@ -397,6 +399,7 @@ test('runInit: after a failed repair, a subsequent run with Claude Code selected
   assert.equal(result.status, 'ready');
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'ready');
+  assert.equal(manifest.installer.version, '0.1.1');
   assert.ok(manifest.opensquad.ides.includes('claude-code'));
 });
 
@@ -448,6 +451,7 @@ test('runInit: already-initialized backfills opensquad.ides for a legacy manifes
   assert.equal(wizardCalls, 0);
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.installer.version, '0.1.1');
   assert.deepEqual(manifest.opensquad, { version: '0.1.15', ides: ['claude-code'] });
 });
 
@@ -465,7 +469,7 @@ test('runInit: already-initialized backfill preserves every other manifest field
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.schemaVersion, legacyManifest.schemaVersion);
   assert.equal(manifest.status, 'ready');
-  assert.deepEqual(manifest.installer, legacyManifest.installer);
+  assert.equal(manifest.installer.version, '0.1.1');
   assert.deepEqual(manifest.client, legacyManifest.client);
   assert.deepEqual(manifest.skills, legacyManifest.skills);
   assert.equal(manifest.createdAt, legacyManifest.createdAt, 'createdAt must never change on a backfill');

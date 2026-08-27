@@ -33,6 +33,7 @@ test('directory with a ready manifest AND a real Claude Code integration resolve
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-'));
   await writeClaudeCodeSkill(dir);
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     ides: ['claude-code'],
     skills: { claude: {}, opensquad: {} },
@@ -52,6 +53,7 @@ test('a legacy ready manifest WITHOUT the Claude Code integration on disk resolv
   await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n', 'utf-8');
   await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n', 'utf-8');
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });

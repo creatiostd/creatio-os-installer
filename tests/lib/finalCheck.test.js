@@ -22,6 +22,7 @@ async function buildReadyProject(dir) {
   await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: opensquad\n---\n');
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     ides: ['claude-code'],
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
@@ -77,6 +78,7 @@ test('runFinalValidation catches a legacy ready project that never had the Claud
   await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n');
   await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n');
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });

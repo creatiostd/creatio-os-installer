@@ -63,6 +63,7 @@ test('writeManifest then readManifest round-trips and stamps updatedAt', async (
 test('markReady sets status ready and fills opensquad/skills without losing other fields', () => {
   const manifest = createManifest({ installerVersion: '0.1.0', client });
   const ready = markReady(manifest, {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     ides: ['claude-code', 'antigravity'],
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
@@ -71,12 +72,13 @@ test('markReady sets status ready and fills opensquad/skills without losing othe
   assert.deepEqual(ready.opensquad, { version: '0.1.15', ides: ['claude-code', 'antigravity'] });
   assert.deepEqual(ready.skills, { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} });
   assert.equal(ready.client.name, 'Acme');
-  assert.equal(ready.installer.version, '0.1.0');
+  assert.equal(ready.installer.version, '0.1.1');
 });
 
 test('markReady defaults ides to an empty array when not provided', () => {
   const manifest = createManifest({ installerVersion: '0.1.0', client });
   const ready = markReady(manifest, {
+    installerVersion: '0.1.1',
     opensquadVersion: '0.1.15',
     skills: { claude: {}, opensquad: {} },
   });

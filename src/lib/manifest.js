@@ -17,10 +17,11 @@ export function createManifest({ installerVersion, client }) {
   };
 }
 
-export function markReady(manifest, { opensquadVersion, ides = [], skills }) {
+export function markReady(manifest, { installerVersion, opensquadVersion, ides = [], skills }) {
   return {
     ...manifest,
     status: 'ready',
+    installer: { ...manifest.installer, version: installerVersion },
     opensquad: { version: opensquadVersion, ides },
     skills,
   };
