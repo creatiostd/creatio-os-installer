@@ -9,6 +9,7 @@ import {
   detectOpenSquadIdes,
   describeOpenSquadFailure,
   buildOpenSquadIdeNotice,
+  sameIdeSet,
 } from '../lib/opensquad.js';
 import { scaffoldCreativeMarketingOS } from '../lib/creativeMarketingOsSpec.js';
 import { installSkills } from '../lib/skills.js';
@@ -51,6 +52,19 @@ export async function runInit(targetDir, {
   const state = await resolveDirectoryState(targetDir);
 
   if (state.mode === 'already-initialized') {
+    // The environment is valid (Claude Code integration confirmed by
+    // resolveDirectoryState), but the manifest itself may predate the
+    // `opensquad.ides` field or be out of sync with what's actually on disk
+    // (e.g. fixed by hand, or by a run from before this check existed).
+    // Never rerun OpenSquad here — just resync the manifest field, a cheap
+    // local rewrite that touches nothing client-owned.
+    const currentIdes = await detectOpenSquadIdes(targetDir);
+    if (!sameIdeSet(state.manifest.opensquad?.ides, currentIdes)) {
+      await writeManifest(targetDir, {
+        ...state.manifest,
+        opensquad: { version: state.manifest.opensquad?.version ?? '', ides: currentIdes },
+      });
+    }
     logger.log('Este diretório já foi inicializado (.creatio-os.json tem status "ready").');
     return { status: 'already-initialized' };
   }

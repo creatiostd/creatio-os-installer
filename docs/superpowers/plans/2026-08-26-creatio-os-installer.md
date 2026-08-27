@@ -2258,3 +2258,34 @@ no copying OpenSquad's own templates, no changes to `_opensquad/core`.
   that repair reaches `"ready"` again with `opensquad.ides` including
   `claude-code`, without touching the client's edit, and that a failed
   repair attempt leaves the manifest byte-for-byte untouched.
+
+**Follow-up fix (same v0.1.1, not yet published):** a real pilot run on
+`creatio-os-pilot` showed `.creatio-os.json` ending as
+`opensquad: { version: "0.1.15" }` — no `ides` key — even though Claude
+Code was genuinely configured and working. Root cause: `already-initialized`
+(the branch `resolveDirectoryState` returns when `status: "ready"` **and**
+`validateClaudeCodeIntegration` already passes) never calls `markReady`/
+`writeManifest` — it only ever *read* the manifest. Any manifest that
+reaches "Claude Code valid" by a route other than this patch's own
+`markReady` call (e.g. an operator running `npx opensquad init` by hand
+before ever re-running the patched `creatio-os init`) stays on the
+pre-v0.1.1 schema forever. Confirmed by direct reproduction: a legacy
+`{version}`-only manifest plus a real `.claude/skills/opensquad/SKILL.md`
+on disk reproduced the exact reported output byte-for-byte.
+No existing test caught this because every `already-initialized` fixture
+built its starting manifest via the current `markReady()` (schema-current
+by construction) — none modeled a schema-stale-but-valid manifest, which
+is what a real pre-v0.1.1 "ready" project looks like once Claude Code is
+fixed by any means.
+
+Fix: `already-initialized` now also compares `state.manifest.opensquad.ides`
+against a fresh `detectOpenSquadIdes(targetDir)` read using a new
+order-independent `sameIdeSet` helper (`src/lib/opensquad.js`), and — only
+when they differ — rewrites just the `opensquad` field via `writeManifest`,
+preserving every other field (`client`, `skills`, `createdAt`, etc.)
+untouched. OpenSquad itself is never rerun in this branch; this is a
+manifest-only, idempotent resync. Covered in `tests/lib/opensquad.test.js`
+(`sameIdeSet`, order-independent) and `tests/commands/init.test.js`
+(backfill happens without rerunning OpenSquad, all other fields and
+client-owned content preserved, idempotent on a second run, no rewrite
+when stored order merely differs, resync when a newly-added IDE appears).

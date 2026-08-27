@@ -11,6 +11,7 @@ import {
   detectOpenSquadIdes,
   validateClaudeCodeIntegration,
   buildOpenSquadIdeNotice,
+  sameIdeSet,
 } from '../../src/lib/opensquad.js';
 
 async function writeClaudeCodeSkill(dir) {
@@ -162,4 +163,30 @@ test('buildOpenSquadIdeNotice mentions Claude Code as mandatory and other IDEs a
   assert.doesNotMatch(notice, /_ides/);
   assert.doesNotMatch(notice, /_skipPrompts/);
   assert.doesNotMatch(notice, /flag/i);
+});
+
+test('sameIdeSet is true for identical arrays in the same order', () => {
+  assert.equal(sameIdeSet(['claude-code', 'antigravity'], ['claude-code', 'antigravity']), true);
+});
+
+test('sameIdeSet is true regardless of order (deterministic set comparison)', () => {
+  assert.equal(sameIdeSet(['antigravity', 'claude-code'], ['claude-code', 'antigravity']), true);
+});
+
+test('sameIdeSet is true for two empty arrays', () => {
+  assert.equal(sameIdeSet([], []), true);
+});
+
+test('sameIdeSet is false when lengths differ', () => {
+  assert.equal(sameIdeSet(['claude-code'], ['claude-code', 'antigravity']), false);
+});
+
+test('sameIdeSet is false when contents differ', () => {
+  assert.equal(sameIdeSet(['claude-code'], ['antigravity']), false);
+});
+
+test('sameIdeSet is false when either side is not an array (e.g. a legacy manifest missing opensquad.ides)', () => {
+  assert.equal(sameIdeSet(undefined, ['claude-code']), false);
+  assert.equal(sameIdeSet(['claude-code'], undefined), false);
+  assert.equal(sameIdeSet(null, []), false);
 });

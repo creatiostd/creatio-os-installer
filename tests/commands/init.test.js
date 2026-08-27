@@ -399,3 +399,134 @@ test('runInit: after a failed repair, a subsequent run with Claude Code selected
   assert.equal(manifest.status, 'ready');
   assert.ok(manifest.opensquad.ides.includes('claude-code'));
 });
+
+// Reproduces the real-world v0.1.1 gap: a manifest written before the
+// `opensquad.ides` field existed, where Claude Code integration is ALREADY
+// present on disk (e.g. fixed by hand, or by a run that predates this fix) —
+// so `resolveDirectoryState` classifies it as `already-initialized`, which
+// used to mean "never write anything," permanently freezing the old schema.
+async function buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir, { antigravity = false } = {}) {
+  await scaffoldCreativeMarketingOS(dir, { client: fakeClient, templatesDir, skillReferencesDir });
+  await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n', 'utf-8');
+  await writeClaudeCodeSkill(dir);
+  if (antigravity) {
+    await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
+    await mkdir(join(dir, '.agent', 'workflows'), { recursive: true });
+    await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n', 'utf-8');
+    await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n', 'utf-8');
+  }
+
+  const legacyManifest = {
+    schemaVersion: 1,
+    status: 'ready',
+    installer: { name: 'creatio-os', version: '0.1.0' },
+    client: fakeClient,
+    opensquad: { version: '0.1.15' }, // pre-v0.1.1 shape: no `ides` key at all
+    skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
+    createdAt: '2026-08-01T00:00:00.000Z',
+    updatedAt: '2026-08-01T00:00:00.000Z',
+  };
+  await writeFile(join(dir, '.creatio-os.json'), JSON.stringify(legacyManifest, null, 2) + '\n', 'utf-8');
+  return legacyManifest;
+}
+
+test('runInit: already-initialized backfills opensquad.ides for a legacy manifest without rerunning OpenSquad', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir);
+
+  let openSquadCalls = 0;
+  let wizardCalls = 0;
+
+  const result = await runInit(dir, baseOptions({
+    wizard: async () => { wizardCalls += 1; return fakeClient; },
+    openSquadRun: async () => { openSquadCalls += 1; return { success: true, exitCode: 0 }; },
+  }));
+
+  assert.equal(result.status, 'already-initialized');
+  assert.equal(openSquadCalls, 0, 'OpenSquad must never be rerun just to sync the manifest');
+  assert.equal(wizardCalls, 0);
+
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.deepEqual(manifest.opensquad, { version: '0.1.15', ides: ['claude-code'] });
+});
+
+test('runInit: already-initialized backfill preserves every other manifest field and all client-owned content', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  const legacyManifest = await buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir);
+
+  const clientEdit = '# Posicionamento\n\nEdição real feita pelo operador depois do primeiro "ready".\n';
+  await writeFile(join(dir, 'brand', 'positioning.md'), clientEdit, 'utf-8');
+
+  await runInit(dir, baseOptions());
+
+  assert.equal(await readFile(join(dir, 'brand', 'positioning.md'), 'utf-8'), clientEdit, 'client-owned edits must survive the backfill');
+
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.schemaVersion, legacyManifest.schemaVersion);
+  assert.equal(manifest.status, 'ready');
+  assert.deepEqual(manifest.installer, legacyManifest.installer);
+  assert.deepEqual(manifest.client, legacyManifest.client);
+  assert.deepEqual(manifest.skills, legacyManifest.skills);
+  assert.equal(manifest.createdAt, legacyManifest.createdAt, 'createdAt must never change on a backfill');
+  assert.equal(manifest.opensquad.version, '0.1.15');
+  assert.deepEqual(manifest.opensquad.ides, ['claude-code']);
+});
+
+test('runInit: already-initialized is idempotent — a second run makes no further changes once ides are in sync', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir);
+
+  await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('must not run'); },
+  }));
+  const afterBackfill = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('must not run'); },
+  }));
+  const afterSecondRun = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+
+  assert.equal(result.status, 'already-initialized');
+  assert.equal(afterSecondRun, afterBackfill, 'no write should happen once the manifest already matches detected IDEs');
+});
+
+test('runInit: already-initialized does not rewrite the manifest when ides already match, regardless of stored order', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir, { antigravity: true });
+
+  // detectOpenSquadIdes always returns ['claude-code', 'antigravity'] (fixed
+  // detection order); store the manifest with the opposite order to prove
+  // the sync check is a set comparison, not a positional one.
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  manifest.opensquad.ides = ['antigravity', 'claude-code'];
+  await writeFile(join(dir, '.creatio-os.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+  const beforeRun = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('must not run'); },
+  }));
+
+  const afterRun = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+  assert.equal(result.status, 'already-initialized');
+  assert.equal(afterRun, beforeRun, 'a differently-ordered but equivalent ides array must not trigger a rewrite');
+});
+
+test('runInit: already-initialized re-syncs ides when a new IDE was added since the manifest was last written', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir, { antigravity: true });
+
+  // Manifest still only lists claude-code from an earlier sync; Antigravity
+  // artifacts exist on disk now too (e.g. selected in a later manual run).
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  manifest.opensquad.ides = ['claude-code'];
+  await writeFile(join(dir, '.creatio-os.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('must not run'); },
+  }));
+
+  assert.equal(result.status, 'already-initialized');
+  const updated = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.deepEqual(updated.opensquad.ides.sort(), ['antigravity', 'claude-code']);
+});

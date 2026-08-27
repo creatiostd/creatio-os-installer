@@ -88,6 +88,17 @@ export async function validateClaudeCodeIntegration(targetDir) {
   return { valid: true };
 }
 
+// Order-independent set comparison, used to decide whether a manifest's
+// `opensquad.ides` needs to be resynced with a fresh detection. Neither
+// input array is mutated.
+export function sameIdeSet(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  const sortedA = [...a].sort();
+  const sortedB = [...b].sort();
+  return sortedA.every((value, index) => value === sortedB[index]);
+}
+
 export async function validateOpenSquadInit(targetDir) {
   const versionPath = join(targetDir, '_opensquad', '.opensquad-version');
   try {

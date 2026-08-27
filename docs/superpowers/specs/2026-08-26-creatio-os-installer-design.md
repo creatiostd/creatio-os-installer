@@ -101,7 +101,15 @@ Node.js 20+ (mesmo requisito do OpenSquad).
    - Presente com `status: "ready"` **e** a integração com Claude Code do
      OpenSquad (`.claude/skills/opensquad/SKILL.md`, ver 5.2) realmente
      presente no diretório → aborta: "este diretório já foi
-     inicializado".
+     inicializado". Antes de abortar, `runInit` compara
+     `manifest.opensquad.ides` (comparação de conjunto, independente de
+     ordem — `sameIdeSet` em `src/lib/opensquad.js`) com uma nova leitura
+     de `detectOpenSquadIdes(targetDir)`; se divergirem — típico de um
+     manifesto anterior ao campo `ides` cuja integração Claude Code foi
+     corrigida por fora do fluxo de reparo — reescreve só o campo
+     `opensquad` do manifesto (preservando todos os demais campos e todo
+     conteúdo client-owned), sem reexecutar o OpenSquad. Operação
+     idempotente: uma segunda execução não gera nova escrita.
    - Presente com `status: "ready"` **mas** a integração com Claude Code
      ausente/inválida → modo `ready-needs-repair`: reconhece o ambiente
      como inconsistente (não trata como já inicializado) e reexecuta
