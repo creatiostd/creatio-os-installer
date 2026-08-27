@@ -1,6 +1,6 @@
 # Creatio OS Installer — Design v1
 
-Status: approved, implemented (v1 shipped on branch `implement-v1`), amended post-final-review — see `docs/superpowers/plans/2026-08-26-creatio-os-installer.md`'s "Post-Implementation Amendments" section
+Status: approved, implemented (v1 shipped on branch `implement-v1`), amended post-final-review and again in the v0.1.1 patch (Claude Code integration gate) — see `docs/superpowers/plans/2026-08-26-creatio-os-installer.md`'s "Post-Implementation Amendments" sections
 Date: 2026-08-26
 
 ## 1. Overview
@@ -98,8 +98,19 @@ Node.js 20+ (mesmo requisito do OpenSquad).
 
 1. **Validar diretório.** Lê `.creatio-os.json` se existir.
    - Ausente → modo `fresh`, segue para a etapa 2.
-   - Presente com `status: "ready"` → aborta: "este diretório já foi
+   - Presente com `status: "ready"` **e** a integração com Claude Code do
+     OpenSquad (`.claude/skills/opensquad/SKILL.md`, ver 5.2) realmente
+     presente no diretório → aborta: "este diretório já foi
      inicializado".
+   - Presente com `status: "ready"` **mas** a integração com Claude Code
+     ausente/inválida → modo `ready-needs-repair`: reconhece o ambiente
+     como inconsistente (não trata como já inicializado) e reexecuta
+     apenas a etapa 4 (OpenSquad) para dar a chance de o operador
+     selecionar Claude Code; nenhuma etapa de scaffold/skills é refeita,
+     preservando qualquer conteúdo client-owned já editado. Se a
+     revalidação passar, o manifesto volta a `"ready"` (com `opensquad.ides`
+     atualizado); se falhar, o manifesto no disco permanece intocado e o
+     operador pode tentar de novo.
    - Presente com `status: "incomplete"` → modo retomada (`resume`): pula
      as etapas 2 e 3 (reusa os dados do cliente já salvos no manifesto) e
      vai direto para a etapa 4.
@@ -112,25 +123,55 @@ Node.js 20+ (mesmo requisito do OpenSquad).
    pasta que não pode ser usada.
 3. **Executar wizard.** 7 perguntas (seção 6). Respostas ficam em memória
    (nada é gravado em disco ainda).
-4. **Inicializar OpenSquad.** `spawn('npx', ['opensquad', 'init'], { stdio:
+4. **Inicializar OpenSquad.** Antes de rodar, imprime um aviso curto
+   informando que o OpenSquad vai perguntar quais IDEs configurar, que
+   Claude Code deve ser marcado (é obrigatório para o fluxo principal do
+   Creatio OS), e que outras IDEs também podem ser marcadas — a seleção em
+   si é feita manualmente pelo operador no próprio wizard do OpenSquad; o
+   `creatio-os` nunca a automatiza. Em seguida:
+   `spawn('npx', ['opensquad', 'init'], { stdio:
    'inherit', cwd })`. É interativo (o próprio OpenSquad pergunta idioma e
    IDEs) e pode demorar minutos — ele roda `npm install` (raiz e
    `dashboard/`) e baixa o browser do Playwright.
-5. **Validar inicialização do OpenSquad.** Sucesso exige: exit code 0 **e**
+5. **Validar inicialização do OpenSquad.** Sucesso exige: exit code 0,
    o arquivo `_opensquad/.opensquad-version` existir, ser legível e não
    estar vazio no cwd (confirmado lendo o pacote publicado — é assim que o
-   próprio OpenSquad detecta reinicialização). O conteúdo desse arquivo é a
-   versão real instalada, usada no manifesto — nunca inventada.
-   - A falha distingue três causas, cada uma com sua própria mensagem para
+   próprio OpenSquad detecta reinicialização), **e** a integração com
+   Claude Code estar presente (ver 5.2). O conteúdo do arquivo de versão é
+   a versão real instalada, usada no manifesto — nunca inventada.
+   - A falha distingue quatro causas, cada uma com sua própria mensagem para
      o operador: falha ao executar o `npx` (`spawn-error`), OpenSquad
-     encerrando com erro (`exit-code`), ou OpenSquad aparentemente
+     encerrando com erro (`exit-code`), OpenSquad aparentemente
      concluído porém com `_opensquad/.opensquad-version` ausente ou vazio
-     (`version-file-missing` / `empty-version-file`). Ver seção 10.
+     (`version-file-missing` / `empty-version-file`), ou OpenSquad concluído
+     com sucesso porém sem a integração Claude Code
+     (`claude-code-integration-missing`). Ver seção 10. Nenhuma mensagem
+     expõe detalhes internos do OpenSquad (nomes de flags/opções internas
+     como `_ides`/`_skipPrompts`, ou a ausência de uma flag pública de
+     seleção de IDE) — todas são operacionais e acionáveis.
    - Em qualquer uma delas → grava `.creatio-os.json` com
      `status: "incomplete"` e os dados do cliente da etapa 3, imprime o erro
      claramente, orienta a rodar `creatio-os init` novamente, e **encerra**.
      Nenhuma pasta do Creative & Marketing OS é criada neste caminho, e
      `opensquad.version` permanece vazio.
+
+### 5.2 Detecção de IDEs do OpenSquad
+
+`detectOpenSquadIdes(targetDir)` (`src/lib/opensquad.js`) detecta, a
+partir exclusivamente dos artefatos reais no filesystem do projeto do
+cliente — nunca de APIs internas do OpenSquad —, quais IDEs o `opensquad
+init` efetivamente configurou:
+
+- **Claude Code** (`claude-code`): `.claude/skills/opensquad/SKILL.md`
+  existe e seu front-matter tem `name: opensquad`.
+- **Antigravity** (`antigravity`): `.agent/rules/opensquad.md` **e**
+  `.agent/workflows/opensquad.md` existem.
+
+`validateClaudeCodeIntegration(targetDir)` reutiliza essa mesma detecção
+para exigir `claude-code` na lista — usado tanto na etapa 5 (gate de
+`ready`) quanto por `runFinalValidation` (checagem independente de um
+projeto já existente) e por `resolveDirectoryState` (para distinguir
+`already-initialized` de `ready-needs-repair`, etapa 1).
 6. **Criar Creative & Marketing OS.** Cria as 17 pastas e subestruturas
    (seção 7), populando templates com os dados do wizard onde aplicável.
 7. **Instalar recursos/skills gerenciados.**
@@ -343,7 +384,8 @@ sobre um sistema externo.
     }
   },
   "opensquad": {
-    "version": ""
+    "version": "",
+    "ides": []
   },
   "skills": {
     "claude": { "creatio-studio": "1.0.0" },
@@ -360,19 +402,28 @@ Origem de cada valor (nenhum é inventado em tempo de execução):
 - `client.*` — respostas do wizard (etapa 3).
 - `opensquad.version` — conteúdo de `_opensquad/.opensquad-version` no
   projeto do cliente, escrito pelo próprio `opensquad init`.
+- `opensquad.ides` — resultado de `detectOpenSquadIdes(targetDir)` (seção
+  5.2): só contém as IDEs efetivamente detectadas nos artefatos reais do
+  projeto do cliente, nunca uma lista assumida a partir de respostas do
+  wizard do OpenSquad (que o `creatio-os` não lê).
 - `skills.claude.creatio-studio` — campo `version` do front-matter da skill
   vendorizada em `resources/skills/claude/creatio-studio/SKILL.md`.
 - `status` — `"ready"` só na etapa 9, e só depois que **tanto** a validação
-  do OpenSquad (etapa 5) **quanto** a validação final (etapa 8) passaram.
-  `"incomplete"` quando a etapa 5 ou a etapa 8 falha.
+  do OpenSquad (etapa 5, que inclui a integração Claude Code) **quanto** a
+  validação final (etapa 8) passaram. `"incomplete"` quando a etapa 5 ou a
+  etapa 8 falha. Um manifesto `"ready"` sem a integração Claude Code no
+  filesystem é tratado como inconsistente, não como um `status` válido —
+  ver etapa 1 (`ready-needs-repair`).
 - `createdAt` — gravado na primeira escrita do manifesto (seja no caminho
   de falha, `status: "incomplete"`, seja no de sucesso).
 - `updatedAt` — atualizado a cada escrita subsequente (ex.: quando uma
-  retomada leva o `status` de `"incomplete"` para `"ready"`).
+  retomada leva o `status` de `"incomplete"` para `"ready"`, ou quando um
+  reparo de `ready-needs-repair` confirma `"ready"` de novo).
 
 ## 10. Tratamento de falha do OpenSquad
 
-Uma falha em `npx opensquad init` é classificada em uma de três causas
+Uma falha em `npx opensquad init` (ou na validação pós-init, incluindo a
+integração Claude Code) é classificada em uma de quatro causas
 distintas, cada uma com sua própria mensagem
 (`describeOpenSquadFailure` em `src/lib/opensquad.js`):
 
@@ -387,8 +438,16 @@ distintas, cada uma com sua própria mensagem
    aparentemente concluiu (exit 0), mas `_opensquad/.opensquad-version`
    não existe ou está vazio. Pode indicar uma versão diferente do
    OpenSquad; a mensagem pede verificação manual.
+4. **`claude-code-integration-missing`** — o OpenSquad concluiu com
+   sucesso (exit 0, versão lida), mas `detectOpenSquadIdes` (seção 5.2)
+   não encontrou `claude-code` entre as IDEs instaladas — o operador não
+   marcou Claude Code no wizard do próprio OpenSquad. A mensagem orienta a
+   rodar `creatio-os init` novamente e marcar Claude Code quando
+   perguntado, sem citar nomes internos do OpenSquad (`_ides`,
+   `_skipPrompts`) nem a ausência de uma flag de CLI — puramente
+   operacional.
 
-Uma quarta mensagem genérica cobre qualquer motivo desconhecido futuro,
+Uma quinta mensagem genérica cobre qualquer motivo desconhecido futuro,
 sem mascarar o motivo bruto.
 
 Em todas elas:

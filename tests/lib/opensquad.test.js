@@ -4,7 +4,26 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runOpenSquadInit, validateOpenSquadInit, describeOpenSquadFailure } from '../../src/lib/opensquad.js';
+import {
+  runOpenSquadInit,
+  validateOpenSquadInit,
+  describeOpenSquadFailure,
+  detectOpenSquadIdes,
+  validateClaudeCodeIntegration,
+  buildOpenSquadIdeNotice,
+} from '../../src/lib/opensquad.js';
+
+async function writeClaudeCodeSkill(dir) {
+  await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: opensquad\n---\n\n# OpenSquad\n', 'utf-8');
+}
+
+async function writeAntigravityFiles(dir) {
+  await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
+  await mkdir(join(dir, '.agent', 'workflows'), { recursive: true });
+  await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n', 'utf-8');
+  await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n', 'utf-8');
+}
 
 function fakeSpawn({ closeCode = null, emitError = null } = {}) {
   return () => {
@@ -57,6 +76,7 @@ test('describeOpenSquadFailure produces a distinct message per failure reason', 
     describeOpenSquadFailure({ valid: false, reason: 'exit-code', detail: 'exit code 1' }),
     describeOpenSquadFailure({ valid: false, reason: 'version-file-missing' }),
     describeOpenSquadFailure({ valid: false, reason: 'empty-version-file' }),
+    describeOpenSquadFailure({ valid: false, reason: 'claude-code-integration-missing' }),
     describeOpenSquadFailure({ valid: false, reason: 'algo-novo' }),
   ];
 
@@ -67,5 +87,79 @@ test('describeOpenSquadFailure produces a distinct message per failure reason', 
   assert.match(messages[2], /\.opensquad-version/);
   assert.doesNotMatch(messages[2], /npx/);
   assert.match(messages[3], /vazio/);
-  assert.match(messages[4], /desconhecido/);
+  assert.match(messages[4], /Claude Code/);
+  assert.match(messages[5], /desconhecido/);
+});
+
+test('describeOpenSquadFailure for missing Claude Code integration is operational and leaks no internal details', () => {
+  const message = describeOpenSquadFailure({ valid: false, reason: 'claude-code-integration-missing' });
+  assert.match(message, /creatio-os init/);
+  assert.doesNotMatch(message, /_ides/);
+  assert.doesNotMatch(message, /_skipPrompts/);
+  assert.doesNotMatch(message, /flag/i);
+});
+
+test('detectOpenSquadIdes returns claude-code only when just the Claude Code skill is present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await writeClaudeCodeSkill(dir);
+
+  assert.deepEqual(await detectOpenSquadIdes(dir), ['claude-code']);
+});
+
+test('detectOpenSquadIdes returns antigravity only when just the Antigravity files are present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await writeAntigravityFiles(dir);
+
+  assert.deepEqual(await detectOpenSquadIdes(dir), ['antigravity']);
+});
+
+test('detectOpenSquadIdes returns both when Claude Code and Antigravity are present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await writeClaudeCodeSkill(dir);
+  await writeAntigravityFiles(dir);
+
+  assert.deepEqual(await detectOpenSquadIdes(dir), ['claude-code', 'antigravity']);
+});
+
+test('detectOpenSquadIdes returns an empty array when nothing is present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  assert.deepEqual(await detectOpenSquadIdes(dir), []);
+});
+
+test('detectOpenSquadIdes requires both Antigravity files, not just one', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
+  await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n', 'utf-8');
+
+  assert.deepEqual(await detectOpenSquadIdes(dir), []);
+});
+
+test('detectOpenSquadIdes ignores a Claude Code opensquad skill with the wrong front-matter name', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: something-else\n---\n', 'utf-8');
+
+  assert.deepEqual(await detectOpenSquadIdes(dir), []);
+});
+
+test('validateClaudeCodeIntegration is valid when claude-code is detected', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await writeClaudeCodeSkill(dir);
+
+  assert.deepEqual(await validateClaudeCodeIntegration(dir), { valid: true });
+});
+
+test('validateClaudeCodeIntegration is invalid when claude-code is not detected, even with other IDEs present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-ides-'));
+  await writeAntigravityFiles(dir);
+
+  assert.deepEqual(await validateClaudeCodeIntegration(dir), { valid: false, reason: 'claude-code-integration-missing' });
+});
+
+test('buildOpenSquadIdeNotice mentions Claude Code as mandatory and other IDEs as optional, without leaking internal details', () => {
+  const notice = buildOpenSquadIdeNotice();
+  assert.match(notice, /Claude Code/);
+  assert.doesNotMatch(notice, /_ides/);
+  assert.doesNotMatch(notice, /_skipPrompts/);
+  assert.doesNotMatch(notice, /flag/i);
 });

@@ -21,11 +21,33 @@ creatio-os init
 
 O wizard pede nome do cliente, marca principal e segmento/nicho
 (obrigatórios), além de site, Instagram, LinkedIn e Facebook (opcionais).
-Em seguida ele roda `npx opensquad init` (interativo, pode levar minutos)
-e, só depois de confirmar que o OpenSquad inicializou corretamente, cria
-as 17 pastas do Creative & Marketing OS e instala as skills homologadas em
-`.claude/skills/`. O manifesto só recebe `status: "ready"` depois que a
-validação final confirma que tudo foi criado.
+Em seguida ele roda `npx opensquad init` (interativo, pode levar minutos).
+Antes de rodar, o `creatio-os` avisa que o OpenSquad vai perguntar quais
+IDEs configurar e que **Claude Code precisa ser marcado** (outras IDEs
+podem ser marcadas também) — essa seleção é feita manualmente pelo
+operador no próprio wizard do OpenSquad, o `creatio-os` não a automatiza.
+Só depois de confirmar que o OpenSquad inicializou corretamente **e** que
+a integração com Claude Code foi instalada (`.claude/skills/opensquad/SKILL.md`),
+ele cria as 17 pastas do Creative & Marketing OS e instala as skills
+homologadas em `.claude/skills/`. O manifesto só recebe `status: "ready"`
+depois que a validação final confirma que tudo foi criado — Claude Code é
+obrigatório para o Creatio OS v0.1.x, então um projeto sem essa integração
+nunca fica `"ready"`.
+
+### Projeto `ready` sem a integração Claude Code
+
+Se um diretório já marcado `"ready"` for detectado sem a integração Claude
+Code do OpenSquad (por exemplo, um projeto inicializado antes desta
+verificação existir, ou onde só outra IDE foi selecionada), o
+`creatio-os init` não trata isso como "já inicializado" e não sai sem
+fazer nada. Em vez disso, ele reconhece o ambiente como inconsistente e
+reexecuta só a etapa do OpenSquad para dar a chance de selecionar Claude
+Code — sem tocar em nada do Creative & Marketing OS ou de qualquer
+conteúdo já existente no projeto (edições do operador em `brand/`,
+`strategy/`, etc. são preservadas). Se o reparo funcionar, o diretório
+volta a ficar `"ready"`; se não, o manifesto continua exatamente como
+estava e o operador pode tentar de novo rodando `creatio-os init` outra
+vez.
 
 ### Proteção contra sobrescrita
 
@@ -43,8 +65,11 @@ criados dentro dela) também não.
 Se o `npx opensquad init` falhar, o ambiente fica marcado como
 `incomplete` em `.creatio-os.json` e nada do Creative & Marketing OS é
 criado. A mensagem distingue os motivos possíveis: falha ao executar o
-`npx`, OpenSquad encerrando com erro, ou OpenSquad aparentemente concluído
-mas sem o arquivo `_opensquad/.opensquad-version`.
+`npx`, OpenSquad encerrando com erro, OpenSquad aparentemente concluído
+mas sem o arquivo `_opensquad/.opensquad-version`, ou OpenSquad concluído
+mas sem a integração com Claude Code — nesse último caso a mensagem pede
+para rodar `creatio-os init` de novo e marcar Claude Code quando o
+OpenSquad perguntar quais IDEs configurar.
 
 Rode `creatio-os init` novamente na mesma pasta para tentar de novo. O
 wizard só é pulado se o `.creatio-os.json` da tentativa anterior existir —

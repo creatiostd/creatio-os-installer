@@ -2,12 +2,41 @@ import { join } from 'node:path';
 import { resolveDirectoryState } from '../lib/directoryState.js';
 import { runWizard } from '../lib/wizard.js';
 import { createManifest, markReady, writeManifest } from '../lib/manifest.js';
-import { runOpenSquadInit, validateOpenSquadInit, describeOpenSquadFailure } from '../lib/opensquad.js';
+import {
+  runOpenSquadInit,
+  validateOpenSquadInit,
+  validateClaudeCodeIntegration,
+  detectOpenSquadIdes,
+  describeOpenSquadFailure,
+  buildOpenSquadIdeNotice,
+} from '../lib/opensquad.js';
 import { scaffoldCreativeMarketingOS } from '../lib/creativeMarketingOsSpec.js';
 import { installSkills } from '../lib/skills.js';
 import { runFinalValidation } from '../lib/finalCheck.js';
 import { buildNextStepsMessage } from '../lib/nextSteps.js';
 import { listIntendedPaths, listAvailableSkillIds, findCollisions } from '../lib/preflight.js';
+
+// Runs `npx opensquad init` and validates both that OpenSquad itself succeeded
+// and that the Claude Code integration it's responsible for creating (which
+// Creatio OS requires) is actually present on disk afterwards. Shared by the
+// normal fresh/resume flow and the legacy-repair flow below, since both need
+// exactly this combination.
+async function runAndValidateOpenSquad(targetDir, { openSquadRun, openSquadValidate }) {
+  const opensquadResult = await openSquadRun(targetDir);
+  if (!opensquadResult.success) {
+    return opensquadResult.error
+      ? { valid: false, reason: 'spawn-error', detail: opensquadResult.error }
+      : { valid: false, reason: 'exit-code', detail: `exit code ${opensquadResult.exitCode}` };
+  }
+
+  const validation = await openSquadValidate(targetDir);
+  if (!validation.valid) return validation;
+
+  const claudeCodeCheck = await validateClaudeCodeIntegration(targetDir);
+  if (!claudeCodeCheck.valid) return claudeCodeCheck;
+
+  return validation;
+}
 
 export async function runInit(targetDir, {
   installerVersion,
@@ -24,6 +53,42 @@ export async function runInit(targetDir, {
   if (state.mode === 'already-initialized') {
     logger.log('Este diretório já foi inicializado (.creatio-os.json tem status "ready").');
     return { status: 'already-initialized' };
+  }
+
+  if (state.mode === 'ready-needs-repair') {
+    // Manifest says "ready", but the Claude Code integration OpenSquad is
+    // responsible for isn't actually on disk (e.g. a project where only
+    // Antigravity was selected). Re-enter just the OpenSquad step — nothing
+    // client-owned (Creative & Marketing OS content, vendored skills) is
+    // touched, since it was already created successfully the first time.
+    const manifest = state.manifest;
+    logger.log(
+      'Este diretório já foi inicializado, mas a integração com Claude Code do OpenSquad não foi ' +
+      'encontrada. Vamos reexecutar a configuração do OpenSquad para corrigir isso — nada do que já ' +
+      'existe no projeto será alterado.'
+    );
+    logger.log(buildOpenSquadIdeNotice());
+
+    const validation = await runAndValidateOpenSquad(targetDir, { openSquadRun, openSquadValidate });
+
+    if (!validation.valid) {
+      logger.error(
+        `Reparo não concluído: ${describeOpenSquadFailure(validation)} ` +
+        'O diretório continua marcado como "ready", mas a integração com Claude Code ainda está ' +
+        'pendente. Nenhum conteúdo existente foi alterado.'
+      );
+      return { status: 'ready-repair-failed' };
+    }
+
+    const ides = await detectOpenSquadIdes(targetDir);
+    const repairedManifest = markReady(manifest, {
+      opensquadVersion: validation.version,
+      ides,
+      skills: manifest.skills,
+    });
+    await writeManifest(targetDir, repairedManifest);
+    logger.log('Integração com Claude Code confirmada. O diretório permanece "ready".');
+    return { status: 'ready' };
   }
 
   let manifest;
@@ -50,15 +115,8 @@ export async function runInit(targetDir, {
     manifest = createManifest({ installerVersion, client });
   }
 
-  const opensquadResult = await openSquadRun(targetDir);
-  let validation;
-  if (!opensquadResult.success) {
-    validation = opensquadResult.error
-      ? { valid: false, reason: 'spawn-error', detail: opensquadResult.error }
-      : { valid: false, reason: 'exit-code', detail: `exit code ${opensquadResult.exitCode}` };
-  } else {
-    validation = await openSquadValidate(targetDir);
-  }
+  logger.log(buildOpenSquadIdeNotice());
+  const validation = await runAndValidateOpenSquad(targetDir, { openSquadRun, openSquadValidate });
 
   if (!validation.valid) {
     await writeManifest(targetDir, manifest);
@@ -76,6 +134,7 @@ export async function runInit(targetDir, {
   });
 
   const installedSkills = await installSkills(targetDir, skillsSourceDir);
+  const ides = await detectOpenSquadIdes(targetDir);
 
   // The manifest is still `incomplete` on disk (or absent) at this point — the
   // ready manifest is only written once this validation passes, so the manifest
@@ -85,7 +144,7 @@ export async function runInit(targetDir, {
   if (!check.ok) {
     const stillIncomplete = {
       ...manifest,
-      opensquad: { version: validation.version },
+      opensquad: { version: validation.version, ides },
       skills: installedSkills,
     };
     await writeManifest(targetDir, stillIncomplete);
@@ -98,6 +157,7 @@ export async function runInit(targetDir, {
 
   const readyManifest = markReady(manifest, {
     opensquadVersion: validation.version,
+    ides,
     skills: installedSkills,
   });
   await writeManifest(targetDir, readyManifest);

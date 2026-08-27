@@ -19,8 +19,11 @@ async function buildReadyProject(dir) {
   await scaffoldCreativeMarketingOS(dir, { client, templatesDir, skillReferencesDir });
   await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n');
+  await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: opensquad\n---\n');
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
     opensquadVersion: '0.1.15',
+    ides: ['claude-code'],
     skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
   });
   await writeManifest(dir, manifest);
@@ -52,4 +55,34 @@ test('runFinalValidation reports a missing manifest', async () => {
   const result = await runFinalValidation(dir);
   assert.equal(result.ok, false);
   assert.ok(result.issues.includes('manifesto ausente'));
+});
+
+test('runFinalValidation reports a missing OpenSquad Claude Code integration', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true, force: true });
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('.claude/skills/opensquad/SKILL.md')));
+});
+
+test('runFinalValidation catches a legacy ready project that never had the Claude Code integration', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await scaffoldCreativeMarketingOS(dir, { client, templatesDir, skillReferencesDir });
+  await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n');
+  await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
+  await mkdir(join(dir, '.agent', 'workflows'), { recursive: true });
+  await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n');
+  await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n');
+  const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
+    opensquadVersion: '0.1.15',
+    skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
+  });
+  await writeManifest(dir, manifest);
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('opensquad')));
 });

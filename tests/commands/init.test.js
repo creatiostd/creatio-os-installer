@@ -5,10 +5,13 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { runInit } from '../../src/commands/init.js';
+import { createManifest, markReady, writeManifest } from '../../src/lib/manifest.js';
+import { scaffoldCreativeMarketingOS } from '../../src/lib/creativeMarketingOsSpec.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
 const skillsSourceDir = join(__dirname, '..', '..', 'resources', 'skills');
+const skillReferencesDir = join(skillsSourceDir, 'claude', 'creatio-studio', 'references');
 
 const fakeClient = { name: 'Acme', brand: 'Acme Co', industry: 'Varejo', website: '', social: { instagram: '', linkedin: '', facebook: '' } };
 const silentLogger = { log: () => {}, error: () => {} };
@@ -24,11 +27,25 @@ function baseOptions(overrides = {}) {
   };
 }
 
+// Simulates what a real `npx opensquad init` writes to the client project when
+// the operator selects Claude Code in OpenSquad's own interactive IDE prompt.
+async function writeClaudeCodeSkill(dir) {
+  await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: opensquad\n---\n\n# OpenSquad\n', 'utf-8');
+}
+
+function fakeOpenSquadRunWithClaudeCode(dir) {
+  return async () => {
+    await writeClaudeCodeSkill(dir);
+    return { success: true, exitCode: 0 };
+  };
+}
+
 test('runInit: fresh directory, successful OpenSquad, ends ready with all artifacts', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
 
   const result = await runInit(dir, baseOptions({
-    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
   }));
 
@@ -39,7 +56,53 @@ test('runInit: fresh directory, successful OpenSquad, ends ready with all artifa
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'ready');
   assert.equal(manifest.opensquad.version, '0.1.15');
+  assert.deepEqual(manifest.opensquad.ides, ['claude-code']);
   assert.equal(manifest.client.name, 'Acme');
+});
+
+test('runInit: prints the OpenSquad IDE-selection notice before running OpenSquad', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  const logs = [];
+  const logger = { log: (msg) => logs.push(String(msg)), error: () => {} };
+  let openSquadCalledAt = -1;
+
+  await runInit(dir, baseOptions({
+    logger,
+    openSquadRun: async () => {
+      openSquadCalledAt = logs.length;
+      await writeClaudeCodeSkill(dir);
+      return { success: true, exitCode: 0 };
+    },
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  const noticeIndex = logs.findIndex((l) => l.includes('Claude Code') && l.includes('obrigatório'));
+  assert.ok(noticeIndex !== -1, 'the IDE-selection notice must be logged');
+  assert.ok(noticeIndex < openSquadCalledAt, 'the notice must be printed before OpenSquad runs');
+});
+
+test('runInit: OpenSquad succeeds but the Claude Code integration is missing leaves status incomplete without scaffolding', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  const logger = { log: () => {}, error: (msg) => { logger.errors.push(String(msg)); }, errors: [] };
+
+  const result = await runInit(dir, baseOptions({
+    logger,
+    openSquadRun: async () => ({ success: true, exitCode: 0 }), // does NOT write the Claude Code skill
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'incomplete');
+  await assert.rejects(access(join(dir, 'brand')));
+
+  const message = logger.errors.join('\n');
+  assert.match(message, /Claude Code/);
+  assert.match(message, /creatio-os init/);
+  assert.doesNotMatch(message, /_ides/);
+  assert.doesNotMatch(message, /_skipPrompts/);
+  assert.doesNotMatch(message, /flag/i);
+
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.status, 'incomplete');
 });
 
 test('runInit: OpenSquad exit failure leaves status incomplete and creates no Creative & Marketing OS folders', async () => {
@@ -83,7 +146,7 @@ test('runInit: resume skips the wizard and reuses the stored client', async () =
 
   const result = await runInit(dir, baseOptions({
     wizard: async () => { wizardCalls += 1; return fakeClient; },
-    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
   }));
 
@@ -95,7 +158,7 @@ test('runInit: already-ready directory aborts without touching anything', async 
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
 
   await runInit(dir, baseOptions({
-    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
   }));
 
@@ -185,7 +248,7 @@ test('runInit: a failing final validation keeps the manifest incomplete but pres
 
   const result = await runInit(dir, baseOptions({
     logger,
-    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
     finalValidate: async () => ({ ok: false, issues: ['pasta ausente: brand/'] }),
   }));
@@ -197,6 +260,7 @@ test('runInit: a failing final validation keeps the manifest incomplete but pres
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'incomplete', 'status must not be ready when validation failed');
   assert.equal(manifest.opensquad.version, '0.1.15', 'real validated version is preserved');
+  assert.deepEqual(manifest.opensquad.ides, ['claude-code'], 'detected IDEs are preserved');
   assert.ok(manifest.skills.claude['creatio-studio'], 'installed skills are preserved');
 });
 
@@ -240,9 +304,98 @@ test('runInit: resume never runs the collision check against its own earlier fil
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), 'antigo\n', 'utf-8');
 
   const result = await runInit(dir, baseOptions({
-    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
   }));
 
   assert.equal(result.status, 'ready');
+});
+
+// Reproduces the real pilot: a project fully scaffolded and marked "ready" by
+// an earlier creatio-os run, where OpenSquad was only installed for
+// Antigravity — no `.claude/skills/opensquad/SKILL.md` was ever written.
+async function buildLegacyReadyProjectMissingClaudeCode(dir) {
+  await scaffoldCreativeMarketingOS(dir, { client: fakeClient, templatesDir, skillReferencesDir });
+  await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
+  await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n', 'utf-8');
+  await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
+  await mkdir(join(dir, '.agent', 'workflows'), { recursive: true });
+  await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n', 'utf-8');
+  await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n', 'utf-8');
+
+  const manifest = markReady(createManifest({ installerVersion: '0.1.0', client: fakeClient }), {
+    opensquadVersion: '0.1.15',
+    skills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
+  });
+  await writeManifest(dir, manifest);
+}
+
+test('runInit: a legacy ready project missing Claude Code is not treated as already-initialized, and repair leaves client-owned content untouched', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectMissingClaudeCode(dir);
+
+  const clientEdit = '# Posicionamento\n\nEdição real feita pelo operador depois do primeiro "ready".\n';
+  await writeFile(join(dir, 'brand', 'positioning.md'), clientEdit, 'utf-8');
+
+  let wizardCalls = 0;
+  const logger = { log: () => {}, error: () => {} };
+
+  const result = await runInit(dir, baseOptions({
+    logger,
+    wizard: async () => { wizardCalls += 1; return fakeClient; },
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  assert.equal(wizardCalls, 0, 'repair must never run the wizard');
+  assert.equal(await readFile(join(dir, 'brand', 'positioning.md'), 'utf-8'), clientEdit, 'client-owned edits must survive repair');
+
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.status, 'ready');
+  assert.deepEqual(manifest.opensquad.ides.sort(), ['antigravity', 'claude-code']);
+});
+
+test('runInit: repair still failing (Claude Code still not selected) reports ready-repair-failed and leaves the manifest untouched', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectMissingClaudeCode(dir);
+
+  const beforeManifest = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+  const logger = { log: () => {}, error: (msg) => { logger.errors.push(String(msg)); }, errors: [] };
+
+  const result = await runInit(dir, baseOptions({
+    logger,
+    openSquadRun: async () => ({ success: true, exitCode: 0 }), // still doesn't select Claude Code
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready-repair-failed');
+  const message = logger.errors.join('\n');
+  assert.match(message, /Claude Code/);
+  assert.doesNotMatch(message, /_ides/);
+  assert.doesNotMatch(message, /_skipPrompts/);
+  assert.doesNotMatch(message, /flag/i);
+
+  const afterManifest = await readFile(join(dir, '.creatio-os.json'), 'utf-8');
+  assert.equal(afterManifest, beforeManifest, 'manifest on disk must be untouched when repair fails');
+});
+
+test('runInit: after a failed repair, a subsequent run with Claude Code selected reaches ready again', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectMissingClaudeCode(dir);
+
+  await runInit(dir, baseOptions({
+    openSquadRun: async () => ({ success: true, exitCode: 0 }),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
+  assert.equal(manifest.status, 'ready');
+  assert.ok(manifest.opensquad.ides.includes('claude-code'));
 });

@@ -2189,3 +2189,72 @@ original Task 8/10 design above:
   delete it, and the tool never deletes it automatically.
 - `bin/creatio-os.js` now catches unexpected exceptions at the entrypoint
   instead of letting them surface as raw stack traces.
+
+---
+
+## Post-Implementation Amendments (v0.1.1 — Claude Code Integration Gate)
+
+A local pilot (`npm link`) surfaced a gap: OpenSquad's own interactive
+wizard lets the operator pick which IDEs to configure, and it was
+possible to complete `creatio-os init` — reaching `status: "ready"` —
+with OpenSquad installed only for Antigravity, never for Claude Code.
+Claude Code is required for Creatio OS's main flow in the v0.1.x line.
+Applied without touching OpenSquad internals: no `_ides`/`_skipPrompts`,
+no copying OpenSquad's own templates, no changes to `_opensquad/core`.
+
+- **Pre-run notice** (`buildOpenSquadIdeNotice` in `src/lib/opensquad.js`):
+  printed right before every `npx opensquad init` invocation (fresh,
+  resume, and repair), telling the operator that OpenSquad will ask which
+  IDEs to configure, that Claude Code must be checked, and that other
+  IDEs may be checked too. The checkbox itself is never automated.
+- **Reusable IDE detection** (`detectOpenSquadIdes` in
+  `src/lib/opensquad.js`): reads only real filesystem artifacts in the
+  client project — `.claude/skills/opensquad/SKILL.md` with front-matter
+  `name: opensquad` for `claude-code`, and both
+  `.agent/rules/opensquad.md` + `.agent/workflows/opensquad.md` for
+  `antigravity`. `validateClaudeCodeIntegration` wraps it to require
+  `claude-code` specifically, and is the single source of truth reused by
+  `runInit`'s gate, `runFinalValidation`, and `resolveDirectoryState`.
+- **Manifest schema**: `opensquad.version` became
+  `opensquad: { version, ides }`, where `ides` holds only the IDEs
+  `detectOpenSquadIdes` actually found — never invented from wizard
+  answers the installer doesn't read. `markReady` defaults `ides` to `[]`
+  for backward-compatible callers.
+- **`runInit` gate**: the shared `runAndValidateOpenSquad` helper now
+  requires `validateClaudeCodeIntegration` to pass, in addition to the
+  existing exit-code and version-file checks, before scaffolding starts.
+  A new failure reason, `claude-code-integration-missing`, joins the
+  existing three in `describeOpenSquadFailure` — worded operationally
+  ("run `creatio-os init` again and check Claude Code"), never exposing
+  OpenSquad-internal names or the absence of a public IDE-selection flag.
+- **`runFinalValidation`**: gained the same Claude Code check as a fourth
+  issue type, so it also works as a standalone audit of an existing
+  `"ready"` project (exactly the shape of the pilot's broken directory).
+- **Legacy `"ready"` repair path**: `resolveDirectoryState` no longer
+  treats every `status: "ready"` manifest as `already-initialized` — it
+  re-checks `validateClaudeCodeIntegration` against the live filesystem
+  first. A `"ready"` manifest without the integration resolves to a new
+  `ready-needs-repair` mode. `runInit` handles it as its own branch,
+  deliberately narrower than `resume`: it re-runs only the OpenSquad step
+  (via the same `runAndValidateOpenSquad` helper) and, on success,
+  rewrites the manifest with the freshly detected `ides` — it never calls
+  `scaffoldCreativeMarketingOS` or `installSkills` again, because by
+  definition a previously-`"ready"` project already has that content, and
+  the operator may have hand-edited it since (`brand/positioning.md`,
+  etc.). Re-running the full resume path would have overwritten that
+  client-owned work. If the repair attempt still fails,
+  `runInit` returns `{ status: 'ready-repair-failed' }` and the on-disk
+  manifest is left untouched (still says `"ready"`), so a later run
+  re-enters the same repair path rather than falling into the general
+  `incomplete`/`resume` handling.
+- **Tests**: `tests/lib/opensquad.test.js` covers IDE detection (Claude
+  Code only, Antigravity only, both, neither, partial Antigravity
+  artifacts, wrong front-matter name) and the new failure message.
+  `tests/lib/directoryState.test.js` and `tests/lib/finalCheck.test.js`
+  cover the legacy-ready-without-Claude-Code case directly.
+  `tests/commands/init.test.js` reproduces the actual pilot scenario end
+  to end: a fully scaffolded `"ready"` project with Antigravity-only
+  OpenSquad artifacts and a hand-edited `brand/positioning.md`, verifying
+  that repair reaches `"ready"` again with `opensquad.ides` including
+  `claude-code`, without touching the client's edit, and that a failed
+  repair attempt leaves the manifest byte-for-byte untouched.

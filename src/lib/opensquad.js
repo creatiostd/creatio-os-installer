@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export function runOpenSquadInit(targetDir, { spawnFn = spawn } = {}) {
@@ -26,9 +26,66 @@ export function describeOpenSquadFailure(validation) {
       return 'o OpenSquad parece ter concluído, mas _opensquad/.opensquad-version não foi encontrado — isso pode indicar uma versão diferente do OpenSquad. Verifique manualmente antes de tentar de novo.';
     case 'empty-version-file':
       return 'o OpenSquad parece ter concluído, mas _opensquad/.opensquad-version está vazio. Verifique manualmente antes de tentar de novo.';
+    case 'claude-code-integration-missing':
+      return 'a integração com Claude Code do OpenSquad (.claude/skills/opensquad/SKILL.md) não foi encontrada. ' +
+        'Rode "creatio-os init" novamente e, quando o OpenSquad perguntar quais IDEs configurar, selecione ' +
+        '"Claude Code" (você pode selecionar outras IDEs também, mas Claude Code é obrigatório).';
     default:
       return `motivo desconhecido (${validation.reason}).`;
   }
+}
+
+export function buildOpenSquadIdeNotice() {
+  return [
+    '',
+    'O OpenSquad vai perguntar quais IDEs configurar.',
+    '  - Marque "Claude Code" — é obrigatório para o fluxo principal do Creatio OS.',
+    '  - Você pode marcar outras IDEs também, se quiser.',
+    '',
+  ].join('\n');
+}
+
+async function fileExists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function hasClaudeCodeSkill(targetDir) {
+  const skillPath = join(targetDir, '.claude', 'skills', 'opensquad', 'SKILL.md');
+  let content;
+  try {
+    content = await readFile(skillPath, 'utf-8');
+  } catch {
+    return false;
+  }
+  const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  if (!fmMatch) return false;
+  return /^name:\s*opensquad\s*$/m.test(fmMatch[1]);
+}
+
+async function hasAntigravityFiles(targetDir) {
+  const [rules, workflows] = await Promise.all([
+    fileExists(join(targetDir, '.agent', 'rules', 'opensquad.md')),
+    fileExists(join(targetDir, '.agent', 'workflows', 'opensquad.md')),
+  ]);
+  return rules && workflows;
+}
+
+export async function detectOpenSquadIdes(targetDir) {
+  const ides = [];
+  if (await hasClaudeCodeSkill(targetDir)) ides.push('claude-code');
+  if (await hasAntigravityFiles(targetDir)) ides.push('antigravity');
+  return ides;
+}
+
+export async function validateClaudeCodeIntegration(targetDir) {
+  const ides = await detectOpenSquadIdes(targetDir);
+  if (!ides.includes('claude-code')) return { valid: false, reason: 'claude-code-integration-missing' };
+  return { valid: true };
 }
 
 export async function validateOpenSquadInit(targetDir) {
