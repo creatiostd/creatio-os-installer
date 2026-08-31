@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Linguagem visual
 
 - **Uso de ícones:**

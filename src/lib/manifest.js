@@ -11,18 +11,20 @@ export function createManifest({ installerVersion, client }) {
     installer: { name: 'creatio-os', version: installerVersion },
     client,
     opensquad: { version: '', ides: [] },
+    creatioCore: { version: '' },
     skills: { claude: {}, opensquad: {} },
     createdAt: now,
     updatedAt: now,
   };
 }
 
-export function markReady(manifest, { installerVersion, opensquadVersion, ides = [], skills }) {
+export function markReady(manifest, { installerVersion, opensquadVersion, ides = [], creatioCoreVersion, skills }) {
   return {
     ...manifest,
     status: 'ready',
     installer: { ...manifest.installer, version: installerVersion },
     opensquad: { version: opensquadVersion, ides },
+    creatioCore: { version: creatioCoreVersion ?? manifest.creatioCore?.version ?? '' },
     skills,
   };
 }

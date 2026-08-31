@@ -1,0 +1,27 @@
+---
+id: context-grounded
+version: "0.1.0-experimental"
+scope: universal
+enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer]
+---
+
+## Regra
+
+Todo artefato produzido deve ser rastreável ao contexto real do cliente atual —
+`brand/`, `strategy/`, `design-system/` aprovados — e nunca a um template genérico que
+serviria para qualquer marca. Um agente que não encontra contexto aprovado suficiente
+para fundamentar uma decisão deve sinalizar a lacuna, nunca preencher com conteúdo
+genérico ou inventado para completar o artefato.
+
+## Critério de checagem
+
+- Cada decisão relevante do artefato (pilar escolhido, ângulo criativo, peça produzida)
+  cita explicitamente qual documento de contexto a fundamenta.
+- Quando um documento de contexto esperado está vazio ou não aprovado, o artefato
+  declara isso abertamente em vez de silenciar a lacuna.
+
+## Exemplo de falha (abstrato)
+
+Um artefato descreve um "tom de voz direto e provocador" sem citar `brand/voice.md`,
+e esse arquivo está vazio no projeto — o artefato inventou um tom em vez de sinalizar
+a ausência de definição.

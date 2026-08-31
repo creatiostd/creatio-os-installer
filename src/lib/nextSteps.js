@@ -1,3 +1,5 @@
+import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
+
 export function buildNextStepsMessage({ client, opensquadVersion, installedSkills }) {
   const claudeSkills = Object.keys(installedSkills?.claude ?? {});
 
@@ -6,7 +8,7 @@ export function buildNextStepsMessage({ client, opensquadVersion, installedSkill
     `✅ Ambiente pronto para ${client.name} (${client.brand}).`,
     '',
     'Criado:',
-    '  - Creative & Marketing OS (17 pastas)',
+    `  - Creative & Marketing OS (${CREATIVE_MARKETING_OS_SPEC.length} pastas)`,
     `  - OpenSquad v${opensquadVersion}`,
     claudeSkills.length
       ? `  - Skills Claude: ${claudeSkills.join(', ')}`

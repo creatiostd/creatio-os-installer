@@ -1,0 +1,166 @@
+manifest:
+  bundle: creatio-core
+  version: "0.1.0-experimental"
+  description: >
+    Creatio Core atende o Studio como um todo:
+    estrategia, branding, marketing, comunicacao, direcao criativa, brand design,
+    web, campanhas, conteudo/social, pesquisa, analytics e qualidade.
+
+    Monthly-content-planning e apenas o primeiro vertical slice experimental,
+    e nao define o escopo global do produto.
+
+  depends_on:
+    opensquad_core: ">=0.1.0"
+
+  contents:
+    agents:
+      - id: content-strategist
+        version: "0.1.0-experimental"
+      - id: creative-director
+        version: "0.1.0-experimental"
+      - id: multichannel-producer
+        version: "0.1.0-experimental"
+      - id: quality-reviewer
+        version: "0.1.0-experimental"
+
+    skills:
+      - id: content-strategy-formulation
+        version: "0.1.0-experimental"
+      - id: creative-direction
+        version: "0.1.0-experimental"
+      - id: multichannel-adaptation
+        version: "0.1.0-experimental"
+      - id: quality-review
+        version: "0.1.0-experimental"
+
+    workflows:
+      - id: recurring-planning
+        version: "0.1.0-experimental"
+
+    blueprints:
+      - id: monthly-content-planning
+        version: "0.1.0-experimental"
+        type: recurring
+        status: experimental_vertical_slice
+        note: >
+          Primeiro vertical slice experimental do Creatio Core.
+          Nao cobre os demais dominios do Studio (estrategia, branding,
+          marketing, comunicacao, brand design, web, campanhas,
+          pesquisa, analytics). Outros blueprints serao construidos
+          em versoes futuras do Core.
+
+    standards:
+      - id: evidence-before-assertion
+        version: "0.1.0-experimental"
+      - id: context-grounded
+        version: "0.1.0-experimental"
+      - id: human-checkpoint-always
+        version: "0.1.0-experimental"
+
+    state_machines:
+      - id: monthly-content-planning.state-machine
+        version: "0.1.0-experimental"
+        path: "state-machines/monthly-content-planning.state-machine.yaml"
+        applies_to_blueprint: monthly-content-planning
+        note: >
+          Máquina de estados declarativa do vertical slice monthly-content-planning.
+          Single source of truth para lifecycle, transições, rollback, atomicidade
+          e promoção (_working -> active + archive). Modela state e location como
+          dimensões ortogonais. Pacote do delivery-approval inclui themes, brief,
+          pieces/**, review, assets.manifest.yaml e assets/** (arquivos físicos).
+          archive_previous_active é condicional: no-op se primeiro run do período.
+        responsibilities:
+          - "lifecycle, transitions, rollback, atomicity, promotion rules"
+        does_not_define:
+          - "agent sequence (workflow)"
+          - "local agent execution (skills)"
+          - "structural validity of artifacts (contracts)"
+
+    contracts:
+      - id: content-piece.contract
+        version: "0.1.0-experimental"
+        path: "contracts/content-piece.contract.md"
+        domain: content-communication
+        scope: >
+          Aplica-se a pecas de conteudo/comunicacao. Nao cobre design,
+          branding ou documentos internos.
+
+    registries:
+      - id: channels
+        version: "0.1.0-experimental"
+        path: "registries/channels.yaml"
+        count: 12
+        vendor_agnostic: true
+      - id: formats
+        version: "0.1.0-experimental"
+        path: "registries/formats.yaml"
+        count: 20
+        vendor_agnostic: true
+
+    adapters:
+      - id: opensquad
+        version: "0.1.0-experimental"
+        target: opensquad
+        tested_with: "0.1.15"
+        path: "adapters/opensquad/"
+        note: >
+          Adapter vendor-especifico do Creatio Core para o framework
+          OpenSquad. Mapeia channels/formats do Core para best-practices
+          OpenSquad existentes. Os registries do Core permanecem
+          vendor-agnostic — somente este adapter carrega referencias
+          a OpenSquad.
+        mappings:
+          - file: channels.mapping.yaml
+            count: 12
+            purpose: "channel_id Core -> opensquad best-practice file"
+          - file: formats.mapping.yaml
+            count: 20
+            purpose: "format_id Core -> best-practice section real"
+
+  known_gaps:
+    - >
+      Resolver (_creatio-core/resolver/RESOLVER.md) e protocolo
+      experimental seguido manualmente pelo Arquiteto — a versao
+      definitiva deve ser um validador deterministico/codificado,
+      nao um agente interpretando regras em linguagem natural.
+    - >
+      projects/README.md descreve a pasta como reservada a projetos
+      nao-recorrentes — semanticamente desatualizado apos a introducao
+      de projects/monthly-planning/{period}/. Corrigir em housekeeping
+      futuro, nao bloqueia este slice.
+    - >
+      Nenhum documento canonico (brand/*, strategy/*, design-system/*)
+      esta com state: approved neste projeto — qualquer instancia deste
+      blueprint nasce bloqueada ate aprovacao humana desses documentos.
+    - >
+      Atualizacao atomica entre assets.manifest.yaml (runtime), arquivo
+      fisico do asset e frontmatter da peca: nao ha transacao garantida.
+      Futuro: write-ahead log ou file system transactions para garantir
+      consistencia dos tres. Afetado por content-piece.contract.md
+      (assets.gap_registered).
+    - >
+      vertical_slice_scope: monthly-content-planning cobre apenas o
+      subset conteudo/social do Studio. Os demais dominios (estrategia,
+      branding, marketing, comunicacao, direcao criativa, brand design,
+      web, campanhas, pesquisa, analytics, qualidade) ainda nao tem
+      blueprint construido.
+
+  contract_domain_summary:
+    studio_scope_full:
+      - estrategia
+      - branding
+      - marketing
+      - comunicacao
+      - direcao criativa
+      - brand design
+      - web
+      - campanhas
+      - conteudo_social
+      - pesquisa
+      - analytics
+      - qualidade
+    contract_in_force_now:
+      - id: content-piece.contract
+        covers: conteudo_social
+        vertical_slice: monthly-content-planning
+        status: experimental

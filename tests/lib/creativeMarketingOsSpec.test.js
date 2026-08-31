@@ -53,6 +53,16 @@ test('brand/context.md is rendered with the real client data', async () => {
   assert.match(content, /@acme/);
 });
 
+test('the state: draft frontmatter added for the Resolver does not break {{client.*}} rendering', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-cmos-'));
+  await scaffoldCreativeMarketingOS(target, { client, templatesDir, skillReferencesDir });
+
+  const content = await readFile(join(target, 'brand', 'context.md'), 'utf-8');
+  assert.match(content, /^---\nstate: draft\n---\n/, 'frontmatter must survive renderTemplate untouched');
+  assert.match(content, /Acme Co/, '{{client.brand}} must still be substituted after the frontmatter block');
+  assert.doesNotMatch(content, /\{\{/, 'no unresolved {{ }} placeholder should remain');
+});
+
 test('standards/checklist-qualidade.md matches the vendored skill reference file verbatim', async () => {
   const target = await mkdtemp(join(tmpdir(), 'creatio-os-cmos-'));
   await scaffoldCreativeMarketingOS(target, { client, templatesDir, skillReferencesDir });

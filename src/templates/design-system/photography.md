@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Fotografia
 
 - **Estilo de fotografia (natural, estúdio, still, lifestyle):**

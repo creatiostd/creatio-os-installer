@@ -1,0 +1,5 @@
+id,displayName,path,icon,title
+content-strategist,Estrategista de Conteúdo,./agents/content-strategist.agent.md,🗺️,Content Strategist
+creative-director,Diretor(a) Criativo,./agents/creative-director.agent.md,🎨,Creative Director
+multichannel-producer,Produtor(a) Multicanal,./agents/multichannel-producer.agent.md,📦,Multichannel Producer
+quality-reviewer,Revisor(a) de Qualidade,./agents/quality-reviewer.agent.md,🔍,Quality Reviewer

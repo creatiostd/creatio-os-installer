@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Composição
 
 - **Grid e proporções:**

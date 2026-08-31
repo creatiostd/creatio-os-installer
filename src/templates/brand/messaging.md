@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Mensagens-chave
 
 - **Pilares de mensagem (2-4 temas centrais que sustentam toda comunicação):**

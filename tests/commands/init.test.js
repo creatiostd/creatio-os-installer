@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, access } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, access, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -10,7 +10,8 @@ import { scaffoldCreativeMarketingOS } from '../../src/lib/creativeMarketingOsSp
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
-const skillsSourceDir = join(__dirname, '..', '..', 'resources', 'skills');
+const resourcesDir = join(__dirname, '..', '..', 'resources');
+const skillsSourceDir = join(resourcesDir, 'skills');
 const skillReferencesDir = join(skillsSourceDir, 'claude', 'creatio-studio', 'references');
 
 const fakeClient = { name: 'Acme', brand: 'Acme Co', industry: 'Varejo', website: '', social: { instagram: '', linkedin: '', facebook: '' } };
@@ -18,9 +19,10 @@ const silentLogger = { log: () => {}, error: () => {} };
 
 function baseOptions(overrides = {}) {
   return {
-    installerVersion: '0.1.1',
+    installerVersion: '0.2.0',
     templatesDir,
     skillsSourceDir,
+    managedResourcesDir: resourcesDir,
     wizard: async () => fakeClient,
     logger: silentLogger,
     ...overrides,
@@ -58,6 +60,88 @@ test('runInit: fresh directory, successful OpenSquad, ends ready with all artifa
   assert.equal(manifest.opensquad.version, '0.1.15');
   assert.deepEqual(manifest.opensquad.ides, ['claude-code']);
   assert.equal(manifest.client.name, 'Acme');
+
+  // Managed resources: vendored Creatio Core kernel + monthly-content-planning
+  // squad source, installed byte-for-byte alongside the client-owned scaffold.
+  await access(join(dir, '_creatio-core', 'MANIFEST.yaml'));
+  await access(join(dir, '_creatio-core', 'resolver', 'resolve.py'));
+  await access(join(dir, 'squads', 'monthly-content-planning', 'squad.yaml'));
+  await access(join(dir, 'squads', 'monthly-content-planning', 'squad-party.csv'));
+  await assert.rejects(access(join(dir, 'squads', 'monthly-content-planning', 'instance.yaml')));
+  await assert.rejects(access(join(dir, 'squads', 'monthly-content-planning', '_build')));
+  assert.equal(manifest.creatioCore.version, '0.1.0-experimental');
+});
+
+test('runInit: fresh install refuses to overwrite a pre-existing _creatio-core', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await mkdir(join(dir, '_creatio-core'), { recursive: true });
+  await writeFile(join(dir, '_creatio-core', 'foo.txt'), 'not ours\n', 'utf-8');
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('should not run — collision must block before OpenSquad'); },
+  }));
+
+  assert.equal(result.status, 'collision');
+  assert.ok(result.collisions.includes('_creatio-core'));
+  await access(join(dir, '_creatio-core', 'foo.txt')); // untouched
+});
+
+test('runInit: fresh install refuses to overwrite a pre-existing squads/monthly-content-planning', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await mkdir(join(dir, 'squads', 'monthly-content-planning'), { recursive: true });
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: async () => { throw new Error('should not run — collision must block before OpenSquad'); },
+  }));
+
+  assert.equal(result.status, 'collision');
+  assert.ok(result.collisions.includes(join('squads', 'monthly-content-planning')));
+});
+
+test('runInit: resume completes managed resources left missing by an interrupted attempt', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  // First attempt fails before scaffolding runs at all (OpenSquad exits non-zero).
+  await runInit(dir, baseOptions({
+    openSquadRun: async () => ({ success: false, exitCode: 1 }),
+    openSquadValidate: async () => { throw new Error('unreachable'); },
+  }));
+  await assert.rejects(access(join(dir, '_creatio-core')));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  await access(join(dir, '_creatio-core', 'MANIFEST.yaml'));
+  await access(join(dir, 'squads', 'monthly-content-planning', 'squad.yaml'));
+});
+
+test('runInit: ready-needs-repair never re-touches managed resources', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  // Simulate a project where Claude Code integration went missing, and hand-drift
+  // a managed resource file — if repair ever re-copied the kernel it would either
+  // silently overwrite this (bad) or throw CREATIO_OS_MANAGED_RESOURCE_DRIFT (also
+  // proving it touched the tree). Neither should happen: repair must not call
+  // installManagedResources at all.
+  await rm(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true, force: true });
+  await writeFile(join(dir, '_creatio-core', 'MANIFEST.yaml'), 'drifted by hand\n', 'utf-8');
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  const drifted = await readFile(join(dir, '_creatio-core', 'MANIFEST.yaml'), 'utf-8');
+  assert.equal(drifted, 'drifted by hand\n', 'repair must not touch managed resources at all');
 });
 
 test('runInit: prints the OpenSquad IDE-selection notice before running OpenSquad', async () => {
@@ -354,7 +438,7 @@ test('runInit: a legacy ready project missing Claude Code is not treated as alre
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'ready');
-  assert.equal(manifest.installer.version, '0.1.1');
+  assert.equal(manifest.installer.version, '0.2.0');
   assert.deepEqual(manifest.opensquad.ides.sort(), ['antigravity', 'claude-code']);
 });
 
@@ -399,7 +483,7 @@ test('runInit: after a failed repair, a subsequent run with Claude Code selected
   assert.equal(result.status, 'ready');
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'ready');
-  assert.equal(manifest.installer.version, '0.1.1');
+  assert.equal(manifest.installer.version, '0.2.0');
   assert.ok(manifest.opensquad.ides.includes('claude-code'));
 });
 
@@ -451,7 +535,7 @@ test('runInit: already-initialized backfills opensquad.ides for a legacy manifes
   assert.equal(wizardCalls, 0);
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
-  assert.equal(manifest.installer.version, '0.1.1');
+  assert.equal(manifest.installer.version, '0.2.0');
   assert.deepEqual(manifest.opensquad, { version: '0.1.15', ides: ['claude-code'] });
 });
 
@@ -469,7 +553,7 @@ test('runInit: already-initialized backfill preserves every other manifest field
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.schemaVersion, legacyManifest.schemaVersion);
   assert.equal(manifest.status, 'ready');
-  assert.equal(manifest.installer.version, '0.1.1');
+  assert.equal(manifest.installer.version, '0.2.0');
   assert.deepEqual(manifest.client, legacyManifest.client);
   assert.deepEqual(manifest.skills, legacyManifest.skills);
   assert.equal(manifest.createdAt, legacyManifest.createdAt, 'createdAt must never change on a backfill');

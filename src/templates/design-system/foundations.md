@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Fundamentos
 
 - **Princípios visuais definidos pelo cliente (se houver):**

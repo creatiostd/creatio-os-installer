@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Estratégia de comunicação
 
 - **Mensagem central por canal:**

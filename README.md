@@ -28,11 +28,26 @@ podem ser marcadas também) — essa seleção é feita manualmente pelo
 operador no próprio wizard do OpenSquad, o `creatio-os` não a automatiza.
 Só depois de confirmar que o OpenSquad inicializou corretamente **e** que
 a integração com Claude Code foi instalada (`.claude/skills/opensquad/SKILL.md`),
-ele cria as 17 pastas do Creative & Marketing OS e instala as skills
-homologadas em `.claude/skills/`. O manifesto só recebe `status: "ready"`
-depois que a validação final confirma que tudo foi criado — Claude Code é
-obrigatório para o Creatio OS v0.1.x, então um projeto sem essa integração
-nunca fica `"ready"`.
+ele cria as 17 pastas do Creative & Marketing OS, instala o kernel validado do
+Creatio Core (`_creatio-core/`) e o source do squad de planejamento mensal de
+conteúdo (`squads/monthly-content-planning/`), e instala as skills homologadas
+em `.claude/skills/`. O manifesto só recebe `status: "ready"` depois que a
+validação final confirma que tudo foi criado — Claude Code é obrigatório,
+então um projeto sem essa integração nunca fica `"ready"`.
+
+### Creatio Core e o squad monthly-content-planning
+
+Além do Creative & Marketing OS (pastas de conteúdo do cliente, preenchidas
+pelo operador), toda instância recebe o kernel do Creatio Core em
+`_creatio-core/` e o source do squad `monthly-content-planning` em
+`squads/monthly-content-planning/` — ambos instalados como source vendorizado
+pelo installer, byte a byte, nunca passando pelo mecanismo de `{{client.*}}`
+usado nos templates. Os 15 documentos canônicos (`brand/*`, `strategy/*`,
+`design-system/*`) nascem com `state: draft` no frontmatter; o Resolver do
+Creatio Core (`_creatio-core/resolver/`) só materializa uma instância de
+squad como `ready` quando esses documentos estiverem `state: approved` —
+até lá, toda instância nasce `status: blocked`, exigindo aprovação humana
+antes de produzir conteúdo real.
 
 ### Projeto `ready` sem a integração Claude Code
 

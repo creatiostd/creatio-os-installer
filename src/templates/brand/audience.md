@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Público-alvo
 
 - **Quem é o cliente ideal (perfil demográfico/profissional):**

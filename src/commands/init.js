@@ -12,6 +12,7 @@ import {
   sameIdeSet,
 } from '../lib/opensquad.js';
 import { scaffoldCreativeMarketingOS } from '../lib/creativeMarketingOsSpec.js';
+import { installManagedResources, readCreatioCoreVersion } from '../lib/managedResources.js';
 import { installSkills } from '../lib/skills.js';
 import { runFinalValidation } from '../lib/finalCheck.js';
 import { buildNextStepsMessage } from '../lib/nextSteps.js';
@@ -43,6 +44,7 @@ export async function runInit(targetDir, {
   installerVersion,
   templatesDir,
   skillsSourceDir,
+  managedResourcesDir,
   wizard = runWizard,
   openSquadRun = runOpenSquadInit,
   openSquadValidate = validateOpenSquadInit,
@@ -149,6 +151,9 @@ export async function runInit(targetDir, {
     skillReferencesDir: join(skillsSourceDir, 'claude', 'creatio-studio', 'references'),
   });
 
+  await installManagedResources(targetDir, managedResourcesDir);
+  const creatioCoreVersion = await readCreatioCoreVersion(targetDir);
+
   const installedSkills = await installSkills(targetDir, skillsSourceDir);
   const ides = await detectOpenSquadIdes(targetDir);
 
@@ -161,6 +166,7 @@ export async function runInit(targetDir, {
     const stillIncomplete = {
       ...manifest,
       opensquad: { version: validation.version, ides },
+      creatioCore: { version: creatioCoreVersion },
       skills: installedSkills,
     };
     await writeManifest(targetDir, stillIncomplete);
@@ -175,6 +181,7 @@ export async function runInit(targetDir, {
   installerVersion,
     opensquadVersion: validation.version,
     ides,
+    creatioCoreVersion,
     skills: installedSkills,
   });
   await writeManifest(targetDir, readyManifest);

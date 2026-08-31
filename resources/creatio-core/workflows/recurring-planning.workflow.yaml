@@ -1,0 +1,112 @@
+workflow:
+  id: recurring-planning
+  version: "0.1.0-experimental"
+  applies_to_blueprint_types: [recurring]
+
+  # State machine de referência (single source of truth do lifecycle, transições,
+  # rollback, atomicidade e promoção). Este workflow apenas referencia; não duplica.
+  state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
+
+  # Staging: toda escrita de execução vai para _working/{run_id}/. Paths ativos
+  # na raiz do período só são tocados pela promoção atômica do delivery-approval.
+  working_path: "projects/monthly-planning/{period}/_working/{run_id}/"
+
+  steps:
+    - agent_id: content-strategist
+      order: 1
+      grants:
+        read:
+          - "brand/context.md"
+          - "brand/audience.md"
+          - "brand/positioning.md"
+          - "brand/messaging.md"
+          - "brand/voice.md"
+          - "strategy/marketing-strategy.md"
+          - "strategy/communication-strategy.md"
+          - "strategy/objectives.md"
+          - "strategy/content-pillars.md"
+        read_complementary:
+          - "analytics/*"
+          - "channels/*"
+        write:
+          - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+
+    - agent_id: creative-director
+      order: 2
+      grants:
+        read:
+          # themes.md@working@approved (this run) — não o active
+          - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+          - "design-system/*.md"
+          - "brand/voice.md"
+        write:
+          - "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+
+    - agent_id: multichannel-producer
+      order: 3
+      grants:
+        read:
+          - "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+        read_complementary:
+          - "channels/*"
+        write:
+          - "projects/monthly-planning/{period}/_working/{run_id}/pieces/**"
+          - "projects/monthly-planning/{period}/_working/{run_id}/assets/**"
+          - "projects/monthly-planning/{period}/_working/{run_id}/assets.manifest.yaml"
+        tools:
+          - image-creator
+          - image-ai-generator
+          - template-designer
+          - image-fetcher
+          # nenhuma tool class:publish concedida neste workflow
+
+    - agent_id: quality-reviewer
+      order: 4
+      grants:
+        read:
+          - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+          - "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+          - "projects/monthly-planning/{period}/_working/{run_id}/pieces/**"
+          - "projects/monthly-planning/{period}/_working/{run_id}/assets.manifest.yaml"
+        write:
+          - "projects/monthly-planning/{period}/_working/{run_id}/review.md"
+
+  checkpoints:
+    - id: content-approval
+      after_step: content-strategist
+      kind: content-approval
+      name: "Aprovação de temas/pautas do período"
+      state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml#checkpoints.content-approval"
+      effect: >
+        Promove themes.md@working: (draft, working) -> (approved, working).
+        Não toca paths ativos. Não há movimentação para _archive/.
+      promotes:
+        - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+
+    - id: delivery-approval
+      after_step: quality-reviewer
+      kind: delivery-approval
+      name: "Aprovação final antes da entrega do período"
+      state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml#package_promotion"
+      effect: >
+        Operação lógica atômica (package_promotion). Em uma única aprovação:
+        1) Valida working package (no blocked pieces, run_ref consistente, frontmatter válido).
+        2) Se active_package_exists: move active package -> _archive/{previous_run_id}/
+           (state: archived) — incluindo assets/**. Caso contrário: no-op.
+        3) Move _working/{run_id}/ -> active paths (state: approved) — themes, brief,
+           pieces/**, review, assets.manifest.yaml e assets/**.
+        4) Verifica run_ref consistente nos artefatos promovidos.
+      package_members:
+        - "themes.md"
+        - "creative-brief.md"
+        - "pieces/**"
+        - "review.md"
+        - "assets.manifest.yaml"
+        - "assets/**"
+      promotes:
+        - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+        - "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+        - "projects/monthly-planning/{period}/_working/{run_id}/pieces/**"
+        - "projects/monthly-planning/{period}/_working/{run_id}/review.md"
+        - "projects/monthly-planning/{period}/_working/{run_id}/assets.manifest.yaml"
+        - "projects/monthly-planning/{period}/_working/{run_id}/assets/**"

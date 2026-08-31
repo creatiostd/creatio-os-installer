@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Cores
 
 - **Paleta primária:**

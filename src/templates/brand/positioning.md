@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Posicionamento
 
 - **O que o cliente faz, em uma frase:**

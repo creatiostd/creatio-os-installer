@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Estratégia de marketing
 
 - **Canais prioritários e por quê:**

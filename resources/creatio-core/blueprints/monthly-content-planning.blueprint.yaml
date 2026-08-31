@@ -1,0 +1,52 @@
+blueprint:
+  id: monthly-content-planning
+  version: "0.1.0-experimental"
+  type: recurring
+  objective: >
+    Traduzir estratégia já aprovada em temas do período e peças adaptadas por canal,
+    sem alterar brand/, strategy/ ou design-system/.
+
+  agents:
+    - content-strategist
+    - creative-director
+    - multichannel-producer
+    - quality-reviewer
+
+  workflow: recurring-planning
+
+  reads_context:                    # todos exigem state: approved
+    - "brand/context.md"
+    - "brand/audience.md"
+    - "brand/positioning.md"
+    - "brand/messaging.md"
+    - "brand/voice.md"
+    - "strategy/marketing-strategy.md"
+    - "strategy/communication-strategy.md"
+    - "strategy/objectives.md"
+    - "strategy/content-pillars.md"
+    - "design-system/*.md"
+
+  reads_complementary:               # opcional — não bloqueia se ausente/vazio
+    - "analytics/*"
+    - "channels/*"
+
+  writes_context: []                 # nunca brand/, strategy/, design-system/
+
+  writes_project:
+    - "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+    - "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+    - "projects/monthly-planning/{period}/_working/{run_id}/pieces/{channel}/{seq}-{slug}.md"
+    - "projects/monthly-planning/{period}/_working/{run_id}/review.md"
+    - "projects/monthly-planning/{period}/_working/{run_id}/assets.manifest.yaml"
+    - "projects/monthly-planning/{period}/_working/{run_id}/assets/**"
+
+  instance_parameters:
+    - name: period
+      prompt: "Qual período? (ex: 2026-09)"
+    - name: target_channels
+      prompt: "Quais canais este período vai produzir?"
+
+  required_standards:
+    - evidence-before-assertion
+    - context-grounded
+    - human-checkpoint-always

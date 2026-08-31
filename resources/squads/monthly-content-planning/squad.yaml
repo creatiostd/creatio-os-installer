@@ -1,0 +1,47 @@
+# COMPILADO — gerado pelo Resolver experimental (_creatio-core/resolver/RESOLVER.md)
+# a partir de _creatio-core/blueprints/monthly-content-planning.blueprint.yaml@0.1.0-experimental
+# + _creatio-core/workflows/recurring-planning.workflow.yaml@0.1.0-experimental.
+# NÃO EDITAR DIRETAMENTE — é drift. Ver squads/monthly-content-planning/overrides/
+# e instance.yaml para customização. Ver _build/manifest.yaml para rastreabilidade.
+
+squad:
+  code: "monthly-content-planning"
+  name: "Planejamento Mensal de Conteúdo"
+  description: >
+    Traduz estratégia de marca/marketing/comunicação já aprovada em temas do período
+    e peças adaptadas por canal. Nunca altera brand/, strategy/ ou design-system/ —
+    só lê o que já está approved e escreve em projects/monthly-planning/{period}/.
+  blueprint: { id: "monthly-content-planning", version: "0.1.0-experimental" }
+  workflow: { id: "recurring-planning", version: "0.1.0-experimental" }
+
+skills: []
+# Nenhuma tool skill nativa do Opensquad concedida por padrão no squad inteiro — as
+# tools de multichannel-producer (image-creator, image-ai-generator, template-designer,
+# image-fetcher) são concedidas só no step 4, via o campo `skills:` do próprio
+# agents/multichannel-producer.agent.md (grant por step, não por squad inteiro).
+
+pipeline:
+  steps:
+    - id: "step-01-definir-temas"
+      file: "pipeline/steps/step-01-definir-temas.md"
+      agent: "content-strategist"
+
+    - id: "step-02-checkpoint-conteudo"
+      file: "pipeline/steps/step-02-checkpoint-conteudo.md"
+      type: "checkpoint"
+
+    - id: "step-03-direcao-criativa"
+      file: "pipeline/steps/step-03-direcao-criativa.md"
+      agent: "creative-director"
+
+    - id: "step-04-producao-canais"
+      file: "pipeline/steps/step-04-producao-canais.md"
+      agent: "multichannel-producer"
+
+    - id: "step-05-revisao-qualidade"
+      file: "pipeline/steps/step-05-revisao-qualidade.md"
+      agent: "quality-reviewer"
+
+    - id: "step-06-checkpoint-entrega"
+      file: "pipeline/steps/step-06-checkpoint-entrega.md"
+      type: "checkpoint"

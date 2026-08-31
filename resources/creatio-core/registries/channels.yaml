@@ -1,0 +1,85 @@
+registry:
+  id: channels
+  version: "0.1.0-experimental"
+  description: >
+    Vendor-agnostic logical channel identifiers for the Creatio Core.
+    Each entry defines a stable logical reference (channel_id) used by
+    content-piece.contract.md. Translation to OpenSquad best-practice IDs
+    lives exclusively in adapters/opensquad/channels.mapping.yaml.
+    No best-practice references, no mapping rules, no version dependencies
+    are embedded here.
+  maintained_by: core
+  source_of_truth_for: content-piece.contract.md
+
+channels:
+  - id: "channel-instagram-feed"
+    label: "Instagram Feed"
+    description: "Posts de feed (carrossel, imagem unica)"
+    platform: "instagram"
+    content_type: "feed"
+
+  - id: "channel-instagram-reels"
+    label: "Instagram Reels"
+    description: "Video curto vertical do Instagram"
+    platform: "instagram"
+    content_type: "reels"
+
+  - id: "channel-instagram-stories"
+    label: "Instagram Stories"
+    description: "Sequencia efemera de stories"
+    platform: "instagram"
+    content_type: "stories"
+
+  - id: "channel-linkedin-post"
+    label: "LinkedIn Post"
+    description: "Post textual ou documento carrossel"
+    platform: "linkedin"
+    content_type: "post"
+
+  - id: "channel-linkedin-article"
+    label: "LinkedIn Article"
+    description: "Artigo longo do LinkedIn"
+    platform: "linkedin"
+    content_type: "article"
+
+  - id: "channel-twitter-post"
+    label: "Twitter Post"
+    description: "Tweet unitario"
+    platform: "twitter"
+    content_type: "post"
+
+  - id: "channel-twitter-thread"
+    label: "Twitter Thread"
+    description: "Thread numerada"
+    platform: "twitter"
+    content_type: "thread"
+
+  - id: "channel-youtube-long"
+    label: "YouTube Long"
+    description: "Video longo do YouTube"
+    platform: "youtube"
+    content_type: "long"
+
+  - id: "channel-youtube-shorts"
+    label: "YouTube Shorts"
+    description: "Video curto vertical do YouTube"
+    platform: "youtube"
+    content_type: "shorts"
+
+  - id: "channel-blog-post"
+    label: "Blog Post"
+    description: "Artigo de blog"
+    platform: "web"
+    content_type: "article"
+
+  - id: "channel-email-newsletter"
+    label: "Email Newsletter"
+    description: "Newsletter editorial"
+    platform: "email"
+    content_type: "newsletter"
+
+  - id: "channel-whatsapp-broadcast"
+    label: "WhatsApp Broadcast"
+    description: "Broadcast transacional"
+    platform: "whatsapp"
+    content_type: "broadcast"

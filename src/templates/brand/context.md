@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Contexto do Cliente
 
 - **Nome do cliente/empresa:** {{client.name}}

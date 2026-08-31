@@ -1,0 +1,441 @@
+# State machine declarativa do vertical slice monthly-content-planning.
+# Single source of truth para: lifecycle, transições, rollback, atomicidade, promoção.
+# NÃO redefine contrato de peças (esse vive em content-piece.contract.md).
+# NÃO redefine workflow (esse vive em recurring-planning.workflow.yaml).
+# NÃO redefine skills (essas vivem em skills/{agent}/SKILL.md).
+# Não cria estado "current" — apenas state + location.
+
+state_machine:
+  id: monthly-content-planning
+  version: "0.1.0-experimental"
+  applies_to_blueprint: monthly-content-planning
+  description: >
+    Máquina de estados declarativa do vertical slice monthly-content-planning.
+    Modela state e location como dimensões ortogonais. Toda nova execução
+    trabalha em _working/{run_id}/; promoção para active e arquivamento do
+    anterior ocorrem atomicamente em delivery-approval.promote.
+
+  # Dimensões ortogonais ----------------------------------------------------
+  dimensions:
+    state:
+      values: [draft, proposed, approved, archived]
+      meaning:
+        draft: "criado pelo agente, ainda não revisado/aprovado"
+        proposed: >
+          Artefato que concluiu seus gates pré-aprovação (Quality Reviewer para
+          peças, conclusão da escrita para brief) e está candidato ao checkpoint
+          final. Semântica genérica — não amarrada a um único agente-gate.
+        approved: "aprovado por humano no checkpoint final"
+        archived: "foi substituído por nova aprovação"
+    location:
+      values: [working, active, archive]
+      meaning:
+        working: "execução em curso em _working/{run_id}/"
+        active: "último pacote aprovado, na raiz do período"
+        archive: "pacote substituído, em _archive/{run_id}/"
+      invariant: >
+        Nenhuma state é exclusiva de uma location. Toda combinação
+        (state, location) válida é declarada em artifacts[*].allowed_pairs.
+
+  # Identidade de execução --------------------------------------------------
+  identity:
+    run_id_format: "uuid-v4"
+    run_id_purpose: "unicidade"
+    run_ref_pattern: "run::period::{period}::{run_id}"
+    run_ref_appears_from: "first draft (inclusive execuções reprovadas)"
+    chronology:
+      note: "UUID v4 garante unicidade, não ordenação."
+      ordering_source: "timestamps no frontmatter (started_at, created_at, approved_at)"
+
+  # Paths -------------------------------------------------------------------
+  paths:
+    period_root: "projects/monthly-planning/{period}/"
+    working: "_working/{run_id}/"
+    archive: "_archive/{run_id}/"
+    active_invariants:
+      - "Paths na raiz do período representam o último pacote aprovado (active)."
+      - "Toda escrita de uma nova execução vai para _working/{run_id}/."
+      - "Paths ativos nunca são sobrescritos durante a execução — apenas na promoção atômica."
+      - "_archive/{run_id}/ agrupa por run (sem sufixo @run::{id} no filename físico)."
+      - "run_ref lógico continua registrado no frontmatter de cada artefato arquivado."
+      - "Globs recursivos em diretórios hierárquicos: pieces/**, assets/**."
+    assets_physical:
+      working: "projects/monthly-planning/{period}/_working/{run_id}/assets/**"
+      active: "projects/monthly-planning/{period}/assets/**"
+      archive: "projects/monthly-planning/{period}/_archive/{run_id}/assets/**"
+      promoted_with_package: true
+      notes: >
+        Arquivos físicos de assets viajam junto com assets.manifest.yaml no mesmo
+        pacote lógico. Mesma atomicidade, mesmo run_ref no frontmatter quando
+        aplicável.
+
+  # Atomicidade global ------------------------------------------------------
+  atomicity:
+    kind: logical
+    filesystem_atomicity: false
+    known_gaps:
+      - "filesystem operations are not transactional; renames/moves may partially fail."
+      - "atomic update between assets.manifest.yaml, file system, and piece frontmatter is not guaranteed (inherited from content-piece.contract.md: assets.gap_registered)."
+
+  # Pacote atômico do delivery-approval -------------------------------------
+  package_promotion:
+    id: delivery-approval.promote
+    triggered_by: "checkpoint delivery-approval"
+    scope: "working run -> active (+ opcional archive do anterior)"
+    invariant: >
+      Operação lógica atômica. Os sub-passos abaixo devem ocorrer
+      no mesmo passo do checkpoint ou nenhum deles ocorre.
+    package_members:
+      - "themes.md (promovido de working@approved para active@approved)"
+      - "creative-brief.md"
+      - "pieces/** (todos os arquivos)"
+      - "review.md"
+      - "assets.manifest.yaml"
+      - "assets/** (arquivos físicos referenciados pelo manifest)"
+    sub_steps_logical_order:
+      - id: validate_package
+        description: >
+          validate working package: no blocked pieces, run_ref consistent,
+          frontmatter valid, no proposed -> draft rollback pending,
+          assets referenciados em assets.manifest.yaml existem em assets/**
+      - id: archive_previous_active
+        description: >
+          if active_package_exists: move active package to _archive/{previous_run_id}/
+          (incluindo assets/**) with state: archived.
+          else: no-op (primeiro run do período).
+        conditional: true
+        condition: "active_package_exists (i.e. active themes.md exists)"
+      - id: promote_working_to_active
+        description: >
+          move _working/{run_id}/ package to active paths (incluindo assets/**);
+          state: approved. themes.md é parte deste pacote.
+      - id: record_run_ref
+        description: >
+          verify run_ref stamped on all promoted artifacts (already present from draft).
+    artifact_state_transitions:
+      - description: "Pacote anterior (active) vai para archive (somente se existir)"
+        from: { state: approved, location: active }
+        to:   { state: archived, location: archive }
+        conditional: "active_package_exists"
+      - description: "Pacote novo (working) vai para active — themes incluso"
+        from: { state: approved, location: working }
+        to:   { state: approved, location: active }
+
+  # Falha e rollback --------------------------------------------------------
+  failure_semantics:
+    themes_rework:
+      state_after: draft
+      location_after: working
+      registered_in: "themes.md frontmatter (rework_reason, blocking_findings)"
+      not_registered_in: "review.md (review.md ainda não existe neste estágio)"
+      active_paths_touched: false
+    piece_rework:
+      state_after: draft
+      location_after: working
+      piece_transition: "proposed -> draft (location permanece working)"
+      review_transition: "review.md registra verdict: blocked + blocking_findings + suggested_action"
+      active_paths_touched: false
+    brief_rework:
+      condition: "only when piece reprove truly invalidates brief premises"
+      state_after: draft
+      location_after: working
+      required_field: "rework_reason referencing invalidating piece_id"
+      active_paths_touched: false
+    package_blocked:
+      working_state_unchanged: true
+      active_paths_touched: false
+      archive_touched: false
+
+  # Reexecução --------------------------------------------------------------
+  reexecution:
+    trigger: "new run initiated for same {period}"
+    new_run_creates: "_working/{new_run_id}/"
+    run_ref_includes: "new uuid v4"
+    run_ref_appears_from: "first draft of new run"
+    active_paths_role: "represent last approved package only; not overwritten until delivery-approval.promote succeeds"
+    previous_active_role: "remains approved + active until new run is fully approved"
+    archive_when: "only on successful delivery-approval.promote of new run"
+
+  # Artefatos ---------------------------------------------------------------
+  artifacts:
+
+    - id: themes.md
+      contract: null
+      paths:
+        active: "projects/monthly-planning/{period}/themes.md"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/themes.md"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/themes.md"
+      owner_agent: content-strategist
+      initial: { state: draft, location: working }
+      in_delivery_package: true
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      transitions:
+        - id: themes.create
+          from: { state: null, location: null }
+          to:   { state: draft, location: working }
+          trigger: content-strategist.create
+          frontmatter_includes: [id, state, version, created_at, generated_by, run_ref, period]
+        - id: themes.approve
+          from: { state: draft, location: working }
+          to:   { state: approved, location: working }
+          trigger: content-approval.checkpoint
+          frontmatter_includes_added: [approved_at, approved_by, content_approval_ref]
+          conditions:
+            - "every theme_id is local to this themes.md"
+            - "every pillar_id resolves in strategy/content-pillars.md@approved"
+            - "every objective_id resolves in strategy/objectives.md@approved"
+            - "strategy/* does NOT reference any theme_id (unidirectional themes -> strategy)"
+            - "frontmatter integrity check"
+            - "human approval registered"
+        - id: themes.rework
+          from: { state: draft, location: working }
+          to:   { state: draft, location: working }
+          trigger: content-approval.rework
+          frontmatter_includes_added: [rework_reason, blocking_findings]
+          notes: "stays in working; not promoted to active"
+        - id: themes.promote-to-active
+          from: { state: approved, location: working }
+          to:   { state: approved, location: active }
+          trigger: delivery-approval.promote
+          notes: "sub-step of package_promotion; paired with archive of previous active; themes é membro do pacote"
+        - id: themes.archive
+          from: { state: approved, location: active }
+          to:   { state: archived, location: archive }
+          trigger: delivery-approval.promote
+          notes: "sub-step of package_promotion; paired with promote of new themes; conditional on active_package_exists"
+          conditional: "active_package_exists"
+
+    - id: creative-brief.md
+      contract: null
+      paths:
+        active: "projects/monthly-planning/{period}/creative-brief.md"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/creative-brief.md"
+      owner_agent: creative-director
+      preconditions: ["themes.md@working@approved (this run)"]
+      initial: { state: draft, location: working }
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: proposed, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      transitions:
+        - id: brief.create
+          from: { state: null, location: null }
+          to:   { state: draft, location: working }
+          trigger: creative-director.create
+          frontmatter_includes: [id, state, version, created_at, generated_by, run_ref, period, theme_refs]
+        - id: brief.complete
+          from: { state: draft, location: working }
+          to:   { state: proposed, location: working }
+          trigger: creative-director.complete
+          frontmatter_includes_added: [proposed_at]
+          notes: >
+            Semântica genérica: proposed significa que o artefato concluiu seus
+            gates pré-aprovação e está candidato ao checkpoint final.
+            Para brief, o gate é a conclusão da escrita pelo Creative Director
+            (sem checkpoint humano intermediário).
+          conditions:
+            - "no intermediate human checkpoint"
+            - "all theme_id references resolve in themes.md@working@approved (this run)"
+        - id: brief.approve
+          from: { state: proposed, location: working }
+          to:   { state: approved, location: working }
+          trigger: delivery-approval.promote
+          frontmatter_includes_added: [approved_at, approved_by, delivery_approval_ref]
+          conditions:
+            - "atomic with package (brief + review + all proposed pieces)"
+            - "no blocked pieces in package"
+        - id: brief.invalidate
+          from: { state: proposed, location: working }
+          to:   { state: draft, location: working }
+          trigger: quality-reviewer.invalidate-brief
+          frontmatter_includes_added: [rework_reason, invalidating_piece_ref]
+          conditions:
+            - "rework_reason references the invalidating piece_id"
+            - "only when piece reprove truly invalidates brief premises"
+        - id: brief.promote-to-active
+          from: { state: approved, location: working }
+          to:   { state: approved, location: active }
+          trigger: delivery-approval.promote
+        - id: brief.archive
+          from: { state: approved, location: active }
+          to:   { state: archived, location: archive }
+          trigger: delivery-approval.promote
+
+    - id: pieces/**
+      contract: content-piece.contract.md
+      paths:
+        active: "projects/monthly-planning/{period}/pieces/**"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/pieces/**"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/pieces/**"
+      owner_agent: multichannel-producer
+      initial: { state: draft, location: working }
+      in_delivery_package: true
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: proposed, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      transitions:
+        - id: piece.create
+          from: { state: null, location: null }
+          to:   { state: draft, location: working }
+          trigger: multichannel-producer.create
+          frontmatter_includes: [id, state, version, created_at, generated_by, instance_ref, build_ref, run_ref, theme_id, pillar_id, objective_id, creative_brief_ref, channel_id, format_id, scope_type, scope_id]
+        - id: piece.review-pass
+          from: { state: draft, location: working }
+          to:   { state: proposed, location: working }
+          trigger: quality-reviewer.approve-piece
+          frontmatter_includes_added: [proposed_at, qa_verdict: pass]
+          notes: >
+            Semântica genérica: proposed = artefato concluiu seus gates
+            pré-aprovação. Para peças, o gate é a revisão do Quality Reviewer
+            (não aprovação humana; a aprovação humana vem no delivery-approval).
+          conditions:
+            - "no blocking standard failure"
+            - "frontmatter required fields valid against content-piece.contract.md"
+            - "rational cites theme_id, pillar_id, objective_id, creative_brief_ref, channel_id, format_id"
+            - "assets resolve in assets.manifest.yaml@working"
+        - id: piece.approve
+          from: { state: proposed, location: working }
+          to:   { state: approved, location: working }
+          trigger: delivery-approval.promote
+          frontmatter_includes_added: [approved_at, approved_by, delivery_approval_ref]
+          conditions:
+            - "atomic with package"
+            - "piece has verdict: pass in review.md@working"
+        - id: piece.rework
+          from: { state: proposed, location: working }
+          to:   { state: draft, location: working }
+          trigger: quality-reviewer.block-piece
+          frontmatter_includes_added: [rework_reason, blocking_findings, qa_verdict: blocked]
+        - id: piece.promote-to-active
+          from: { state: approved, location: working }
+          to:   { state: approved, location: active }
+          trigger: delivery-approval.promote
+        - id: piece.archive
+          from: { state: approved, location: active }
+          to:   { state: archived, location: archive }
+          trigger: delivery-approval.promote
+          conditional: "active_package_exists"
+
+    - id: review.md
+      contract: null
+      paths:
+        active: "projects/monthly-planning/{period}/review.md"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/review.md"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/review.md"
+      owner_agent: quality-reviewer
+      initial: { state: draft, location: working }
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      transitions:
+        - id: review.create
+          from: { state: null, location: null }
+          to:   { state: draft, location: working }
+          trigger: quality-reviewer.create
+          frontmatter_includes: [id, state, version, created_at, generated_by, run_ref, period]
+        - id: review.approve
+          from: { state: draft, location: working }
+          to:   { state: approved, location: working }
+          trigger: delivery-approval.promote
+          frontmatter_includes_added: [approved_at, approved_by, delivery_approval_ref, run_ref]
+          conditions:
+            - "every proposed piece has verdict entry (pass/blocked/observation)"
+            - "no piece with verdict: blocked in package"
+            - "frontmatter separates artifact_state from per-piece verdicts"
+        - id: review.promote-to-active
+          from: { state: approved, location: working }
+          to:   { state: approved, location: active }
+          trigger: delivery-approval.promote
+        - id: review.archive
+          from: { state: approved, location: active }
+          to:   { state: archived, location: archive }
+          trigger: delivery-approval.promote
+
+    - id: assets.manifest.yaml
+      contract: null
+      kind: runtime_package_resource
+      paths:
+        active: "projects/monthly-planning/{period}/assets.manifest.yaml"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/assets.manifest.yaml"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/assets.manifest.yaml"
+      owner_agent: multichannel-producer
+      in_delivery_package: true
+      lifecycle_model: >
+        Runtime package resource. Carrega run_ref e viaja junto com o pacote
+        (working -> active -> archive). NÃO finge ter lifecycle humano próprio
+        (não passa por draft/proposed/approved individual). Estados abaixo
+        declaram apenas a posição física do arquivo no ciclo de execução.
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      known_gap: "atomic update between manifest, file system, and piece frontmatter is not guaranteed (inherited from content-piece.contract.md: assets.gap_registered)"
+      frontmatter_required: [run_ref, created_at, generated_by]
+
+    - id: assets/**
+      contract: null
+      kind: runtime_package_resource_physical
+      paths:
+        active: "projects/monthly-planning/{period}/assets/**"
+        working: "projects/monthly-planning/{period}/_working/{run_id}/assets/**"
+        archive: "projects/monthly-planning/{period}/_archive/{run_id}/assets/**"
+      owner_agent: multichannel-producer
+      in_delivery_package: true
+      lifecycle_model: >
+        Arquivos físicos referenciados por assets.manifest.yaml. Viajam junto
+        com o manifest no mesmo pacote lógico. Mesma atomicidade, mesmo run_ref
+        no frontmatter quando aplicável. Sem lifecycle humano próprio.
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+
+  # Checkpoints (referenciados pelo workflow) -------------------------------
+  checkpoints:
+    - id: content-approval
+      after_step: content-strategist
+      kind: human
+      scope: working run
+      effect: "promotes themes.md@working: (draft, working) -> (approved, working). Does NOT touch active paths."
+
+    - id: delivery-approval
+      after_step: quality-reviewer
+      kind: human
+      scope: "working run -> active + archive"
+      effect: "invokes package_promotion (delivery-approval.promote). Atomically archives previous active and promotes working to active."
+
+  # Responsabilidades -------------------------------------------------------
+  responsibilities_split:
+    state_machine: "lifecycle, transitions, rollback, atomicity, promotion rules (this file)"
+    workflow: "agent sequence + checkpoint ordering (recurring-planning.workflow.yaml)"
+    skills: "local execution by each agent (skills/{agent}/SKILL.md)"
+    contracts: "structural validity of artifacts (content-piece.contract.md)"
+    blueprint: "what the slice does and which artifacts it writes (monthly-content-planning.blueprint.yaml)"
+
+  # Limitações / fronteiras -------------------------------------------------
+  boundaries:
+    - "State machine does NOT write to brand/, strategy/, design-system/ — never."
+    - "State machine does NOT redefine content-piece.contract.md rules — only references them where transitions require contract validation."
+    - "State machine does NOT execute runs — execution is by the workflow + agents + skills."
+    - "State machine does NOT guarantee filesystem atomicity — known_gap declared above."
+
+  # Versionamento e supersedes ----------------------------------------------
+  versioning:
+    paths_active_stable: true
+    versioning_strategy: "only archive filenames are grouped per run_id; active paths are stable (no .v{N} suffix)."
+    supersedes_pattern: "{piece_id}@v{N-1}"
+    supersedes_recorded_in: "frontmatter of new piece (and in approved + active state)"

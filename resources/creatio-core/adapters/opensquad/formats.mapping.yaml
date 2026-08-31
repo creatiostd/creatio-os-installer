@@ -1,0 +1,213 @@
+adapter:
+  id: opensquad
+  version: "0.1.0-experimental"
+  target: opensquad
+  description: >
+    Adapter do Creatio Core para o framework OpenSquad — mapeamento
+    de format_id (Core) para best-practice section/template existente.
+    Cada entrada referencia um arquivo real em _opensquad/core/best-practices/
+    e uma secao real dentro desse arquivo, sem inventar estruturas.
+    Versionado para 0.1.15 (best-practices disponiveis nessa versao).
+  tested_with: "0.1.15"
+  best_practices_directory: "_opensquad/core/best-practices/"
+
+mappings:
+  # --- instagram-feed: 8 format mappings ---
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-editorial"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Editorial / Tese"
+    best_practice_section_path: "Carousel Formats / Editorial-Tese"
+    format_variant_name: "carousel-editorial"
+    format_variant_description: "Carrossel editorial com cover, contexto, explicacao (5-7 slides), sintese, CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-listicle"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Listicle / Lista"
+    best_practice_section_path: "Carousel Formats / Listicle-Lista"
+    format_variant_name: "carousel-listicle"
+    format_variant_description: "Carrossel listicle: cover + itens numerados (6-8 slides) + recap/CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-tutorial"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Tutorial / Passo-a-passo"
+    best_practice_section_path: "Carousel Formats / Tutorial-Passo-a-passo"
+    format_variant_name: "carousel-tutorial"
+    format_variant_description: "Carrossel tutorial: cover + passos numerados (6-10 slides) + resultado + CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-myth-vs-reality"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Mito vs Realidade"
+    best_practice_section_path: "Carousel Formats / Mito-vs-Realidade"
+    format_variant_name: "carousel-myth-vs-reality"
+    format_variant_description: "Carrossel contraste: cover + mito/realidade pares (4-8 slides) + sintese + CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-before-after"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Antes e Depois"
+    best_practice_section_path: "Carousel Formats / Antes-e-Depois"
+    format_variant_name: "carousel-before-after"
+    format_variant_description: "Carrossel antes/depois: cover teaser + antes (1-2) + processo (2-3) + depois (1-2) + CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-storytelling"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Storytelling / Narrativa"
+    best_practice_section_path: "Carousel Formats / Storytelling-Narrativa"
+    format_variant_name: "carousel-storytelling"
+    format_variant_description: "Carrossel narrativa: cover + setup (1-2) + conflito (2-3) + resolucao (2-3) + takeaway + CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-carousel-problem-solution"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Carousel Formats -> Subtipo: Problema -> Solucao"
+    best_practice_section_path: "Carousel Formats / Problema-Solucao"
+    format_variant_name: "carousel-problem-solution"
+    format_variant_description: "Carrossel problema-solucao: cover problema + sintoma (2-3) + bridge (1) + solucao (2-4) + prova (opcional) + CTA"
+
+  - core_channel_id: "channel-instagram-feed"
+    core_format_id: "format-channel-instagram-feed-single-image"
+    opensquad_best_practice_file: "instagram-feed.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Single Image Post"
+    best_practice_section_path: "Single Image Post"
+    format_variant_name: "single-image"
+    format_variant_description: "Post de imagem unica: visual + legenda (peso da entrega de valor na legenda)"
+
+  # --- instagram-reels: 1 format ---
+  - core_channel_id: "channel-instagram-reels"
+    core_format_id: "format-channel-instagram-reels-sequence"
+    opensquad_best_practice_file: "instagram-reels.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Reel Sequence"
+    format_variant_name: "reels-sequence"
+    format_variant_description: "Reel: gancho (0-2s) + valor + pattern interrupt + CTA (3-5s finais)"
+
+  # --- instagram-stories: 1 format ---
+  - core_channel_id: "channel-instagram-stories"
+    core_format_id: "format-channel-instagram-stories-sequence"
+    opensquad_best_practice_file: "instagram-stories.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Stories Sequence Design"
+    format_variant_name: "stories-sequence"
+    format_variant_description: "Sequencia de 3-7 frames, cada frame consumivel em 3-5 segundos"
+
+  # --- linkedin-post: 2 formats ---
+  - core_channel_id: "channel-linkedin-post"
+    core_format_id: "format-channel-linkedin-post-text"
+    opensquad_best_practice_file: "linkedin-post.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Text Post Structure"
+    format_variant_name: "text-post"
+    format_variant_description: "Post textual: gancho (~210 chars) + corpo (paragrafos curtos) + insights (3-5) + CTA (pergunta real) + hashtags"
+
+  - core_channel_id: "channel-linkedin-post"
+    core_format_id: "format-channel-linkedin-post-carousel"
+    opensquad_best_practice_file: "linkedin-post.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Document/Carousel Structure"
+    format_variant_name: "document-carousel"
+    format_variant_description: "Carrossel de documento PDF: capas + slides de valor + slide final com CTA"
+
+  # --- linkedin-article: 1 format ---
+  - core_channel_id: "channel-linkedin-article"
+    core_format_id: "format-channel-linkedin-article-article"
+    opensquad_best_practice_file: "linkedin-article.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Article Architecture"
+    format_variant_name: "article"
+    format_variant_description: "Artigo longo: titulo + lead + secoes (H2/H3) + conclusao + SEO + tags"
+
+  # --- twitter-post: 1 format ---
+  - core_channel_id: "channel-twitter-post"
+    core_format_id: "format-channel-twitter-post-single"
+    opensquad_best_practice_file: "twitter-post.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Single Tweet Formats"
+    format_variant_name: "single-tweet"
+    format_variant_description: "Tweet unico: gancho + valor (1-3 frases curtas) + hashtags (3-5) + opcional link em comentario"
+
+  # --- twitter-thread: 1 format ---
+  - core_channel_id: "channel-twitter-thread"
+    core_format_id: "format-channel-twitter-thread-thread"
+    opensquad_best_practice_file: "twitter-thread.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Thread Architecture"
+    format_variant_name: "educational-thread"
+    format_variant_description: "Thread: gancho no tweet 1 + desenvolvimento numerado (N/N) + CTA final (tweet final)"
+
+  # --- youtube-long: 1 format ---
+  - core_channel_id: "channel-youtube-long"
+    core_format_id: "format-channel-youtube-long-script"
+    opensquad_best_practice_file: "youtube-script.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Video Architecture"
+    format_variant_name: "video-script"
+    format_variant_description: "Script de video longo: gancho + introducao + secoes + interrupcoes + conclusao + CTA"
+
+  # --- youtube-shorts: 1 format ---
+  - core_channel_id: "channel-youtube-shorts"
+    core_format_id: "format-channel-youtube-shorts-script"
+    opensquad_best_practice_file: "youtube-shorts.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Shorts Sequence"
+    format_variant_name: "shorts-script"
+    format_variant_description: "Script de short vertical: gancho (0-2s) + valor + pattern interrupt + CTA"
+
+  # --- blog-post: 1 format ---
+  - core_channel_id: "channel-blog-post"
+    core_format_id: "format-channel-blog-post-article"
+    opensquad_best_practice_file: "blog-post.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Blog Post Architecture"
+    format_variant_name: "blog-article"
+    format_variant_description: "Artigo de blog: titulo + lead/introducao + secoes (H2/H3) + conclusao + SEO"
+
+  # --- email-newsletter: 1 format ---
+  - core_channel_id: "channel-email-newsletter"
+    core_format_id: "format-channel-email-newsletter-editorial"
+    opensquad_best_practice_file: "email-newsletter.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Newsletter Architecture"
+    format_variant_name: "editorial-newsletter"
+    format_variant_description: "Newsletter editorial: assunto + prefacio + corpo com itens + CTA + assinatura"
+
+  # --- whatsapp-broadcast: 1 format ---
+  - core_channel_id: "channel-whatsapp-broadcast"
+    core_format_id: "format-channel-whatsapp-broadcast-flow"
+    opensquad_best_practice_file: "whatsapp-broadcast.md"
+    best_practice_file_exists: true
+    best_practice_section_real: "Output Format"
+    best_practice_section_path: "## Output Format -> Broadcast Message Flow"
+    format_variant_name: "broadcast-flow"
+    format_variant_description: "Broadcast: introducao + corpo (texto/midia) + CTA + opcional link de referencia"
+
+mapping_counts:
+  total_channels_mapped: 12
+  total_formats_mapped: 20
+  best_practice_files_referenced: 12
+  best_practice_files_verified: 12
+  adapter_target_version: "0.1.15"
+  adapter_version: "0.1.0-experimental"

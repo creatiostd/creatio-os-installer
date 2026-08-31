@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
 import { readManifest } from './manifest.js';
 import { validateClaudeCodeIntegration } from './opensquad.js';
+import { listManagedResourceRequiredPaths, listManagedResourceForbiddenPaths } from './managedResources.js';
 
 // `checkManifest: false` is used by runInit, which calls this BEFORE the ready
 // manifest is written — at that moment the manifest is legitimately absent
@@ -15,6 +16,23 @@ export async function runFinalValidation(targetDir, { checkManifest = true } = {
       await access(join(targetDir, entry.dir));
     } catch {
       issues.push(`pasta ausente: ${entry.dir}/`);
+    }
+  }
+
+  for (const requiredPath of listManagedResourceRequiredPaths()) {
+    try {
+      await access(join(targetDir, requiredPath));
+    } catch {
+      issues.push(`recurso gerenciado ausente: ${requiredPath}`);
+    }
+  }
+
+  for (const forbiddenPath of listManagedResourceForbiddenPaths()) {
+    try {
+      await access(join(targetDir, forbiddenPath));
+      issues.push(`artefato runtime não deveria existir em uma instalação fresh: ${forbiddenPath}`);
+    } catch {
+      // absent, as expected — the installer ships source only
     }
   }
 

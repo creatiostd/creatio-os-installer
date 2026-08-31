@@ -1,0 +1,145 @@
+registry:
+  id: formats
+  version: "0.1.0-experimental"
+  description: >
+    Vendor-agnostic logical format identifiers for the Creatio Core.
+    Each entry defines a format_id tied to exactly one channel_id from
+    registries/channels.yaml. Translation to OpenSquad best-practice section
+    references lives exclusively in adapters/opensquad/formats.mapping.yaml.
+    No best-practice references, no mapping rules, no version dependencies
+    are embedded here.
+  maintained_by: core
+  source_of_truth_for: content-piece.contract.md
+
+formats:
+  # --- instagram-feed: 8 formats ---
+  - id: "format-channel-instagram-feed-carousel-editorial"
+    label: "Carrossel Editorial / Tese"
+    description: "Carrossel editorial com tese, evidencia, sintese — 8-10 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-editorial"
+
+  - id: "format-channel-instagram-feed-carousel-listicle"
+    label: "Carrossel Listicle / Lista"
+    description: "Carrossel de lista numerada com itens explicados — 8-10 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-listicle"
+
+  - id: "format-channel-instagram-feed-carousel-tutorial"
+    label: "Carrossel Tutorial / Passo-a-passo"
+    description: "Carrossel de tutorial numerado — 8-12 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-tutorial"
+
+  - id: "format-channel-instagram-feed-carousel-myth-vs-reality"
+    label: "Carrossel Mito vs Realidade"
+    description: "Carrossel de contraste mitos/correcao — 6-10 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-myth-vs-reality"
+
+  - id: "format-channel-instagram-feed-carousel-before-after"
+    label: "Carrossel Antes e Depois"
+    description: "Carrossel de transformacao visual — 6-8 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-before-after"
+
+  - id: "format-channel-instagram-feed-carousel-storytelling"
+    label: "Carrossel Storytelling / Narrativa"
+    description: "Carrossel narrativo com arco — 8-10 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-storytelling"
+
+  - id: "format-channel-instagram-feed-carousel-problem-solution"
+    label: "Carrossel Problema-Solucao"
+    description: "Carrossel de dor + solucao — 6-10 slides"
+    channel_id: "channel-instagram-feed"
+    format_variant: "carousel-problem-solution"
+
+  - id: "format-channel-instagram-feed-single-image"
+    label: "Imagem Unica"
+    description: "Post de imagem unica com legenda completa"
+    channel_id: "channel-instagram-feed"
+    format_variant: "single-image"
+
+  # --- instagram-reels: 1 format ---
+  - id: "format-channel-instagram-reels-sequence"
+    label: "Reel Sequence"
+    description: "Sequencia de reels curtos com gancho, valor e CTA"
+    channel_id: "channel-instagram-reels"
+    format_variant: "reels-sequence"
+
+  # --- instagram-stories: 1 format ---
+  - id: "format-channel-instagram-stories-sequence"
+    label: "Stories Sequence"
+    description: "Sequencia linear de frames (3-7) para stories"
+    channel_id: "channel-instagram-stories"
+    format_variant: "stories-sequence"
+
+  # --- linkedin-post: 2 formats ---
+  - id: "format-channel-linkedin-post-text"
+    label: "Post Textual"
+    description: "Post em texto com gancho, corpo e CTA para comentarios"
+    channel_id: "channel-linkedin-post"
+    format_variant: "text-post"
+
+  - id: "format-channel-linkedin-post-carousel"
+    label: "Post Documento Carrossel"
+    description: "Carrossel de documento PDF para LinkedIn"
+    channel_id: "channel-linkedin-post"
+    format_variant: "document-carousel"
+
+  # --- linkedin-article: 1 format ---
+  - id: "format-channel-linkedin-article-article"
+    label: "Artigo Longo"
+    description: "Artigo editorial longo com estrutura de artigo completo"
+    channel_id: "channel-linkedin-article"
+    format_variant: "article"
+
+  # --- twitter-post: 1 format ---
+  - id: "format-channel-twitter-post-single"
+    label: "Tweet Unico"
+    description: "Tweet unitario com gancho, valor e CTA"
+    channel_id: "channel-twitter-post"
+    format_variant: "single-tweet"
+
+  # --- twitter-thread: 1 format ---
+  - id: "format-channel-twitter-thread-thread"
+    label: "Thread Educacional"
+    description: "Thread numerada com gancho, desenvolvimento e CTA final"
+    channel_id: "channel-twitter-thread"
+    format_variant: "educational-thread"
+
+  # --- youtube-long: 1 format ---
+  - id: "format-channel-youtube-long-script"
+    label: "Script de Video Longo"
+    description: "Roteiro estruturado para video longo (gancho, intro, secoes, CTA)"
+    channel_id: "channel-youtube-long"
+    format_variant: "video-script"
+
+  # --- youtube-shorts: 1 format ---
+  - id: "format-channel-youtube-shorts-script"
+    label: "Script de Video Curto"
+    description: "Roteiro de short vertical (gancho, valor, CTA)"
+    channel_id: "channel-youtube-shorts"
+    format_variant: "shorts-script"
+
+  # --- blog-post: 1 format ---
+  - id: "format-channel-blog-post-article"
+    label: "Artigo de Blog"
+    description: "Artigo de blog com titulo, lead, secoes e conclusao"
+    channel_id: "channel-blog-post"
+    format_variant: "blog-article"
+
+  # --- email-newsletter: 1 format ---
+  - id: "format-channel-email-newsletter-editorial"
+    label: "Newsletter Editorial"
+    description: "Newsletter editorial com assunto, prefacio, itens, CTA"
+    channel_id: "channel-email-newsletter"
+    format_variant: "editorial-newsletter"
+
+  # --- whatsapp-broadcast: 1 format ---
+  - id: "format-channel-whatsapp-broadcast-flow"
+    label: "Broadcast Transacional"
+    description: "Mensagem de broadcast (texto, midia, CTA)"
+    channel_id: "channel-whatsapp-broadcast"
+    format_variant: "broadcast-flow"

@@ -1,6 +1,7 @@
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
+import { listManagedResourceRootPaths } from './managedResources.js';
 
 export function listIntendedPaths(installedSkillIds) {
   const paths = [];
@@ -21,6 +22,14 @@ export function listIntendedPaths(installedSkillIds) {
   }
   for (const id of installedSkillIds.opensquad) {
     paths.push({ path: join('skills', id), kind: 'skill-root' });
+  }
+
+  // Managed resources (Creatio Core kernel, squad source) are installed as
+  // whole vendored trees, same overwrite semantics as a skill root: any
+  // pre-existing content at these paths is foreign and must block a fresh
+  // install rather than being silently merged into.
+  for (const rootPath of listManagedResourceRootPaths()) {
+    paths.push({ path: rootPath, kind: 'skill-root' });
   }
 
   return paths;

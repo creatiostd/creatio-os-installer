@@ -23,13 +23,14 @@ program
         installerVersion: pkg.version,
         templatesDir: join(__dirname, '..', 'src', 'templates'),
         skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
+        managedResourcesDir: join(__dirname, '..', 'resources'),
       });
 
       if (result.status !== 'ready') {
         process.exitCode = 1;
       }
     } catch (err) {
-      if (err.code === 'CREATIO_OS_INVALID_MANIFEST') {
+      if (err.code === 'CREATIO_OS_INVALID_MANIFEST' || err.code === 'CREATIO_OS_MANAGED_RESOURCE_DRIFT') {
         console.error(`\n❌ ${err.message}\n`);
       } else {
         console.error(`\n❌ Ocorreu um erro inesperado: ${err.message}\n`);

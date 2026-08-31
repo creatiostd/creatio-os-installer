@@ -1,3 +1,7 @@
+---
+state: draft
+---
+
 # Tom de voz
 
 - **Como o cliente fala (formal, direto, técnico, provocador, etc.):**
