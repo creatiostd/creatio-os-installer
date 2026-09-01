@@ -2,6 +2,12 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
 import { listManagedResourceRootPaths } from './managedResources.js';
+import {
+  MANAGED_DIR,
+  INSTANCE_FILENAME,
+  TRANSITIONAL_BUNDLE_DIR,
+  TRANSITIONAL_BUNDLE_RECORD_FILENAME,
+} from './instanceMetadata.js';
 
 export function listIntendedPaths(installedSkillIds) {
   const paths = [];
@@ -24,13 +30,33 @@ export function listIntendedPaths(installedSkillIds) {
     paths.push({ path: join('skills', id), kind: 'skill-root' });
   }
 
-  // Managed resources (Creatio Core kernel, squad source) are installed as
-  // whole vendored trees, same overwrite semantics as a skill root: any
-  // pre-existing content at these paths is foreign and must block a fresh
-  // install rather than being silently merged into.
+  // Managed resources (W2: managed/ surface + transitional bundle + legacy
+  // compiled squad) are installed as a whole vendored tree, same overwrite
+  // semantics as a skill root: any pre-existing content at these paths is
+  // foreign and must block a fresh install rather than being silently merged
+  // into.
   for (const rootPath of listManagedResourceRootPaths()) {
     paths.push({ path: rootPath, kind: 'skill-root' });
   }
+  // The transitional bundle is also a vendored tree, with the same
+  // "whole tree is foreign" semantics. Treat it as a managed root.
+  paths.push({ path: join(MANAGED_DIR, TRANSITIONAL_BUNDLE_DIR), kind: 'skill-root' });
+
+  // W2 CORRECTIVE: managed/manifests/ now contains a real install record
+  // (creatio-core-legacy-mixed-bundle.json) — NOT a "whole tree". Treat
+  // it as a single managed file for collision purposes: identical bytes
+  // are idempotent; different bytes surface as CREATIO_OS_MANAGED_RESOURCE_DRIFT.
+  paths.push({
+    path: join(MANAGED_DIR, 'manifests', TRANSITIONAL_BUNDLE_RECORD_FILENAME),
+    kind: 'file',
+  });
+
+  // W2 CORRECTIVE: instance.json (technical install/version metadata)
+  // lives at the client instance ROOT, not under managed/. Treat it as
+  // a managed artifact: any pre-existing file at this exact path is a
+  // collision (idempotency handles matching bytes; mismatch surfaces as
+  // CREATIO_OS_INSTANCE_DRIFT inside the writer).
+  paths.push({ path: INSTANCE_FILENAME, kind: 'file' });
 
   return paths;
 }

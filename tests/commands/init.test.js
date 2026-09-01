@@ -61,41 +61,47 @@ test('runInit: fresh directory, successful OpenSquad, ends ready with all artifa
   assert.deepEqual(manifest.opensquad.ides, ['claude-code']);
   assert.equal(manifest.client.name, 'Acme');
 
-  // Managed resources: vendored Creatio Core kernel + monthly-content-planning
-  // squad source, installed byte-for-byte alongside the client-owned scaffold.
-  await access(join(dir, '_creatio-core', 'MANIFEST.yaml'));
-  await access(join(dir, '_creatio-core', 'resolver', 'resolve.py'));
-  await access(join(dir, 'squads', 'monthly-content-planning', 'squad.yaml'));
-  await access(join(dir, 'squads', 'monthly-content-planning', 'squad-party.csv'));
-  await assert.rejects(access(join(dir, 'squads', 'monthly-content-planning', 'instance.yaml')));
-  await assert.rejects(access(join(dir, 'squads', 'monthly-content-planning', '_build')));
+  // Managed resources: W2 managed/ surface (transitional bundle staged at
+  // managed/creatio-bundle/ as creatio-core-legacy-mixed-bundle). The
+  // technical install/version metadata lives at the client instance
+  // ROOT (not under managed/).
+  await access(join(dir, 'managed', 'creatio-bundle', 'MANIFEST.yaml'));
+  await access(join(dir, 'managed', 'creatio-bundle', 'resolver', 'resolve.py'));
+  await access(join(dir, 'managed', 'core', '.creatio-managed'));
+  await access(join(dir, 'managed', 'studio', '.creatio-managed'));
+  await access(join(dir, 'instance.json'));
+  // W2 invariant: managed/instance.json must NOT exist.
+  await assert.rejects(access(join(dir, 'managed', 'instance.json')));
+  await assert.rejects(access(join(dir, 'managed', 'creatio-bundle', 'instance.yaml')));
+  await assert.rejects(access(join(dir, 'managed', 'creatio-bundle', '_build')));
   assert.equal(manifest.creatioCore.version, '0.1.0-experimental');
 });
 
-test('runInit: fresh install refuses to overwrite a pre-existing _creatio-core', async () => {
+test('runInit: fresh install refuses to overwrite a pre-existing managed/creatio-bundle', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
-  await mkdir(join(dir, '_creatio-core'), { recursive: true });
-  await writeFile(join(dir, '_creatio-core', 'foo.txt'), 'not ours\n', 'utf-8');
+  await mkdir(join(dir, 'managed', 'creatio-bundle'), { recursive: true });
+  await writeFile(join(dir, 'managed', 'creatio-bundle', 'foo.txt'), 'not ours\n', 'utf-8');
 
   const result = await runInit(dir, baseOptions({
     openSquadRun: async () => { throw new Error('should not run — collision must block before OpenSquad'); },
   }));
 
   assert.equal(result.status, 'collision');
-  assert.ok(result.collisions.includes('_creatio-core'));
-  await access(join(dir, '_creatio-core', 'foo.txt')); // untouched
+  assert.ok(result.collisions.includes(join('managed', 'creatio-bundle')));
+  await access(join(dir, 'managed', 'creatio-bundle', 'foo.txt')); // untouched
 });
 
-test('runInit: fresh install refuses to overwrite a pre-existing squads/monthly-content-planning', async () => {
+test('runInit: fresh install refuses to overwrite a pre-existing managed/core marker', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
-  await mkdir(join(dir, 'squads', 'monthly-content-planning'), { recursive: true });
+  await mkdir(join(dir, 'managed', 'core'), { recursive: true });
+  await writeFile(join(dir, 'managed', 'core', 'foo.txt'), 'not ours\n', 'utf-8');
 
   const result = await runInit(dir, baseOptions({
     openSquadRun: async () => { throw new Error('should not run — collision must block before OpenSquad'); },
   }));
 
   assert.equal(result.status, 'collision');
-  assert.ok(result.collisions.includes(join('squads', 'monthly-content-planning')));
+  assert.ok(result.collisions.includes(join('managed', 'core')));
 });
 
 test('runInit: resume completes managed resources left missing by an interrupted attempt', async () => {
@@ -106,7 +112,7 @@ test('runInit: resume completes managed resources left missing by an interrupted
     openSquadRun: async () => ({ success: false, exitCode: 1 }),
     openSquadValidate: async () => { throw new Error('unreachable'); },
   }));
-  await assert.rejects(access(join(dir, '_creatio-core')));
+  await assert.rejects(access(join(dir, 'managed', 'creatio-bundle', 'MANIFEST.yaml')));
 
   const result = await runInit(dir, baseOptions({
     openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
@@ -114,8 +120,8 @@ test('runInit: resume completes managed resources left missing by an interrupted
   }));
 
   assert.equal(result.status, 'ready');
-  await access(join(dir, '_creatio-core', 'MANIFEST.yaml'));
-  await access(join(dir, 'squads', 'monthly-content-planning', 'squad.yaml'));
+  await access(join(dir, 'managed', 'creatio-bundle', 'MANIFEST.yaml'));
+  await access(join(dir, 'instance.json'));
 });
 
 test('runInit: ready-needs-repair never re-touches managed resources', async () => {
@@ -127,12 +133,12 @@ test('runInit: ready-needs-repair never re-touches managed resources', async () 
   }));
 
   // Simulate a project where Claude Code integration went missing, and hand-drift
-  // a managed resource file — if repair ever re-copied the kernel it would either
+  // a managed resource file — if repair ever re-copied the bundle it would either
   // silently overwrite this (bad) or throw CREATIO_OS_MANAGED_RESOURCE_DRIFT (also
   // proving it touched the tree). Neither should happen: repair must not call
   // installManagedResources at all.
   await rm(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true, force: true });
-  await writeFile(join(dir, '_creatio-core', 'MANIFEST.yaml'), 'drifted by hand\n', 'utf-8');
+  await writeFile(join(dir, 'managed', 'creatio-bundle', 'MANIFEST.yaml'), 'drifted by hand\n', 'utf-8');
 
   const result = await runInit(dir, baseOptions({
     openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
@@ -140,7 +146,7 @@ test('runInit: ready-needs-repair never re-touches managed resources', async () 
   }));
 
   assert.equal(result.status, 'ready');
-  const drifted = await readFile(join(dir, '_creatio-core', 'MANIFEST.yaml'), 'utf-8');
+  const drifted = await readFile(join(dir, 'managed', 'creatio-bundle', 'MANIFEST.yaml'), 'utf-8');
   assert.equal(drifted, 'drifted by hand\n', 'repair must not touch managed resources at all');
 });
 

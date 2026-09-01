@@ -13,6 +13,12 @@ import {
 } from '../lib/opensquad.js';
 import { scaffoldCreativeMarketingOS } from '../lib/creativeMarketingOsSpec.js';
 import { installManagedResources, readCreatioCoreVersion } from '../lib/managedResources.js';
+import {
+  buildInstanceMetadata,
+  writeInstanceMetadata,
+  readInstanceMetadata,
+  readTransitionalBundleVersion,
+} from '../lib/instanceMetadata.js';
 import { installSkills } from '../lib/skills.js';
 import { runFinalValidation } from '../lib/finalCheck.js';
 import { buildNextStepsMessage } from '../lib/nextSteps.js';
@@ -68,6 +74,19 @@ export async function runInit(targetDir, {
         opensquad: { version: state.manifest.opensquad?.version ?? '', ides: currentIdes },
       });
     }
+    // W2: if a pre-W2 ready project is being resynced and lacks
+    // managed/instance.json, backfill it minimally. Idempotent: if it
+    // already exists with the same content, no-op. If it exists with
+    // different content, the writer surfaces CREATIO_OS_INSTANCE_DRIFT.
+    const existingInstance = await readInstanceMetadata(targetDir);
+    if (!existingInstance) {
+      const transitionalBundleVersion = await readTransitionalBundleVersion(managedResourcesDir);
+      await writeInstanceMetadata(targetDir, buildInstanceMetadata({
+        productVersion: installerVersion,
+        opensquadVersion: state.manifest.opensquad?.version ?? '',
+        transitionalBundleVersion,
+      }));
+    }
     logger.log('Este diretório já foi inicializado (.creatio-os.json tem status "ready").');
     return { status: 'already-initialized' };
   }
@@ -105,6 +124,22 @@ export async function runInit(targetDir, {
       skills: manifest.skills,
     });
     await writeManifest(targetDir, repairedManifest);
+
+    // W2: if a pre-W2 ready project is being repaired and does not yet have
+    // managed/instance.json, backfill it minimally so final validation can
+    // find the technical install/version pin. This never overwrites a
+    // pre-existing instance.json (writeInstanceMetadata is idempotent and
+    // would surface any drift as CREATIO_OS_INSTANCE_DRIFT).
+    const existingInstance = await readInstanceMetadata(targetDir);
+    if (!existingInstance) {
+      const transitionalBundleVersion = await readTransitionalBundleVersion(managedResourcesDir);
+      await writeInstanceMetadata(targetDir, buildInstanceMetadata({
+        productVersion: installerVersion,
+        opensquadVersion: validation.version,
+        transitionalBundleVersion,
+      }));
+    }
+
     logger.log('Integração com Claude Code confirmada. O diretório permanece "ready".');
     return { status: 'ready' };
   }
@@ -153,6 +188,18 @@ export async function runInit(targetDir, {
 
   await installManagedResources(targetDir, managedResourcesDir);
   const creatioCoreVersion = await readCreatioCoreVersion(targetDir);
+
+  // W2: stamp technical install/version metadata (managed/instance.json).
+  // This is the truthful pin of what was just installed, separate from
+  // client identity (.creatio-os.json). Idempotent; identical bytes no-op,
+  // mismatch surfaces as CREATIO_OS_INSTANCE_DRIFT (operator must resolve).
+  const transitionalBundleVersion = await readTransitionalBundleVersion(managedResourcesDir);
+  const instanceMetadata = buildInstanceMetadata({
+    productVersion: installerVersion,
+    opensquadVersion: validation.version,
+    transitionalBundleVersion,
+  });
+  await writeInstanceMetadata(targetDir, instanceMetadata);
 
   const installedSkills = await installSkills(targetDir, skillsSourceDir);
   const ides = await detectOpenSquadIdes(targetDir);
