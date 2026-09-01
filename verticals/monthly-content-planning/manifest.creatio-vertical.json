@@ -1,0 +1,105 @@
+{
+  "vertical_id": "monthly-content-planning",
+  "vertical_version": "0.1.0-experimental",
+  "schema_version": "0.1.0-experimental",
+  "schema_refs": [
+    "platform-core/public/contracts/vertical-manifest.contract.js"
+  ],
+  "capabilities": [
+    "content-strategy-formulation",
+    "creative-direction",
+    "multichannel-adaptation",
+    "quality-review",
+    "recurring-planning"
+  ],
+  "content_types": [
+    "content-piece"
+  ],
+  "agents": [
+    "content-strategist",
+    "creative-director",
+    "multichannel-producer",
+    "quality-reviewer"
+  ],
+  "adapters": [
+    "opensquad"
+  ],
+  "compatibility": [
+    "platform-core:0.1.0-experimental",
+    "studio:0.1.0-experimental"
+  ],
+  "extension_surface": {
+    "blueprint": {
+      "path": "verticals/monthly-content-planning/blueprint/monthly-content-planning.blueprint.yaml",
+      "id": "monthly-content-planning",
+      "version": "0.1.0-experimental"
+    },
+    "state_machine": {
+      "path": "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml",
+      "id": "monthly-content-planning",
+      "version": "0.1.0-experimental"
+    },
+    "workflow": {
+      "path": "verticals/monthly-content-planning/workflow/recurring-planning.workflow.yaml",
+      "id": "recurring-planning",
+      "version": "0.1.0-experimental"
+    },
+    "contracts": [
+      {
+        "id": "content-piece.contract",
+        "version": "0.1.0-experimental",
+        "path": "verticals/monthly-content-planning/contracts/content-piece.contract.md"
+      }
+    ],
+    "registries": [
+      {
+        "id": "channels",
+        "version": "0.1.0-experimental",
+        "path": "verticals/monthly-content-planning/registries/channels.yaml",
+        "count": 12,
+        "vendor_agnostic": true
+      },
+      {
+        "id": "formats",
+        "version": "0.1.0-experimental",
+        "path": "verticals/monthly-content-planning/registries/formats.yaml",
+        "count": 20,
+        "vendor_agnostic": true
+      }
+    ],
+    "bindings": {
+      "content-strategist": {
+        "agent_id": "content-strategist",
+        "skill_id": "content-strategy-formulation",
+        "state_machine_ref": "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml",
+        "write_location": "projects/monthly-planning/{period}/_working/{run_id}/themes.md",
+        "output_artifact": "themes.md",
+        "contract_ref": "verticals/monthly-content-planning/contracts/content-piece.contract.md"
+      },
+      "creative-director": {
+        "agent_id": "creative-director",
+        "skill_id": "creative-direction",
+        "state_machine_ref": "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml",
+        "write_location": "projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md",
+        "output_artifact": "creative-brief.md",
+        "contract_ref": "verticals/monthly-content-planning/contracts/content-piece.contract.md"
+      },
+      "multichannel-producer": {
+        "agent_id": "multichannel-producer",
+        "skill_id": "multichannel-adaptation",
+        "state_machine_ref": "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml",
+        "write_location": "projects/monthly-planning/{period}/_working/{run_id}/pieces/**",
+        "output_artifact": "pieces/{channel}/{seq}-{slug}.md",
+        "contract_ref": "verticals/monthly-content-planning/contracts/content-piece.contract.md"
+      },
+      "quality-reviewer": {
+        "agent_id": "quality-reviewer",
+        "skill_id": "quality-review",
+        "state_machine_ref": "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml",
+        "write_location": "projects/monthly-planning/{period}/_working/{run_id}/review.md",
+        "output_artifact": "review.md",
+        "contract_ref": "verticals/monthly-content-planning/contracts/content-piece.contract.md"
+      }
+    }
+  }
+}

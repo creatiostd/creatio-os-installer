@@ -42,12 +42,18 @@ manifest:
         version: "0.1.0-experimental"
         type: recurring
         status: experimental_vertical_slice
+        authoritative_root: "verticals/monthly-content-planning/"
         note: >
           Primeiro vertical slice experimental do Creatio Core.
           Nao cobre os demais dominios do Studio (estrategia, branding,
           marketing, comunicacao, brand design, web, campanhas,
           pesquisa, analytics). Outros blueprints serao construidos
           em versoes futuras do Core.
+          W6 (vertical canonical source): o blueprint canônico deste
+          vertical vive em verticals/monthly-content-planning/blueprint/.
+          Este manifesto continua listando o id/versao apenas para
+          compatibilidade manifest-level (id/versao nao sao authoritative
+          body).
 
     standards:
       - id: evidence-before-assertion
@@ -60,7 +66,7 @@ manifest:
     state_machines:
       - id: monthly-content-planning.state-machine
         version: "0.1.0-experimental"
-        path: "state-machines/monthly-content-planning.state-machine.yaml"
+        authoritative_root: "verticals/monthly-content-planning/state-machine/"
         applies_to_blueprint: monthly-content-planning
         note: >
           Máquina de estados declarativa do vertical slice monthly-content-planning.
@@ -69,6 +75,8 @@ manifest:
           dimensões ortogonais. Pacote do delivery-approval inclui themes, brief,
           pieces/**, review, assets.manifest.yaml e assets/** (arquivos físicos).
           archive_previous_active é condicional: no-op se primeiro run do período.
+          W6: authoritative_root aponta para o novo caminho do Vertical; o
+          conteudo nao foi duplicado.
         responsibilities:
           - "lifecycle, transitions, rollback, atomicity, promotion rules"
         does_not_define:
@@ -79,21 +87,24 @@ manifest:
     contracts:
       - id: content-piece.contract
         version: "0.1.0-experimental"
-        path: "contracts/content-piece.contract.md"
+        authoritative_root: "verticals/monthly-content-planning/contracts/"
         domain: content-communication
         scope: >
           Aplica-se a pecas de conteudo/comunicacao. Nao cobre design,
           branding ou documentos internos.
+        note: >
+          W6: authoritative_root aponta para o novo caminho do Vertical;
+          o conteudo do contrato nao foi duplicado.
 
     registries:
       - id: channels
         version: "0.1.0-experimental"
-        path: "registries/channels.yaml"
+        authoritative_root: "verticals/monthly-content-planning/registries/channels.yaml"
         count: 12
         vendor_agnostic: true
       - id: formats
         version: "0.1.0-experimental"
-        path: "registries/formats.yaml"
+        authoritative_root: "verticals/monthly-content-planning/registries/formats.yaml"
         count: 20
         vendor_agnostic: true
 

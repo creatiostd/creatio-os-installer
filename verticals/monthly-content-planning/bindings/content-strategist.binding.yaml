@@ -1,0 +1,32 @@
+# W6 — Vertical → Studio binding (content-strategist)
+# ============================================================================
+# Declares how this Vertical participates in the shared Studio capability
+# `content-strategy-formulation`. The binding is the ONLY place this Vertical
+# records concrete run-time facts (state machine reference, write location,
+# output artifact, contract reference).
+#
+# Direction: Vertical → Studio (NEVER Studio → Vertical).
+# The Studio skill body is the authoritative source of HOW; the binding is
+# only the role/capability participation in this Vertical.
+#
+# W6 does NOT install a managed snapshot, does NOT migrate runtime, and
+# does NOT define any adapter. The binding is Product Source only.
+
+binding:
+  id: content-strategist
+  version: "0.1.0-experimental"
+  vertical_id: monthly-content-planning
+
+  # Studio capability reference (read-only from Vertical's perspective)
+  studio_skill_ref: studio/skills/content-strategy-formulation/SKILL.md
+  studio_agent_ref: studio/agents/content-strategist.agent.yaml
+
+  # Vertical-specific facts (the only place they are declared)
+  vertical_state_machine_ref: verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml
+  vertical_workflow_ref: verticals/monthly-content-planning/workflow/recurring-planning.workflow.yaml
+  vertical_write_location: projects/monthly-planning/{period}/_working/{run_id}/themes.md
+  vertical_output_artifact: themes.md
+  vertical_contract_ref: verticals/monthly-content-planning/contracts/content-piece.contract.md
+
+  # Human checkpoint (declared in the workflow, surfaced here for binding visibility)
+  emits_checkpoint: content-approval

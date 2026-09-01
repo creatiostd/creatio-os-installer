@@ -1,0 +1,25 @@
+# W6 — Vertical → Studio binding (multichannel-producer)
+# ============================================================================
+# Declares how this Vertical participates in the shared Studio capability
+# `multichannel-adaptation`. The binding is the ONLY place this Vertical
+# records concrete run-time facts.
+#
+# Direction: Vertical → Studio (NEVER Studio → Vertical).
+# The Studio skill body is the authoritative source of HOW; the binding is
+# only the role/capability participation in this Vertical.
+
+binding:
+  id: multichannel-producer
+  version: "0.1.0-experimental"
+  vertical_id: monthly-content-planning
+
+  studio_skill_ref: studio/skills/multichannel-adaptation/SKILL.md
+  studio_agent_ref: studio/agents/multichannel-producer.agent.yaml
+
+  vertical_state_machine_ref: verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml
+  vertical_workflow_ref: verticals/monthly-content-planning/workflow/recurring-planning.workflow.yaml
+  vertical_write_location: projects/monthly-planning/{period}/_working/{run_id}/pieces/**
+  vertical_output_artifact: pieces/{channel}/{seq}-{slug}.md
+  vertical_contract_ref: verticals/monthly-content-planning/contracts/content-piece.contract.md
+
+  emits_checkpoint: null

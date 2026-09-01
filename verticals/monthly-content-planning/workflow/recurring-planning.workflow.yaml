@@ -5,7 +5,7 @@ workflow:
 
   # State machine de referência (single source of truth do lifecycle, transições,
   # rollback, atomicidade e promoção). Este workflow apenas referencia; não duplica.
-  state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
+  state_machine_ref: "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml"
 
   # Staging: toda escrita de execução vai para _working/{run_id}/. Paths ativos
   # na raiz do período só são tocados pela promoção atômica do delivery-approval.
@@ -76,7 +76,7 @@ workflow:
       after_step: content-strategist
       kind: content-approval
       name: "Aprovação de temas/pautas do período"
-      state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml#checkpoints.content-approval"
+      state_machine_ref: "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml#checkpoints.content-approval"
       effect: >
         Promove themes.md@working: (draft, working) -> (approved, working).
         Não toca paths ativos. Não há movimentação para _archive/.
@@ -87,7 +87,7 @@ workflow:
       after_step: quality-reviewer
       kind: delivery-approval
       name: "Aprovação final antes da entrega do período"
-      state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml#package_promotion"
+      state_machine_ref: "verticals/monthly-content-planning/state-machine/monthly-content-planning.state-machine.yaml#package_promotion"
       effect: >
         Operação lógica atômica (package_promotion). Em uma única aprovação:
         1) Valida working package (no blocked pieces, run_ref consistente, frontmatter válido).

@@ -201,6 +201,11 @@ test('W5 [K] Studio has no concrete adapter implementation', async () => {
 // ============================================================================
 // L. Studio contains no monthly-content-planning implementation.
 // ============================================================================
+// W5 originally locked the canonical vertical sources to resources/creatio-core/.
+// W6 (vertical canonical source) rehomesthose sources to
+// verticals/monthly-content-planning/. The W5 invariant being preserved here
+// is "Studio does NOT own vertical implementation". The path claim updates
+// to the W6 canonical root; the Studio-must-not-contain claim is unchanged.
 test('W5 [L] Studio contains no monthly-content-planning implementation file', async () => {
   const allFiles = await readdir(studioRoot, { recursive: true });
   for (const f of allFiles) {
@@ -209,18 +214,20 @@ test('W5 [L] Studio contains no monthly-content-planning implementation file', a
       `Studio must not contain vertical file: ${f}`
     );
   }
-  // The state-machine, blueprint, workflow, and contract for the
-  // monthly-content-planning vertical live under resources/creatio-core/.
-  assert.ok(await exists(join(repoRoot, 'resources', 'creatio-core', 'state-machines', 'monthly-content-planning.state-machine.yaml')));
-  assert.ok(await exists(join(repoRoot, 'resources', 'creatio-core', 'blueprints', 'monthly-content-planning.blueprint.yaml')));
+  // The state-machine and blueprint for the monthly-content-planning
+  // vertical live under verticals/monthly-content-planning/ (W6 rehoming).
+  assert.ok(await exists(join(repoRoot, 'verticals', 'monthly-content-planning', 'state-machine', 'monthly-content-planning.state-machine.yaml')));
+  assert.ok(await exists(join(repoRoot, 'verticals', 'monthly-content-planning', 'blueprint', 'monthly-content-planning.blueprint.yaml')));
 });
 
 // ============================================================================
 // M. recurring-planning.workflow remains outside Studio.
 // ============================================================================
+// W6 rehome: the workflow moved to verticals/monthly-content-planning/workflow/.
+// The W5 invariant being preserved is "Studio does NOT own the workflow".
 test('W5 [M] recurring-planning.workflow remains outside Studio', async () => {
-  const workflowPath = join(repoRoot, 'resources', 'creatio-core', 'workflows', 'recurring-planning.workflow.yaml');
-  assert.ok(await exists(workflowPath), 'recurring-planning.workflow.yaml must remain in resources/creatio-core/workflows/');
+  const workflowPath = join(repoRoot, 'verticals', 'monthly-content-planning', 'workflow', 'recurring-planning.workflow.yaml');
+  assert.ok(await exists(workflowPath), 'recurring-planning.workflow.yaml must exist under verticals/monthly-content-planning/workflow/');
   const allStudioFiles = await readdir(studioRoot, { recursive: true });
   for (const f of allStudioFiles) {
     assert.ok(!f.includes('recurring-planning'), `Studio must not contain ${f}`);
@@ -230,9 +237,11 @@ test('W5 [M] recurring-planning.workflow remains outside Studio', async () => {
 // ============================================================================
 // N. content-piece contract remains outside Studio.
 // ============================================================================
+// W6 rehome: the contract moved to verticals/monthly-content-planning/contracts/.
+// The W5 invariant being preserved is "Studio does NOT own the contract".
 test('W5 [N] content-piece contract remains outside Studio', async () => {
-  const contractPath = join(repoRoot, 'resources', 'creatio-core', 'contracts', 'content-piece.contract.md');
-  assert.ok(await exists(contractPath), 'content-piece.contract.md must remain in resources/creatio-core/contracts/');
+  const contractPath = join(repoRoot, 'verticals', 'monthly-content-planning', 'contracts', 'content-piece.contract.md');
+  assert.ok(await exists(contractPath), 'content-piece.contract.md must exist under verticals/monthly-content-planning/contracts/');
   const allStudioFiles = await readdir(studioRoot, { recursive: true });
   for (const f of allStudioFiles) {
     assert.ok(!f.includes('content-piece'), `Studio must not contain ${f}`);

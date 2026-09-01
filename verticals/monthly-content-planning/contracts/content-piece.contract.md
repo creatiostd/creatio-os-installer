@@ -49,8 +49,8 @@ references:
   pillar_id: "logical pillar reference; resolves via strategy/content-pillars.md"
   objective_id: "logical objective reference; resolves via strategy/objectives.md"
   creative_brief_ref: "logical brief reference; resolves via instance.{scope_type}.{scope_id}.creative-brief.md"
-  channel_id: "logical channel reference; resolves via _creatio-core/registries/channels.yaml"
-  format_id: "logical format reference; resolves via _creatio-core/registries/formats.yaml + adapter mappings"
+  channel_id: "logical channel reference; resolves via verticals/monthly-content-planning/registries/channels.yaml"
+  format_id: "logical format reference; resolves via verticals/monthly-content-planning/registries/formats.yaml + adapter mappings"
 
 assets:
   logical_asset_id_pattern: "asset::{scope_type}::{scope_id-slug}::{channel_id}::{sequence:NN}::{slug}::{NN}"
