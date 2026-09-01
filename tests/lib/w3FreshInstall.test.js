@@ -53,7 +53,11 @@ import { deriveStableClientSlug } from '../../src/lib/clientIdentity.js';
 import { LAYOUT } from '../../src/lib/instanceMetadata.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// W5: canonical context templates are now authoritative under
+// studio/context-templates/. The fresh install must still render the
+// 15 canonical documents to <root>/domain/canonical-context/<group>/<file>.md
+// from the Studio source.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 const resourcesDir = join(__dirname, '..', '..', 'resources');
 const skillsSourceDir = join(resourcesDir, 'skills');
 const skillReferencesDir = join(skillsSourceDir, 'claude', 'creatio-studio', 'references');

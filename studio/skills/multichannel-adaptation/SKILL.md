@@ -7,10 +7,10 @@ purpose: >
   Materializa o asset visual de cada peça no filesystem (não apenas como
   especificação textual) antes de declarar o step completo.
 applies_to_agents: [multichannel-producer]
-state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
-write_location: "projects/monthly-planning/{period}/_working/{run_id}/"
-output_artifacts: ["pieces/{channel}/{seq}-{slug}.md", "assets.manifest.yaml", "assets/**"]
-contract_ref: "_creatio-core/contracts/content-piece.contract.md"
+# Concrete Vertical binding (state-machine ref, write location, output paths,
+# content-piece contract ref) is OWNED by the consuming Vertical — see W6
+# bindings layer. Studio does not encode any specific Vertical's state
+# machine, run, path, or contract.
 tool_capabilities:
   - tool_id: image-creator
     class: generate
@@ -54,7 +54,8 @@ changelog:
 
 ## Framework operacional
 
-1. Ler `projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md`.
+1. Ler o `creative-brief.md` produzido pelo skill `creative-direction`
+   (o path concreto é definido pelo Vertical que consome este skill).
    Este artefato ainda está `state: draft` neste ponto do workflow (só é
    promovido no checkpoint final) — isso é esperado: o produtor trabalha
    sobre o brief em draft, e o pacote inteiro do período é aprovado junto no
@@ -85,12 +86,11 @@ changelog:
    (`class: publish`: instagram-publisher, blotato) **não são concedidas
    neste workflow** — produção aqui é sempre rascunho para revisão humana,
    nunca publicação direta.
-7. Escrever cada peça em
-   `projects/monthly-planning/{period}/_working/{run_id}/pieces/{canal}/{NN}-{slug}.md`,
-   `state: draft`. Atualizar `assets.manifest.yaml` com a entry
-   correspondente. Após a materialização, atualizar o frontmatter da peça
-   com `assets[].asset_ref`, `assets_manifest_ref` e o resultado da
-   materialização.
+7. Escrever cada peça em `pieces/{canal}/{NN}-{slug}.md` (o path base é
+   definido pelo Vertical que consome este skill), `state: draft`.
+   Atualizar `assets.manifest.yaml` com a entry correspondente. Após a
+   materialização, atualizar o frontmatter da peça com `assets[].asset_ref`,
+   `assets_manifest_ref` e o resultado da materialização.
 
 ## Materialização de assets (regra crítica v0.2.0)
 
@@ -106,8 +106,9 @@ que conta para o step 4 ser considerado completo.
 
 Para cada peça com asset primário:
 
-1. Definir `logical_id` e `file_path` seguindo o pattern de
-   `content-piece.contract.md#assets.logical_asset_id_pattern`.
+1. Definir `logical_id` e `file_path` seguindo o pattern de asset
+   `logical_asset_id_pattern` documentado no contrato de peça fornecido
+   pelo Vertical que consome este skill.
 2. Resolver a capability de geração disponível. Verificar nesta ordem:
    a. `image-creator` (sempre disponível se Playwright estiver
       configurado) — preferido por não depender de API key externa.
@@ -176,7 +177,7 @@ state: draft
 version: 1
 approved_at: null
 approved_by: null
-source: "squad:monthly-content-planning"
+source: "studio:skills/multichannel-adaptation"   # authorship source, not a vertical
 supersedes: null
 channel: <ex: instagram-feed>
 theme_id: <referência ao tema em themes.md>

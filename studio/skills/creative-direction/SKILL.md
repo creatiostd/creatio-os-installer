@@ -5,18 +5,18 @@ purpose: >
   Traduzir os temas do período (já aprovados) em direção criativa concreta — conceito,
   tom visual/verbal, estratégia de hooks — que orienta a produção por canal.
 applies_to_agents: [creative-director]
-state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
-write_location: "projects/monthly-planning/{period}/_working/{run_id}/"
-output_artifact: "creative-brief.md"
+# Concrete Vertical binding (state-machine ref, write location, output path)
+# is OWNED by the consuming Vertical — see W6 bindings layer. Studio
+# does not encode any specific Vertical's state machine, run, or path.
 preconditions: ["themes.md@working@approved (this run)"]
 ---
 
 ## Framework operacional
 
-1. Ler `projects/monthly-planning/{period}/_working/{run_id}/themes.md` — só
-   prosseguir se `state: approved` (promovido pelo checkpoint
-   `kind: content-approval`). Se ainda `draft`, parar e sinalizar que o checkpoint
-   de conteúdo não ocorreu.
+1. Ler o `themes.md` produzido pelo skill `content-strategy-formulation` (o path
+   concreto é definido pelo Vertical que consome este skill) — só prosseguir se
+   `state: approved` (promovido pelo checkpoint de aprovação de conteúdo). Se ainda
+   `draft`, parar e sinalizar que o checkpoint de conteúdo não ocorreu.
 2. Ler `design-system/*.md` (colors, typography, composition, foundations, photography,
    visual-language) e `brand/voice.md`. Quando algum desses estiver vazio mesmo que
    `approved` (ou seja, aprovado como "ainda não definido"), declarar explicitamente que
@@ -28,10 +28,10 @@ preconditions: ["themes.md@working@approved (this run)"]
    peça final por canal.
 4. Documentar o racional de cada decisão criativa citando o tema/pilar/documento de
    contexto que a sustenta.
-5. Escrever `projects/monthly-planning/{period}/_working/{run_id}/creative-brief.md`
-   com `state: draft`. Este artefato não tem checkpoint próprio neste workflow —
-   ele é promovido a `approved` junto com `pieces/*` e `review.md` no checkpoint
-   final (`kind: delivery-approval`), como pacote único do período.
+5. Escrever `creative-brief.md` (path concreto definido pelo Vertical) com
+   `state: draft`. Este artefato não tem checkpoint próprio neste workflow —
+   ele é promovido a `approved` junto com as peças e o review no checkpoint
+   final, como pacote único do período.
 
 ## Estrutura mínima de `creative-brief.md`
 
@@ -41,7 +41,7 @@ state: draft
 version: 1
 approved_at: null
 approved_by: null
-source: "squad:monthly-content-planning"
+source: "studio:skills/creative-direction"   # authorship source, not a vertical
 supersedes: null
 ---
 ```

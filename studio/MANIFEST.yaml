@@ -1,0 +1,131 @@
+# Studio — Creatio Studio methodology layer (W5)
+# ============================================================================
+# Source-of-truth manifest for the Creatio Studio shared methodology layer.
+#
+# Studio represents the Creatio-wide shared methodology and know-how that
+# is CLIENT-AGNOSTIC, shared across verticals, and Creatio-specific.
+#
+# It is NOT:
+#   - Generic Platform Core (lives in platform-core/)
+#   - Client context (lives in <client-instance>/domain/...)
+#   - A specific vertical (e.g. monthly-content-planning stays under its
+#     vertical owner; the Studio only carries the methodology that
+#     multiple verticals may reuse)
+#   - OpenSquad implementation
+#   - Local-fs adapter
+#   - Runtime materialization
+#   - IDE / vendor distribution (e.g. .claude/skills/**, .agent/**)
+
+manifest:
+  layer: studio
+  source_authority: studio/
+  version: "0.1.0-experimental"
+  status: experimental
+  source: new-in-w5
+
+  # Dependency direction --------------------------------------------------------
+  # Studio MAY consume Platform Core PUBLIC contracts.
+  # Studio MUST NOT consume Platform Core INTERNAL, client, vertical,
+  # or concrete top-level adapters.
+  depends_on:
+    platform-core:
+      scope: public
+      # No pinned version: Studio owns its own experimental lifecycle and
+      # does not require Platform Core to load.
+  used_by:
+    - verticals    # Studio methodology is consumed by vertical implementations
+
+  # Capability families (only those backed by real source files) ---------------
+  capability_families:
+    agents:
+      description: >
+        Studio-owned role definitions. Each agent names a role
+        (creative-direction, content-strategy, multichannel-production,
+        quality-review) and what it is responsible for in client-agnostic
+        terms. Studio agents MUST NOT hardcode one client, one period,
+        or one runtime instance — that coupling belongs to a vertical.
+      source: studio/agents/
+      files:
+        - creative-director.agent.yaml
+        - content-strategist.agent.yaml
+        - multichannel-producer.agent.yaml
+        - quality-reviewer.agent.yaml
+
+    standards:
+      description: >
+        Authored Creatio methodology standards. These are the universal
+        authoring rules that every Studio agent satisfies. They are
+        Studio methodology, not Platform Core generic primitives.
+      source: studio/standards/
+      files:
+        - evidence-before-assertion.md
+        - context-grounded.md
+        - human-checkpoint-always.md
+
+    skills:
+      description: >
+        Operational frameworks invoked by Studio agents. They contain
+        Studio methodology only — vertical-agnostic, client-agnostic,
+        and never bound to a specific Vertical's state machine, write
+        location, output artifact, contract, or squad identifier.
+        Concrete Vertical binding is OWNED by the consuming Vertical
+        (see W6 bindings layer). Studio skills carry methodology
+        body, authorship source `studio:skills/<name>`, and the three
+        quality gates.
+      source: studio/skills/
+      files:
+        - content-strategy-formulation/SKILL.md
+        - creative-direction/SKILL.md
+        - multichannel-adaptation/SKILL.md
+        - quality-review/SKILL.md
+
+    context_templates:
+      description: >
+        15 canonical context templates rendered into a fresh client
+        instance at <root>/domain/canonical-context/<group>/<file>.md.
+        These are Creatio methodology templates (client-agnostic
+        scaffolds) — not runtime materialization, not rendering
+        engine mechanics, not vertical implementation.
+      source: studio/context-templates/
+      canonical_count: 15
+      groups:
+        brand:
+          - context.md
+          - positioning.md
+          - voice.md
+          - audience.md
+          - messaging.md
+        strategy:
+          - objectives.md
+          - marketing-strategy.md
+          - communication-strategy.md
+          - content-pillars.md
+        design-system:
+          - foundations.md
+          - colors.md
+          - typography.md
+          - composition.md
+          - photography.md
+          - visual-language.md
+      # Each canonical group also has a README.md that orients readers
+      # of the W3 fresh-install path. These READMEs are Studio methodology
+      # (they describe Studio-owned canonical templates) — they are NOT
+      # the legacy 17-row renderer placeholders (which live in
+      # src/legacy-templates/ and are product/legacy compatibility).
+
+  # What Studio does NOT contain (for clarity) ---------------------------------
+  does_not_contain:
+    - "any specific Vertical's blueprint / state machine / workflow / contract / registry content (lives under the Vertical owner, e.g. verticals/monthly-content-planning/)"
+    - "opensquad adapter (lives in resources/creatio-core/adapters/opensquad/)"
+    - "Resolver protocol (lives in resources/creatio-core/resolver/ — generalization is W11)"
+    - "IDE / vendor distribution (lives in resources/skills/, .claude/, .agent/, .agents/)"
+    - "transitional mixed bundle manifest (lives in resources/creatio-core/MANIFEST.yaml)"
+    - "legacy 17-row renderer placeholder groups (live in src/legacy-templates/ as non-authoritative product/legacy compatibility)"
+
+  # Studio is not implemented in these surfaces in W5 (would be invented) -----
+  not_yet_populated:
+    - studio/methods/   # no Studio-owned methodology documents yet
+    - studio/knowledge/ # no Studio-owned knowledge corpus yet
+    - studio/references/ # no Studio-owned reference documents yet
+    - studio/qa/         # no Studio-owned quality rubric separate from standards/ yet
+    - studio/templates/  # (general) — context-templates/ is the only Studio template surface

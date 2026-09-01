@@ -7,9 +7,9 @@ purpose: >
   silenciosamente. Inclui filesystem validation obrigatória por
   piece.assets[].asset_ref.
 applies_to_agents: [quality-reviewer]
-state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
-write_location: "projects/monthly-planning/{period}/_working/{run_id}/"
-output_artifact: "review.md"
+# Concrete Vertical binding (state-machine ref, write location, output path)
+# is OWNED by the consuming Vertical — see W6 bindings layer. Studio
+# does not encode any specific Vertical's state machine, run, or path.
 transitions_emitted:
   - "piece: draft -> proposed (qa_verdict: pass)"
   - "piece: draft -> draft (qa_verdict: blocked, asset FILE_MISSING — peça não transiciona)"
@@ -32,9 +32,10 @@ changelog:
 
 ## Framework operacional
 
-1. Ler `projects/monthly-planning/{period}/_working/{run_id}/themes.md`
-   (approved), `creative-brief.md` (draft), `assets.manifest.yaml` e todo
-   `pieces/**/*.md` (draft) deste período — todos sob `_working/{run_id}/`.
+1. Ler os artefatos do período produzido pelos skills anteriores
+   (`themes.md` approved, `creative-brief.md` draft, `assets.manifest.yaml`
+   e todo `pieces/**/*.md` draft) — os paths concretos são definidos pelo
+   Vertical que consome este skill.
 2. **Filesystem validation por peça (obrigatória, antes de qualquer outra
    checagem):**
    - Para cada peça, ler `piece.assets[]` no frontmatter.
@@ -42,11 +43,11 @@ changelog:
      - Resolver a entry correspondente em `assets.manifest.yaml` pelo
        `logical_id` (= `asset_ref`).
      - Da entry, ler `file_path`.
-     - Verificar que o arquivo existe em
-       `projects/monthly-planning/{period}/_working/{run_id}/{file_path}`
-       no filesystem, é não-vazio, e seu tipo MIME (ou primeiro byte
-       mágico, no caso de imagem: PNG, JPEG, etc.) é coerente com o
-       `media_type` declarado na entry.
+     - Verificar que o arquivo existe no caminho resolvido pelo Vertical
+       (path concreto definido pelo Vertical que consome este skill), é
+       não-vazio, e seu tipo MIME (ou primeiro byte mágico, no caso de
+       imagem: PNG, JPEG, etc.) é coerente com o `media_type` declarado
+       na entry.
    - Se qualquer asset estiver ausente, vazio ou tipo incorreto:
      - `qa_verdict: blocked`.
      - Peça permanece em `(state: draft, location: working)` — **não**
@@ -78,8 +79,9 @@ changelog:
    `state: draft`, sem decidir sozinho a aprovação final: o review é o
    insumo para o checkpoint humano `kind: delivery-approval`, não um
    substituto dele.
-6. **Mutação obrigatória do frontmatter de cada peça revisada** (peça em
-   `_working/{run_id}/pieces/{canal}/{seq}-{slug}.md`):
+6. **Mutação obrigatória do frontmatter de cada peça revisada** (peça no
+   diretório `pieces/{canal}/` produzido pelo Vertical que consome este
+   skill):
    - Aprovada: setar `state: proposed`, `proposed_at: <ISO8601>`,
      `qa_verdict: pass`.
    - Reprovada por filesystem: permanece `state: draft` (não
@@ -132,7 +134,7 @@ state: draft
 version: 1
 approved_at: null
 approved_by: null
-source: "squad:monthly-content-planning"
+source: "studio:skills/quality-review"   # authorship source, not a vertical
 supersedes: null
 ---
 ```

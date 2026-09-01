@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// W5: canonical context templates are now authoritative under
+// studio/context-templates/. The vendored Resolver's REQUIRED_READ_SET
+// still expects these 15 files; they now live in the Studio layer.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 
 // The 15 canonical documents the vendored Resolver's REQUIRED_READ_SET
 // (resources/creatio-core/resolver/resolve.py) expects to find, gating a

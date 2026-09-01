@@ -11,7 +11,11 @@ import {
 } from '../../src/lib/instanceSpec.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// W5: canonical context templates are now authoritative under
+// studio/context-templates/. The renderer in src/lib/instanceSpec.js
+// reads from the Studio source — no duplicate editable copy under
+// src/templates/.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 
 test('W3 spec defines 6 generic structural roots + 8 domain subroots', () => {
   const dirs = CREATIO_INSTANCE_SPEC.filter((e) => !e.files).map((e) => e.dir);

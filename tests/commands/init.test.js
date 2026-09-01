@@ -11,7 +11,14 @@ import { CREATIO_INSTANCE_SPEC, scaffoldInstance } from '../../src/lib/instanceS
 import { buildClientIdentity, writeClientIdentity, CLIENT_IDENTITY_FILENAME } from '../../src/lib/clientIdentity.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// W5 FINAL: canonical context templates are authoritative under
+// studio/context-templates/ (the 15 W3 canonical templates in
+// brand/strategy/design-system). The 14 legacy renderer placeholder
+// groups live under src/legacy-templates/ as a separate, non-authoritative
+// product/legacy source. The two renderers (W3 fresh install vs legacy
+// scaffoldCreativeMarketingOS) consume distinct sources.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
+const legacyTemplatesDir = join(__dirname, '..', '..', 'src', 'legacy-templates');
 const resourcesDir = join(__dirname, '..', '..', 'resources');
 const skillsSourceDir = join(resourcesDir, 'skills');
 const skillReferencesDir = join(skillsSourceDir, 'claude', 'creatio-studio', 'references');
@@ -415,7 +422,16 @@ test('runInit: resume never runs the collision check against its own earlier fil
 // an earlier creatio-os run, where OpenSquad was only installed for
 // Antigravity — no `.claude/skills/opensquad/SKILL.md` was ever written.
 async function buildLegacyReadyProjectMissingClaudeCode(dir) {
-  await scaffoldCreativeMarketingOS(dir, { client: fakeClient, templatesDir, skillReferencesDir });
+  // W5 FINAL: legacy 17-row renderer reads canonical groups from
+  // studio/context-templates/ and product/legacy groups from
+  // src/legacy-templates/. Two-source resolution preserves single
+  // authority: no canonical body is duplicated.
+  await scaffoldCreativeMarketingOS(dir, {
+    client: fakeClient,
+    studioTemplatesDir: templatesDir,
+    legacyTemplatesDir,
+    skillReferencesDir,
+  });
   await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n', 'utf-8');
   await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
@@ -509,7 +525,15 @@ test('runInit: after a failed repair, a subsequent run with Claude Code selected
 // so `resolveDirectoryState` classifies it as `already-initialized`, which
 // used to mean "never write anything," permanently freezing the old schema.
 async function buildLegacyReadyProjectWithClaudeCodeAlreadyPresent(dir, { antigravity = false } = {}) {
-  await scaffoldCreativeMarketingOS(dir, { client: fakeClient, templatesDir, skillReferencesDir });
+  // W5 FINAL: see buildLegacyReadyProjectMissingClaudeCode — legacy
+  // renderer reads canonical groups from studio/context-templates/ and
+  // product/legacy groups from src/legacy-templates/.
+  await scaffoldCreativeMarketingOS(dir, {
+    client: fakeClient,
+    studioTemplatesDir: templatesDir,
+    legacyTemplatesDir,
+    skillReferencesDir,
+  });
   await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n', 'utf-8');
   await writeClaudeCodeSkill(dir);

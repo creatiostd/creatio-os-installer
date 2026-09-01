@@ -6,9 +6,9 @@ purpose: >
   para um período específico (mês, ou escopo de campanha), sem redefinir pilares
   editoriais duráveis nem a estratégia de marca, marketing ou comunicação.
 applies_to_agents: [content-strategist]
-state_machine_ref: "_creatio-core/state-machines/monthly-content-planning.state-machine.yaml"
-write_location: "projects/monthly-planning/{period}/_working/{run_id}/"
-output_artifact: "themes.md"
+# Concrete Vertical binding (state-machine ref, write location, output path)
+# is OWNED by the consuming Vertical — see W6 bindings layer. Studio
+# does not encode any specific Vertical's state machine, run, or path.
 ---
 
 ## Framework operacional
@@ -31,9 +31,9 @@ output_artifact: "themes.md"
 5. Selecionar quais canais (`target_channels`, parâmetro de instância) recebem qual
    tema, dimensionando ao que o histórico de `channels/*` (se existir) sugerir como
    volume sustentável.
-6. Escrever o resultado em `projects/monthly-planning/{period}/_working/{run_id}/themes.md` com
-   `state: draft` — este artefato é o insumo do checkpoint de aprovação de conteúdo
-   (`kind: content-approval`) antes de qualquer trabalho criativo começar.
+6. Escrever o resultado em `themes.md` (o path concreto é definido pelo Vertical que
+   consome este skill) com `state: draft` — este artefato é o insumo do checkpoint de
+   aprovação de conteúdo antes de qualquer trabalho criativo começar.
 
 ## Estrutura mínima de `themes.md`
 
@@ -43,15 +43,15 @@ id: themes
 state: draft
 version: 1
 created_at: "{ISO8601}"
-generated_by: "squad:monthly-content-planning/agents/content-strategist"
-run_ref: "run::period::{period}::{run_id}"
-instance_ref: "instance::monthly-content-planning::period::{period}"
+generated_by: "agent:content-strategist"   # concrete agent identity comes from the Vertical binding
+run_ref: "run::{period}::{run_id}"          # concrete run identity comes from the Vertical binding
+instance_ref: "instance::{vertical}::period::{period}"   # vertical slug comes from the binding
 build_ref: "build::sha256:{build_ref}"
 period: "{period}"
 approved_at: null
 approved_by: null
 content_approval_ref: null
-source: "squad:monthly-content-planning"
+source: "studio:skills/content-strategy-formulation"     # authorship source, not a vertical
 supersedes: null
 ---
 ```
