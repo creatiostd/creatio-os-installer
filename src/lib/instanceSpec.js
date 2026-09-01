@@ -15,7 +15,7 @@
 //
 // domain/ subroots (8):
 //   domain/canonical-context/   (15 templated files, rendered from
-//                                 src/templates/<group>/<file>.md)
+//                                 studio/context-templates/<group>/<file>.md)
 //   domain/source-material/
 //   domain/projects/
 //   domain/campaigns/
@@ -62,11 +62,11 @@ export const CREATIO_INSTANCE_SPEC = [
 
 // The 15 canonical context templates, grouped by source folder. Each
 // (group, file) maps:
-//   src/templates/<group>/<file>.md
+//   studio/context-templates/<group>/<file>.md
 //     -> domain/canonical-context/<group>/<file>.md
 //
-// This list is hand-curated against the existing src/templates/<group>/
-// layout (which is preserved as-is). The vendored Resolver's
+// This list is hand-curated against the existing studio/context-templates/<group>/
+// layout (W5 authoritative source). The vendored Resolver's
 // REQUIRED_READ_SET (resources/creatio-core/resolver/resolve.py) reads
 // these 15 files. README.md files at each group are documentation only
 // and are NOT part of the canonical set.

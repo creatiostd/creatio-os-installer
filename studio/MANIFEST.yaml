@@ -1,0 +1,145 @@
+# Studio — Creatio Studio methodology layer (W5)
+# ============================================================================
+# Source-of-truth manifest for the Creatio Studio shared methodology layer.
+#
+# Studio represents the Creatio-wide shared methodology and know-how that
+# is CLIENT-AGNOSTIC, shared across verticals, and Creatio-specific.
+#
+# It is NOT:
+#   - Generic Platform Core (lives in platform-core/)
+#   - Client context (lives in <client-instance>/domain/...)
+#   - A specific vertical (e.g. monthly-content-planning stays under its
+#     vertical owner; the Studio only carries the methodology that
+#     multiple verticals may reuse)
+#   - OpenSquad implementation
+#   - Local-fs adapter
+#   - Runtime materialization
+#   - IDE / vendor distribution (e.g. .claude/skills/**, .agent/**)
+
+manifest:
+  layer: studio
+  source_authority: studio/
+  version: "0.1.0-experimental"
+  status: experimental
+  source: new-in-w5
+
+  # Dependency direction --------------------------------------------------------
+  # Studio MAY consume Platform Core PUBLIC contracts.
+  # Studio MUST NOT consume Platform Core INTERNAL, client, vertical,
+  # or concrete top-level adapters.
+  depends_on:
+    platform-core:
+      scope: public
+      # No pinned version: Studio owns its own experimental lifecycle and
+      # does not require Platform Core to load.
+  used_by:
+    - verticals    # Studio methodology is consumed by vertical implementations
+
+  # Capability families (only those backed by real source files) ---------------
+  capability_families:
+    agents:
+      description: >
+        Studio-owned role definitions. Each agent names a role
+        (creative-direction, content-strategy, multichannel-production,
+        quality-review) and what it is responsible for in client-agnostic
+        terms. Studio agents MUST NOT hardcode one client, one period,
+        or one runtime instance — that coupling belongs to a vertical.
+      source: studio/agents/
+      files:
+        - creative-director.agent.yaml
+        - content-strategist.agent.yaml
+        - multichannel-producer.agent.yaml
+        - quality-reviewer.agent.yaml
+
+    standards:
+      description: >
+        Authored Creatio methodology standards. These are the universal
+        authoring rules that every Studio agent satisfies. They are
+        Studio methodology, not Platform Core generic primitives.
+      source: studio/standards/
+      files:
+        - evidence-before-assertion.md
+        - context-grounded.md
+        - human-checkpoint-always.md
+
+    skills:
+      description: >
+        Operational frameworks invoked by Studio agents. They contain
+        Studio methodology. Some skills currently carry references to a
+        specific vertical (e.g. a state-machine path, a write location,
+        a run_id-based working path). Those references are explicitly
+        marked DEFERRED_VERTICAL_DECOUPLING in their frontmatter and
+        are scheduled for W6 — the methodology body itself is
+        Studio-owned as of W5.
+      source: studio/skills/
+      files:
+        - content-strategy-formulation/SKILL.md
+        - creative-direction/SKILL.md
+        - multichannel-adaptation/SKILL.md
+        - quality-review/SKILL.md
+      deferred_vertical_decoupling:
+        - skill: content-strategy-formulation
+          coupled_to: monthly-content-planning
+          coupling: [state_machine_ref, write_location, output_artifact]
+          target_wave: W6
+        - skill: creative-direction
+          coupled_to: monthly-content-planning
+          coupling: [state_machine_ref, write_location, output_artifact]
+          target_wave: W6
+        - skill: multichannel-adaptation
+          coupled_to: monthly-content-planning
+          coupling: [state_machine_ref, write_location, output_artifacts, contract_ref]
+          target_wave: W6
+        - skill: quality-review
+          coupled_to: monthly-content-planning
+          coupling: [state_machine_ref, write_location, output_artifact]
+          target_wave: W6
+
+    context_templates:
+      description: >
+        15 canonical context templates rendered into a fresh client
+        instance at <root>/domain/canonical-context/<group>/<file>.md.
+        These are Creatio methodology templates (client-agnostic
+        scaffolds) — not runtime materialization, not rendering
+        engine mechanics, not vertical implementation.
+      source: studio/context-templates/
+      canonical_count: 15
+      groups:
+        brand:
+          - context.md
+          - positioning.md
+          - voice.md
+          - audience.md
+          - messaging.md
+        strategy:
+          - objectives.md
+          - marketing-strategy.md
+          - communication-strategy.md
+          - content-pillars.md
+        design-system:
+          - foundations.md
+          - colors.md
+          - typography.md
+          - composition.md
+          - photography.md
+          - visual-language.md
+
+  # What Studio does NOT contain (for clarity) ---------------------------------
+  does_not_contain:
+    - "monthly-content-planning blueprint (lives in resources/creatio-core/blueprints/)"
+    - "monthly-content-planning state machine (lives in resources/creatio-core/state-machines/)"
+    - "recurring-planning.workflow.yaml (lives in resources/creatio-core/workflows/ — vertical)"
+    - "content-piece.contract.md as a vertical artifact (lives in resources/creatio-core/contracts/)"
+    - "channels/formats registry content (lives in resources/creatio-core/registries/)"
+    - "opensquad adapter (lives in resources/creatio-core/adapters/opensquad/)"
+    - "Resolver protocol (lives in resources/creatio-core/resolver/ — generalization is W6)"
+    - "IDE / vendor distribution (lives in resources/skills/, .claude/, .agent/, .agents/)"
+    - "transitional mixed bundle manifest (lives in resources/creatio-core/MANIFEST.yaml)"
+
+  # Studio is not implemented in these surfaces in W5 (would be invented) -----
+  not_yet_populated:
+    - studio/methods/   # no Studio-owned methodology documents yet
+    - studio/knowledge/ # no Studio-owned knowledge corpus yet
+    - studio/references/ # no Studio-owned reference documents yet
+    - studio/qa/         # no Studio-owned quality rubric separate from standards/ yet
+    - studio/templates/  # (general) — context-templates/ is the only Studio template surface

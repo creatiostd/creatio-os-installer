@@ -25,7 +25,13 @@ import {
 } from '../../src/lib/creativeMarketingOsSpec.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// LEGACY COMPATIBILITY: this test exercises the legacy 17-row spec
+// (scaffoldCreativeMarketingOS). It points at the single authoritative
+// template source (studio/context-templates/, W5) so the 15 canonical
+// docs read identically here as in the W3 fresh-install path. The
+// legacy 14 placeholder groups (analytics, assets, ...) live in the
+// same Studio source as README.md.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 const skillReferencesDir = join(
   __dirname, '..', '..', 'resources', 'skills', 'claude', 'creatio-studio', 'references'
 );

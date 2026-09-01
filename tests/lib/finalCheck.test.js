@@ -34,7 +34,9 @@ import {
 import { runFinalValidation } from '../../src/lib/finalCheck.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
+// W5: canonical context templates are now authoritative under
+// studio/context-templates/.
+const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 const resourcesDir = join(__dirname, '..', '..', 'resources');
 const skillReferencesDir = join(resourcesDir, 'skills', 'claude', 'creatio-studio', 'references');
 

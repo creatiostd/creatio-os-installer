@@ -21,7 +21,10 @@ program
     try {
       const result = await runInit(process.cwd(), {
         installerVersion: pkg.version,
-        templatesDir: join(__dirname, '..', 'src', 'templates'),
+        // W5: canonical context templates are now authoritative under
+        // studio/context-templates/. Product/scaffold consumes from the
+        // Studio source — no duplicate editable copy under src/templates/.
+        templatesDir: join(__dirname, '..', 'studio', 'context-templates'),
         skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
         managedResourcesDir: join(__dirname, '..', 'resources'),
       });
