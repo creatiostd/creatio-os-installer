@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path';
 import { runInit } from '../../src/commands/init.js';
 import { createManifest, markReady, writeManifest } from '../../src/lib/manifest.js';
 import { scaffoldCreativeMarketingOS } from '../../src/lib/creativeMarketingOsSpec.js';
+import { CREATIO_INSTANCE_SPEC, scaffoldInstance } from '../../src/lib/instanceSpec.js';
+import { buildClientIdentity, writeClientIdentity, CLIENT_IDENTITY_FILENAME } from '../../src/lib/clientIdentity.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
@@ -52,7 +54,8 @@ test('runInit: fresh directory, successful OpenSquad, ends ready with all artifa
   }));
 
   assert.equal(result.status, 'ready');
-  await access(join(dir, 'brand', 'context.md'));
+  await access(join(dir, 'domain', 'canonical-context', 'brand', 'context.md'));
+  await access(join(dir, CLIENT_IDENTITY_FILENAME));
   await access(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'));
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
@@ -182,7 +185,7 @@ test('runInit: OpenSquad succeeds but the Claude Code integration is missing lea
   }));
 
   assert.equal(result.status, 'incomplete');
-  await assert.rejects(access(join(dir, 'brand')));
+  await assert.rejects(access(join(dir, 'domain')));
 
   const message = logger.errors.join('\n');
   assert.match(message, /Claude Code/);
@@ -204,7 +207,7 @@ test('runInit: OpenSquad exit failure leaves status incomplete and creates no Cr
   }));
 
   assert.equal(result.status, 'incomplete');
-  await assert.rejects(access(join(dir, 'brand')));
+  await assert.rejects(access(join(dir, 'domain')));
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'incomplete');
@@ -220,7 +223,7 @@ test('runInit: OpenSquad exits 0 but validation marker is missing also leaves st
   }));
 
   assert.equal(result.status, 'incomplete');
-  await assert.rejects(access(join(dir, 'brand')));
+  await assert.rejects(access(join(dir, 'domain')));
 });
 
 test('runInit: resume skips the wizard and reuses the stored client', async () => {
@@ -340,12 +343,12 @@ test('runInit: a failing final validation keeps the manifest incomplete but pres
     logger,
     openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
     openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
-    finalValidate: async () => ({ ok: false, issues: ['pasta ausente: brand/'] }),
+    finalValidate: async () => ({ ok: false, issues: ['pasta ausente: domain/'] }),
   }));
 
   assert.equal(result.status, 'incomplete');
-  assert.deepEqual(result.issues, ['pasta ausente: brand/']);
-  assert.match(logger.errors.join('\n'), /pasta ausente: brand\//);
+  assert.deepEqual(result.issues, ['pasta ausente: domain/']);
+  assert.match(logger.errors.join('\n'), /pasta ausente: domain\//);
 
   const manifest = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.equal(manifest.status, 'incomplete', 'status must not be ready when validation failed');
@@ -356,9 +359,13 @@ test('runInit: a failing final validation keeps the manifest incomplete but pres
 
 test('runInit: aborts before the wizard when a path it would write already exists', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
-  await mkdir(join(dir, 'brand'), { recursive: true });
+  await mkdir(join(dir, 'domain', 'canonical-context', 'brand'), { recursive: true });
   const preExisting = 'conteúdo do cliente que não pode ser perdido\n';
-  await writeFile(join(dir, 'brand', 'context.md'), preExisting, 'utf-8');
+  await writeFile(
+    join(dir, 'domain', 'canonical-context', 'brand', 'context.md'),
+    preExisting,
+    'utf-8'
+  );
 
   let wizardCalls = 0;
   let openSquadCalls = 0;
@@ -372,13 +379,16 @@ test('runInit: aborts before the wizard when a path it would write already exist
   }));
 
   assert.equal(result.status, 'collision');
-  assert.ok(result.collisions.includes(join('brand', 'context.md')));
+  assert.ok(result.collisions.includes(join('domain', 'canonical-context', 'brand', 'context.md')));
   assert.equal(wizardCalls, 0, 'the collision check must run before the wizard');
   assert.equal(openSquadCalls, 0, 'OpenSquad must never run on a collision');
   assert.match(logger.errors.join('\n'), /Nenhuma alteração foi feita/);
 
   await assert.rejects(access(join(dir, '.creatio-os.json')), 'no manifest is written on a collision');
-  assert.equal(await readFile(join(dir, 'brand', 'context.md'), 'utf-8'), preExisting);
+  assert.equal(
+    await readFile(join(dir, 'domain', 'canonical-context', 'brand', 'context.md'), 'utf-8'),
+    preExisting
+  );
 });
 
 test('runInit: resume never runs the collision check against its own earlier files', async () => {
@@ -623,4 +633,108 @@ test('runInit: already-initialized re-syncs ides when a new IDE was added since 
   assert.equal(result.status, 'already-initialized');
   const updated = JSON.parse(await readFile(join(dir, '.creatio-os.json'), 'utf-8'));
   assert.deepEqual(updated.opensquad.ides.sort(), ['antigravity', 'claude-code']);
+});
+
+// =============================================================================
+// W3 — Client Identity integration tests
+// =============================================================================
+
+test('runInit: fresh install writes client-identity.json with stable slug', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  const identity = JSON.parse(await readFile(join(dir, CLIENT_IDENTITY_FILENAME), 'utf-8'));
+  assert.equal(identity.schemaVersion, 1);
+  // deriveStableClientSlug prefers name; name=Acme -> "acme"
+  assert.equal(identity.slug, 'acme');
+  assert.equal(identity.name, 'Acme');
+  assert.equal(identity.brand, 'Acme Co');
+});
+
+test('runInit: fresh install writes W3 generic roots + domain subroots (no legacy brand/)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  // W3 generic roots
+  for (const root of ['managed', 'domain', 'records', 'intake', 'derived', 'runtime']) {
+    await access(join(dir, root));
+  }
+  // 8 domain subroots
+  for (const sub of [
+    'domain/canonical-context', 'domain/source-material', 'domain/projects',
+    'domain/campaigns', 'domain/assets', 'domain/references',
+    'domain/channels', 'domain/memory',
+  ]) {
+    await access(join(dir, sub));
+  }
+  // W3 invariant: the legacy 17 top-level roots are NOT produced for fresh installs.
+  await assert.rejects(access(join(dir, 'brand')));
+  await assert.rejects(access(join(dir, 'moodboards')));
+  await assert.rejects(access(join(dir, 'channels', 'instagram')));
+});
+
+test('runInit: pre-existing client-identity.json with matching content is refreshed in place', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  // Pre-seed client-identity.json as if a previous attempt wrote it.
+  const identity = buildClientIdentity({ client: fakeClient });
+  await writeClientIdentity(dir, identity);
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  const onDisk = JSON.parse(await readFile(join(dir, CLIENT_IDENTITY_FILENAME), 'utf-8'));
+  assert.equal(onDisk.slug, 'acme');
+  assert.equal(onDisk.brand, 'Acme Co');
+});
+
+test('runInit: pre-existing divergent client-identity.json surfaces a collision', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  // Pre-seed with a divergent identity (same name, different brand).
+  const divergent = buildClientIdentity({ client: { name: 'Acme', brand: 'Acme Corporation' } });
+  await writeClientIdentity(dir, divergent);
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'collision');
+  assert.ok(result.collisions.includes(CLIENT_IDENTITY_FILENAME));
+  // The divergent file is preserved unchanged.
+  const onDisk = JSON.parse(await readFile(join(dir, CLIENT_IDENTITY_FILENAME), 'utf-8'));
+  assert.equal(onDisk.brand, 'Acme Corporation');
+  // No manifest was written.
+  await assert.rejects(access(join(dir, '.creatio-os.json')));
+});
+
+test('runInit: already-initialized does NOT backfill client-identity.json (legacy preservation)', async () => {
+  // A legacy ready project that never had client-identity.json must
+  // remain untouched on a re-run — W3 never destructively backfills
+  // legacy projects.
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+  await buildLegacyReadyProjectMissingClaudeCode(dir);
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+  // No client-identity.json backfill on a legacy project.
+  await assert.rejects(access(join(dir, CLIENT_IDENTITY_FILENAME)));
 });

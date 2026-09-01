@@ -1,6 +1,6 @@
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
+import { CREATIO_INSTANCE_SPEC, CANONICAL_CONTEXT_GROUPS } from './instanceSpec.js';
 import { listManagedResourceRootPaths } from './managedResources.js';
 import {
   MANAGED_DIR,
@@ -9,17 +9,46 @@ import {
   TRANSITIONAL_BUNDLE_RECORD_FILENAME,
 } from './instanceMetadata.js';
 
+// W3 fresh-install intended-paths source-of-truth.
+//
+// Rows of the W3 spec produce:
+//   - 'managed'/'empty'/'domain' kinds: one `dir` for the root, plus
+//     `dir`s for any subdirs.
+//   - 'canonical-context' kind: one `dir` for the root, plus `file`
+//     entries for each of the 15 templated files (target:
+//     domain/canonical-context/<group>/<file>.md).
+//
+// On top of the spec-derived paths we add:
+//   - W2 managed resource roots + transitional bundle (whole-vendored-tree
+//     semantics: any pre-existing content is foreign).
+//   - W2 install record (managed/manifests/<id>.json) as a single file
+//     for collision purposes.
+//   - W2 instance.json at the client instance root.
+//   - W3 client-identity.json is NOT in the preflight scan — its
+//     drift-detection lives in writeClientIdentity.
 export function listIntendedPaths(installedSkillIds) {
   const paths = [];
 
-  for (const entry of CREATIVE_MARKETING_OS_SPEC) {
+  for (const entry of CREATIO_INSTANCE_SPEC) {
+    if (entry.kind === 'canonical-context') {
+      paths.push({ path: entry.dir, kind: 'dir' });
+      for (const { group, files } of CANONICAL_CONTEXT_GROUPS) {
+        for (const file of files) {
+          paths.push({ path: join(entry.dir, group, file), kind: 'file' });
+        }
+      }
+      continue;
+    }
+    if (entry.kind === 'managed') {
+      // managed/ and its subdirs are vendored-tree roots — added below as
+      // 'skill-root' from listManagedResourceRootPaths() and the
+      // transitional bundle list. Skip here to avoid double-registering
+      // with weaker 'dir' semantics.
+      continue;
+    }
     paths.push({ path: entry.dir, kind: 'dir' });
     for (const sub of entry.subdirs ?? []) {
       paths.push({ path: join(entry.dir, sub), kind: 'dir' });
-    }
-    for (const file of entry.files ?? []) {
-      const name = typeof file === 'string' ? file : file.name;
-      paths.push({ path: join(entry.dir, name), kind: 'file' });
     }
   }
 
@@ -35,6 +64,7 @@ export function listIntendedPaths(installedSkillIds) {
   // semantics as a skill root: any pre-existing content at these paths is
   // foreign and must block a fresh install rather than being silently merged
   // into.
+  paths.push({ path: 'managed', kind: 'skill-root' });
   for (const rootPath of listManagedResourceRootPaths()) {
     paths.push({ path: rootPath, kind: 'skill-root' });
   }
@@ -57,6 +87,13 @@ export function listIntendedPaths(installedSkillIds) {
   // collision (idempotency handles matching bytes; mismatch surfaces as
   // CREATIO_OS_INSTANCE_DRIFT inside the writer).
   paths.push({ path: INSTANCE_FILENAME, kind: 'file' });
+
+  // W3: client-identity.json (client-owned business identity) is NOT
+  // registered in preflight. The writer (writeClientIdentity) handles
+  // drift detection itself: same semantic content → idempotent refresh;
+  // different content → CREATIO_OS_CLIENT_IDENTITY_CONFLICT.
+  // Pre-existing file does NOT block fresh install — it is handled by
+  // the writer at write time.
 
   return paths;
 }

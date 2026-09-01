@@ -1,0 +1,130 @@
+// W3 — Instance Spec
+// ============================================================================
+// W3 binds the **fresh-install** contract to the Creatio-owned client
+// instance surface. The spec is a closed list of structural rows that the
+// generic renderer in `scaffold.js` consumes.
+//
+// Top-level surface (6 generic structural roots):
+//   managed/      (managed packages + transitional bundle + install record)
+//   domain/       (8 typed subroots — see below)
+//   records/      (client-owned records)
+//   intake/       (raw inbound material)
+//   derived/      (computed/derived artifacts)
+//   runtime/      (runtime scratch, with runtime/materialized/ as a known
+//                  subdir)
+//
+// domain/ subroots (8):
+//   domain/canonical-context/   (15 templated files, rendered from
+//                                 src/templates/<group>/<file>.md)
+//   domain/source-material/
+//   domain/projects/
+//   domain/campaigns/
+//   domain/assets/
+//   domain/references/
+//   domain/channels/            (no hardcoded instagram/facebook/etc.
+//                                 subdirs — W3 does not pre-commit to
+//                                 channel-specific substructure)
+//   domain/memory/
+//
+// The 17 legacy roots (brand, strategy, marketing, communication,
+// channels/[instagram,facebook,linkedin,other], design-system, etc.) are
+// NOT produced by W3 fresh installs. Existing already-initialized legacy
+// projects continue to be read via the legacy spec kept in
+// `creativeMarketingOsSpec.js` (historical characterization only).
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { renderTemplate, scaffoldFromSpec } from './scaffold.js';
+
+// Closed list of W3 fresh-install rows.
+// `kind` controls how the renderer handles the entry:
+//   - 'managed'/'empty'/'domain'  -> mkdir + listed subdirs
+//   - 'canonical-context'         -> mkdir + render 15 templated files
+export const CREATIO_INSTANCE_SPEC = [
+  // 6 generic structural roots.
+  { dir: 'managed', kind: 'managed',  subdirs: ['core', 'studio', 'verticals', 'adapters', 'manifests', 'creatio-bundle'] },
+  { dir: 'domain',  kind: 'domain' },
+  { dir: 'records', kind: 'empty' },
+  { dir: 'intake',  kind: 'empty' },
+  { dir: 'derived', kind: 'empty' },
+  { dir: 'runtime', kind: 'empty', subdirs: ['materialized'] },
+
+  // 8 domain subroots.
+  { dir: 'domain/canonical-context', kind: 'canonical-context' },
+  { dir: 'domain/source-material',   kind: 'empty' },
+  { dir: 'domain/projects',          kind: 'empty' },
+  { dir: 'domain/campaigns',         kind: 'empty' },
+  { dir: 'domain/assets',            kind: 'empty' },
+  { dir: 'domain/references',        kind: 'empty' },
+  { dir: 'domain/channels',          kind: 'empty' },
+  { dir: 'domain/memory',            kind: 'empty' },
+];
+
+// The 15 canonical context templates, grouped by source folder. Each
+// (group, file) maps:
+//   src/templates/<group>/<file>.md
+//     -> domain/canonical-context/<group>/<file>.md
+//
+// This list is hand-curated against the existing src/templates/<group>/
+// layout (which is preserved as-is). The vendored Resolver's
+// REQUIRED_READ_SET (resources/creatio-core/resolver/resolve.py) reads
+// these 15 files. README.md files at each group are documentation only
+// and are NOT part of the canonical set.
+export const CANONICAL_CONTEXT_GROUPS = [
+  { group: 'brand', files: [
+    'context.md',
+    'positioning.md',
+    'audience.md',
+    'voice.md',
+    'messaging.md',
+  ] },
+  { group: 'strategy', files: [
+    'objectives.md',
+    'marketing-strategy.md',
+    'communication-strategy.md',
+    'content-pillars.md',
+  ] },
+  { group: 'design-system', files: [
+    'foundations.md',
+    'colors.md',
+    'typography.md',
+    'composition.md',
+    'photography.md',
+    'visual-language.md',
+  ] },
+];
+
+// Renderer: walks the spec, dispatching each row to the right branch.
+// Rows with kind in {managed, empty, domain} go through the generic
+// mkdir-only path in scaffoldFromSpec. The 'canonical-context' row is
+// handled inline because the source-to-target mapping is specific to
+// the W3 spec.
+export async function scaffoldInstance(targetDir, spec, { templatesDir, skillReferencesDir, vars }) {
+  for (const entry of spec) {
+    if (entry.kind === 'canonical-context') {
+      const dirPath = join(targetDir, entry.dir);
+      await mkdir(dirPath, { recursive: true });
+      for (const { group, files } of CANONICAL_CONTEXT_GROUPS) {
+        const groupDir = join(dirPath, group);
+        await mkdir(groupDir, { recursive: true });
+        for (const file of files) {
+          const sourcePath = join(templatesDir, group, file);
+          const targetPath = join(groupDir, file);
+          const raw = await readFile(sourcePath, 'utf-8');
+          await writeFile(targetPath, renderTemplate(raw, vars), 'utf-8');
+        }
+      }
+      continue;
+    }
+  }
+
+  // All non-canonical-context rows are dispatched to the generic
+  // scaffoldFromSpec, which now understands the kind switch.
+  // Filter out the canonical-context row before delegating because
+  // scaffoldFromSpec throws on it (it must be handled by scaffoldInstance).
+  await scaffoldFromSpec(
+    targetDir,
+    spec.filter((e) => e.kind !== 'canonical-context'),
+    { templatesDir, skillReferencesDir, vars }
+  );
+}

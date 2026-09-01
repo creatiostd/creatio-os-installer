@@ -1,22 +1,59 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CREATIVE_MARKETING_OS_SPEC } from './creativeMarketingOsSpec.js';
+import { CREATIO_INSTANCE_SPEC, CANONICAL_CONTEXT_GROUPS } from './instanceSpec.js';
 import { readManifest } from './manifest.js';
 import { validateClaudeCodeIntegration } from './opensquad.js';
 import { listManagedResourceRequiredPaths, listManagedResourceForbiddenPaths, LEGACY_COMPILED_SQUAD_PATH } from './managedResources.js';
-import { readInstanceMetadata, INSTANCE_FILENAME } from './instanceMetadata.js';
+import {
+  readInstanceMetadata,
+  INSTANCE_FILENAME,
+  LAYOUT,
+} from './instanceMetadata.js';
+import {
+  readClientIdentity,
+  CLIENT_IDENTITY_FILENAME,
+  deriveStableClientSlug,
+} from './clientIdentity.js';
 
-// `checkManifest: false` is used by runInit, which calls this BEFORE the ready
-// manifest is written — at that moment the manifest is legitimately absent
-// (fresh) or still `incomplete` (resume), so asserting on it would be circular.
-export async function runFinalValidation(targetDir, { checkManifest = true } = {}) {
+// W3: runFinalValidation uses the W3 spec as the source-of-truth for
+// which folders must exist on a fresh install. Two new checks join the
+// W2 checks:
+//   1. client-identity.json (self-consistent: schema, slug matches its
+//      own name/brand).
+//   2. instance.json layout marker (id === LAYOUT.ID) — only when
+//      requireLayout !== false. The legacy repair path passes
+//      requireLayout: false because legacy ready projects are not
+//      destructively backfilled.
+//
+// `checkManifest: false` is used by runInit, which calls this BEFORE the
+// ready manifest is written — at that moment the manifest is legitimately
+// absent (fresh) or still `incomplete` (resume), so asserting on it would
+// be circular.
+export async function runFinalValidation(targetDir, {
+  checkManifest = true,
+  requireLayout = true,
+} = {}) {
   const issues = [];
 
-  for (const entry of CREATIVE_MARKETING_OS_SPEC) {
+  // W3 fresh-install surface: every spec'd root must be present.
+  for (const entry of CREATIO_INSTANCE_SPEC) {
     try {
       await access(join(targetDir, entry.dir));
     } catch {
       issues.push(`pasta ausente: ${entry.dir}/`);
+    }
+    if (entry.kind === 'canonical-context') {
+      // The 15 templated files must also be present (rendition was
+      // performed during init).
+      for (const { group, files } of CANONICAL_CONTEXT_GROUPS) {
+        for (const file of files) {
+          try {
+            await access(join(targetDir, entry.dir, group, file));
+          } catch {
+            issues.push(`arquivo canonical-context ausente: ${entry.dir}/${group}/${file}`);
+          }
+        }
+      }
     }
   }
 
@@ -40,7 +77,7 @@ export async function runFinalValidation(targetDir, { checkManifest = true } = {
   // W2 CORRECTIVE: instance.json (technical install/version metadata)
   // must be present and parseable on a fresh ready install. It lives at
   // the client instance ROOT (not under managed/). Identity still lives
-  // in .creatio-os.json (manifest) — this is purely technical pins.
+  // in client-identity.json (W3) — this is purely technical pins.
   const instanceMeta = await readInstanceMetadata(targetDir);
   if (!instanceMeta) {
     issues.push(`${INSTANCE_FILENAME} ausente`);
@@ -53,6 +90,31 @@ export async function runFinalValidation(targetDir, { checkManifest = true } = {
     instanceMeta.domains.core.state !== 'not-installed'
   ) {
     issues.push(`${INSTANCE_FILENAME} domains.core.state inesperado: ${instanceMeta.domains.core.state}`);
+  } else if (requireLayout) {
+    // W3: layout marker check. Only enforced for fresh/resume flows; the
+    // legacy repair path opts out (requireLayout: false) because legacy
+    // ready projects are not destructively backfilled.
+    if (!instanceMeta.layout || instanceMeta.layout.id !== LAYOUT.ID) {
+      issues.push(`${INSTANCE_FILENAME} sem layout marker W3 (layout.id esperado: ${LAYOUT.ID})`);
+    }
+  }
+
+  // W3: client-identity.json must be present, parseable, and self-
+  // consistent. The slug must be reproducible from its own name/brand.
+  const identity = await readClientIdentity(targetDir);
+  if (!identity) {
+    issues.push(`${CLIENT_IDENTITY_FILENAME} ausente`);
+  } else if (identity.schemaVersion !== 1) {
+    issues.push(`${CLIENT_IDENTITY_FILENAME} com schemaVersion inesperado: ${identity.schemaVersion}`);
+  } else if (!identity.slug) {
+    issues.push(`${CLIENT_IDENTITY_FILENAME} sem slug`);
+  } else {
+    const derived = deriveStableClientSlug({ name: identity.name, brand: identity.brand });
+    if (derived !== identity.slug) {
+      issues.push(
+        `${CLIENT_IDENTITY_FILENAME} slug nao confere com name/brand (slug=${identity.slug}, derivado=${derived})`
+      );
+    }
   }
 
   // W2 CORRECTIVE: legacy compiled squad required as a SEPARATE check

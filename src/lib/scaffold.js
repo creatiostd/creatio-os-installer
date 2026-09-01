@@ -8,15 +8,51 @@ export function renderTemplate(content, vars) {
   });
 }
 
+// W3: scaffoldFromSpec now supports a per-entry `kind` switch.
+//
+//   kind: undefined / 'standard'  (default)  -> legacy spec flow:
+//     - mkdir entry.dir + each entry.subdir
+//     - for each file: read templatesDir/<entry.dir>/<name> (or skill
+//       source) and write to <entry.dir>/<name>, renderTemplate'd.
+//   kind: 'managed' | 'empty' | 'domain'  -> mkdir-only:
+//     - mkdir entry.dir + each entry.subdir. No files written.
+//   kind: 'canonical-context' -> NOT handled here. The W3 spec's
+//     canonical-context row is rendered by `scaffoldInstance` in
+//     instanceSpec.js, which knows the source-to-target mapping for the
+//     15 templates.
+//
+// The legacy 17-row spec keeps working because its rows have no `kind`
+// and fall through to the default behavior.
 export async function scaffoldFromSpec(targetDir, spec, { templatesDir, skillReferencesDir, vars }) {
   for (const entry of spec) {
+    const kind = entry.kind ?? 'standard';
     const dirPath = join(targetDir, entry.dir);
-    await mkdir(dirPath, { recursive: true });
 
+    if (kind === 'managed' || kind === 'empty' || kind === 'domain') {
+      // mkdir-only: no files written for these kinds in the W3 surface.
+      await mkdir(dirPath, { recursive: true });
+      for (const sub of entry.subdirs ?? []) {
+        await mkdir(join(dirPath, sub), { recursive: true });
+      }
+      continue;
+    }
+
+    if (kind === 'canonical-context') {
+      // The W3 fresh-install renderer lives in `instanceSpec.js` because
+      // the source-to-target mapping (templatesDir/<group>/<file>.md ->
+      // domain/canonical-context/<group>/<file>.md) is specific to the
+      // W3 spec. scaffoldFromSpec intentionally does not duplicate it.
+      throw new Error(
+        'scaffoldFromSpec does not handle kind: "canonical-context" — ' +
+        'use scaffoldInstance from instanceSpec.js instead.'
+      );
+    }
+
+    // 'standard' (default) — legacy behavior.
+    await mkdir(dirPath, { recursive: true });
     for (const sub of entry.subdirs ?? []) {
       await mkdir(join(dirPath, sub), { recursive: true });
     }
-
     for (const file of entry.files ?? []) {
       const name = typeof file === 'string' ? file : file.name;
       const source = typeof file === 'string' ? 'template' : (file.source ?? 'template');

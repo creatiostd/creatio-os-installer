@@ -1,15 +1,37 @@
+// W3 — Final Check tests
+// ============================================================================
+// W3 changes the W2-era tests:
+//   - buildReadyProject uses the W3 spec (scaffoldInstance +
+//     writeClientIdentity) instead of the legacy 17-row spec.
+//   - "missing top-level folder" targets `domain/` (a W3 generic root),
+//     not the legacy `brand/`.
+//   - New tests cover client-identity.json drift and instance.json
+//     layout marker (creatio-client-instance-v1).
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createManifest, markReady, writeManifest } from '../../src/lib/manifest.js';
-import { CREATIVE_MARKETING_OS_SPEC, scaffoldCreativeMarketingOS } from '../../src/lib/creativeMarketingOsSpec.js';
-import { installManagedResources, listManagedResourceRequiredPaths } from '../../src/lib/managedResources.js';
-import { buildInstanceMetadata, writeInstanceMetadata, INSTANCE_FILENAME } from '../../src/lib/instanceMetadata.js';
-import { runFinalValidation } from '../../src/lib/finalCheck.js';
 import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
+import { createManifest, markReady, writeManifest } from '../../src/lib/manifest.js';
+import {
+  CREATIO_INSTANCE_SPEC,
+  scaffoldInstance,
+} from '../../src/lib/instanceSpec.js';
+import { installManagedResources, listManagedResourceRequiredPaths } from '../../src/lib/managedResources.js';
+import {
+  buildInstanceMetadata,
+  writeInstanceMetadata,
+  INSTANCE_FILENAME,
+  LAYOUT,
+} from '../../src/lib/instanceMetadata.js';
+import {
+  buildClientIdentity,
+  writeClientIdentity,
+  CLIENT_IDENTITY_FILENAME,
+} from '../../src/lib/clientIdentity.js';
+import { runFinalValidation } from '../../src/lib/finalCheck.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const templatesDir = join(__dirname, '..', '..', 'src', 'templates');
@@ -19,13 +41,25 @@ const skillReferencesDir = join(resourcesDir, 'skills', 'claude', 'creatio-studi
 const client = { name: 'Acme', brand: 'Acme Co', industry: 'Varejo', website: '', social: { instagram: '', linkedin: '', facebook: '' } };
 
 async function buildReadyProject(dir) {
-  await scaffoldCreativeMarketingOS(dir, { client, templatesDir, skillReferencesDir });
+  // W3: scaffold from the W3 spec (6 generic roots + 8 domain subroots
+  // + 15 canonical-context files). Legacy `scaffoldCreativeMarketingOS`
+  // is no longer used for fresh installs.
+  await scaffoldInstance(dir, CREATIO_INSTANCE_SPEC, {
+    client,
+    templatesDir,
+    skillReferencesDir,
+  });
+  // W3: write client-identity.json with the wizard data.
+  const identity = buildClientIdentity({ client });
+  await writeClientIdentity(dir, identity);
+  // W2 managed install (preserved unchanged).
   await installManagedResources(dir, resourcesDir);
+  // Skills + Claude Code integration (preserved).
   await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n');
   await mkdir(join(dir, '.claude', 'skills', 'opensquad'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'opensquad', 'SKILL.md'), '---\nname: opensquad\n---\n');
-  // W2: stamp technical install/version metadata.
+  // W2: stamp technical install/version metadata. W3 default layout.
   await writeInstanceMetadata(dir, buildInstanceMetadata({
     productVersion: '0.2.0',
     opensquadVersion: '0.1.15',
@@ -40,7 +74,7 @@ async function buildReadyProject(dir) {
   await writeManifest(dir, manifest);
 }
 
-test('runFinalValidation reports ok:true for a fully-scaffolded ready project', async () => {
+test('runFinalValidation reports ok:true for a fully-scaffolded W3 ready project', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
   await buildReadyProject(dir);
 
@@ -48,14 +82,33 @@ test('runFinalValidation reports ok:true for a fully-scaffolded ready project', 
   assert.deepEqual(result, { ok: true, issues: [] });
 });
 
-test('runFinalValidation reports a missing top-level folder', async () => {
+test('runFinalValidation reports a missing W3 generic root (domain/)', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
   await buildReadyProject(dir);
-  await rm(join(dir, 'brand'), { recursive: true, force: true });
+  await rm(join(dir, 'domain'), { recursive: true, force: true });
 
   const result = await runFinalValidation(dir);
   assert.equal(result.ok, false);
-  assert.ok(result.issues.some((i) => i.includes('brand/')));
+  assert.ok(
+    result.issues.some((i) => i.includes('domain/')),
+    `expected a "domain/" issue; got: ${result.issues.join(' | ')}`
+  );
+});
+
+test('runFinalValidation reports a missing W3 canonical-context file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(
+    join(dir, 'domain', 'canonical-context', 'brand', 'context.md'),
+    { force: true }
+  );
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes('canonical-context') && i.includes('context.md')),
+    `expected a canonical-context issue; got: ${result.issues.join(' | ')}`
+  );
 });
 
 test('runFinalValidation reports a missing manifest', async () => {
@@ -122,13 +175,24 @@ test('runFinalValidation passes for a fully-scaffolded project including all man
 
 test('runFinalValidation catches a legacy ready project that never had the Claude Code integration', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
-  await scaffoldCreativeMarketingOS(dir, { client, templatesDir, skillReferencesDir });
+  await scaffoldInstance(dir, CREATIO_INSTANCE_SPEC, {
+    client,
+    templatesDir,
+    skillReferencesDir,
+  });
+  const identity = buildClientIdentity({ client });
+  await writeClientIdentity(dir, identity);
   await mkdir(join(dir, '.claude', 'skills', 'creatio-studio'), { recursive: true });
   await writeFile(join(dir, '.claude', 'skills', 'creatio-studio', 'SKILL.md'), '---\nname: creatio-studio\nversion: 1.0.0\n---\n');
   await mkdir(join(dir, '.agent', 'rules'), { recursive: true });
   await mkdir(join(dir, '.agent', 'workflows'), { recursive: true });
   await writeFile(join(dir, '.agent', 'rules', 'opensquad.md'), '# rules\n');
   await writeFile(join(dir, '.agent', 'workflows', 'opensquad.md'), '# workflows\n');
+  await writeInstanceMetadata(dir, buildInstanceMetadata({
+    productVersion: '0.2.0',
+    opensquadVersion: '0.1.15',
+    transitionalBundleVersion: '0.1.0-experimental',
+  }));
   const manifest = markReady(createManifest({ installerVersion: '0.1.0', client }), {
     installerVersion: '0.2.0',
     opensquadVersion: '0.1.15',
@@ -139,6 +203,103 @@ test('runFinalValidation catches a legacy ready project that never had the Claud
   const result = await runFinalValidation(dir);
   assert.equal(result.ok, false);
   assert.ok(result.issues.some((i) => i.includes('opensquad')));
+});
+
+// =============================================================================
+// W3 — Client identity and layout marker.
+// =============================================================================
+
+test('runFinalValidation reports a missing client-identity.json', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, CLIENT_IDENTITY_FILENAME), { force: true });
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes(CLIENT_IDENTITY_FILENAME) && i.includes('ausente')),
+    `expected ${CLIENT_IDENTITY_FILENAME} ausente; got: ${result.issues.join(' | ')}`
+  );
+});
+
+test('runFinalValidation reports a slug that does not match the derived slug', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  // Tamper: keep the same schemaVersion but change the slug so it does
+  // not match deriveStableClientSlug({ name, brand }).
+  const tampered = {
+    schemaVersion: 1,
+    slug: 'totally-wrong-slug',
+    name: 'Acme',
+    brand: 'Acme Co',
+    industry: 'Varejo',
+    createdAt: '2026-01-15T12:00:00.000Z',
+    updatedAt: '2026-01-15T12:00:00.000Z',
+  };
+  await writeFile(
+    join(dir, CLIENT_IDENTITY_FILENAME),
+    JSON.stringify(tampered, null, 2) + '\n',
+    'utf-8'
+  );
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes('slug nao confere')),
+    `expected slug drift issue; got: ${result.issues.join(' | ')}`
+  );
+});
+
+test('runFinalValidation reports a missing layout marker on instance.json', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  // Strip the layout marker
+  const current = JSON.parse(
+    await (await import('node:fs/promises')).readFile(join(dir, INSTANCE_FILENAME), 'utf-8')
+  );
+  delete current.layout;
+  await writeFile(join(dir, INSTANCE_FILENAME), JSON.stringify(current, null, 2) + '\n', 'utf-8');
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes('layout marker')),
+    `expected layout marker issue; got: ${result.issues.join(' | ')}`
+  );
+});
+
+test('runFinalValidation passes with the W3 layout marker present', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  // The default buildReadyProject writes the layout marker. Sanity.
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, true);
+  // Verify the marker is the W3 value
+  const meta = JSON.parse(
+    await (await import('node:fs/promises')).readFile(join(dir, INSTANCE_FILENAME), 'utf-8')
+  );
+  assert.equal(meta.layout.id, LAYOUT.ID);
+  assert.equal(meta.layout.version, LAYOUT.VERSION);
+});
+
+test('runFinalValidation with requireLayout:false skips the layout-marker check (legacy repair path)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  // Strip the layout marker
+  const current = JSON.parse(
+    await (await import('node:fs/promises')).readFile(join(dir, INSTANCE_FILENAME), 'utf-8')
+  );
+  delete current.layout;
+  await writeFile(join(dir, INSTANCE_FILENAME), JSON.stringify(current, null, 2) + '\n', 'utf-8');
+
+  const result = await runFinalValidation(dir, { requireLayout: false });
+  // No layout-marker issue raised.
+  assert.ok(
+    !result.issues.some((i) => i.includes('layout marker')),
+    `expected no layout-marker issue; got: ${result.issues.join(' | ')}`
+  );
+  // Other W3 checks still pass.
+  assert.equal(result.ok, true);
 });
 
 // =============================================================================
@@ -186,10 +347,8 @@ test('[L] runFinalValidation fails if the legacy compiled squad is missing', asy
   );
 });
 
-// C) Preflight detects root instance.json collision (tested via preflight).
-//    FinalCheck also implicitly proves this by re-running validation on
-//    a project that has its instance.json at the root. This is the
-//    companion test for the preflight collision path.
+// C) FinalCheck proves that the W3 client instance root contains
+//    instance.json and never under managed/.
 test('[C] buildReadyProject writes instance.json at the root, never under managed/', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
   await buildReadyProject(dir);
@@ -208,4 +367,34 @@ test('[C] buildReadyProject writes instance.json at the root, never under manage
     managedInstanceExists = false;
   }
   assert.equal(managedInstanceExists, false, 'managed/instance.json must NOT be created');
+});
+
+// C2) W3: client-identity.json is at the client instance root, and
+//      W3 generic roots + domain subroots are present.
+test('[C2] buildReadyProject writes the W3 client instance surface', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+
+  // client-identity.json at the root
+  const rootIdentity = await stat(join(dir, CLIENT_IDENTITY_FILENAME));
+  assert.ok(rootIdentity.isFile());
+
+  // 6 generic structural roots
+  for (const root of ['managed', 'domain', 'records', 'intake', 'derived', 'runtime']) {
+    const s = await stat(join(dir, root));
+    assert.ok(s.isDirectory(), `${root}/ must exist`);
+  }
+  // runtime/materialized/
+  const materialized = await stat(join(dir, 'runtime', 'materialized'));
+  assert.ok(materialized.isDirectory());
+
+  // 8 domain subroots
+  for (const sub of [
+    'domain/canonical-context', 'domain/source-material', 'domain/projects',
+    'domain/campaigns', 'domain/assets', 'domain/references',
+    'domain/channels', 'domain/memory',
+  ]) {
+    const s = await stat(join(dir, sub));
+    assert.ok(s.isDirectory(), `${sub}/ must exist`);
+  }
 });

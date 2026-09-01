@@ -16,6 +16,7 @@ import {
   TRANSITIONAL_BUNDLE_ID,
   MANAGED_SUBDIRS,
   INSTANCE_SCHEMA_VERSION,
+  LAYOUT,
 } from '../../src/lib/instanceMetadata.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -192,4 +193,85 @@ test('readInstalledTransitionalBundleVersion returns "" when the managed manifes
 test('MANAGED_SUBDIRS is the closed list of W2 semantic subdirs (no product)', () => {
   assert.deepEqual(MANAGED_SUBDIRS, ['core', 'studio', 'verticals', 'adapters', 'manifests']);
   assert.ok(!MANAGED_SUBDIRS.includes('product'), 'managed/product/ is forbidden');
+});
+
+// =============================================================================
+// W3 — Layout marker
+// =============================================================================
+
+test('LAYOUT pins the W3 client instance layout id and version', () => {
+  assert.equal(LAYOUT.ID, 'creatio-client-instance-v1');
+  assert.equal(LAYOUT.VERSION, 1);
+  assert.ok(Object.isFrozen(LAYOUT));
+});
+
+test('buildInstanceMetadata defaults to the W3 layout marker', () => {
+  const meta = buildInstanceMetadata({
+    productVersion: '0.2.0',
+    opensquadVersion: '0.1.15',
+    transitionalBundleVersion: '0.1.0-experimental',
+  });
+  assert.ok(meta.layout, 'layout must be present by default');
+  assert.equal(meta.layout.id, LAYOUT.ID);
+  assert.equal(meta.layout.version, LAYOUT.VERSION);
+});
+
+test('buildInstanceMetadata accepts an explicit layout override', () => {
+  const meta = buildInstanceMetadata({
+    productVersion: '0.2.0',
+    opensquadVersion: '0.1.15',
+    transitionalBundleVersion: '0.1.0-experimental',
+    layout: { id: 'custom-layout', version: 99 },
+  });
+  assert.equal(meta.layout.id, 'custom-layout');
+  assert.equal(meta.layout.version, 99);
+});
+
+test('buildInstanceMetadata omits layout when explicitly null (legacy repair path)', () => {
+  const meta = buildInstanceMetadata({
+    productVersion: '0.2.0',
+    opensquadVersion: '0.1.15',
+    transitionalBundleVersion: '0.1.0-experimental',
+    layout: null,
+  });
+  assert.equal(meta.layout, undefined, 'layout must be omitted when null is passed');
+});
+
+test('writeInstanceMetadata round-trips the W3 layout marker', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  try {
+    const meta = buildInstanceMetadata({
+      productVersion: '0.2.0',
+      opensquadVersion: '0.1.15',
+      transitionalBundleVersion: '0.1.0-experimental',
+    });
+    await writeInstanceMetadata(dir, meta);
+    const onDisk = JSON.parse(await readFile(join(dir, INSTANCE_FILENAME), 'utf-8'));
+    assert.equal(onDisk.layout.id, LAYOUT.ID);
+    assert.equal(onDisk.layout.version, LAYOUT.VERSION);
+    // Reader is generic and round-trips unknown fields.
+    const read = await readInstanceMetadata(dir);
+    assert.equal(read.layout.id, LAYOUT.ID);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('readInstanceMetadata tolerates W2-era instance.json without a layout field', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  try {
+    const legacy = {
+      schemaVersion: 1,
+      installedAt: '2026-01-15T12:00:00.000Z',
+      updatedAt: '2026-01-15T12:00:00.000Z',
+      product: { name: 'creatio-os', version: '0.1.0' },
+      domains: { core: { state: 'not-installed' } },
+    };
+    await writeFile(join(dir, INSTANCE_FILENAME), JSON.stringify(legacy, null, 2) + '\n', 'utf-8');
+    const read = await readInstanceMetadata(dir);
+    assert.equal(read.layout, undefined, 'W2-era instance.json must remain readable without a layout');
+    assert.equal(read.schemaVersion, 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

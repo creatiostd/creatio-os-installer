@@ -11,7 +11,7 @@ import {
   buildOpenSquadIdeNotice,
   sameIdeSet,
 } from '../lib/opensquad.js';
-import { scaffoldCreativeMarketingOS } from '../lib/creativeMarketingOsSpec.js';
+import { scaffoldInstance, CREATIO_INSTANCE_SPEC } from '../lib/instanceSpec.js';
 import { installManagedResources, readCreatioCoreVersion } from '../lib/managedResources.js';
 import {
   buildInstanceMetadata,
@@ -22,6 +22,10 @@ import {
 import { installSkills } from '../lib/skills.js';
 import { runFinalValidation } from '../lib/finalCheck.js';
 import { buildNextStepsMessage } from '../lib/nextSteps.js';
+import {
+  buildClientIdentity,
+  writeClientIdentity,
+} from '../lib/clientIdentity.js';
 import { listIntendedPaths, listAvailableSkillIds, findCollisions } from '../lib/preflight.js';
 
 // Runs `npx opensquad init` and validates both that OpenSquad itself succeeded
@@ -180,11 +184,31 @@ export async function runInit(targetDir, {
     return { status: 'incomplete' };
   }
 
-  await scaffoldCreativeMarketingOS(targetDir, {
+  // W3: fresh installs are laid out against the Creatio-owned client
+  // instance surface (CREATIO_INSTANCE_SPEC). The legacy 17-row spec is
+  // reserved for historical/characterization use only.
+  await scaffoldInstance(targetDir, CREATIO_INSTANCE_SPEC, {
     client: manifest.client,
     templatesDir,
     skillReferencesDir: join(skillsSourceDir, 'claude', 'creatio-studio', 'references'),
   });
+
+  // W3: stamp the client-owned business identity authority file. The
+  // slug is derived (deterministic) from the wizard output; the writer
+  // is drift-safe. Failures here surface as CREATIO_OS_CLIENT_IDENTITY_CONFLICT.
+  const identity = buildClientIdentity({ client: manifest.client });
+  try {
+    await writeClientIdentity(targetDir, identity);
+  } catch (err) {
+    if (err && err.code === 'CREATIO_OS_CLIENT_IDENTITY_CONFLICT') {
+      logger.error(
+        `client-identity.json já existe com conteúdo divergente (slug=${err.detail?.existingSlug ?? 'desconhecido'}). ` +
+        'Nenhuma alteração foi feita. Resolva manualmente antes de rodar "creatio-os init" novamente.'
+      );
+      return { status: 'collision', collisions: ['client-identity.json'] };
+    }
+    throw err;
+  }
 
   await installManagedResources(targetDir, managedResourcesDir);
   const creatioCoreVersion = await readCreatioCoreVersion(targetDir);
@@ -193,6 +217,7 @@ export async function runInit(targetDir, {
   // This is the truthful pin of what was just installed, separate from
   // client identity (.creatio-os.json). Idempotent; identical bytes no-op,
   // mismatch surfaces as CREATIO_OS_INSTANCE_DRIFT (operator must resolve).
+  // W3: buildInstanceMetadata also stamps the W3 layout marker by default.
   const transitionalBundleVersion = await readTransitionalBundleVersion(managedResourcesDir);
   const instanceMetadata = buildInstanceMetadata({
     productVersion: installerVersion,
