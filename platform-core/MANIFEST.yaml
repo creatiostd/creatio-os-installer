@@ -1,0 +1,58 @@
+id: platform-core
+name: Platform Core
+version: 0.1.0-experimental
+status: experimental
+description: >
+  Generic core for the Creatio OS platform. W4 introduces this surface
+  as the authoritative owner of generic primitives and contracts.
+  Studio, verticals, and concrete adapters live OUTSIDE this surface
+  and consume it through platform-core/public/ only.
+
+source: new-in-w4
+# Source: W4 introduces the platform-core root. The version is a
+# truthful experimental/pre-release label. W4 does NOT reuse any
+# legacy mixed-bundle semantic, and does NOT assert production
+# readiness. Any future version bump must be deliberate and reviewable.
+
+surfaces:
+  public:
+    description: >
+      External consumers (Studio, verticals, adapters, runtime) may
+      only import from platform-core/public/**. This surface is the
+      SHAPE of Core: contracts, interfaces, generic types.
+    paths:
+      - platform-core/public/contracts/
+      - platform-core/public/interfaces/
+      - platform-core/public/types/
+  internal:
+    description: >
+      Core's own implementation surface. External consumers MUST NOT
+      import from here. Implementations of public interfaces live here.
+    paths:
+      - platform-core/internal/
+
+scope:
+  knows:
+    - generic lifecycle states (draft/proposed/approved/archived)
+    - generic identity primitives (content address, ephemeral id)
+    - generic evidence shape (opaque identifiers)
+    - generic approval gate shape (subject, decision, blocking)
+    - generic context-validity shape (context_ref, requirement, state)
+    - generic adapter manifest shape (capabilities, contracts, health)
+    - generic output-deliverable shape (id, type, version, state, refs)
+    - generic vertical-manifest shape (capabilities, content_types, ...)
+    - generic vertical-registry interface (list, lookup, compatibility, resolve)
+  does_not_know:
+    - any specific vertical (e.g. monthly-content-planning)
+    - any specific agent (e.g. creative-director, content-strategist)
+    - any specific channel (instagram, facebook, linkedin, ...)
+    - any specific format (reel, carousel, ...)
+    - any specific adapter implementation (opensquad, local-fs, ...)
+    - any specific brand/strategy/objective schema content
+    - the Creatio Resolver (a W4+ concern, not in this wave)
+
+# W4 declares NO production compatibility guarantees. The compatibility
+# field is an empty list so consumers MUST NOT assume Core can be
+# satisfied by a constraint expression. Real Core will populate this in
+# a later wave with deliberate semver semantics.
+compatibility: []

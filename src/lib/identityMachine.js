@@ -1,59 +1,34 @@
-// W3 — Identity Machine
+// W3 — Identity Machine (legacy compatibility facade)
 // ============================================================================
-// Two functions, no I/O, no dependencies:
-//   contentAddress(input)  -> deterministic content-addressed id
-//   ephemeralId()         -> UUID for run/session/event scope
+// The W3 module `src/lib/identityMachine.js` was the first
+// implementation of generic identity primitives. W4 elevated those
+// primitives to Platform Core's authoritative ownership: the
+// implementation now lives at
+// `platform-core/public/types/identity.js`.
 //
-// Content-address identity (SHA-256): same bytes always yield the same id.
-// Ephemeral identity (UUID): different each invocation by design.
+// This file is preserved as a minimum compatibility facade so the
+// existing W3 call sites and tests continue to function without
+// modification. The facade:
+//   - re-exports the authoritative `contentAddress` and `ephemeralId`
+//     from `platform-core/public/types/identity.js`
+//   - re-exports the W3-era `LABEL` constant
+//
+// The dependency direction is now: legacy/Product (this file) ->
+// platform-core/public/**. The Core implementation does NOT depend
+// on this facade (no cycle).
+//
+// W3 behavior is preserved: same `contentAddress` semantics, same
+// `ephemeralId` semantics, same `LABEL` shape.
 
-import { createHash, randomUUID } from 'node:crypto';
+import {
+  contentAddress,
+  ephemeralId,
+} from '../../platform-core/public/types/identity.js';
 
-export const LABEL = {
+export { contentAddress, ephemeralId };
+
+export const LABEL = Object.freeze({
   RUN: 'run',
   SESSION: 'session',
   EVENT: 'event',
-};
-
-// Normalizes an input to a Buffer, then computes the SHA-256 digest and
-// returns it as `sha256:<64hex>`.
-//
-// Inputs supported:
-//   - string (UTF-8)
-//   - Buffer / Uint8Array
-//
-// This is deterministic: the same byte sequence always produces the same
-// id. Different byte sequences always produce different ids (with the
-// overwhelming probability of the SHA-256 collision resistance).
-export function contentAddress(input) {
-  let buffer;
-  if (typeof input === 'string') {
-    buffer = Buffer.from(input, 'utf-8');
-  } else if (Buffer.isBuffer(input)) {
-    buffer = input;
-  } else if (input instanceof Uint8Array) {
-    buffer = Buffer.from(input);
-  } else {
-    throw new Error(
-      'contentAddress requires a string or Buffer/Uint8Array, got ' +
-      (input === null ? 'null' : typeof input)
-    );
-  }
-
-  const hash = createHash('sha256').update(buffer).digest('hex');
-  return `sha256:${hash}`;
-}
-
-// Ephemeral UUID for run/session/event scope. Prefers `globalThis.crypto`
-// (browser-standard / modern Node), falls back to `node:crypto.randomUUID`.
-// Always returns a v4-style UUID string.
-export function ephemeralId() {
-  if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID();
-  }
-  try {
-    return randomUUID();
-  } catch (err) {
-    throw new Error('ephemeralId: no UUID source available');
-  }
-}
+});
