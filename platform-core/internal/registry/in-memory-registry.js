@@ -37,6 +37,18 @@ export class InMemoryVerticalRegistry {
     if (!result.ok) {
       throw new Error(`InMemoryVerticalRegistry.register: ${result.reason}`);
     }
+    // W7 — explicit duplicate conflict: registration order MUST NOT
+    // determine which manifest becomes authoritative for a given id.
+    // Surface the existing declaration rather than silently overwriting.
+    if (this._byId.has(manifest.vertical_id)) {
+      const existing = this._byId.get(manifest.vertical_id);
+      throw new Error(
+        `InMemoryVerticalRegistry.register: duplicate vertical_id "${manifest.vertical_id}" ` +
+        `(existing version ${existing.vertical_version}, ` +
+        `incoming version ${manifest.vertical_version}); ` +
+        `registration order MUST NOT change authoritative identity`,
+      );
+    }
     this._byId.set(manifest.vertical_id, manifest);
   }
 
@@ -45,7 +57,11 @@ export class InMemoryVerticalRegistry {
   }
 
   list() {
-    return Array.from(this._byId.keys());
+    // W7 — deterministic lexical ordering. Map iteration order is
+    // insertion order, which is non-deterministic across registrations.
+    // Core must return the same set for the same set of registered
+    // ids regardless of the order in which they were registered.
+    return Array.from(this._byId.keys()).sort();
   }
 
   lookup(verticalId) {
@@ -70,13 +86,15 @@ export class InMemoryVerticalRegistry {
   }
 
   resolveCapability(capability) {
+    // W7 — deterministic lexical ordering: capability results must be
+    // stable regardless of registration order.
     const out = [];
     for (const manifest of this._byId.values()) {
       if (Array.isArray(manifest.capabilities) && manifest.capabilities.includes(capability)) {
         out.push(manifest.vertical_id);
       }
     }
-    return out;
+    return out.sort();
   }
 }
 

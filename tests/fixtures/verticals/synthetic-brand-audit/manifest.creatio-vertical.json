@@ -1,0 +1,25 @@
+{
+  "vertical_id": "synthetic-brand-audit",
+  "vertical_version": "0.0.0-fixture",
+  "schema_version": 1,
+  "schema_refs": [
+    "platform-core/public/contracts/vertical-manifest.contract.js"
+  ],
+  "capabilities": [
+    "synth.brand.audit.read",
+    "synth.brand.audit.score"
+  ],
+  "content_types": [],
+  "agents": [
+    "synth.brand-audit-analyzer"
+  ],
+  "adapters": [],
+  "compatibility": [
+    "core:>=0.1.0",
+    "studio:synth-compat>=0.0.0"
+  ],
+  "extension_surface": {
+    "audit_target": "synth.target",
+    "notes": "Test fixture only. Not a real Creatio OS vertical. Lives under tests/fixtures/ and never participates in any product install path."
+  }
+}
