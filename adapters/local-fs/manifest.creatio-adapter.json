@@ -1,0 +1,15 @@
+{
+  "adapter_id": "local-fs",
+  "adapter_version": "0.1.0",
+  "capabilities": [
+    "fs.read",
+    "fs.stat",
+    "fs.list",
+    "vertical.candidate.acquire"
+  ],
+  "compatibility": [
+    "core:>=0.1.0"
+  ],
+  "input_contract": "platform-core/public/contracts/vertical-manifest.contract.js",
+  "output_contract": "platform-core/public/interfaces/vertical-registry.js"
+}

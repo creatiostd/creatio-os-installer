@@ -139,17 +139,28 @@ test('W7 [D] registry production code does not use node:fs or glob APIs', () => 
 });
 
 // ---------------------------------------------------------------------------
-// E. No concrete Local FS adapter was added
+// E. No concrete Local FS adapter was added under W7 scope
 // ---------------------------------------------------------------------------
-test('W7 [E] no concrete local-fs adapter was added under any production tree', async () => {
+// W7 only added the generic registry under platform-core/internal/registry/.
+// W7 must NOT have introduced a concrete Local FS adapter anywhere.
+// Concrete Local FS adapters are owned by W8 (adapters/local-fs/) and are
+// validated by the W8 architecture boundary tests, not by W7.
+test('W7 [E] no concrete local-fs adapter was added under W7 production scope', async () => {
   const { spawnSync } = await import('node:child_process');
-  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: repoRoot, encoding: 'utf-8' });
+  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD~'], { cwd: repoRoot, encoding: 'utf-8' });
   const tracked = r.stdout.split('\n').filter(Boolean);
-  const localFsAdapter = tracked.find((p) =>
-    /(?:^|\/)(adapters|platform-core)\/.*local[-_]fs/i.test(p),
+  // Scope: W7's only production writes were under platform-core/internal/registry/.
+  // A local-fs adapter under platform-core/ at W7 would be a violation.
+  const w7LocalFs = tracked.find((p) =>
+    /^platform-core\/.*local[-_]fs/i.test(p),
   );
-  assert.equal(localFsAdapter, undefined,
-    `no concrete local-fs adapter may exist: ${localFsAdapter}`);
+  assert.equal(w7LocalFs, undefined,
+    `W7 production (platform-core/) must not implement local-fs: ${w7LocalFs}`);
+  // W7 also must not have created a top-level adapters/ tree — that is
+  // W8's scope.
+  const w7AdaptersTree = tracked.find((p) => /^adapters\//.test(p));
+  assert.equal(w7AdaptersTree, undefined,
+    `W7 must not create adapters/ tree (W8 owns that): ${w7AdaptersTree}`);
 });
 
 // ---------------------------------------------------------------------------

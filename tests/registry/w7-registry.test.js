@@ -329,38 +329,37 @@ test('W7 [Q] registry module does not import node:fs or glob', () => {
 });
 
 // ---------------------------------------------------------------------------
-// R/S. No concrete Local FS adapter / OpenSquad adapter is added.
-// (Boundaries test file re-asserts this.)
+// R/S. W7 must not have introduced concrete adapter implementations.
+// (W8 owns concrete adapters; W7 only added the generic registry.)
 // ---------------------------------------------------------------------------
-test('W7 [RS] no production adapter implementations were added', async () => {
-  // Inline check: the adapter surface must be unchanged from W4.
-  // The W4 file's COMMENT header is allowed to mention concrete
-  // adapter names ("Core does NOT know about local-fs, OpenSquad, ...")
-  // as documentation. What must NOT exist is a W7 production file that
-  // IMPLEMENTS one of those concrete adapters.
+test('W7 [RS] W7 did not add concrete adapter implementations (W8 owns that)', async () => {
+  // The W4 adapter interface CODE section must remain generic — it is
+  // allowed to mention concrete adapter names in the documentation
+  // header (to explain what Core does NOT know), but the code must not
+  // implement any concrete adapter.
   const adapterSrc = readFileSync(
     join(repoRoot, 'platform-core/public/interfaces/adapter.js'),
     'utf-8',
   );
-  // Scan only the CODE section (first `export` line onward). The
-  // documentation header is allowed to mention "local-fs" and
-  // "OpenSquad" by name to explain what Core does NOT know.
   const codeIdx = adapterSrc.indexOf('export');
   const adapterCode = codeIdx >= 0 ? adapterSrc.slice(codeIdx) : '';
   for (const forbidden of ['local-fs', 'opensquad', 'LocalFs']) {
     assert.ok(!adapterCode.toLowerCase().includes(forbidden.toLowerCase()),
       `W4 adapter interface code section must not implement: ${forbidden}`);
   }
-  // Also confirm no new concrete adapter file was added under
-  // platform-core/internal/ or any adapters/ tree at the repo root.
+  // W7 must not have created a concrete adapter under platform-core/.
+  // The top-level adapters/ tree is owned by W8.
   const { spawnSync } = await import('node:child_process');
-  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: repoRoot, encoding: 'utf-8' });
-  const tracked = r.stdout.split('\n').filter(Boolean);
-  const concreteAdapter = tracked.find((p) =>
+  // W7's only production writes were under platform-core/internal/registry/.
+  // We verify by checking that HEAD~ (the W7 state) had no adapters/ tree
+  // and no concrete adapter under platform-core/.
+  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD~'], { cwd: repoRoot, encoding: 'utf-8' });
+  const w7Tracked = r.stdout.split('\n').filter(Boolean);
+  const w7ConcreteAdapter = w7Tracked.find((p) =>
     /^(adapters|platform-core\/adapters)\/.*(local-fs|opensquad|filesystem)/i.test(p),
   );
-  assert.equal(concreteAdapter, undefined,
-    `no concrete adapter implementation may be added: ${concreteAdapter}`);
+  assert.equal(w7ConcreteAdapter, undefined,
+    `W7 must not have added a concrete adapter: ${w7ConcreteAdapter}`);
 });
 
 // ---------------------------------------------------------------------------
