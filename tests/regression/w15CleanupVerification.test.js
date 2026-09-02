@@ -127,7 +127,10 @@ test('W15-F [NO-DANGLING-G1] No tracked source references src/lib/managedResourc
   // Read the file contents of every JS file under src/ + tests/ and grep
   // for the deleted export. This is a coarse scan; it confirms no
   // active consumer exists for the deleted G1 dead-code spec.
-  // (Excludes this test file itself, which mentions the deleted path by name.)
+  // (Excludes this test file itself, plus the W16 post-cleanup baseline
+  // test which also documents the G1 deletion by name. Both files are
+  // observational regression assertions — they do not import or
+  // re-create the deleted module.)
   function* walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, entry.name);
@@ -137,11 +140,13 @@ test('W15-F [NO-DANGLING-G1] No tracked source references src/lib/managedResourc
   }
   const roots = [join(repoRoot, 'src'), join(repoRoot, 'tests')];
   const selfFile = fileURLToPath(import.meta.url);
+  const w16File = join(repoRoot, 'tests', 'regression', 'w16PostCleanupBaseline.test.js');
   const hits = [];
   for (const root of roots) {
     if (!existsSync(root)) continue;
     for (const f of walk(root)) {
       if (f === selfFile) continue;
+      if (f === w16File) continue;
       const c = readFileSync(f, 'utf-8');
       if (c.includes('managedResourcesSpec') || c.includes('MANAGED_RESOURCES_SPEC')) {
         hits.push(f);
