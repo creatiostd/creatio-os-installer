@@ -377,15 +377,18 @@ test('W7 [T] synthetic fixture exists only under tests/fixtures/', () => {
 
 test('W7 [U] synthetic fixture does NOT appear under canonical verticals/', async () => {
   // Generic proof via git ls-tree (case-correct regardless of host FS).
+  // Anchor: only paths whose first segment is exactly `verticals/`
+  // (i.e. the real canonical product tree at repo root). The fixture
+  // lives under `tests/fixtures/verticals/...` which is a different tree.
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: repoRoot, encoding: 'utf-8' });
   assert.equal(r.status, 0);
   const tracked = r.stdout.split('\n').filter(Boolean);
   const synthInCanonical = tracked.find((p) =>
-    /verticals\//.test(p) && /synthetic-brand-audit/i.test(p),
+    /^verticals\//.test(p) && /synthetic-brand-audit/i.test(p),
   );
   assert.equal(synthInCanonical, undefined,
-    `synthetic fixture must not appear under verticals/: ${synthInCanonical}`);
+    `synthetic fixture must not appear under canonical verticals/: ${synthInCanonical}`);
 });
 
 test('W7 [V] synthetic fixture does NOT appear under managed/ or client install', async () => {
