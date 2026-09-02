@@ -4,6 +4,11 @@
 // instance surface. The spec is a closed list of structural rows that the
 // generic renderer in `scaffold.js` consumes.
 //
+// W10 added the governance substructure under records/ and split
+// candidates/history/decisions/approvals into distinct roots. The
+// W3 renderer is unchanged: governance dirs are mkdir-only and empty
+// until a candidate/decision/approval/promotion is written.
+//
 // Top-level surface (6 generic structural roots):
 //   managed/      (managed packages + transitional bundle + install record)
 //   domain/       (8 typed subroots — see below)
@@ -76,6 +81,19 @@ export const CREATIO_INSTANCE_SPEC = [
   { dir: 'intake/history',                  kind: 'empty' },
   { dir: 'intake/context-inputs',           kind: 'empty' },
   { dir: 'derived/evidence-index',          kind: 'empty' },
+
+  // W10 — GOVERNANCE substructure (mkdir-only). Empty until a
+  // candidate/decision/approval/promotion is written. Promotion is
+  // the ONLY operation that writes to domain/canonical-context/.
+  //
+  // records/context/candidates/  -> proposed canonical-context versions
+  // records/context/history/     -> immutable history of promotions
+  // records/decisions/           -> human/policy decisions (WHY)
+  // records/approvals/           -> authorizations bound to candidate_id + content_identity (BINDING)
+  { dir: 'records/context/candidates',     kind: 'empty' },
+  { dir: 'records/context/history',        kind: 'empty' },
+  { dir: 'records/decisions',              kind: 'empty' },
+  { dir: 'records/approvals',              kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each

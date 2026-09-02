@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // src/templates/.
 const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 
-test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subtrees', () => {
+test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subtrees + 4 W10 governance roots', () => {
   const dirs = CREATIO_INSTANCE_SPEC.filter((e) => !e.files).map((e) => e.dir);
   assert.deepEqual(
     dirs.sort(),
@@ -36,6 +36,14 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subt
       'records/evidence/interpretations',
       'records/evidence/observations',
       'records/evidence/source',
+      // W10 — GOVERNANCE substructure. Promotion is the ONLY
+      // operation that writes to domain/canonical-context/. These
+      // four roots are the durable home of candidate/decision/
+      // approval/promotion records.
+      'records/approvals',
+      'records/context/candidates',
+      'records/context/history',
+      'records/decisions',
     ].sort()
   );
 });
@@ -135,6 +143,25 @@ test('W9: scaffoldInstance materializes records/evidence/, records/annotations/,
     'derived/evidence-index',
   ];
   for (const sub of w9) {
+    const s = await stat(join(target, sub));
+    assert.ok(s.isDirectory(), `${sub}/ must exist`);
+  }
+});
+
+test('W10: scaffoldInstance materializes the 4 governance roots (candidates/history/decisions/approvals)', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  const w10 = [
+    'records/context/candidates',
+    'records/context/history',
+    'records/decisions',
+    'records/approvals',
+  ];
+  for (const sub of w10) {
     const s = await stat(join(target, sub));
     assert.ok(s.isDirectory(), `${sub}/ must exist`);
   }
