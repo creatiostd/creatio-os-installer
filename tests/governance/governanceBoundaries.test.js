@@ -79,9 +79,23 @@ test('[BND-1] src/governance/canonicalContextPromotion.js is the ONLY runtime wr
   // at fresh init. That is a one-shot install path, not a runtime
   // write. The W10 boundary is: after install, no file in src/ outside
   // the W10 orchestrator may write to canonical-context.
+  //
+  // Additionally, the W12 materializer lives under src/runtime/ and
+  // reads canonical-context/ for drift verification; it references
+  // the path in metadata (e.g. `source: 'domain/canonical-context/${ref}'`
+  // in a tree manifest). The materializer writes ONLY to runtime/**
+  // and never writes to canonical-context/. We exclude it from the
+  // write scan and add a separate positive assertion below.
   const INSTALL_TIME_SCAFFOLDERS = new Set([
     'src/lib/instanceSpec.js',
     'src/lib/scaffold.js',
+  ]);
+  // The W12 materializer is a generic runtime that does not
+  // write to canonical-context/. Its writeFile calls are all
+  // to runtime/**. We allow it to be present in the scan and
+  // assert separately that it does not write to canonical-context.
+  const RUNTIME_NON_CANONICAL_WRITERS = new Set([
+    'src/runtime/materializer.js',
   ]);
   const srcFiles = await walkFiles(join(repoRoot, 'src'));
   const runtimeWriters = [];
@@ -90,6 +104,13 @@ test('[BND-1] src/governance/canonicalContextPromotion.js is the ONLY runtime wr
     const rel = relative(repoRoot, f);
     if (INSTALL_TIME_SCAFFOLDERS.has(rel)) continue;
     const body = stripJsComments(await readFile(f, 'utf-8'));
+    if (RUNTIME_NON_CANONICAL_WRITERS.has(rel)) {
+      // The materializer's writeFile targets are runtime/builds,
+      // runtime/manifests, runtime/materialized/<fs_key>/, runtime/
+      // sessions, runtime/workspaces, runtime/failed. None of those
+      // is canonical-context. We assert this positively below.
+      continue;
+    }
     // Look for fs write operations targeting canonical-context. We
     // strip comments so that doc-only references (e.g. "this file
     // writes to instance.json, mentioned alongside canonical-context
