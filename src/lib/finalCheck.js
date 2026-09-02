@@ -25,6 +25,15 @@ import {
 //      requireLayout: false because legacy ready projects are not
 //      destructively backfilled.
 //
+// W13: a fourth check joins when `checkManagedVerticals !== false`.
+// For every installed vertical (a managed/manifests/<id>.json record),
+// the on-disk snapshot under managed/verticals/<id>/ must:
+//   - exist;
+//   - have every recorded package file present with the recorded
+//     sha256;
+//   - contain no extra files that are not in the recorded set.
+// Drift is reported as an issue, never auto-repaired.
+//
 // `checkManifest: false` is used by runInit, which calls this BEFORE the
 // ready manifest is written — at that moment the manifest is legitimately
 // absent (fresh) or still `incomplete` (resume), so asserting on it would
@@ -32,6 +41,7 @@ import {
 export async function runFinalValidation(targetDir, {
   checkManifest = true,
   requireLayout = true,
+  checkManagedVerticals = false,
 } = {}) {
   const issues = [];
 
@@ -154,5 +164,54 @@ export async function runFinalValidation(targetDir, {
     issues.push('.claude/skills/opensquad/SKILL.md ausente ou inválido (integração com Claude Code do OpenSquad)');
   }
 
+  // W13: managed vertical integrity. Off by default so fresh
+  // installs (no verticals yet) and legacy ready projects pass.
+  // Operators who install verticals can opt in to verify them
+  // every run.
+  if (checkManagedVerticals) {
+    const verticalIssues = await checkManagedVerticalIntegrity(targetDir);
+    for (const msg of verticalIssues) issues.push(msg);
+  }
+
   return { ok: issues.length === 0, issues };
+}
+
+// W13: verify every managed vertical snapshot in this instance
+// root. Returns a list of human-readable issue strings. Empty list
+// means every installed vertical is byte-identical to its
+// recorded digest set and has no unrecorded files.
+async function checkManagedVerticalIntegrity(targetDir) {
+  // Dynamic import keeps the dep on verticalInstaller lazy; finalCheck
+  // is on the hot path for init, and the W13 modules are only
+  // required when an operator installs a vertical.
+  const { listInstalledVerticals } = await import('./verticalInstaller.js');
+  const { verifyInstalledVerticalIntegrity, verifySnapshotHasNoExtraFiles } = await import('./verticalIntegrity.js');
+  const issues = [];
+  let installed;
+  try {
+    installed = await listInstalledVerticals({ instanceRoot: targetDir });
+  } catch (err) {
+    issues.push(`falha ao listar verticais gerenciados: ${err.message}`);
+    return issues;
+  }
+  for (const v of installed) {
+    const id = v.id;
+    const r = await verifyInstalledVerticalIntegrity({ instanceRoot: targetDir, verticalId: id });
+    if (!r.ok) {
+      for (const m of r.mismatches) {
+        if (m.reason === 'missing') {
+          issues.push(`vertical gerenciado ${id}: arquivo gerenciado ausente: ${m.path}`);
+        } else {
+          issues.push(`vertical gerenciado ${id}: drift em ${m.path} (esperado ${m.expected}, atual ${m.actual})`);
+        }
+      }
+    }
+    const x = await verifySnapshotHasNoExtraFiles({ instanceRoot: targetDir, verticalId: id });
+    if (!x.ok) {
+      for (const f of x.extraFiles) {
+        issues.push(`vertical gerenciado ${id}: arquivo nao registrado presente: ${f}`);
+      }
+    }
+  }
+  return issues;
 }
