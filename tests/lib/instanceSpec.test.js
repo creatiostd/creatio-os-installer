@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // src/templates/.
 const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 
-test('W3 spec defines 6 generic structural roots + 8 domain subroots', () => {
+test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subtrees', () => {
   const dirs = CREATIO_INSTANCE_SPEC.filter((e) => !e.files).map((e) => e.dir);
   assert.deepEqual(
     dirs.sort(),
@@ -26,6 +26,16 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots', () => {
       'domain/channels', 'domain/canonical-context', 'domain/memory',
       'domain/projects', 'domain/references', 'domain/source-material',
       'intake', 'managed', 'records', 'runtime',
+      // W9 — INTAKE + EVIDENCE substructure.
+      'derived/evidence-index',
+      'intake/context-inputs',
+      'intake/history',
+      'intake/inventory',
+      'intake/sources',
+      'records/annotations',
+      'records/evidence/interpretations',
+      'records/evidence/observations',
+      'records/evidence/source',
     ].sort()
   );
 });
@@ -103,5 +113,29 @@ test('scaffoldInstance renders all 15 canonical-context files', async () => {
       const content = await readFile(path, 'utf-8');
       assert.ok(content.length > 0, `${path} must be non-empty`);
     }
+  }
+});
+
+test('W9: scaffoldInstance materializes records/evidence/, records/annotations/, intake/, derived/evidence-index/', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  const w9 = [
+    'records/evidence/source',
+    'records/evidence/observations',
+    'records/evidence/interpretations',
+    'records/annotations',
+    'intake/sources',
+    'intake/inventory',
+    'intake/history',
+    'intake/context-inputs',
+    'derived/evidence-index',
+  ];
+  for (const sub of w9) {
+    const s = await stat(join(target, sub));
+    assert.ok(s.isDirectory(), `${sub}/ must exist`);
   }
 });

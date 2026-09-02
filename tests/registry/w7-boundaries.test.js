@@ -147,7 +147,12 @@ test('W7 [D] registry production code does not use node:fs or glob APIs', () => 
 // validated by the W8 architecture boundary tests, not by W7.
 test('W7 [E] no concrete local-fs adapter was added under W7 production scope', async () => {
   const { spawnSync } = await import('node:child_process');
-  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD~'], { cwd: repoRoot, encoding: 'utf-8' });
+  // Anchored to the W7 FINAL checkpoint (full SHA, no short form) so the
+  // test continues to mean "the closed W7 checkpoint did not introduce a
+  // local-fs adapter" regardless of which later wave (W8, W9, ...) is
+  // currently stacked on top. Relative references like HEAD~ would
+  // drift: HEAD~ is W8 today, which legitimately added adapters/.
+  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', '164298e473adcd9c3113c8a69b45a18a73fcaf20'], { cwd: repoRoot, encoding: 'utf-8' });
   const tracked = r.stdout.split('\n').filter(Boolean);
   // Scope: W7's only production writes were under platform-core/internal/registry/.
   // A local-fs adapter under platform-core/ at W7 would be a violation.

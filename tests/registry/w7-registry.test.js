@@ -351,9 +351,12 @@ test('W7 [RS] W7 did not add concrete adapter implementations (W8 owns that)', a
   // The top-level adapters/ tree is owned by W8.
   const { spawnSync } = await import('node:child_process');
   // W7's only production writes were under platform-core/internal/registry/.
-  // We verify by checking that HEAD~ (the W7 state) had no adapters/ tree
-  // and no concrete adapter under platform-core/.
-  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD~'], { cwd: repoRoot, encoding: 'utf-8' });
+  // Anchored to the W7 FINAL checkpoint (full SHA, no short form) so the
+  // test continues to mean "the closed W7 checkpoint did not add a
+  // concrete adapter" regardless of which later wave (W8, W9, ...) is
+  // currently stacked on top. Relative references like HEAD~ would
+  // drift: HEAD~ is W8 today, which legitimately added adapters/local-fs/.
+  const r = spawnSync('git', ['ls-tree', '-r', '--name-only', '164298e473adcd9c3113c8a69b45a18a73fcaf20'], { cwd: repoRoot, encoding: 'utf-8' });
   const w7Tracked = r.stdout.split('\n').filter(Boolean);
   const w7ConcreteAdapter = w7Tracked.find((p) =>
     /^(adapters|platform-core\/adapters)\/.*(local-fs|opensquad|filesystem)/i.test(p),

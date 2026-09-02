@@ -58,6 +58,24 @@ export const CREATIO_INSTANCE_SPEC = [
   { dir: 'domain/references',        kind: 'empty' },
   { dir: 'domain/channels',          kind: 'empty' },
   { dir: 'domain/memory',            kind: 'empty' },
+
+  // W9 — INTAKE + EVIDENCE substructure (mkdir-only).
+  // records/evidence/         -> authoritative records (source, observations, interpretations)
+  // records/annotations/      -> human annotations
+  // intake/sources/           -> source declarations (operator-authored)
+  // intake/inventory/         -> per-declaration inventory snapshots (debugging; not evidence)
+  // intake/history/           -> operational run history (run-<ephemeral>.json)
+  // intake/context-inputs/    -> optional raw input payloads (e.g. Resolver requests); not evidence
+  // derived/evidence-index/   -> rebuildable, non-authoritative index
+  { dir: 'records/evidence/source',         kind: 'empty' },
+  { dir: 'records/evidence/observations',  kind: 'empty' },
+  { dir: 'records/evidence/interpretations', kind: 'empty' },
+  { dir: 'records/annotations',             kind: 'empty' },
+  { dir: 'intake/sources',                  kind: 'empty' },
+  { dir: 'intake/inventory',                kind: 'empty' },
+  { dir: 'intake/history',                  kind: 'empty' },
+  { dir: 'intake/context-inputs',           kind: 'empty' },
+  { dir: 'derived/evidence-index',          kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each
