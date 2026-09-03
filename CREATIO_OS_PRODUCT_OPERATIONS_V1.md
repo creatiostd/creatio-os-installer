@@ -1511,4 +1511,75 @@ floor above it. The next floor is PO1+.
 
 ---
 
+## 38. Additive appendix — PO3 closure (Capability / Vertical Operational Binding)
+
+**Status:** PO3 closed on top of PO2 (`f875ab4`). PO0 / PO1 / PO2
+contracts unmodified. **STOP. DO NOT EXECUTE PO4.**
+
+PO3 introduces the closed Capability / Vertical Operational Binding
+surface. Five modules under `src/product-operations/`:
+
+- `capabilityModel.js` — closed Capability schema (kinds,
+  availability, freshness, error codes, identity derivation).
+- `capabilityRegistry.js` — read-only Studio/Vertical joiner
+  (closed string-equality join; never auto-collapses across
+  surfaces).
+- `verticalCandidate.js` — read-only W11 installed-state →
+  candidate mapper. Source-independent (manifest is caller input;
+  the module never walks the filesystem).
+- `operationalBinding.js` — modes (DIRECT_CAPABILITIES / VERTICAL /
+  UNBOUND; mutually exclusive in V1 — hybrid is rejected with
+  `HYBRID_NOT_SUPPORTED`), content-addressed identity, freshness
+  (CURRENT / STALE / INVALID), strict/non-strict reference
+  resolution.
+- `requirementComposition.js` — pure-logic bridge from a binding
+  to a PO2-shape Requirement Set. **No new Requirement kinds.**
+  VERTICAL → `INSTALLED_PACKAGE` (PO2 already understands);
+  DIRECT_CAPABILITIES → `CAPABILITY` (PO3 5th kind; PO2 will
+  surface as `UNSUPPORTED_KIND` until V2).
+
+### PO3 invariants (additive; nothing in §29 is weakened)
+
+- `Work != Capability` (PO0 §29.6)
+- `Capability != Skill` (PO0 §29.7)
+- `Capability != Vertical` (PO0 §29.6)
+- `Binding != Runtime` / `build_ref` / `Runtime Session` /
+  `Governance` / `Readiness` (PO3 §33)
+- `Candidate != selection` (PO3 §28) — ok:false slots are
+  preserved, never silently dropped or auto-selected
+- `Recommendation != authority` (PO3 §28) — without a
+  caller-supplied registry, a DIRECT_CAPABILITIES binding throws
+  in strict mode
+- `Installed Vertical != Product Source Vertical` (PO3 §28)
+- `Studio Capability != Foundation Vertical manifest capability
+  token` (PO3 §28) — closed join by string equality only
+
+### PO3 verification gate (current state)
+
+- `npm test`: 1156/1156 (prior 991 + 165 PO3)
+- `run_w1.py`: 34/34
+- `run_all.py`: 13/13
+- `__pycache__`: 0
+- anti-centrality service-token scan on production PO3 code: 0 hits
+  (2 doc-comment genericity examples only)
+
+### PO3 deferred (NOT in V1)
+
+- Hybrid mode (DIRECT + VERTICAL simultaneously) — V2.
+- Persistence of binding records to `domain/bindings/<workId>.json`
+  — V1 is in-memory only; the caller is responsible for persistence
+  if/when it chooses.
+- PO2 evaluator for `CAPABILITY` Requirement kind — surfaced
+  truthfully as `UNSUPPORTED_KIND` in the readiness aggregator
+  until PO2 grows an evaluator in a future wave.
+- Telemetry / observability / drift signal for STALE on VERTICAL
+  bindings (the binding surface does not persist prior content
+  identity; V2 may add this).
+
+### PO3 reference
+
+See `CREATIO_OS_PO3_CAPABILITY_VERTICAL_BINDING_REPORT.md` for the
+full PO3 surface inventory, the test surface (165 tests across 36
+suites), and the boundary-by-boundary test mapping.
+
 End of PO0 contract.
