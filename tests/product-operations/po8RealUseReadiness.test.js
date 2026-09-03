@@ -258,7 +258,7 @@ describe('§C — V1 chain end-to-end', () => {
 
     const workL = await deriveWorkLearning(root, 'po8-work-001');
     assert.ok(workL);
-    const clientL = await deriveClientLearning(root, 'po8-client');
+    const clientL = await deriveClientLearning(root);
     assert.ok(clientL);
   });
 });
@@ -390,8 +390,8 @@ describe('§G — Determinism', () => {
   it('G2 — same inputs produce same Client learning output', async () => {
     await createWork(root, baseWorkInput());
     const fixedNow = () => '2025-01-01T00:00:00.000Z';
-    const a = await deriveClientLearning(root, 'po8-client', { now: fixedNow });
-    const b = await deriveClientLearning(root, 'po8-client', { now: fixedNow });
+    const a = await deriveClientLearning(root, { now: fixedNow });
+    const b = await deriveClientLearning(root, { now: fixedNow });
     assert.deepEqual(a, b);
   });
 });
