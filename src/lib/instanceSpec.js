@@ -94,6 +94,20 @@ export const CREATIO_INSTANCE_SPEC = [
   { dir: 'records/context/history',        kind: 'empty' },
   { dir: 'records/decisions',              kind: 'empty' },
   { dir: 'records/approvals',              kind: 'empty' },
+  // PO4 — DELIVERABLE storage. PO4 (Deliverable Model) persists
+  // Work-associated durable artifacts at
+  // `records/deliverables/<deliverableId>.json`. The shape reuses
+  // the Foundation W4 output-deliverable contract (id, type,
+  // version, state, created_at, payload_ref + the OPTIONAL
+  // instance_ref, build_ref, references, assets, metadata,
+  // supersedes) plus the PO4 adapter fields (workId,
+  // content_identity, revision, origin, createdAt, updatedAt).
+  // PO4 is the only writer of this directory; no other Wave
+  // touches it. The directory is mkdir-only on fresh init; the
+  // PO4 module also lazy-creates it on the first
+  // createDeliverable call, so the spec row is the fresh-install
+  // home and the lazy create is the resume / repair home.
+  { dir: 'records/deliverables',           kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each

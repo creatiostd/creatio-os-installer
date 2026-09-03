@@ -44,6 +44,11 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subt
       'records/context/candidates',
       'records/context/history',
       'records/decisions',
+      // PO4 — DELIVERABLE storage. PO4 owns this directory; no
+      // other Wave writes to it. The row is mkdir-only on fresh
+      // init; the PO4 module lazy-creates on first
+      // createDeliverable.
+      'records/deliverables',
     ].sort()
   );
 });
@@ -165,4 +170,15 @@ test('W10: scaffoldInstance materializes the 4 governance roots (candidates/hist
     const s = await stat(join(target, sub));
     assert.ok(s.isDirectory(), `${sub}/ must exist`);
   }
+});
+
+test('PO4: scaffoldInstance materializes records/deliverables/ (Deliverable storage root)', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  const s = await stat(join(target, 'records', 'deliverables'));
+  assert.ok(s.isDirectory(), 'records/deliverables/ must exist after fresh init');
 });
