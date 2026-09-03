@@ -24,8 +24,9 @@ the subject's own public surface makes available to any visitor.
 
 This method is **methodology**, not a deliverable template. The deliverable
 structure is in `studio/templates/brand-audit-report.template.md`. The
-operational framework that invokes this method is in
-`studio/skills/public-brand-audit/SKILL.md`.
+operational framework (Skill `public-brand-audit`) that invokes this method
+is in `studio/skills/brand-assessment/SKILL.md` (the directory is the
+realization; the Capability is `brand-assessment`).
 
 The method is **client-agnostic**: it applies to any public subject in any
 sector. It is **vertical-agnostic**: no Vertical owns it. It is

@@ -203,9 +203,16 @@ A single Deliverable record (PO4) of type `audit-report`, with
 - §10 Next questions (what additional public info would change
   conclusions)
 
-The deliverable transitions: `state: draft` →
-`state: review` (after Review record, per the seven review
-criteria) → `state: approved` (after QA pass + human checkpoint).
+The deliverable follows the closed Foundation W4 / PO4 lifecycle
+(platform-core/public/types/lifecycle.js: `LIFECYCLE_STATES` =
+`draft | proposed | approved | archived`). The Studio template
+does not introduce additional states. Review records (PO5
+`reviewModel`, outcome `ACCEPT | REVISE | REJECT`) and QA
+assessments (PO5 `qaModel`, per-check result `PASS | WARNING |
+FAIL | NOT_APPLICABLE`, aggregate `PASS | PASS_WITH_WARNINGS |
+FAIL`) are evaluation history; they do not mutate `state`.
+A lifecycle change occurs only through an explicit PO4 transition
+(`createDeliverable` or `updateDeliverable`).
 A revision bump invalidates prior Review/QA.
 
 The Deliverable record's storage is defined by PO4
@@ -238,12 +245,13 @@ CRU1-specific parameters:
    `READY_WITH_GAPS` (operator proceeds with explicit
    acknowledgement).
 5. **Capability registry (PO3)**: `buildCapabilityRegistry`
-   reads the Studio MANIFEST and now includes
-   `public-brand-audit` as a Studio Capability (the new
-   skill is registered).
+   reads the Studio MANIFEST and now includes `brand-assessment`
+   as a Studio Capability (declared in
+   `capability_families.skills.files`), realized by the Skill
+   `public-brand-audit` (in `studio/skills/brand-assessment/SKILL.md`).
 6. **Binding (PO3)**: `createOperationalBinding` with
    `mode: 'DIRECT_CAPABILITIES'`, `capabilityIds:
-   ['public-brand-audit']`. No `verticalId`.
+   ['brand-assessment']`. No `verticalId`.
 7. **Deliverable (PO4)**: `createDeliverable(root, { type:
    'audit-report', title, summary, content: <filled
    template> })`. The `content` follows the deliverable
@@ -312,7 +320,8 @@ report; it is not a commit description.
 
 ```
 studio/methods/public-source-brand-assessment.md      (new)
-studio/skills/public-brand-audit/SKILL.md             (new)
+studio/skills/brand-assessment/SKILL.md              (new; Skill id public-brand-audit;
+                                                     Capability id brand-assessment)
 studio/templates/brand-audit-report.template.md       (new; new dir)
 studio/standards/brand-audit-review-criteria.md       (new; 4th standard)
 studio/qa/brand-audit-qa-criteria.md                  (new; new dir)

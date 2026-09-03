@@ -1,5 +1,23 @@
 ---
+# SKILL frontmatter — semantic distinctions preserved against PO3.
+#
+# `id` is the SKILL id (the procedural framework). A Skill is one
+# realization of a Capability. The Capability is the named competence;
+# the Skill is the procedure that performs it.
+#
+# `realizes_capability` names the Capability this Skill realizes.
+# The Capability id must equal the directory name in which this
+# SKILL.md lives (PO3 reads the directory name as the Capability id
+# via `studio/MANIFEST.yaml` `capability_families.skills.files`).
+# See `src/product-operations/capabilityModel.js` and
+# `src/product-operations/capabilityRegistry.js`.
+#
+# `applies_to_method` names the Method (Studio-level discipline)
+# the Skill conforms to. The Method is distinct from both the
+# Capability (named competence) and the Skill (procedure).
 id: public-brand-audit
+realizes_capability: brand-assessment
+applies_to_method: public-source-brand-assessment
 version: "0.1.0-experimental"
 purpose: >
   Produzir um relatório de auditoria de marca baseado exclusivamente em fontes
@@ -10,12 +28,11 @@ purpose: >
   projeto), em qualquer setor. Cliente-agnóstico, vertical-agnóstico,
   engagement-mode-agnóstico.
 applies_to_agents: [quality-reviewer]
-applies_to_method: public-source-brand-assessment
 enforced_by_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
 deliverable_kind: brand-audit-report
 deliverable_template: studio/templates/brand-audit-report.template.md
 input_kind: public-source-corpus
-source: "studio:skills/public-brand-audit"   # authorship source, not a vertical
+source: "studio:skills/brand-assessment"   # realization directory; auth source is the Skill
 # Concrete Vertical binding (state-machine ref, write location, output path)
 # is OWNED by the consuming Vertical — see W6 bindings layer. Studio
 # does not encode any specific Vertical's state machine, run, or path.
@@ -24,7 +41,16 @@ source: "studio:skills/public-brand-audit"   # authorship source, not a vertical
 # to use it.
 ---
 
-# Public Brand Audit — operational framework
+# Public Brand Audit — Skill operational framework
+
+This file is the realization of the Capability `brand-assessment`
+(see frontmatter `realizes_capability`). The Capability is the
+named competence (assessment of a brand by reading its public
+surface); this Skill is the procedural framework that performs
+the public-source variant. A future Skill (e.g. an internal-
+source brand audit) could be a different realization of the same
+Capability. PO3 reads the directory name `brand-assessment` as
+the Capability id; the Skill id is the frontmatter `id`.
 
 ## 1. When to invoke
 
@@ -67,7 +93,8 @@ the Creatio client's.
 The Work must not include `INSTALLED_PACKAGE` requirements pointing at
 a Vertical. This skill is invoked under `DIRECT_CAPABILITIES`, not
 under a Vertical's auto-resolved binding. CRU1 prep does **not**
-introduce a "public-brand-audit" Vertical.
+introduce any Vertical — neither for the Capability `brand-assessment`
+nor for this Skill `public-brand-audit`.
 
 ## 3. Framework operacional
 

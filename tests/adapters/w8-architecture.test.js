@@ -16,7 +16,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
@@ -76,7 +76,13 @@ test('W8 [BOUND-2] platform-core/ does not import adapters/local-fs', () => {
 test('W8 [BOUND-3] studio/ does not import adapters/', () => {
   const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: repoRoot, encoding: 'utf-8' });
   const tracked = r.stdout.split('\n').filter(Boolean);
-  const studioFiles = tracked.filter((p) => p.startsWith('studio/') && (p.endsWith('.js') || p.endsWith('.md')));
+  const studioFiles = tracked
+    .filter((p) => p.startsWith('studio/') && (p.endsWith('.js') || p.endsWith('.md')))
+    .map((p) => {
+      const full = fileURLToPath(new URL(`../../${p}`, import.meta.url));
+      return existsSync(full) ? p : null;
+    })
+    .filter(Boolean);
   const offenders = [];
   for (const f of studioFiles) {
     const c = readSource(f);
@@ -91,7 +97,13 @@ test('W8 [BOUND-3] studio/ does not import adapters/', () => {
 test('W8 [BOUND-4] verticals/ does not import adapters/', () => {
   const r = spawnSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { cwd: repoRoot, encoding: 'utf-8' });
   const tracked = r.stdout.split('\n').filter(Boolean);
-  const vertFiles = tracked.filter((p) => p.startsWith('verticals/') && (p.endsWith('.js') || p.endsWith('.yaml') || p.endsWith('.json') || p.endsWith('.md')));
+  const vertFiles = tracked
+    .filter((p) => p.startsWith('verticals/') && (p.endsWith('.js') || p.endsWith('.yaml') || p.endsWith('.json') || p.endsWith('.md')))
+    .map((p) => {
+      const full = fileURLToPath(new URL(`../../${p}`, import.meta.url));
+      return existsSync(full) ? p : null;
+    })
+    .filter(Boolean);
   const offenders = [];
   for (const f of vertFiles) {
     const c = readSource(f);

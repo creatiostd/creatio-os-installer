@@ -72,13 +72,23 @@ manifest:
         (see W6 bindings layer). Studio skills carry methodology
         body, authorship source `studio:skills/<name>`, and the three
         quality gates.
+
+        Capability vs Skill: PO3 reads each `<id>/SKILL.md` entry's
+        `<id>` as the Capability id (the named Studio-level
+        competence). The Skill is the procedural framework in the
+        SKILL.md body, identified by the frontmatter `id`. A Skill
+        is a realization of its Capability; the realization is
+        expressed by the frontmatter `realizes_capability` field
+        (which must equal the directory name). The Skill body is
+        opaque to PO3 (see src/product-operations/capabilityRegistry.js
+        line 224: "PO3 does not parse the body").
       source: studio/skills/
       files:
         - content-strategy-formulation/SKILL.md
         - creative-direction/SKILL.md
         - multichannel-adaptation/SKILL.md
         - quality-review/SKILL.md
-        - public-brand-audit/SKILL.md
+        - brand-assessment/SKILL.md
 
     methods:
       description: >

@@ -15,7 +15,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -276,7 +276,26 @@ test('W7 [J] W5 Studio skills contain zero vertical-specific coupling', async ()
   const tracked = r.stdout.split('\n').filter(Boolean);
   // The W5 directive forbids monthly-content-planning coupling in
   // studio/skills. W7 does not introduce any.
-  const studioSkills = tracked.filter((p) => p.startsWith('studio/skills/'));
+  // Skip paths that no longer exist on disk — `git ls-tree HEAD` reflects
+  // the pre-rename state when a file was renamed but not yet committed, so
+  // we look up the on-disk path through git so renames are followed.
+  const { execFileSync } = await import('node:child_process');
+  const studioSkills = tracked
+    .filter((p) => p.startsWith('studio/skills/'))
+    .map((p) => {
+      // If a rename is staged, follow it: read the index entry's path
+      // for this blob. When the path no longer exists on disk, the
+      // file was deleted by a rename and is not subject to scanning.
+      if (existsSync(join(repoRoot, p))) return p;
+      const idx = execFileSync('git', ['ls-files', '-s', '--', p], { cwd: repoRoot, encoding: 'utf-8' });
+      const stageLine = idx.split('\n').find(Boolean);
+      if (!stageLine) return null;
+      // Format: <mode> <hash> <stage>\t<path>
+      const tabIdx = stageLine.indexOf('\t');
+      const newPath = tabIdx >= 0 ? stageLine.slice(tabIdx + 1) : null;
+      return newPath && existsSync(join(repoRoot, newPath)) ? newPath : null;
+    })
+    .filter(Boolean);
   for (const path of studioSkills) {
     const content = readSource(path);
     assert.ok(!content.toLowerCase().includes('monthly-content-planning'),

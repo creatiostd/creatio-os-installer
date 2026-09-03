@@ -32,7 +32,14 @@ deliverable:
   type: audit-report
   title: <"Brand audit report — {subject}">
   summary: <one paragraph; subject + scope + date>
-  state: draft   # transitions: draft -> review -> approved
+  state: draft   # Closed Foundation W4 / PO4 lifecycle: draft -> proposed -> approved -> archived.
+                   # (See platform-core/public/types/lifecycle.js — LIFECYCLE_STATES.)
+                   # Review and QA records are PO5 evaluation history; they
+                   # are NOT lifecycle states. A review/QA record's outcome
+                   # (ACCEPT/REVISE/REJECT; PASS/PASS_WITH_WARNINGS/FAIL)
+                   # does NOT mutate `state`; only an explicit PO4
+                   # transition (createDeliverable or updateDeliverable)
+                   # changes `state`.
   revision: 1
   createdAt: <ISO timestamp>
   updatedAt: <ISO timestamp>
