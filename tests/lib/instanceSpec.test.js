@@ -55,6 +55,11 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subt
       // (deliverableId, content_identity, revision) triple.
       'records/qa',
       'records/reviews',
+      // PO6 — OPERATIONAL FEEDBACK storage. PO6 owns this single
+      // root: operational-feedback/ holds immutable, append-only
+      // source-of-truth records (per-Feedback schemaVersion=1).
+      // Derived Learning is on-demand and is NOT persisted anywhere.
+      'records/operational-feedback',
     ].sort()
   );
 });
@@ -200,4 +205,26 @@ test('PO5: scaffoldInstance materializes records/reviews/ and records/qa/ (Revie
     const s = await stat(join(target, ...sub.split('/')));
     assert.ok(s.isDirectory(), `${sub}/ must exist after fresh init`);
   }
+});
+
+test('PO6: scaffoldInstance materializes records/operational-feedback/ (Operational Feedback storage root)', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  const s = await stat(join(target, 'records', 'operational-feedback'));
+  assert.ok(
+    s.isDirectory(),
+    'records/operational-feedback/ must exist after fresh init'
+  );
+});
+
+test('PO6: spec does NOT create a derived/learning/ root (Learning is on-demand in V1)', () => {
+  const dirs = CREATIO_INSTANCE_SPEC.filter((e) => !e.files).map((e) => e.dir);
+  assert.ok(
+    !dirs.includes('derived/learning'),
+    'derived/learning/ must not be in the fresh-install spec (PO6 V1 does not persist Derived Learning)'
+  );
 });

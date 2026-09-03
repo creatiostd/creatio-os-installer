@@ -119,6 +119,18 @@ export const CREATIO_INSTANCE_SPEC = [
   // writer of these directories; no other Wave touches them.
   { dir: 'records/reviews',                kind: 'empty' },
   { dir: 'records/qa',                     kind: 'empty' },
+  // PO6 — OPERATIONAL FEEDBACK storage. PO6 (Learning / Operational
+  // Feedback layer) persists durable, immutable, append-only source
+  // history at `records/operational-feedback/<feedbackId>.json`. Each
+  // record attaches an explicit human/system statement to a Work, with
+  // an optional subject reference to a Deliverable/Review/QA. The
+  // root is mkdir-only on fresh init; the PO6 module lazy-creates it
+  // on the first createOperationalFeedback call. PO6 is the only
+  // writer of this directory. PO6 does NOT persist Derived Learning
+  // anywhere — Learning is on-demand, re-computed deterministically
+  // (no derived/learning/ root, no snapshot identity, no algorithm
+  // version, no freshness state).
+  { dir: 'records/operational-feedback',   kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each
