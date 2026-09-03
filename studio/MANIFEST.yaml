@@ -78,6 +78,48 @@ manifest:
         - creative-direction/SKILL.md
         - multichannel-adaptation/SKILL.md
         - quality-review/SKILL.md
+        - public-brand-audit/SKILL.md
+
+    methods:
+      description: >
+        Studio-owned methodology documents — broader than a Skill.
+        A Skill is a procedural framework an agent invokes.
+        A Method is the conceptual model that justifies a Skill's
+        steps, the discipline it must obey, and the limits it must
+        respect. Methods are referenced by Skills via
+        `applies_to_method` in their frontmatter, and are reusable
+        across Skills. A method is never a deliverable template and
+        never a step-by-step procedure (those are Skills or
+        templates). CRU1 is the first inhabitant of this surface.
+      source: studio/methods/
+      files:
+        - public-source-brand-assessment.md
+
+    templates:
+      description: >
+        Studio-owned deliverable templates — skeletons an agent
+        fills when producing a deliverable. Distinct from
+        `context_templates/` (which are *client-side input*
+        templates rendered into a fresh instance at
+        `domain/canonical-context/<group>/<file>.md`); deliverable
+        templates are *output skeletons* the agent populates.
+        The `studio/templates/` surface was declared
+        not_yet_populated in W5; CRU1 prep populates it for the
+        first time.
+      source: studio/templates/
+      files:
+        - brand-audit-report.template.md
+
+    qa:
+      description: >
+        Studio-owned quality rubric documents — the closed, mechanical
+        checks a deliverable must pass. QA is deterministic; Review
+        (the judgment counterpart) lives in `standards/`. The
+        `studio/qa/` surface was declared not_yet_populated in W5;
+        CRU1 prep populates it for the first time.
+      source: studio/qa/
+      files:
+        - brand-audit-qa-criteria.md
 
     context_templates:
       description: >
@@ -122,10 +164,10 @@ manifest:
     - "transitional mixed bundle manifest (lives in resources/creatio-core/MANIFEST.yaml)"
     - "legacy 17-row renderer placeholder groups (live in src/legacy-templates/ as non-authoritative product/legacy compatibility)"
 
-  # Studio is not implemented in these surfaces in W5 (would be invented) -----
+  # Studio is not implemented in these surfaces (would be invented) -----------
+  # As of CRU1 prep, the following were declared not_yet_populated in W5 and
+  # are now populated for the first time: methods/, qa/, templates/.
+  # The following remain not_yet_populated: knowledge/, references/.
   not_yet_populated:
-    - studio/methods/   # no Studio-owned methodology documents yet
     - studio/knowledge/ # no Studio-owned knowledge corpus yet
     - studio/references/ # no Studio-owned reference documents yet
-    - studio/qa/         # no Studio-owned quality rubric separate from standards/ yet
-    - studio/templates/  # (general) — context-templates/ is the only Studio template surface

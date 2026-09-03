@@ -72,14 +72,19 @@ test('W5 [D] Studio has 4 skills under studio/skills/', async () => {
 });
 
 // ============================================================================
-// E. Studio standards exist (3) and live under studio/standards/.
+// E. Studio standards exist (≥3) and live under studio/standards/.
+// CRU1 prep added `brand-audit-review-criteria.md` as a fourth standard
+// (a review-criteria rubric, separate from the three universal authoring
+// standards). The 3 universal standards remain canonical and unchanged;
+// the new file is a domain-specific review-criteria standard, not a
+// replacement.
 // ============================================================================
-test('W5 [E] Studio has 3 standards under studio/standards/', async () => {
+test('W5 [E] Studio has 3 universal standards under studio/standards/ (and may have additional domain-specific standards)', async () => {
   const files = await readdir(join(studioRoot, 'standards'));
   for (const f of ['evidence-before-assertion.md', 'context-grounded.md', 'human-checkpoint-always.md']) {
-    assert.ok(files.includes(f), `missing standard ${f}`);
+    assert.ok(files.includes(f), `missing universal standard ${f}`);
   }
-  assert.equal(files.length, 3);
+  assert.ok(files.length >= 3, 'studio/standards/ must contain at least the 3 universal standards');
 });
 
 // ============================================================================
