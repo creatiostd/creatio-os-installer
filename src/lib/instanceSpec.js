@@ -108,6 +108,17 @@ export const CREATIO_INSTANCE_SPEC = [
   // createDeliverable call, so the spec row is the fresh-install
   // home and the lazy create is the resume / repair home.
   { dir: 'records/deliverables',           kind: 'empty' },
+  // PO5 — REVIEW / QA storage. PO5 (Review / QA Layer) persists
+  // durable evaluation history at `records/reviews/<reviewId>.json`
+  // and `records/qa/<qaId>.json`. Each record is immutable
+  // append-only history that targets the exact
+  // (deliverableId, content_identity, revision) triple of a
+  // registered Deliverable. Both roots are mkdir-only on fresh
+  // init; PO5 lazy-creates them on the first
+  // createReview / createQaAssessment call. PO5 is the only
+  // writer of these directories; no other Wave touches them.
+  { dir: 'records/reviews',                kind: 'empty' },
+  { dir: 'records/qa',                     kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each

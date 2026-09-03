@@ -49,6 +49,12 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subt
       // init; the PO4 module lazy-creates on first
       // createDeliverable.
       'records/deliverables',
+      // PO5 — REVIEW / QA storage. PO5 owns these two records
+      // roots: reviews/ holds immutable Review history; qa/ holds
+      // immutable QA Assessment history. Both target the exact
+      // (deliverableId, content_identity, revision) triple.
+      'records/qa',
+      'records/reviews',
     ].sort()
   );
 });
@@ -181,4 +187,17 @@ test('PO4: scaffoldInstance materializes records/deliverables/ (Deliverable stor
   });
   const s = await stat(join(target, 'records', 'deliverables'));
   assert.ok(s.isDirectory(), 'records/deliverables/ must exist after fresh init');
+});
+
+test('PO5: scaffoldInstance materializes records/reviews/ and records/qa/ (Review/QA storage roots)', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  for (const sub of ['records/reviews', 'records/qa']) {
+    const s = await stat(join(target, ...sub.split('/')));
+    assert.ok(s.isDirectory(), `${sub}/ must exist after fresh init`);
+  }
 });
