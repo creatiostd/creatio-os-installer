@@ -11,19 +11,19 @@
 //
 // What PO3 contributes to a PO2 Requirement Set:
 //
-//   - For every Capability id named in a DIRECT_CAPABILITIES
-//     binding → ONE closed Requirement:
-//       { kind: 'CAPABILITY', target: <capabilityId>,
-//         requiredness: 'REQUIRED' (default) | 'RECOMMENDED',
-//         source: 'CAPABILITY', sourceScope: <binding sourceScope> }
-//     This Requirement is satisfied by a PO2 CAPABILITY evaluator
-//     only if PO2 grows one in a future wave; until then, it is a
-//     NOVEL kind in PO2's vocabulary and PO2 will surface it as
-//     UNSUPPORTED_KIND in the readiness aggregator. That is the
-//     intended behavior: PO3 surfaces the contribution truthfully
-//     and lets PO2 flag it (PO3 §34: "Capability Requirement is a
-//     CAPABILITY-kind Requirement; it is the closed shape PO2
-//     must learn to evaluate in a future wave").
+//   - For a DIRECT_CAPABILITIES binding, ZERO or MORE
+//     PO2-shape Requirements — one per Capability DECLARED
+//     requirement. A Capability that declares zero operational
+//     requirements contributes ZERO requirements to PO2. The
+//     Capability identity itself is NOT a Requirement kind; it
+//     lives in the binding (PO1 authority is the work record;
+//     PO3 owns the binding). Each declared requirement is
+//     forwarded to PO2 with `source: 'CAPABILITY'` (which is
+//     in PO2's closed REQUIREMENT_SOURCES provenance enum) and
+//     `kind` ∈ PO2's closed REQUIREMENT_KINDS set. A Capability
+//     that declares a Requirement kind outside the PO2 closed
+//     set surfaces as UNSUPPORTED_DECLARED_REQUIREMENT_KIND —
+//     no silent drop (PO3 §17).
 //
 //   - For a VERTICAL binding → ONE closed Requirement:
 //       { kind: 'INSTALLED_PACKAGE', target: <verticalId>,
@@ -34,15 +34,21 @@
 //     backwards-compatible with PO2 — a VERTICAL binding
 //     contributes the same shape PO2 already understands.
 //
-// Hard invariants (PO3 §34, §35, §36, §37):
+// Hard invariants (PO3 §34, §35, §36, §37, corrective §0, §5–§17):
 //   - PO3 does NOT modify PO2 states, PO2 aggregator, or PO2
 //     persistence.
 //   - PO3 does NOT persist readiness.
-//   - PO3 does NOT introduce new Requirement kinds (CAPABILITY is
-//     the closed 5th kind, OR the composition surfaces the
-//     contribution via the existing INSTALLED_PACKAGE kind for
-//     VERTICAL bindings). The composition chooses the closed
-//     path.
+//   - PO3 does NOT introduce new Requirement kinds. The closed
+//     PO2 set is `CONTEXT | EVIDENCE | INPUT | INSTALLED_PACKAGE`.
+//     The `CAPABILITY` token is reserved for: (a) `CAPABILITY_KINDS`
+//     (provenance class for the Capability itself), (b)
+//     `REQUIREMENT_SOURCES` (provenance class for the Requirement
+//     declarer), and (c) Operational Binding mode metadata. It is
+//     NOT a Requirement kind.
+//   - Capability availability is PO3 authority. The composition
+//     does not duplicate that fact as a PO2 Requirement.
+//   - Capability-declared operational Requirements use the PO2
+//     closed Requirement contract; PO2 evaluates them.
 //   - Dedup is by `requirementId` (content-addressed). The
 //     composition never duplicates.
 //   - Provenance is preserved (source, sourceScope, bindingId).
@@ -59,6 +65,7 @@ import {
   OPERATIONAL_BINDING_ERROR_CODES,
   OPERATIONAL_BINDING_SCHEMA_VERSION,
 } from './operationalBinding.js';
+import { REQUIREMENT_KINDS } from './requirementModel.js';
 
 // Closed composition shape. The composition is a frozen
 // { binding, contributions } pair.
@@ -123,6 +130,15 @@ function deriveContributionId(input) {
 //                 createOperationalBinding
 //   - requiredness: 'REQUIRED' (default) | 'RECOMMENDED'
 //                   — applies to every contribution from this binding
+//   - options.capabilityDeclarations: optional map
+//                   { [capabilityId]: { declaresRequirements: [...] } }
+//                   used to translate DIRECT_CAPABILITIES
+//                   bindings into PO2-shape requirements via the
+//                   Capability's declared operational requirements.
+//                   If absent for a DIRECT_CAPABILITIES binding,
+//                   the binding contributes ZERO requirements
+//                   (Capability with zero declared operational
+//                   requirements is a valid state per PO3 §10).
 //   - options.bindingIdPrefix: optional binding-identity prefix
 //     for traceability
 //   - options.now: optional override for the timestamp field
@@ -155,6 +171,9 @@ export function composeBindingToRequirements({
     err.detail = { reason: 'invalid_requiredness', requiredness };
     throw err;
   }
+  const capabilityDeclarations = (options && typeof options.capabilityDeclarations === 'object' && options.capabilityDeclarations !== null && !Array.isArray(options.capabilityDeclarations))
+    ? options.capabilityDeclarations
+    : null;
 
   const sourceScope = typeof options.sourceScope === 'string' && options.sourceScope.length > 0
     ? options.sourceScope
@@ -178,40 +197,92 @@ export function composeBindingToRequirements({
   const contributions = [];
 
   if (binding.mode === 'DIRECT_CAPABILITIES') {
+    // Corrective close (PO3 §5–§17): the Capability identity is
+    // NOT a Requirement kind. The binding records the Work's
+    // explicit Capability selection (PO3 authority). The
+    // composition translates each Capability's DECLARED
+    // operational requirements into PO2-shape requirements with
+    // `source: 'CAPABILITY'` (PO2 closed source enum). A
+    // Capability that declares zero operational requirements
+    // contributes ZERO requirements to PO2 (PO3 §10). An
+    // unsupported declared Requirement kind fails
+    // deterministically (PO3 §17) — no silent drop.
     for (const capId of binding.capabilityIds) {
-      // Closed 5th kind (CAPABILITY). PO2 does not currently
-      // evaluate this; PO3 surfaces the contribution truthfully
-      // and lets PO2 flag it as UNSUPPORTED_KIND in the
-      // aggregator. The composition is forward-compatible.
-      const c = {
-        requirementId: deriveContributionId({
-          bindingId: binding.bindingId,
-          workId: binding.workId,
-          kind: 'CAPABILITY',
-          target: capId,
-          requiredness,
+      const decl = capabilityDeclarations && Object.prototype.hasOwnProperty.call(capabilityDeclarations, capId)
+        ? capabilityDeclarations[capId]
+        : null;
+      if (!decl || !Array.isArray(decl.declaresRequirements) || decl.declaresRequirements.length === 0) {
+        // Capability with zero declared operational requirements.
+        // Valid state; the composition contributes nothing from
+        // this Capability. PO2 readiness is then determined by
+        // other binding emissions and Work-level requirements.
+        continue;
+      }
+      for (const r of decl.declaresRequirements) {
+        // Re-validate kind against the PO2 closed set. If a
+        // caller (incorrectly) supplied an unsupported kind,
+        // surface as UNSUPPORTED_DECLARED_REQUIREMENT_KIND.
+        if (typeof r.kind !== 'string' || !REQUIREMENT_KINDS.includes(r.kind)) {
+          const err = new Error(
+            `composeBindingToRequirements: capability '${capId}' declared requirement with unsupported kind '${r.kind}' (closed: ${REQUIREMENT_KINDS.join(', ')})`
+          );
+          err.code = REQUIREMENT_COMPOSITION_ERROR_CODES.UNSUPPORTED_DECLARED_REQUIREMENT_KIND;
+          err.detail = {
+            reason: 'unsupported_declared_requirement_kind',
+            capabilityId: capId,
+            declaredKind: r.kind,
+            closedKinds: [...REQUIREMENT_KINDS],
+          };
+          throw err;
+        }
+        // Re-validate target against PO2's safe-target shape.
+        if (typeof r.target !== 'string' || r.target.length === 0) {
+          const err = new Error(
+            `composeBindingToRequirements: capability '${capId}' declared requirement target must be a non-empty string`
+          );
+          err.code = REQUIREMENT_COMPOSITION_ERROR_CODES.INVALID_INPUT;
+          err.detail = { reason: 'declared_target_required', capabilityId: capId };
+          throw err;
+        }
+        const effectiveRequiredness = (r.requiredness === 'RECOMMENDED' || r.requiredness === 'REQUIRED')
+          ? r.requiredness
+          : requiredness;
+        const effectiveSourceScope = (typeof r.sourceScope === 'string' && r.sourceScope.length > 0)
+          ? r.sourceScope
+          : (typeof decl.sourceScope === 'string' && decl.sourceScope.length > 0
+            ? decl.sourceScope
+            : capId);
+        const c = {
+          requirementId: deriveContributionId({
+            bindingId: binding.bindingId,
+            workId: binding.workId,
+            kind: r.kind,
+            target: r.target,
+            requiredness: effectiveRequiredness,
+            source: 'CAPABILITY',
+            sourceScope: effectiveSourceScope,
+          }),
+          kind: r.kind,
+          target: r.target,
+          requiredness: effectiveRequiredness,
           source: 'CAPABILITY',
-          sourceScope,
-        }),
-        kind: 'CAPABILITY',
-        target: capId,
-        requiredness,
-        source: 'CAPABILITY',
-        sourceScope,
-        ...(now ? { createdAt: now } : {}),
-        // Provenance — closed fields. Not part of PO2's
-        // contract, but the composition emits them so the caller
-        // can trace the contribution back to the binding.
-        // PO2's `validateRequirement` drops unknown fields, so
-        // this metadata does NOT leak into the PO2 aggregator.
-        _provenance: Object.freeze({
-          bindingId: binding.bindingId,
-          workId: binding.workId,
-          mode: binding.mode,
-          originalSource: 'CAPABILITY',
-        }),
-      };
-      contributions.push(c);
+          sourceScope: effectiveSourceScope,
+          ...(now ? { createdAt: now } : {}),
+          // Provenance — closed fields. Not part of PO2's
+          // contract; the caller can trace the contribution
+          // back to the binding. PO2's `validateRequirement`
+          // drops unknown fields, so this metadata does NOT
+          // leak into the PO2 aggregator.
+          _provenance: Object.freeze({
+            bindingId: binding.bindingId,
+            workId: binding.workId,
+            mode: binding.mode,
+            originalSource: 'CAPABILITY',
+            declaringCapabilityId: capId,
+          }),
+        };
+        contributions.push(c);
+      }
     }
   } else if (binding.mode === 'VERTICAL') {
     // Backwards-compatible shape: PO2 already understands

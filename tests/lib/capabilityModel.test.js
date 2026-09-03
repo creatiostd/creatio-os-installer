@@ -45,10 +45,17 @@ describe('[A] capabilityModel module surface', () => {
     assert.deepEqual([...CAPABILITY_FRESHNESS], ['CURRENT', 'STALE', 'INVALID']);
   });
 
-  it('A.6 CAPABILITY_ERROR_CODES is the closed 4-code set', () => {
+  it('A.6 CAPABILITY_ERROR_CODES is the closed 6-code set (corrective close: +UNSUPPORTED_EXECUTABLE_AVAILABILITY, +UNSUPPORTED_DECLARED_REQUIREMENT_KIND)', () => {
     assert.deepEqual(
       Object.keys(CAPABILITY_ERROR_CODES).sort(),
-      ['CORRUPT_SOURCE', 'INVALID', 'UNSUPPORTED_KIND', 'UNSUPPORTED_SCHEMA'].sort()
+      [
+        'CORRUPT_SOURCE',
+        'INVALID',
+        'UNSUPPORTED_DECLARED_REQUIREMENT_KIND',
+        'UNSUPPORTED_EXECUTABLE_AVAILABILITY',
+        'UNSUPPORTED_KIND',
+        'UNSUPPORTED_SCHEMA',
+      ].sort()
     );
   });
 

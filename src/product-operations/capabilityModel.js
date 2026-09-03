@@ -41,12 +41,24 @@
 
 import { createHash } from 'node:crypto';
 
+import { REQUIREMENT_KINDS, REQUIREMENT_REQUIREDNESS } from './requirementModel.js';
+
 // ---------------------------------------------------------------------------
 // Closed enum sets. Object.freeze'd so a test or consumer cannot mutate
 // the contract at runtime.
 // ---------------------------------------------------------------------------
 
 export const CAPABILITY_SCHEMA_VERSION = 1;
+
+// Executable availability for direct operational binding (PO3 §8
+// corrective close). A Capability with `REALIZED` availability
+// surfaces a Vertical-declared binding (Agent + Skill) that performs
+// it — that is operational fulfillment. `DECLARED` alone is a
+// claim, not fulfillment. `UNAVAILABLE` is rejected. PO3 freezes
+// this as the closed executable set.
+export const CAPABILITY_EXECUTABLE_AVAILABILITY = Object.freeze([
+  'REALIZED',
+]);
 
 // PO0 §12.3 — "a Capability may be named by a Vertical, a Skill, a
 // Work, or a Caller". PO3 freezes these as a closed set of 4
@@ -80,6 +92,8 @@ export const CAPABILITY_ERROR_CODES = Object.freeze({
   UNSUPPORTED_KIND: 'CREATIO_OS_UNSUPPORTED_CAPABILITY_KIND',
   UNSUPPORTED_SCHEMA: 'CREATIO_OS_UNSUPPORTED_CAPABILITY_SCHEMA',
   CORRUPT_SOURCE: 'CREATIO_OS_CAPABILITY_CORRUPT_SOURCE',
+  UNSUPPORTED_EXECUTABLE_AVAILABILITY: 'CREATIO_OS_CAPABILITY_NOT_EXECUTABLE',
+  UNSUPPORTED_DECLARED_REQUIREMENT_KIND: 'CREATIO_OS_CAPABILITY_DECLARED_UNSUPPORTED_REQUIREMENT',
 });
 
 // ---------------------------------------------------------------------------
@@ -267,6 +281,39 @@ function validateCapabilityShape(cap) {
       return { ok: false, reason: 'description must be <=1024 chars when present' };
     }
   }
+  // PO3 §9 — A Capability may declare PO2-compatible operational
+  // Requirements. Each declared requirement is a closed PO2-shape
+  // record (kind ∈ REQUIREMENT_KINDS). The Capability itself
+  // remains PO3 authority; the declared requirements are
+  // forwarded to PO2 by the composition layer with
+  // `source: 'CAPABILITY'`. Unsupported kinds surface as
+  // UNSUPPORTED_DECLARED_REQUIREMENT_KIND (no silent drop — §17).
+  if (cap.declaresRequirements != null) {
+    if (!Array.isArray(cap.declaresRequirements)) {
+      return { ok: false, reason: 'declaresRequirements must be an array when present' };
+    }
+    for (let i = 0; i < cap.declaresRequirements.length; i++) {
+      const r = cap.declaresRequirements[i];
+      if (!r || typeof r !== 'object' || Array.isArray(r)) {
+        return { ok: false, reason: `declaresRequirements[${i}] must be an object` };
+      }
+      if (!isString(r.kind) || !REQUIREMENT_KINDS.includes(r.kind)) {
+        return {
+          ok: false,
+          reason: `declaresRequirements[${i}].kind must be one of ${REQUIREMENT_KINDS.join(', ')}`,
+        };
+      }
+      if (!isString(r.target) || r.target.length === 0) {
+        return { ok: false, reason: `declaresRequirements[${i}].target must be a non-empty string` };
+      }
+      if (r.requiredness != null && !REQUIREMENT_REQUIREDNESS.includes(r.requiredness)) {
+        return {
+          ok: false,
+          reason: `declaresRequirements[${i}].requiredness must be one of ${REQUIREMENT_REQUIREDNESS.join(', ')} when present`,
+        };
+      }
+    }
+  }
   return { ok: true };
 }
 
@@ -300,6 +347,22 @@ export function validateCapability(cap) {
     availability: cap.availability || null,
     sourceScope: cap.sourceScope || 'default',
     ...(cap.description ? { description: cap.description } : {}),
+    // PO3 §9 — declared operational requirements. May be empty;
+    // the composition layer normalizes them into PO2-shape with
+    // `source: 'CAPABILITY'`. Closed fields, no behavior
+    // authority — PO3 surfaces, PO2 evaluates.
+    declaresRequirements: Object.freeze(
+      Array.isArray(cap.declaresRequirements)
+        ? cap.declaresRequirements.map((r) =>
+            Object.freeze({
+              kind: r.kind,
+              target: r.target,
+              requiredness: r.requiredness || 'REQUIRED',
+              sourceScope: r.sourceScope || cap.sourceScope || 'default',
+            })
+          )
+        : []
+    ),
   });
   return normalized;
 }
@@ -321,6 +384,86 @@ export function validateCapabilitySet(capabilities) {
     a.capabilityId < b.capabilityId ? -1 : a.capabilityId > b.capabilityId ? 1 : 0
   );
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// PO3 §8, §9 — Capability executable availability.
+//
+// A Capability may participate in a DIRECT_CAPABILITIES operational
+// binding ONLY if its availability is in CAPABILITY_EXECUTABLE_AVAILABILITY
+// (i.e. `REALIZED`). This is the closed executable gate. Returns
+// `{ ok: true }` for `REALIZED`; returns `{ ok: false, reason }` for
+// `DECLARED`, `UNAVAILABLE`, missing, or any non-closed value.
+// Pure function — no I/O, no side effects.
+// ---------------------------------------------------------------------------
+
+export function isExecutableCapabilityAvailability(availability) {
+  if (typeof availability !== 'string' || availability.length === 0) {
+    return { ok: false, reason: 'availability is required' };
+  }
+  if (!CAPABILITY_EXECUTABLE_AVAILABILITY.includes(availability)) {
+    return {
+      ok: false,
+      reason: `availability '${availability}' is not executable (closed executable set: ${CAPABILITY_EXECUTABLE_AVAILABILITY.join(', ')})`,
+      availability,
+    };
+  }
+  return { ok: true };
+}
+
+// Public: validate a list of capability declarations against the
+// PO2 closed requirement set. Throws on the first unsupported kind
+// with `err.code = CAPABILITY_ERROR_CODES.UNSUPPORTED_DECLARED_REQUIREMENT_KIND`.
+// Per PO3 §17, an unsupported declared Requirement kind must NOT
+// be silently dropped — composition must fail deterministically.
+// Pure function — no I/O, no side effects.
+export function validateCapabilityDeclaredRequirements(declarations) {
+  if (!Array.isArray(declarations)) {
+    const err = new Error('validateCapabilityDeclaredRequirements: declarations must be an array');
+    err.code = CAPABILITY_ERROR_CODES.INVALID;
+    err.detail = { reason: 'declarations_must_be_array' };
+    throw err;
+  }
+  for (let i = 0; i < declarations.length; i++) {
+    const d = declarations[i];
+    if (!d || typeof d !== 'object' || Array.isArray(d)) {
+      const err = new Error(`validateCapabilityDeclaredRequirements: declarations[${i}] must be an object`);
+      err.code = CAPABILITY_ERROR_CODES.INVALID;
+      err.detail = { reason: 'declaration_must_be_object' };
+      throw err;
+    }
+    if (!Array.isArray(d.declaresRequirements)) {
+      // No declared requirements — fine. A Capability may declare
+      // zero operational requirements and still bind.
+      continue;
+    }
+    for (let j = 0; j < d.declaresRequirements.length; j++) {
+      const r = d.declaresRequirements[j];
+      if (!r || typeof r !== 'object' || Array.isArray(r)) {
+        const err = new Error(
+          `validateCapabilityDeclaredRequirements: declarations[${i}].declaresRequirements[${j}] must be an object`
+        );
+        err.code = CAPABILITY_ERROR_CODES.INVALID;
+        err.detail = { reason: 'declared_requirement_must_be_object' };
+        throw err;
+      }
+      if (typeof r.kind !== 'string' || !REQUIREMENT_KINDS.includes(r.kind)) {
+        const err = new Error(
+          `validateCapabilityDeclaredRequirements: declarations[${i}].declaresRequirements[${j}].kind '${r.kind}' is not a closed PO2 Requirement kind (closed: ${REQUIREMENT_KINDS.join(', ')})`
+        );
+        err.code = CAPABILITY_ERROR_CODES.UNSUPPORTED_DECLARED_REQUIREMENT_KIND;
+        err.detail = {
+          reason: 'unsupported_declared_requirement_kind',
+          capabilityIndex: i,
+          requirementIndex: j,
+          kind: r.kind,
+          closedKinds: [...REQUIREMENT_KINDS],
+        };
+        throw err;
+      }
+    }
+  }
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------

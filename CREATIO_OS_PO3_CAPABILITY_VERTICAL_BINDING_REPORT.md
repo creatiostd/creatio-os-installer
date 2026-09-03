@@ -238,3 +238,234 @@ amend PO2.
 ## 14. STOP
 
 PO3 is closed. **DO NOT EXECUTE PO4.**
+
+---
+
+# PO3 CORRECTIVE CLOSE
+
+**Date:** 2026-09-03
+**Parent:** `fa1fa72cad4ee3d1c6615ab2a4610953add0a7d0` (PO3 original)
+**Commit:** `fix(product-operations): close direct capability readiness boundary (PO3)`
+**Status:** CLOSED — PO3 corrective close complete on top of PO3; no
+PO0/PO1/PO2 contracts modified.
+
+---
+
+## 15. Original inconsistency
+
+PO3's original `requirementComposition.js` emitted
+`{ kind: 'CAPABILITY', target: <capabilityId>, source: 'CAPABILITY' }` to
+PO2's readiness aggregator for every Capability bound via
+`DIRECT_CAPABILITIES`. PO2's closed Requirement kind set is
+`CONTEXT | EVIDENCE | INPUT | INSTALLED_PACKAGE`. PO2 therefore
+surfaced every such contribution as `outcome: UNSUPPORTED_KIND`,
+reducing readiness to `BLOCKED` even when the Work was fully operable.
+
+This violated the closed responsibility boundary:
+
+- PO3: Capability availability / validity / binding.
+- PO2: Operational Requirement satisfaction / Readiness.
+
+Capability availability MUST NOT depend on PO2 understanding
+Product Operations Capability semantics. PO2 MUST NOT be changed to
+depend semantically on PO3.
+
+## 16. Live-source cause (pre-correction)
+
+```js
+// src/product-operations/requirementComposition.js (original, pre-fix)
+for (const capId of binding.capabilityIds) {
+  contributions.push({
+    requirementId: deriveContributionId({ ... }),
+    kind: 'CAPABILITY',   // ← CAPABILITY used as a Requirement kind
+    target: capId,        // ← Capability id used as Requirement target
+    requiredness,
+    source: 'CAPABILITY',
+    sourceScope,
+    ...
+  });
+}
+```
+
+This is the exact pattern the directive forbids: the Capability
+identity itself became a PO2 Requirement, and PO2 was forced to
+recognize the new vocabulary.
+
+## 17. Corrected responsibility split
+
+| Aspect                          | PO3 owns                          | PO2 owns                          |
+|---------------------------------|-----------------------------------|-----------------------------------|
+| Capability identity             | yes (binding record, capabilityId)| no                                |
+| Capability availability         | yes (DECLARED/REALIZED/UNAVAILABLE)| no                              |
+| Operational Requirement kinds   | no — Capability MAY DECLARE them  | yes — closed 4-kind set           |
+| Operational Requirement target  | no                                | yes                               |
+| Operational Requirement source  | `CAPABILITY` is a provenance      | `source: 'CAPABILITY'` is allowed |
+|                                 | class on the declaration;         | (in PO2 closed `REQUIREMENT_SOURCES`|
+|                                 | `sourceScope` is preserved        | enum)                             |
+| Readiness aggregation           | no                                | yes                               |
+| Work / Context / Evidence state | no                                | yes                               |
+| Vertical selection              | yes — explicit binding mode       | no                                |
+
+The Capability identity stays in the binding (PO1 work record is
+still authority; PO3 owns the binding). A Capability MAY declare
+ZERO or MORE closed PO2-shape operational Requirements. Those are
+forwarded to PO2 by the composition layer with `source: 'CAPABILITY'`.
+
+## 18. Where the `CAPABILITY` token remains (and where it does not)
+
+| Surface                                     | Token        | Meaning                                  |
+|---------------------------------------------|--------------|------------------------------------------|
+| `CAPABILITY_KINDS`                          | `CAPABILITY` | Provenance class for the Capability itself (4-kind set: WORK/CAPABILITY/VERTICAL/CALLER) |
+| `REQUIREMENT_SOURCES`                       | `CAPABILITY` | Provenance class for the Requirement declarer (4-source set) |
+| `OPERATIONAL_BINDING.*.mode`                | (unchanged)  | `DIRECT_CAPABILITIES | VERTICAL | UNBOUND` |
+| **PO2 closed `REQUIREMENT_KINDS`**          | **no**       | `CONTEXT | EVIDENCE | INPUT | INSTALLED_PACKAGE` only — `CAPABILITY` is NOT a kind |
+
+`CAPABILITY` is a provenance class, never a Requirement kind.
+
+## 19. Direct mode readiness — fully interoperable
+
+| Scenario                                                            | Result            |
+|---------------------------------------------------------------------|-------------------|
+| Available Capability + ZERO declared operational Requirements        | Binding emits ZERO Requirements. PO2's `validateRequirementSet([])` returns `[]`. PO2's `evaluateWorkReadiness` for an otherwise-ready Work reaches `READY`. |
+| Available Capability + N declared CONTEXT requirements, contexts present | `READY`        |
+| Available Capability + N declared CONTEXT requirements, contexts missing | `BLOCKED` (PO2 authority) |
+| Available Capability + N declared CONTEXT + INSTALLED_PACKAGE requirements | PO2 evaluates all in closed 4-kind set; result depends on PO2 evidence, not on PO3 |
+| DECLARED-only Capability (no Vertical binding) used in DIRECT_CAPABILITIES | Strict mode: INVALID. PO3's `isExecutableCapabilityAvailability('DECLARED')` returns `{ ok: false }`. |
+| UNAVAILABLE Capability                                               | Strict mode: INVALID. PO3 `binding.availability === 'UNAVAILABLE'` is rejected. |
+| Unknown Capability (not in registry)                                | Strict mode: `INVALID_CAPABILITY_REFERENCE`. Non-strict: tagged as unknown in freshness but binding survives. |
+
+The `DECLARED` state is a Studio/Vertical claim, not fulfillment. A
+Capability used for `DIRECT_CAPABILITIES` must be `REALIZED` (the
+closed executable availability). PO3 enforces this at the binding
+boundary via `isExecutableCapabilityAvailability`; PO2 is never asked
+to evaluate the difference.
+
+## 20. Vertical mode — unaffected
+
+VERTICAL mode is unchanged:
+
+- Emits exactly ONE closed Requirement: `{ kind: 'INSTALLED_PACKAGE', target: verticalId, requiredness, source: 'VERTICAL', sourceScope }`.
+- This is the closed PO2 shape PO2 already evaluates.
+- No new `CapabilityRequirementV2`, no `SkillRequirement`, no `VerticalRequirement2`.
+
+The Vertical candidate `realizedCapabilities` list does NOT cause
+PO3 to emit Capability-declared requirements for the Vertical —
+that surface is read-only joining and never an authority boundary.
+
+## 21. No PO2 semantic change
+
+PO2 production code is unchanged. Specifically:
+
+- `src/product-operations/requirementModel.js` — closed kinds, sources, shapes preserved.
+- `src/product-operations/readiness.js` — `evaluateWorkReadiness` aggregator unchanged.
+- `src/product-operations/workStore.js` — Work state unchanged.
+- `src/product-operations/contextStore.js` — Context state unchanged.
+- `src/product-operations/evidenceStore.js` — Evidence state unchanged.
+- `src/product-operations/governance*.js` — Governance unchanged.
+
+PO2 does not learn the `CAPABILITY` kind. PO2's
+`validateRequirement` still drops unknown fields (so the
+`_provenance` payload from PO3 is invisible to PO2).
+
+## 22. Implementation
+
+### `src/product-operations/capabilityModel.js` (additive)
+
+- `CAPABILITY_EXECUTABLE_AVAILABILITY = Object.freeze(['REALIZED'])` — the closed executable set.
+- `UNSUPPORTED_EXECUTABLE_AVAILABILITY` — new error code.
+- `UNSUPPORTED_DECLARED_REQUIREMENT_KIND` — new error code.
+- `cap.declaresRequirements: Array<{ kind, target, requiredness?, sourceScope? }>` — declared operational requirements. Each `kind` MUST be in PO2 closed set.
+- `isExecutableCapabilityAvailability(availability)` — pure gate; non-`REALIZED` returns `{ ok: false, reason }`.
+- `validateCapabilityDeclaredRequirements(declarations)` — throws with `err.code = UNSUPPORTED_DECLARED_REQUIREMENT_KIND` on the first unsupported kind (no silent drop per PO3 §17).
+
+### `src/product-operations/requirementComposition.js` (corrective)
+
+- DIRECT_CAPABILITIES emission now reads `options.capabilityDeclarations: { [capabilityId]: { declaresRequirements: [...] } }`.
+- A Capability with zero declared operational requirements contributes ZERO Requirements to PO2.
+- Each declared Requirement is emitted with `kind ∈ PO2 closed set`, `source: 'CAPABILITY'`, `sourceScope` (from r → decl → capId), and `_provenance = { bindingId, workId, mode, originalSource, declaringCapabilityId }`.
+- Unsupported declared kind throws `err.code = CAPABILITY_ERROR_CODES.UNSUPPORTED_DECLARED_REQUIREMENT_KIND` with `err.detail = { capabilityId, declaredKind, closedKinds }`. NO silent drop.
+- VERTICAL mode is unchanged (closed INSTALLED_PACKAGE).
+- UNBOUND mode is unchanged (zero contributions).
+- `stripProvenance` is the explicit seam that drops PO3-internal fields before the result reaches PO2.
+
+## 23. Test surface (53 tests in `requirementComposition.test.js`)
+
+| Suite                                                  | Tests | Coverage |
+|--------------------------------------------------------|------:|----------|
+| [A] module surface                                     |   4   | closed sets, additive error codes, new exports |
+| [B] argument validation                                |   3   | missing/invalid binding; bad requiredness |
+| [C] UNBOUND emits zero                                 |   2   | empty + frozen result |
+| [D] DIRECT_CAPABILITIES composes PO2-shape Requirements|  10   | zero-decl, declared, source=CAPABILITY, content-addressed id, sort, requiredness default + override, provenance, empty declaresRequirements, mixed map, frozen |
+| [E] DIRECT_CAPABILITIES unsupported declared kind      |   4   | non-PO2 kind throws; bogus kind throws; missing target throws; closed PO2 set fully accepted |
+| [F] VERTICAL emits INSTALLED_PACKAGE                   |   2   | one contribution with verticalId target; requiredness override |
+| [G] composeBindingsToRequirements                      |   6   | empty; non-array throws; aggregates VERTICAL; aggregates DIRECT_CAPABILITIES with declarations; dedup; frozen |
+| [H] stripProvenance                                    |   3   | non-array; strips _provenance; keeps PO2-shape fields |
+| [I] No new Requirement kinds                           |   2   | DIRECT_CAPABILITIES contributions are PO2 closed; well-formed |
+| [J] Pure logic                                         |   2   | no PO2 dependency; deterministic |
+| [K] Genericity                                         |   1   | identical surface for two different domain vertical ids |
+| [L] §23 A — NO kind: 'CAPABILITY' reaches PO2          |   2   | no contribution has kind='CAPABILITY' across all shapes; every kind in PO2 closed set |
+| [M] §23 B+C — zero Requirements is valid               |   2   | empty contribution set; caller can hand [] to PO2 |
+| [N] §23 D+J — missing prerequisite = PO2 BLOCKED      |   1   | declared CONTEXT reaches PO2 as CONTEXT-kind; PO2 decides BLOCKED |
+| [O] §23 F — binding immutable across re-eval           |   1   | bindingId stable; re-eval deterministic |
+| [P] §23 — binding != readiness, binding != work        |   2   | binding never mutated; no readiness tokens in source |
+| [Q] §23 N+O — VERTICAL regression                      |   1   | exactly one INSTALLED_PACKAGE per VERTICAL binding |
+| [R] §23 L — unsupported declared kind fails deterministic|  2   | throws on first unsupported; detail names capability + kind + closed set |
+| [S] §23 M — provenance preserved                       |   1   | declaringCapabilityId + bindingId + mode + workId + originalSource |
+| [T] §23 — stripProvenance is the contract seam         |   1   | cleaned contributions are PO2-shape-clean |
+| [U] §23 S — idempotent retry                           |   1   | same input → same requirementIds |
+| **Total**                                              | **53**| — |
+
+## 24. §24 Semantic scan — `kind: 'CAPABILITY'` reaching PO2
+
+```
+$ grep -rn "kind: 'CAPABILITY'" src/product-operations/ --include='*.js' \
+    | grep -v "CAPABILITY_KINDS\|//"
+src/product-operations/capabilityRegistry.js:398: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:296: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:321: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:328: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:445: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:454: kind: 'CAPABILITY',
+src/product-operations/operationalBinding.js:474: kind: 'CAPABILITY',
+```
+
+All hits are the **Capability** `kind` field (a value from
+`CAPABILITY_KINDS`), not a Requirement `kind`. The
+`requirementComposition.js` directory of the codebase contains
+**zero** emission of `kind: 'CAPABILITY'` as a Requirement. The
+composition is now PO2-shape-clean: every emitted kind is in
+`PO2_CLOSED_KINDS = ['CONTEXT', 'EVIDENCE', 'INPUT', 'INSTALLED_PACKAGE']`.
+
+## 25. §25 Anti-centrality scan
+
+```
+$ grep -rEn "\b(instagram|facebook|linkedin|monthly-content-planning|\
+content-strategy-formulation|design-system-audit|engineering-review|\
+design-token-triage|recurring-planning|social-media|content-strategy|\
+brand-positioning)\b" src/product-operations/ --include='*.js'
+src/product-operations/verticalCandidate.js:42:  //   (e.g. "design-system-audit" or "engineering-review") is built
+src/product-operations/verticalCandidate.js:43:  //   the same way as one for "monthly-content-planning".
+```
+
+Only 2 hits, both in `//` documentation comments at
+`verticalCandidate.js:42-43` (a genericity example). Production code
+paths contain **zero** service-specific tokens. Asserted in
+`[K] Genericity` and `[I] No new Requirement kinds`.
+
+## 26. Verification gate (current state — post-correction)
+
+```
+npm test ......................................... 1178/1178 green
+PYTHONDONTWRITEBYTECODE=1 python3 run_w1.py .......    34/34  green
+PYTHONDONTWRITEBYTECODE=1 python3 run_all.py ......    13/13  green
+find resources/creatio-core \( -name __pycache__ \
+  -o -name '*.pyc' \) ...........................      0    clean
+```
+
+The PO3 corrective close commit is the only change since
+`fa1fa72` (PO3 original). It does **not** amend PO3.
+
+## 27. STOP
+
+PO3 is closed. **DO NOT EXECUTE PO4.**
+

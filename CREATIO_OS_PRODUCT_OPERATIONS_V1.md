@@ -1534,9 +1534,15 @@ surface. Five modules under `src/product-operations/`:
   resolution.
 - `requirementComposition.js` — pure-logic bridge from a binding
   to a PO2-shape Requirement Set. **No new Requirement kinds.**
-  VERTICAL → `INSTALLED_PACKAGE` (PO2 already understands);
-  DIRECT_CAPABILITIES → `CAPABILITY` (PO3 5th kind; PO2 will
-  surface as `UNSUPPORTED_KIND` until V2).
+  VERTICAL → `INSTALLED_PACKAGE` (PO2 already understands).
+  DIRECT_CAPABILITIES composes ZERO or MORE Capability-declared
+  operational Requirements — each with `kind` in PO2's closed
+  4-kind set and `source: 'CAPABILITY'` (PO2 closed source enum).
+  A Capability that declares zero operational requirements
+  contributes ZERO Requirements to PO2 (a valid empty contribution
+  set is allowed; PO2 readiness is then determined by other
+  emissions and Work-level requirements). See PO3 corrective close
+  in `CREATIO_OS_PO3_CAPABILITY_VERTICAL_BINDING_REPORT.md` §15–§27.
 
 ### PO3 invariants (additive; nothing in §29 is weakened)
 
@@ -1569,9 +1575,11 @@ surface. Five modules under `src/product-operations/`:
 - Persistence of binding records to `domain/bindings/<workId>.json`
   — V1 is in-memory only; the caller is responsible for persistence
   if/when it chooses.
-- PO2 evaluator for `CAPABILITY` Requirement kind — surfaced
-  truthfully as `UNSUPPORTED_KIND` in the readiness aggregator
-  until PO2 grows an evaluator in a future wave.
+- PO2 evaluator for a hypothetical `CAPABILITY` Requirement kind —
+  no longer relevant. PO3 owns Capability availability. The
+  composition forwards Capability-declared operational Requirements
+  with `kind` in PO2's closed 4-kind set; `CAPABILITY` itself is
+  never a Requirement kind. See PO3 corrective close.
 - Telemetry / observability / drift signal for STALE on VERTICAL
   bindings (the binding surface does not persist prior content
   identity; V2 may add this).
