@@ -416,7 +416,8 @@ DO NOT PUSH.
 ```
 CRU0_STATUS:                       CLOSED (76c97f4)
 CRU1_PREP_COMMIT:                  2c31f18 (original; 3 semantic defects)
-CRU1_PREP_CORRECTIVE_COMMIT:       (this commit; parent 2c31f18)
+CRU1_PREP_CORRECTIVE_COMMIT:       51dd2f3a16ae3c3aded40250b78ed53529d6d28e
+                                  (parent 2c31f18)
 V1_REAL_USE_READINESS:             YES
 V1_CONTROLLED_REAL_USE_ALLOWED:    YES
 CRU1_PREPARATION_STATUS:           CLOSED (after corrective close)
