@@ -35,6 +35,7 @@
 // ============================================================================
 
 import { readdir, readFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -270,6 +271,56 @@ function extractVerticalCapabilitiesAndBindings(manifest) {
 }
 
 // ---------------------------------------------------------------------------
+// V1-C1: extract the closed shape of the INSTALLED managed Studio
+// install record's `package_metadata.extension_bindings` field. The
+// shape is a map of `bindingId -> { skill_id: <capabilityId> }`,
+// mirroring the W4 vertical contract's `extension_surface.bindings`
+// (reused, not invented). The PO3 join rule for `realizedByStudios`
+// reads each `skill_id` and adds the closed package id 'studio' to
+// the realized set for that capability id.
+// ---------------------------------------------------------------------------
+
+function extractStudioPackageRealizations(studioInstallRecord) {
+  // Returns a Set<string> of capability ids the installed managed
+  // Studio snapshot realizes. The closed shape is:
+  //   record.package_metadata.extension_bindings[<bindingId>].skill_id
+  // = <capabilityId>
+  // An absent record, or an absent `package_metadata`, or a missing
+  // `extension_bindings` field, all mean zero realizations.
+  const out = new Set();
+  if (!studioInstallRecord || typeof studioInstallRecord !== 'object') return out;
+  const pm = studioInstallRecord.package_metadata;
+  if (!pm || typeof pm !== 'object') return out;
+  const eb = pm.extension_bindings;
+  if (!eb || typeof eb !== 'object' || Array.isArray(eb)) return out;
+  for (const k of Object.keys(eb)) {
+    const b = eb[k];
+    if (b && typeof b === 'object' && typeof b.skill_id === 'string' && b.skill_id.length > 0) {
+      out.add(b.skill_id);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// V1-C1: read the installed managed Studio install record
+// (sync, lazy — only if `studioPackageManifests` is not provided as
+// an explicit input). The closed file path is
+// <instanceRoot>/managed/manifests/studio.json (V1-C1 install record).
+// Missing or unreadable is non-fatal: zero realizations.
+// ---------------------------------------------------------------------------
+
+function tryReadInstalledStudioRecord({ instanceRoot }) {
+  const p = join(instanceRoot, 'managed', 'manifests', 'studio.json');
+  if (!existsSync(p)) return null;
+  try {
+    return JSON.parse(readFileSync(p, 'utf-8'));
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Public entrypoint: build the read-only Capability registry.
 //
 // `buildCapabilityRegistry({ instanceRoot, verticalManifests, options })`
@@ -294,6 +345,16 @@ export async function buildCapabilityRegistry({
   instanceRoot,
   verticalManifests = {},
   options = {},
+  // V1-C1: callers may inject the closed installed managed Studio
+  // record (already parsed). When absent, the registry auto-loads
+  // it from the closed path `<instanceRoot>/managed/manifests/studio.json`
+  // (V1-C1 install record). A missing/unreadable record is non-fatal:
+  // zero Studio realizations. Never throw for source-data shape issues.
+  studioInstallRecord = null,
+  // V1-C1: when true (default), auto-load the installed managed
+  // Studio record from disk if `studioInstallRecord` was not provided.
+  // Tests that want to exercise the "no Studio" path pass `false`.
+  autoLoadStudioInstallRecord = true,
 } = {}) {
   if (typeof instanceRoot !== 'string' || instanceRoot.length === 0) {
     const err = new Error('buildCapabilityRegistry: instanceRoot is required');
@@ -308,6 +369,19 @@ export async function buildCapabilityRegistry({
     throw err;
   }
   const verifyStudioFiles = options.verifyStudioFiles !== false;
+
+  // V1-C1: resolve the closed installed managed Studio record. This
+  // is the authority for "direct capability realization" (i.e.,
+  // capabilities that do not require a Vertical to back them). The
+  // record lives at the closed path
+  // `<instanceRoot>/managed/manifests/studio.json` after the W19
+  // V1-C1 install step has run; a fresh instance has the record
+  // (closed contract); a legacy / pre-V1-C1 instance may not, in
+  // which case Studio contributes zero realizations.
+  let resolvedStudioRecord = studioInstallRecord;
+  if (resolvedStudioRecord == null && autoLoadStudioInstallRecord) {
+    resolvedStudioRecord = tryReadInstalledStudioRecord({ instanceRoot });
+  }
 
   // 1. Read Studio declarations.
   const studioRes = await readStudioManifestIds({ instanceRoot });
@@ -355,6 +429,20 @@ export async function buildCapabilityRegistry({
     }
   }
 
+  // V1-C1: aggregate the installed managed Studio package's
+  // realization claims. The closed shape is the W4 vertical
+  // `extension_surface.bindings` map, but in the Studio package it
+  // lives at `package_metadata.extension_bindings`. Each binding's
+  // `skill_id` is a capability id the installed Studio package
+  // realizes directly (i.e. without a Vertical). The closed package
+  // id is the constant 'studio' (one Studio package, one id).
+  const realizedByStudios = new Map(); // id -> Set<'studio'>
+  const studioRealizedIds = extractStudioPackageRealizations(resolvedStudioRecord);
+  for (const id of studioRealizedIds) {
+    if (!realizedByStudios.has(id)) realizedByStudios.set(id, new Set());
+    realizedByStudios.get(id).add('studio');
+  }
+
   // 3. Build the closed set of capability ids present in EITHER
   // Studio or Verticals. PO3 does not invent ids; it only joins
   // declared surfaces.
@@ -362,12 +450,17 @@ export async function buildCapabilityRegistry({
   for (const id of studioRes.ids) allIds.add(id);
   for (const id of declaredByVerticals.keys()) allIds.add(id);
   for (const id of realizedByVerticals.keys()) allIds.add(id);
+  for (const id of realizedByStudios.keys()) allIds.add(id);
 
   // 4. For each id, compute the closed availability vocabulary.
   //    PO3 §22: a Capability is
   //      REALIZED  iff at least one Vertical both declares AND
   //                surfaces a binding (i.e. claims realization)
   //                for that id;
+  //                V1-C1: OR iff the installed managed Studio
+  //                package realizes it directly (a "direct
+  //                capability" — the closed V1-C1 fix for the
+  //                CRU1-A blocker, no Vertical workaround);
   //      DECLARED  iff a Studio skill id OR at least one Vertical
   //                names it (but no Vertical realizes it);
   //      UNAVAILABLE  otherwise (the registry is conservative:
@@ -378,10 +471,15 @@ export async function buildCapabilityRegistry({
   for (const id of allIds) {
     const decV = declaredByVerticals.get(id);
     const realV = realizedByVerticals.get(id);
+    const realS = realizedByStudios.get(id);
     let availability;
-    if (realV && realV.size > 0) {
+    if ((realV && realV.size > 0) || (realS && realS.size > 0)) {
       // The Vertical's `extension_surface.bindings[*].skill_id` is
-      // the closed realization claim. PO3 accepts it.
+      // the closed Vertical realization claim. The V1-C1 closed
+      // `package_metadata.extension_bindings[*].skill_id` of the
+      // installed managed Studio package is the closed Studio
+      // realization claim. PO3 accepts either as the closed
+      // authority for the closed REALIZED availability.
       availability = 'REALIZED';
     } else if (
       (decV && decV.size > 0) ||
@@ -408,6 +506,14 @@ export async function buildCapabilityRegistry({
       ),
       realizedByVerticals: Object.freeze(
         Array.from((realV || new Set()).values()).sort()
+      ),
+      // V1-C1: closed `realizedByStudios` — set of installed
+      // managed Studio package ids that realize this capability
+      // directly. The closed package id is 'studio' (one Studio
+      // package, one id). Empty when no Studio record is installed
+      // or no Studio binding matches.
+      realizedByStudios: Object.freeze(
+        Array.from((realS || new Set()).values()).sort()
       ),
       availability,
     }));

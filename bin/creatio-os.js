@@ -27,6 +27,11 @@ program
         templatesDir: join(__dirname, '..', 'studio', 'context-templates'),
         skillsSourceDir: join(__dirname, '..', 'resources', 'skills'),
         managedResourcesDir: join(__dirname, '..', 'resources'),
+        // V1-C1: closed managed Studio package source. The install
+        // step is run for fresh installs and resume flows only;
+        // legacy/short-circuit paths keep their existing managed/
+        // tree untouched (no auto-upgrade).
+        studioSourceDir: join(__dirname, '..', 'studio'),
       });
 
       if (result.status !== 'ready') {

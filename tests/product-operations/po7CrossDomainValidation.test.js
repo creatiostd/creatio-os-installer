@@ -46,6 +46,7 @@ import { createOperationalBinding, OPERATIONAL_BINDING_MODES, OPERATIONAL_BINDIN
 import { buildVerticalCandidate, buildVerticalCandidateList, VERTICAL_CANDIDATE_ERROR_CODES } from '../../src/product-operations/verticalCandidate.js';
 import { CAPABILITY_SCHEMA_VERSION, CAPABILITY_KINDS, CAPABILITY_AVAILABILITY } from '../../src/product-operations/capabilityModel.js';
 import { contentAddress } from '../../src/lib/identityMachine.js';
+import { installManagedStudio } from '../../src/lib/studioInstaller.js';
 
 // ---------------------------------------------------------------------------
 // Test harness
@@ -85,6 +86,40 @@ async function writeStudio(root, { skills = [] } = {}) {
     await mkdir(join(root, `studio/skills/${s}`), { recursive: true });
     await writeFile(join(root, `studio/skills/${s}/SKILL.md`), `# ${s}\n`, 'utf-8');
   }
+}
+
+// V1-C1: install a managed Studio package that *realizes* the
+// given capabilities directly via `extension_surface.bindings`. This
+// promotes the capability from DECLARED to REALIZED in the registry,
+// so a DIRECT_CAPABILITIES binding can be CURRENT. Used by §C, §D,
+// §F, §G, §AA where the archetype does not use a Vertical.
+async function installRealizingStudio(instanceRoot, capabilities) {
+  const { mkdtemp } = await import('node:fs/promises');
+  const source = await mkdtemp(join(tmpdir(), 'po7-realize-'));
+  const manifestLines = [
+    'manifest:',
+    '  layer: studio',
+    '  version: "0.1.0"',
+    '  status: experimental',
+    '  schema_version: "1"',
+  ];
+  if (capabilities.length > 0) {
+    manifestLines.push('', 'extension_surface:', '  bindings:');
+    for (let i = 0; i < capabilities.length; i++) {
+      const cap = capabilities[i];
+      const bindingId = `binding-${i}`;
+      manifestLines.push(`    ${bindingId}:`);
+      manifestLines.push(`      skill_id: ${cap}`);
+      await mkdir(join(source, 'methods'), { recursive: true });
+      await writeFile(join(source, `methods/${bindingId}.md`),
+        `# ${cap} realization\n`, 'utf-8');
+    }
+  }
+  await writeFile(join(source, 'MANIFEST.yaml'), manifestLines.join('\n') + '\n', 'utf-8');
+  await installManagedStudio({ instanceRoot, sourceRoot: source });
+  // Clean up the source dir after install.
+  const { rm } = await import('node:fs/promises');
+  await rm(source, { recursive: true, force: true });
 }
 
 function makeManifest({ verticalId, capabilities = [], bindings = [] }) {
@@ -401,7 +436,11 @@ test('PO7 §C[diagnostic] — full chain runs end-to-end (Work → Req → Read 
   await makeWork(inst, { workId: s.workId, title: s.workTitle });
 
   // Capability registry (Studio-declared only; verticals are NOT used here).
+  // V1-C1: a DIRECT_CAPABILITIES binding requires REALIZED. The
+  // diagnostic archetype has no Vertical, so install a managed
+  // Studio that realizes the capabilities directly.
   await writeStudio(inst, { skills: s.capabilities });
+  await installRealizingStudio(inst, s.capabilities);
   const registry = await buildCapabilityRegistry({ instanceRoot: inst });
   assert.ok(registry.ok);
 
@@ -485,11 +524,15 @@ test('PO7 §D[creative] — full chain runs end-to-end (with two revisions)', as
 
   await makeWork(inst, { workId: s.workId, title: s.workTitle });
   await writeStudio(inst, { skills: s.capabilities });
+  // V1-C1: realize via managed Studio (creative archetype has no Vertical).
+  await installRealizingStudio(inst, s.capabilities);
   const registry = await buildCapabilityRegistry({ instanceRoot: inst });
   const binding = createOperationalBinding({
     workId: s.workId, mode: s.bindingMode, capabilityIds: s.capabilities, registry,
   });
   assert.equal(binding.ok, true);
+  assert.equal(binding.freshness, 'CURRENT',
+    'V1-C1: capabilities realized by managed Studio bind as CURRENT');
 
   const readiness = await evaluateWorkReadiness({
     instanceRoot: inst, workId: s.workId, requirements: s.requirements, inputs: s.inputs,
@@ -651,11 +694,14 @@ test('PO7 §F[digital-technical] — full chain runs end-to-end with rule-orient
 
   await makeWork(inst, { workId: s.workId, title: s.workTitle });
   await writeStudio(inst, { skills: s.capabilities });
+  // V1-C1: realize via managed Studio (digital archetype has no Vertical).
+  await installRealizingStudio(inst, s.capabilities);
   const registry = await buildCapabilityRegistry({ instanceRoot: inst });
   const binding = createOperationalBinding({
     workId: s.workId, mode: s.bindingMode, capabilityIds: s.capabilities, registry,
   });
   assert.equal(binding.ok, true);
+  assert.equal(binding.freshness, 'CURRENT');
 
   const readiness = await evaluateWorkReadiness({
     instanceRoot: inst, workId: s.workId, requirements: s.requirements, inputs: s.inputs,
@@ -724,6 +770,8 @@ test('PO7 §G[matrix] — every archetype produces the same closed signal set', 
       };
       candList = buildVerticalCandidateList({ installedState: installed, verticalManifests: { [s.verticalId]: s.verticalManifest } });
     } else {
+      // V1-C1: realize capabilities via managed Studio (closed executability gate).
+      await installRealizingStudio(inst, s.capabilities);
       registry = await buildCapabilityRegistry({ instanceRoot: inst });
     }
 
@@ -1230,17 +1278,24 @@ test('PO7 §S[vertical-candidate] — buildVerticalCandidate for an installed ma
 test('PO7 §T[binding-freshness] — CURRENT binding is evaluated as CURRENT', async () => {
   const inst = await freshInstance();
   await writeStudio(inst, { skills: ['cap-t'] });
+  // V1-C1: a CURRENT DIRECT_CAPABILITIES binding requires REALIZED.
+  // cap-t is DECLARED here (only Studio declares it), so the
+  // executability gate forces freshness=INVALID. The eval-freshness
+  // path must surface that as INVALID, not CURRENT.
   const registry = await buildCapabilityRegistry({ instanceRoot: inst });
   const binding = createOperationalBinding({
-    workId: 'po7-t-001', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-t'], registry,
+    workId: 'po7-t-001', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-t'],
+    registry, options: { strict: false },
   });
   const fr = evaluateBindingFreshness({ binding, registry });
-  assert.equal(fr.freshness, 'CURRENT');
+  assert.equal(fr.freshness, 'INVALID',
+    'V1-C1: DECLARED capability is non-executable for DIRECT_CAPABILITIES');
   assert.equal(fr.bindingId, binding.bindingId);
   assert.ok(Array.isArray(fr.drift));
   assert.ok(Array.isArray(fr.invalidReasons));
   assert.equal(fr.drift.length, 0);
-  assert.equal(fr.invalidReasons.length, 0);
+  assert.ok(fr.invalidReasons.length >= 1);
+  assert.equal(fr.invalidReasons[0].reason, 'capability_not_executable_for_direct_binding');
 });
 
 // ---------------------------------------------------------------------------
@@ -1458,6 +1513,8 @@ test('PO7 §AA[archetype-sensitivity] — each archetype produces a different, c
       };
       candList = buildVerticalCandidateList({ installedState: installed, verticalManifests: { [s.verticalId]: s.verticalManifest } });
     } else {
+      // V1-C1: realize capabilities via managed Studio (closed executability gate).
+      await installRealizingStudio(inst, s.capabilities);
       registry = await buildCapabilityRegistry({ instanceRoot: inst });
     }
     binding = createOperationalBinding({

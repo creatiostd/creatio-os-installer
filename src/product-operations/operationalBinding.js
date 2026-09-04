@@ -66,9 +66,11 @@ import { createHash } from 'node:crypto';
 
 import {
   CAPABILITY_AVAILABILITY,
+  CAPABILITY_EXECUTABLE_AVAILABILITY,
   CAPABILITY_ERROR_CODES,
   CAPABILITY_KINDS,
   CAPABILITY_SCHEMA_VERSION,
+  isExecutableCapabilityAvailability,
 } from './capabilityModel.js';
 import {
   CAPABILITY_REGISTRY_SCHEMA_VERSION,
@@ -330,6 +332,26 @@ export function createOperationalBinding({
           reason: 'capability_unavailable_in_registry',
           availability: ref.registryEntry.availability,
         });
+      } else if (
+        // V1-C1: closed executability gate. PO3 §22 closes
+        // CAPABILITY_EXECUTABLE_AVAILABILITY = ['REALIZED']. A
+        // DIRECT_CAPABILITIES binding MUST only bind executable
+        // capabilities. DECLARED is non-executable (it is the
+        // surface a Vertical/Skilled package would realize, but
+        // it is NOT executable on its own). The closed gate is
+        // `isExecutableCapabilityAvailability(availability)`
+        // (capabilityModel.js:400-412) returning `{ ok: true }`
+        // only for REALIZED. Anything else ⇒ INVALID.
+        !isExecutableCapabilityAvailability(ref.registryEntry.availability).ok
+      ) {
+        anyUnresolved = true;
+        invalidReasons.push({
+          kind: 'CAPABILITY',
+          target: ref.target,
+          reason: 'capability_not_executable_for_direct_binding',
+          availability: ref.registryEntry.availability,
+          executableAvailability: CAPABILITY_EXECUTABLE_AVAILABILITY.slice(),
+        });
       }
       // Drift detection: if the registry is supplied but no
       // content_identity is recorded, we cannot detect STALE.
@@ -455,6 +477,27 @@ export function evaluateBindingFreshness({ binding, registry, candidateList }) {
           target: capId,
           reason: 'capability_unavailable_in_registry',
           availability: entry.availability,
+        });
+        continue;
+      }
+      // V1-C1: closed executability gate. A DIRECT_CAPABILITIES
+      // binding can only be CURRENT if every bound capability is
+      // executable (PO3 §22 — CAPABILITY_EXECUTABLE_AVAILABILITY =
+      // ['REALIZED']). DECLARED is non-executable: the closed
+      // gate `isExecutableCapabilityAvailability(availability)`
+      // returns false for it, and the binding is INVALID.
+      // Re-evaluation applies the same gate on re-check (a
+      // previously-CURRENT binding that loses its realization
+      // becomes INVALID, not STALE — executability is a hard
+      // condition, not drift).
+      if (!isExecutableCapabilityAvailability(entry.availability).ok) {
+        anyInvalid = true;
+        invalidReasons.push({
+          kind: 'CAPABILITY',
+          target: capId,
+          reason: 'capability_not_executable_for_direct_binding',
+          availability: entry.availability,
+          executableAvailability: CAPABILITY_EXECUTABLE_AVAILABILITY.slice(),
         });
         continue;
       }

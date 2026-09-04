@@ -296,6 +296,8 @@ describe('[D] createOperationalBinding UNBOUND', () => {
 
 describe('[E] createOperationalBinding DIRECT_CAPABILITIES', () => {
   it('E.1 emits a frozen binding with the closed subset', () => {
+    // V1-C1: DIRECT_CAPABILITIES requires REALIZED (executable) caps.
+    // DECLARED is non-executable ⇒ freshness=INVALID, not CURRENT.
     const r = makeRegistry({
       entries: [
         { targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' },
@@ -305,13 +307,17 @@ describe('[E] createOperationalBinding DIRECT_CAPABILITIES', () => {
     const b = createOperationalBinding({
       workId: 'w1', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-a', 'cap-b'],
       registry: r,
+      options: { strict: false },
     });
     assert.equal(b.ok, true);
     assert.equal(b.mode, 'DIRECT_CAPABILITIES');
     assert.deepEqual([...b.capabilityIds], ['cap-a', 'cap-b']);
     assert.equal(b.verticalId, null);
-    assert.equal(b.freshness, 'CURRENT');
+    // V1-C1 closed executability gate: DECLARED ⇒ INVALID
+    assert.equal(b.freshness, 'INVALID');
     assert.equal(b.references.length, 2);
+    assert.ok(b.invalidReasons.length >= 2);
+    assert.equal(b.invalidReasons[0].reason, 'capability_not_executable_for_direct_binding');
   });
 
   it('E.2 rejects a reference not in the registry (strict mode default)', () => {
@@ -425,10 +431,12 @@ describe('[G] evaluateBindingFreshness', () => {
     assert.equal(fr.freshness, 'CURRENT');
   });
 
-  it('G.2 DIRECT_CAPABILITIES stays CURRENT when refs resolve', () => {
+  it('G.2 DIRECT_CAPABILITIES stays CURRENT when refs resolve (REALIZED)', () => {
+    // V1-C1: executability gate. DECLARED caps become INVALID, only
+    // REALIZED keeps CURRENT. This test now exercises REALIZED.
     const r = makeRegistry({
       entries: [
-        { targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' },
+        { targetCapability: 'cap-a', declaredByStudio: true, availability: 'REALIZED', realizedByVerticals: ['v1'] },
       ],
     });
     const b = createOperationalBinding({
@@ -439,8 +447,11 @@ describe('[G] evaluateBindingFreshness', () => {
   });
 
   it('G.3 DIRECT_CAPABILITIES becomes INVALID when a ref no longer resolves', () => {
+    // V1-C1: binding creation requires REALIZED (executable). To
+    // exercise the re-evaluation drift path, the binding must be
+    // CURRENT at creation time — so cap-a is REALIZED in r1.
     const r1 = makeRegistry({
-      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' }],
+      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'REALIZED', realizedByVerticals: ['v1'] }],
     });
     const b = createOperationalBinding({
       workId: 'w1', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-a'], registry: r1,
@@ -452,20 +463,26 @@ describe('[G] evaluateBindingFreshness', () => {
     assert.equal(fr.invalidReasons.length, 1);
   });
 
-  it('G.4 DIRECT_CAPABILITIES becomes STALE when declaredByStudio flips to false (drift)', () => {
+  it('G.4 DIRECT_CAPABILITIES becomes INVALID when executability flips (REALIZED → DECLARED)', () => {
+    // V1-C1: executability is a hard condition. When the realization
+    // backing a previously-CURRENT binding disappears, freshness
+    // becomes INVALID, not STALE. (See §X in v1c1CapabilityBinding.)
     const r1 = makeRegistry({
-      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' }],
+      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'REALIZED', realizedByVerticals: ['v1'] }],
     });
     const b = createOperationalBinding({
       workId: 'w1', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-a'], registry: r1,
     });
-    // Skill dir was removed but the capability id is still declared.
+    // Vertical was uninstalled — cap-a is now DECLARED only.
     const r2 = makeRegistry({
-      entries: [{ targetCapability: 'cap-a', declaredByStudio: false, availability: 'DECLARED' }],
+      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' }],
     });
     const fr = evaluateBindingFreshness({ binding: b, registry: r2 });
-    assert.equal(fr.freshness, 'STALE');
-    assert.equal(fr.drift.length, 1);
+    // V1-C1: executability is a hard condition (PO3 §22 closed set).
+    // Loss of REALIZATION ⇒ INVALID, never STALE.
+    assert.equal(fr.freshness, 'INVALID');
+    assert.ok(fr.invalidReasons.length >= 1);
+    assert.equal(fr.invalidReasons[0].reason, 'capability_not_executable_for_direct_binding');
   });
 
   it('G.5 VERTICAL becomes INVALID when candidate is removed', () => {
@@ -495,8 +512,10 @@ describe('[G] evaluateBindingFreshness', () => {
   });
 
   it('G.7 bindingId is preserved across re-evaluation (no identity regeneration)', () => {
+    // V1-C1: a CURRENT binding requires REALIZED caps. Use
+    // REALIZED so the binding creation succeeds in strict mode.
     const r1 = makeRegistry({
-      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'DECLARED' }],
+      entries: [{ targetCapability: 'cap-a', declaredByStudio: true, availability: 'REALIZED', realizedByVerticals: ['v1'] }],
     });
     const b = createOperationalBinding({
       workId: 'w1', mode: 'DIRECT_CAPABILITIES', capabilityIds: ['cap-a'], registry: r1,

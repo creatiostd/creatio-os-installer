@@ -21,6 +21,7 @@ import {
 } from '../lib/instanceMetadata.js';
 import { installSkills } from '../lib/skills.js';
 import { runFinalValidation } from '../lib/finalCheck.js';
+import { installManagedStudio } from '../lib/studioInstaller.js';
 import { buildNextStepsMessage } from '../lib/nextSteps.js';
 import {
   buildClientIdentity,
@@ -55,6 +56,11 @@ export async function runInit(targetDir, {
   templatesDir,
   skillsSourceDir,
   managedResourcesDir,
+  // V1-C1: the canonical Studio source lives at the installer root
+  // under `studio/`. The CLI passes the path; tests pass a fixture.
+  // If null, the V1-C1 install step is skipped (legacy/short-circuit
+  // paths; no auto-upgrade of existing Client instances).
+  studioSourceDir = null,
   wizard = runWizard,
   openSquadRun = runOpenSquadInit,
   openSquadValidate = validateOpenSquadInit,
@@ -211,6 +217,32 @@ export async function runInit(targetDir, {
   }
 
   await installManagedResources(targetDir, managedResourcesDir);
+
+  // V1-C1: install the closed managed Studio snapshot. Fresh
+  // installs and resume flows do this exactly once; legacy
+  // short-circuits (already-initialized, ready-needs-repair) do
+  // NOT — they keep their existing managed/ tree untouched and
+  // no auto-upgrade is performed.
+  if (studioSourceDir) {
+    try {
+      await installManagedStudio({
+        instanceRoot: targetDir,
+        sourceRoot: studioSourceDir,
+      });
+    } catch (err) {
+      // Surface the closed V1-C1 error code and stop the flow.
+      // A V1-C1 install failure is a hard error: the closed
+      // contract requires the Studio snapshot to be present for
+      // the closed PO3 capability realization model to work.
+      logger.error(
+        `Falha ao instalar o pacote de Studio gerenciado: ${err.message} ` +
+        `(code=${err.code ?? 'unknown'}). ` +
+        'Nenhuma alteração foi feita no estado gerenciado já presente.',
+      );
+      return { status: 'incomplete', issues: [`studio-install-failed:${err.code ?? 'unknown'}`] };
+    }
+  }
+
   const creatioCoreVersion = await readCreatioCoreVersion(targetDir);
 
   // W2: stamp technical install/version metadata (managed/instance.json).
