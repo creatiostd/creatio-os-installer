@@ -1,0 +1,285 @@
+{
+  "report_id": "V1-C2B",
+  "title": "Existing Supersession Path Verification",
+  "type": "post_v1_corrective_diagnostic",
+  "scope": "verify that the closed PO4 V1 model already supports the real correction path via the `supersedes` pointer, before any architecture change is considered",
+  "date": "2026-09-04",
+  "branch": "main",
+  "source_head": "76991538a03a71ed873a6971094824928f9a583c",
+  "source_head_expected": "76991538a03a71ed873a6971094824928f9a583c",
+  "pilot_head": "1b7cdf81b96814a5cb0866b873dabb9c1f35bee5",
+  "pilot_head_expected": "1b7cdf81b96814a5cb0866b873dabb9c1f35bee5",
+  "pilot_touched": false,
+  "pilot_pushed": false,
+  "production_source_modified": false,
+  "tests_modified": false,
+  "companion_reports": {
+    "v1_c2a_markdown": "CREATIO_OS_V1_C2A_PO4_REVISION_CONTRACT_RECONCILIATION.md",
+    "v1_c2a_json": "CREATIO_OS_V1_C2A_PO4_REVISION_CONTRACT_RECONCILIATION.json",
+    "v1_c2a_commit": "76991538a03a71ed873a6971094824928f9a583c"
+  },
+  "pre_existing_untracked_unchanged": [
+    ".DS_Store",
+    "CREATIO_OS_V1_C1_1_SOURCE_FINAL_REPORT.json",
+    "CREATIO_OS_W10_FINAL_AUTHORITY_REPORT.md",
+    "CREATIO_OS_W10_REPORT.md",
+    "CREATIO_OS_W11_FINAL_INTEGRITY_REPORT.md",
+    "CREATIO_OS_W11_REPORT.md",
+    "CREATIO_OS_W12_REPORT.md",
+    "CREATIO_OS_W13_REPORT.md",
+    "CREATIO_OS_W15_REPORT.html",
+    "settings.local.json"
+  ],
+  "real_product_need": {
+    "summary": "Correct the content, preserve the historical artifact, require fresh Review/QA for the new content",
+    "properties": [
+      "A remains completely unchanged",
+      "Review/QA against A remain historically valid",
+      "B receives a new content_identity",
+      "B starts as a new draft requiring fresh Review/QA"
+    ]
+  },
+  "supersedes_contract": {
+    "field": "supersedes",
+    "type": "pointer, not a state",
+    "kind": "PO4-added",
+    "create_path": "src/product-operations/deliverableModel.js:693",
+    "create_path_snippet": "if (input.supersedes !== undefined) record.supersedes = input.supersedes;",
+    "update_validation": "src/product-operations/deliverableModel.js:873-886",
+    "update_validation_rules": [
+      "non-empty string accepted (the prior Deliverable id)",
+      "null accepted (clears the pointer)",
+      "non-string, non-null rejected with INVALID error code"
+    ],
+    "conflict_check_scope": "same id only, not same workId",
+    "conflict_check_path": "src/product-operations/deliverableModel.js:661-668",
+    "w4_contract_optional_field": true,
+    "w4_contract_path": "platform-core/public/contracts/output-deliverable.contract.js:62-69",
+    "test_bg_path": "tests/product-operations/deliverableModel.test.js:1874-1906",
+    "test_bg_finding": "supersedes settable via updateDeliverable; no supersede lifecycle state introduced",
+    "test_bh_path": "tests/product-operations/deliverableModel.test.js:1912-1962",
+    "test_bh_finding": "validation — non-empty string accepted, null accepted, non-string non-null rejected with INVALID",
+    "v1_c2a_confirmation": "V1-C2A report line 109-111: 'supersedes is not a state. Close report line 628-629: PO4 does not introduce a supersede lifecycle transition; supersedes is a pointer, not a state. Close report line 184: supersedes is a PO4-added pointer to a prior Deliverable this one replaces.'"
+  },
+  "isolated_test": {
+    "runner": "/tmp/v1c2b-isolated/run.mjs",
+    "instance_creation": "mkdtemp",
+    "test_work_id": "cru1-work",
+    "test_a_id": "cru1-iso-a",
+    "test_a_content": "cru1-iso-a-content-bytes",
+    "test_a_content_identity": "sha256:c7ab5700c1b6086d46d2db6a8640eb097b5b28d567edc7a5012e9026bab2d2e3",
+    "test_a_initial_fields": {
+      "id": "cru1-iso-a",
+      "revision": 1,
+      "state": "draft",
+      "workId": "cru1-work",
+      "content_identity": "sha256:c7ab5700c1b6086d46d2db6a8640eb097b5b28d567edc7a5012e9026bab2d2e3",
+      "payload_ref": "payloads/cru1-iso-a.html",
+      "supersedes": "absent"
+    },
+    "test_a_file_sha256_before": "9a6e3205a7747628636718ef8f506571ff1a9b9649a4358387b8b7e5b9a59598",
+    "test_b_id": "cru1-iso-b",
+    "test_b_content": "cru1-iso-b-content-bytes-corrected-frontmatter",
+    "test_b_content_identity": "sha256:49c9df6288e3adf39726165e8983fe52175230142f089f77e74c69ea05520671",
+    "test_b_initial_fields": {
+      "id": "cru1-iso-b",
+      "revision": 1,
+      "state": "draft",
+      "workId": "cru1-work",
+      "content_identity": "sha256:49c9df6288e3adf39726165e8983fe52175230142f089f77e74c69ea05520671",
+      "payload_ref": "payloads/cru1-iso-b.html",
+      "supersedes": "cru1-iso-a"
+    },
+    "test_a_file_sha256_after": "9a6e3205a7747628636718ef8f506571ff1a9b9649a4358387b8b7e5b9a59598",
+    "test_a_byte_identical": true,
+    "test_a_record_equal_before_after": true,
+    "test_a_fields_preserved": {
+      "content_identity": "sha256:c7ab5700c1b6086d46d2db6a8640eb097b5b28d567edc7a5012e9026bab2d2e3",
+      "revision": 1,
+      "state": "draft",
+      "createdAt": "preserved",
+      "updatedAt": "preserved",
+      "supersedes_field": "still absent"
+    },
+    "list_deliverables_for_work_cru1_work": {
+      "count": 2,
+      "ids": ["cru1-iso-a", "cru1-iso-b"],
+      "both_share_work_id": true
+    },
+    "review_a_freshness_after_b_created": "CURRENT",
+    "qa_a_freshness_after_b_created": "CURRENT",
+    "review_for_b_count": 0,
+    "qa_for_b_count": 0,
+    "can_create_fresh_review_for_b": true,
+    "review_b_target_triple": {
+      "deliverableId": "cru1-iso-b",
+      "deliverableContentIdentity": "sha256:49c9df6288e3adf39726165e8983fe52175230142f089f77e74c69ea05520671",
+      "deliverableRevision": 1
+    },
+    "a_field_set": [
+      "content_identity",
+      "createdAt",
+      "created_at",
+      "id",
+      "origin",
+      "payload_ref",
+      "revision",
+      "schemaVersion",
+      "state",
+      "type",
+      "updatedAt",
+      "version",
+      "workId"
+    ],
+    "a_has_superseded_by_field": false,
+    "a_unaware_of_b": true,
+    "instance_cleaned_up": true
+  },
+  "reverse_pointer_necessary": false,
+  "reverse_pointer_rationale": [
+    "closed model has forward-only pointer; experiment shows it is sufficient",
+    "A is unchanged and unaware of B",
+    "B carries forward pointer to A",
+    "to find what supersedes A: scan all records for supersedes == A.id; O(N) and dataset is small",
+    "adding a reverse pointer would be convenience, not correctness",
+    "adding it would require schema change, coordination rule, new error class for orphaned successors, and migration of every existing record"
+  ],
+  "lineage_resolution": {
+    "forward_a_to_b": "scan records for supersedes == A.id (O(N))",
+    "backward_b_to_a": "read B.supersedes (one field access)",
+    "tip_of_chain": "follow supersedes forward from any node until supersedes == null or no record points at current",
+    "helper_getLineage_shipped": false,
+    "helper_getLineage_required": false,
+    "helper_getLineage_needed_for_correction_path": false
+  },
+  "cru1_f1_directive_mismatch": {
+    "directive_section_3_verbatim": "Revision 1 must remain historically immutable. The mechanism for creating revision 2 must NOT overwrite, mutate, or invalidate revision 1 as a historical artifact. If live revision mechanism would overwrite revision-1 authority without preserving historical identity: STOP. Return: PO4_REVISION_PRESERVATION_DEFECT. Do NOT invent workaround. Do NOT overwrite revision 1.",
+    "directive_section_14_verbatim": "Revision 2 must produce new content identity because payload bytes changed. Verify: Rev2 content_identity != rev1 content_identity. Unless closed content identity mechanism excludes frontmatter, in which case report actual behavior and STOP if this contradicts PO5 target semantics.",
+    "directive_assumption": "the operator will correct the content via updateDeliverable on the same id",
+    "v1_c2b_correction": "the real correction path is a new Deliverable at a new id with supersedes pointing to the prior one; under that path neither section_3 nor section_14 STOP gate fires",
+    "section_3_gate_fires_under_same_id_path": true,
+    "section_3_gate_fires_under_different_id_path": false,
+    "section_14_gate_fires_under_same_id_path": true,
+    "section_14_gate_fires_under_different_id_path": false,
+    "cru1_f1_verdict_correctly_describes_same_id_gap": true,
+    "cru1_f1_verdict_implies_real_product_need_requires_architecture": "incorrect — real product need is supported by different-id path the closed model already supports"
+  },
+  "architecture_change_required": false,
+  "do_we_need_po4_architecture_change_for_controlled_real_use": "NO",
+  "b1_vs_b2": {
+    "b1_description": "new id per content_identity; supersedes pointer to prior record; prior record left untouched on disk",
+    "b2_description": "same id; revision as true content version; prior revision stored as distinct historical artifact",
+    "closed_model_is": "B1",
+    "b1_core_semantics_already_exist": true,
+    "b2_required_for_demonstrated_product_need": false
+  },
+  "cross_domain_validation": [
+    {
+      "domain": "public brand audit (CRU1)",
+      "a": "rev1 with frontmatter-valid defect",
+      "b": "rev2 with corrected frontmatter",
+      "same_work": true,
+      "review_qa_against_a_stays_valid": true,
+      "fresh_review_qa_required_for_b": true
+    },
+    {
+      "domain": "branding presentation",
+      "a": "deck-v1 with wrong color on slide 4",
+      "b": "deck-v2 with corrected color, different id",
+      "same_work": true,
+      "review_qa_against_a_stays_valid": true,
+      "fresh_review_qa_required_for_b": true
+    },
+    {
+      "domain": "website copy",
+      "a": "home-v1 with broken anchor link",
+      "b": "home-v2 with fixed anchor",
+      "same_work": true,
+      "review_qa_against_a_stays_valid": true,
+      "fresh_review_qa_required_for_b": true
+    },
+    {
+      "domain": "engineering proposal",
+      "a": "proposal-v1 with stale cost figure",
+      "b": "proposal-v2 with updated figure, different id",
+      "same_work": true,
+      "review_qa_against_a_stays_valid": true,
+      "fresh_review_qa_required_for_b": true
+    },
+    {
+      "domain": "marketing landing page",
+      "a": "landing-v1 with typo in headline",
+      "b": "landing-v2 with typo fixed",
+      "same_work": true,
+      "review_qa_against_a_stays_valid": true,
+      "fresh_review_qa_required_for_b": true
+    }
+  ],
+  "product_requirement_satisfaction_table": [
+    {
+      "requirement": "A remains completely unchanged",
+      "closed_model_behaviour": "A's on-disk file is byte-identical; no field changes; no new fields",
+      "verified_in_isolated_test_section": "3.6"
+    },
+    {
+      "requirement": "Review/QA against A remain historically valid",
+      "closed_model_behaviour": "A's (id, content_identity, revision) triple is unchanged; PO5 freshness re-evaluates to CURRENT",
+      "verified_in_isolated_test_section": "3.9"
+    },
+    {
+      "requirement": "B receives a new content_identity",
+      "closed_model_behaviour": "B is a new record; content_identity is computed from B's bytes at creation",
+      "verified_in_isolated_test_section": "3.5, 3.7"
+    },
+    {
+      "requirement": "B starts as a new draft requiring fresh Review/QA",
+      "closed_model_behaviour": "B has state: 'draft', revision: 1, zero PO5 records against it; new Review/QA creation succeeds with B's own triple",
+      "verified_in_isolated_test_section": "3.7, 3.10, 3.11"
+    }
+  ],
+  "operator_decision_options": [
+    {
+      "option": 1,
+      "name": "resume_cru1_using_supersession",
+      "description": "produce a new docol-public-brand-audit-<new-hash> Deliverable with supersedes: 'docol-public-brand-audit-9d6904e5', fixing the frontmatter-valid defect. Original stays on disk with rev1/draft/content_identity 1644eeeb…; existing cru1-e-docol-public-brand-audit-review and cru1-e-docol-public-brand-audit-qa remain historically valid; new Review and new QA required against the new Deliverable.",
+      "requires_pilot_modification": false
+    },
+    {
+      "option": 2,
+      "name": "keep_original_frozen_as_pilot_record",
+      "description": "the original …9d6904e5 is the only Deliverable the pilot ever produced; pilot STOP at CRU1-F1 means no corrected version was produced; pilot record faithfully represents 'what the operator attempted, with its QA defect documented and a STOP preventing an unauthorised correction.' No further action needed.",
+      "requires_pilot_modification": false
+    },
+    {
+      "option": 3,
+      "name": "re_classify_cru1_f1_verdict",
+      "description": "CRU1-F1 returned PO4_REVISION_PRESERVATION_DEFECT on the basis of a same-id assumption. V1-C2B finding: the real product need does not require same-id correction, and the apparent defect is a defect of the directive's assumption, not of the closed model. CRU1-F1 report could be amended with an addendum.",
+      "requires_pilot_modification": false,
+      "requires_pilot_addendum": true
+    }
+  ],
+  "recommended_sequence": [
+    "Option 3 (re-classify CRU1-F1 verdict) first — it is a documentation/analysis step that does not change the pilot",
+    "Then Option 1 or Option 2 depending on operator's operational priorities"
+  ],
+  "v1_c2b_does_not_claim": [
+    "V1-C2B does not claim the CRU1-F1 directive was wrong; the directive asked a specific same-id question and the answer is correctly no",
+    "V1-C2B does not claim supersedes is the only path; it claims supersedes is a sufficient path for the real product need",
+    "V1-C2B does not claim the closed model is perfect; usability/ergonomic concerns exist (lineage traversal requires a scan, no getLineage helper, no supersedeDeliverable ergonomics helper) — these are ergonomic gaps, not correctness gaps",
+    "V1-C2B does not claim V1-C2A was without value; V1-C2A correctly identified the same-id gap and the lifecycle/immutability design choices PO4 deliberately made; V1-C2B's contribution is to note that the real correction path does not require closing the same-id gap"
+  ],
+  "implemented": false,
+  "production_source_modified": false,
+  "tests_modified": false,
+  "pilot_modified": false,
+  "git_pushed": false,
+  "git_commit_message": "docs(po4): verify existing deliverable supersession path",
+  "files_staged_for_commit": [
+    "CREATIO_OS_V1_C2B_EXISTING_SUPERSESSION_PATH_VERIFICATION.md",
+    "CREATIO_OS_V1_C2B_EXISTING_SUPERSESSION_PATH_VERIFICATION.json"
+  ],
+  "v1_c2b_final_acceptance": "PASS",
+  "cru1_can_resume_using_supersession": "YES",
+  "architecture_change_required": "NO",
+  "next": "OPERATOR_DECISION_REQUIRED"
+}
