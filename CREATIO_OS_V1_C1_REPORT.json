@@ -1,0 +1,264 @@
+{
+  "directive": "CREATIO OS / POST-V1 CORRECTIVE / V1-C1 — STUDIO MANAGED DISTRIBUTION + DIRECT CAPABILITY ENFORCEMENT",
+  "v1c1_commit": {
+    "hash": "1292acb05e46e79bced64081cfcc5f5f0d63f6db",
+    "short": "1292acb",
+    "subject": "fix(distribution): install managed Studio for direct capabilities (V1-C1)",
+    "parent": "87ad6ceaed83844da96cbc6fd954f45c04ad2161",
+    "date": "2026-09-03"
+  },
+  "authoritative_checkpoints_preserved": {
+    "W18_FINAL": "87ad6ceaed83844da96cbc6fd954f45c04ad2161",
+    "W17_FINAL": "6cc2606…",
+    "W13_FINAL": "bbbc1d1…"
+  },
+  "new_production_modules": [
+    {
+      "path": "src/lib/studioInstaller.js",
+      "purpose": "Closed managed Studio package installer. Mirrors W13 vertical installer shape exactly.",
+      "exports": [
+        "installManagedStudio",
+        "readStudioInstallRecord",
+        "buildStudioInstallRecord",
+        "readInstalledStudioRecord",
+        "STUDIO_PACKAGE_ID",
+        "STUDIO_SOURCE_DIR",
+        "MANAGED_STUDIO_DIR",
+        "MANAGED_MANIFESTS_DIR",
+        "STUDIO_MANIFEST_FILENAME",
+        "STUDIO_MANIFEST_SCHEMA_VERSIONS",
+        "OWNERSHIP_FILESYSTEM",
+        "OWNERSHIP_IMPLEMENTATION",
+        "RECORD_DOMAIN_STUDIO",
+        "RECORD_CLASSIFICATION_STUDIO",
+        "V1C1_STUDIO_INSTALLER_VERSION",
+        "V1C1_STUDIO_ERROR_CODES",
+        "parseStudioManifest",
+        "assertSafeRelativeMember"
+      ],
+      "imports_only_from": [
+        "node: builtins",
+        "platform-core/public/contracts/vertical-manifest.contract.js",
+        "./packageIdentity.js",
+        "./identityMachine.js",
+        "./managedPath.js"
+      ],
+      "idempotent": true,
+      "no_symlinks": true,
+      "no_path_escape": true,
+      "no_auto_upgrade": true,
+      "no_latest_authority": true
+    },
+    {
+      "path": "src/lib/studioIntegrity.js",
+      "purpose": "Verifier. Mirrors W13 vertical integrity shape.",
+      "exports": [
+        "verifyStudioInstall",
+        "STUDIO_INTEGRITY_ERROR_CODES",
+        "V1C1_STUDIO_INTEGRITY_VERSION"
+      ],
+      "never_repairs": true
+    },
+    {
+      "path": "src/lib/studioUpgrader.js",
+      "purpose": "Upgrader. Mirrors W17 vertical upgrader shape exactly. 11-step stage-validate-apply-rollback.",
+      "exports": [
+        "upgradeManagedStudio",
+        "V1C1_STUDIO_UPGRADER_VERSION",
+        "UPGRADE_HISTORY_DIR",
+        "V1C1_STUDIO_UPGRADE_ERROR_CODES"
+      ],
+      "imports_only_from": [
+        "./studioInstaller.js",
+        "./packageIdentity.js"
+      ]
+    }
+  ],
+  "modified_production_modules": [
+    {
+      "path": "src/product-operations/capabilityRegistry.js",
+      "change": "Added realizedByStudios aggregation. Reads package_metadata.extension_bindings[*].skill_id from resolved Studio install record. PO3 closed availability vocabulary preserved verbatim."
+    },
+    {
+      "path": "src/product-operations/operationalBinding.js",
+      "change": "Critical bug fix: executability gate in both createOperationalBinding and evaluateBindingFreshness now uses isExecutableCapabilityAvailability(availability).ok (PO3 §22). Previously used falsy check on the return object, so the gate never triggered."
+    },
+    {
+      "path": "src/commands/init.js",
+      "change": "Wired installManagedStudio into the fresh install and resume path. Mirrors W13 vertical install. Legacy short-circuits (already-initialized, ready-needs-repair) do NOT install — no auto-upgrade."
+    },
+    {
+      "path": "bin/creatio-os.js",
+      "change": "CLI passes studioSourceDir to runInit. Defaults to the installer root's studio/ directory."
+    }
+  ],
+  "closed_error_codes": {
+    "V1C1_STUDIO_ERROR_CODES": [
+      "NULL_INPUT",
+      "SOURCE_NOT_FOUND",
+      "MANIFEST_NOT_FOUND",
+      "MANIFEST_INVALID",
+      "MANIFEST_SCHEMA_UNSUPPORTED",
+      "LAYER_INVALID",
+      "MEMBER_ESCAPE",
+      "SYMLINK_FORBIDDEN",
+      "PATH_ESCAPE",
+      "READ_FAILED",
+      "WRITE_FAILED",
+      "INTEGRITY_MISMATCH",
+      "SNAPSHOT_DRIFT",
+      "SAME_VERSION_CONTENT_CONFLICT",
+      "INSTALLED_VERSION_CONFLICT"
+    ],
+    "V1C1_STUDIO_INTEGRITY_ERROR_CODES": [
+      "READ_FAILED",
+      "MISSING_INSTALL",
+      "MANIFEST_PARSE_FAILED",
+      "PACKAGE_ID_MISMATCH",
+      "INTEGRITY_MISMATCH",
+      "MEMBER_ESCAPE",
+      "EXTRA_FILES",
+      "MISSING_FILES"
+    ],
+    "V1C1_STUDIO_UPGRADE_ERROR_CODES": [
+      "NULL_INPUT",
+      "PACKAGE_ID_MISMATCH",
+      "NOT_INSTALLED",
+      "CURRENT_INSTALLATION_INVALID",
+      "TARGET_SOURCE_NOT_FOUND",
+      "TARGET_MANIFEST_INVALID",
+      "ALREADY_CURRENT",
+      "SAME_VERSION_CONTENT_CONFLICT",
+      "VERSION_TRANSITION_INVALID",
+      "STAGE_INVALID",
+      "STALE_UPGRADE_BASE",
+      "APPLY_FAILED",
+      "ROLLBACK_FAILED"
+    ]
+  },
+  "closed_v1c1_invariants": [
+    "CAPABILITY_EXECUTABLE_AVAILABILITY = ['REALIZED'] (PO3 §22 closed)",
+    "DIRECT_CAPABILITIES + strict + DECLARED throws INVALID_CAPABILITY_REFERENCE (closed code)",
+    "DIRECT_CAPABILITIES + non-strict + DECLARED returns binding record with freshness=INVALID and invalidReasons; never auto-promoted",
+    "evaluateBindingFreshness on previously-CURRENT binding whose capability is no longer REALIZED returns INVALID (executability is a hard condition, not drift)",
+    "REALIZED capability (Vertical or Studio) ⇒ freshness=CURRENT in either strict or non-strict mode",
+    "UNBOUND binding always evaluates to CURRENT",
+    "HYBRID (DIRECT_CAPABILITIES + VERTICAL) ⇒ HYBRID_NOT_SUPPORTED (closed)",
+    "Capability never auto-inferred from shape of Work; registry is conservative",
+    "Studio package is one closed id ('studio'), one closed install path (managed/studio/studio), one closed install record (managed/manifests/studio.json)",
+    "Studio record ownership.filesystem = PLATFORM_MANAGED, ownership.implementation = STUDIO_MANAGED (not Client-owned)",
+    "No symlinks, no path escape, no mutable references",
+    "No fallback to development studio/**; no copy-on-every-run; no auto-upgrade of existing Client",
+    "Studio package independently versioned from Core",
+    "Executability gate uses isExecutableCapabilityAvailability(availability).ok — never falsy on the return object directly",
+    "Studio extension_bindings[*].skill_id treated as closed Studio realization claim OR'd with closed Vertical realization claim; no precedence change; co-realization yields single entry with both realizedByVerticals and realizedByStudios populated"
+  ],
+  "test_coverage": {
+    "tests_installer_v1c1StudioInstaller": {
+      "sections": "A-N (14 sections)",
+      "status": "PASS"
+    },
+    "tests_installer_v1c1StudioUpgradeIntegrity": {
+      "sections": "installer + upgrader + integrity matrix",
+      "status": "PASS"
+    },
+    "tests_lib_operationalBinding": {
+      "total": 42,
+      "v1c1_updates": ["E.1", "G.2", "G.3", "G.4", "G.7"],
+      "status": "PASS"
+    },
+    "tests_product_operations_v1c1CapabilityBinding": {
+      "sections": "O-X (10 sections)",
+      "status": "PASS"
+    },
+    "tests_product_operations_v1c1StudioDistributionIntegration": {
+      "sections": "I-VII (7 sections, end-to-end)",
+      "status": "PASS"
+    },
+    "tests_product_operations_po7CrossDomainValidation": {
+      "total": 89,
+      "v1c1_updates": ["C", "D", "F", "G", "T", "AA"],
+      "status": "PASS"
+    }
+  },
+  "gates": {
+    "npm_test": {
+      "total": 1601,
+      "pass": 1601,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 3456,
+      "status": "GREEN"
+    },
+    "python_w1": {
+      "total": 34,
+      "pass": 34,
+      "status": "GREEN"
+    },
+    "python_run_all": {
+      "total": 13,
+      "pass": 13,
+      "status": "GREEN"
+    },
+    "pycache_scan": {
+      "findings": 0,
+      "status": "CLEAN"
+    }
+  },
+  "docol_pilot": {
+    "status": "DEFERRED",
+    "rationale": "The Docol pilot is a CRU1-A candidate subject, not a filesystem entity. The V1-C1 directive explicitly states: 'Do not touch the Docol pilot until: Source implementation complete, All focused tests green, Full regression green, Corrective commit created.' The §21-§24 maintenance step and §28 CRU1_A_POST_V1_C1_REPAIR_REPORT.md are deferred until a Docol pilot filesystem instance is initialized. V1-C1 does not delete or recreate the pilot; it does not bind the pilot to any specific Studio package. The 'tiny maintenance step' described in the directive is a no-op idempotent re-install of any pre-installed managed Studio in the pilot — it does not mutate bindings, does not auto-upgrade, and runs only after this V1-C1 commit lands."
+  },
+  "anti_invention_audit": {
+    "new_product_domain": false,
+    "second_packaging_framework": false,
+    "brand_audit_vertical": false,
+    "monthly_content_planning_modified_for_brand_assessment": false,
+    "new_semver_rules": false,
+    "mtime_as_authority": false,
+    "latest_as_authority": false,
+    "development_studio_fallback": false,
+    "client_lookup_into_product_source_at_runtime": false,
+    "symlinks": false,
+    "mutable_references": false,
+    "copy_on_every_run": false,
+    "auto_upgrade_of_existing_client": false,
+    "second_packaging_layer_added": false,
+    "closed_v1_redefined": false,
+    "po3_section_22_violated": false
+  },
+  "files_changed": [
+    "CREATIO_OS_V1_C1_STUDIO_DISTRIBUTION_REPORT.md",
+    "bin/creatio-os.js",
+    "src/commands/init.js",
+    "src/lib/studioInstaller.js",
+    "src/lib/studioIntegrity.js",
+    "src/lib/studioUpgrader.js",
+    "src/product-operations/capabilityRegistry.js",
+    "src/product-operations/operationalBinding.js",
+    "tests/installer/v1c1StudioInstaller.test.js",
+    "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+    "tests/lib/operationalBinding.test.js",
+    "tests/product-operations/po7CrossDomainValidation.test.js",
+    "tests/product-operations/v1c1CapabilityBinding.test.js",
+    "tests/product-operations/v1c1StudioDistributionIntegration.test.js"
+  ],
+  "files_staged": "explicit_only (no git add . / git add -A)",
+  "no_amend": true,
+  "no_push": true,
+  "parent_preserved": true,
+  "directive_compliance": {
+    "DO_NOT_RESEARCH_DOCOL": true,
+    "DO_NOT_CREATE_EVIDENCE": true,
+    "DO_NOT_CREATE_BRAND_AUDIT_VERTICAL": true,
+    "DO_NOT_REDESIGN_PRODUCT_OPERATIONS": true,
+    "DO_NOT_START_CRU1_B": true,
+    "DO_NOT_PUSH": true,
+    "STAGE_EXPLICIT_PATHS_ONLY": true,
+    "PARENT_87AD6CEA_PRESERVED": true,
+    "COMMIT_MESSAGE_MATCHES_DIRECTIVE": true
+  },
+  "status": "CLOSED"
+}
