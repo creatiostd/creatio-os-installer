@@ -511,7 +511,23 @@ export function evaluateBindingFreshness({ binding, registry, candidateList }) {
       // was true at creation time and is now false). This is a
       // documented discipline gap. PO3 surfaces it as STALE — not
       // INVALID — because the capability is still declared.
-      if (entry.declaredByStudio === false && entry.availability !== 'UNAVAILABLE') {
+      //
+      // V1-C1.1: this STALE branch is the legacy (W5) drift
+      // contract — it fired whenever a non-UNAVAILABLE capability
+      // lost its `studio/skills/<id>/` directory. Under V1-C1,
+      // a DIRECT capability that is REALIZED via the closed
+      // installed managed Studio record (`managed/studio/studio/`)
+      // does NOT need a legacy `studio/skills/<id>/` to be
+      // executable: the closed authority is the install record,
+      // not the legacy surface. So a REALIZED capability is never
+      // STALE under this check — it is the closed authority. Only
+      // a DECLARED (declared-only) capability, which has no
+      // installed backing, can drift when the legacy directory
+      // goes away.
+      if (
+        entry.availability === 'DECLARED' &&
+        entry.declaredByStudio === false
+      ) {
         anyStale = true;
         drift.push({
           kind: 'CAPABILITY',

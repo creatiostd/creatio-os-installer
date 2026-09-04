@@ -383,14 +383,58 @@ export async function buildCapabilityRegistry({
     resolvedStudioRecord = tryReadInstalledStudioRecord({ instanceRoot });
   }
 
-  // 1. Read Studio declarations.
-  const studioRes = await readStudioManifestIds({ instanceRoot });
-  if (!studioRes.ok) {
-    return Object.freeze({
-      ok: false,
-      code: studioRes.code,
-      reason: studioRes.reason,
-    });
+  // V1-C1.1: authority resolution.
+  //
+  // For a CLIENT INSTANCE (one with a closed installed managed
+  // Studio record at `managed/manifests/studio.json`), the closed
+  // authority for the Studio layer is the installed record — its
+  // `package_metadata.extension_bindings` is the closed Client-mode
+  // declaration/realization surface. The legacy
+  // `<instanceRoot>/studio/MANIFEST.yaml` is OPTIONAL in this mode:
+  // when present it contributes Studio-declared skills (the
+  // `capability_families.skills.files` shape used in Product
+  // Source); when absent it is not an error.
+  //
+  // For a PRODUCT SOURCE instance (no installed managed Studio
+  // record), the legacy `<instanceRoot>/studio/MANIFEST.yaml`
+  // remains the closed authority, and a missing manifest IS an
+  // error (preserves W5 Product Source mode). This split keeps
+  // studio-development / package-building / source-level tests
+  // valid (those fixtures never install a managed Studio) while
+  // allowing a W3-laid + V1-C1-installed pilot to build a registry
+  // (no `<instanceRoot>/studio/`, only the installed record).
+  const inClientMode =
+    resolvedStudioRecord != null && typeof resolvedStudioRecord === 'object';
+
+  // 1. Read Studio declarations. In Product Source mode, a missing
+  // manifest is a hard-fail (preserves W5 contract). In Client
+  // mode, a missing manifest is OK (zero declared skills) — the
+  // installed record is the closed Client authority.
+  let studioRes;
+  if (inClientMode) {
+    const m = await readStudioManifestIds({ instanceRoot });
+    if (m.ok) {
+      studioRes = m;
+    } else if (m.code === CAPABILITY_REGISTRY_ERROR_CODES.STUDIO_MANIFEST_MISSING) {
+      // Client mode: missing manifest is not an error — empty set.
+      studioRes = { ok: true, ids: [] };
+    } else {
+      // Corrupt manifest in Client mode: still a hard-fail.
+      return Object.freeze({
+        ok: false,
+        code: m.code,
+        reason: m.reason,
+      });
+    }
+  } else {
+    studioRes = await readStudioManifestIds({ instanceRoot });
+    if (!studioRes.ok) {
+      return Object.freeze({
+        ok: false,
+        code: studioRes.code,
+        reason: studioRes.reason,
+      });
+    }
   }
   let studioPresence = new Map();
   if (verifyStudioFiles) {
