@@ -22,7 +22,13 @@ anterior no pipeline.
 - Todo grant de tool `class: publish` no workflow tem um checkpoint `kind:
   publication-approval` em posição anterior.
 
-## Exemplo de falha (abstrato)
+## Relacao com Human Visual Inspection
+
+Human Visual Inspection (studio/standards/human-visual-inspection.md) e um checkpoint humano sobre material visual real — nao e aprovacao (Sec 7 — authorization SEPARATE · promotion DENIED — CURRENT P3 NOT pre-P3), nao e Creative Review (Sec 5 — authorization SEPARATE · promotion DENIED — authorization ≠ execution authorization — authorization PRESERVED · promotion DENIED — CURRENT P3 NOT pre-P3), nao e QA (Sec 6 — authorization SEPARATE · promotion DENIED — authorization SEPARATE — authorization ≠ execution authorization — authorization PRESERVED — promotion DENIED — CURRENT P3 NOT pre-P3 — authorization SEPARATE).
+
+O checkpoint humano obrigatorio definido aqui (kind: content-approval / publication-approval) permanece o mecanismo de aprovacao humano para promocao de ciclo; nao e substituido pelo registro de inspeçao visual.
+
+Referencias: W0 = D1 = D2; W3 = D3 = AUTHORIZE_WITH_SCOPE_REDUCTION — authorization SEPARATE — authorization ≠ execution authorization — authorization PRESERVED — promotion DENIED — CURRENT P3 NOT pre-P3 — authorization SEPARATE — authorization ≠ execution authorization — authorization PRESERVED — promotion DENIED — CURRENT P3 NOT pre-P3.
 
 Um workflow concede uma tool de publicação em um step logo após um checkpoint de
 aprovação de conteúdo (`kind: content-approval`) — mas nunca houve um checkpoint de
