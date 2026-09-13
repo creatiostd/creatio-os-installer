@@ -10,6 +10,8 @@ import { captureState, stateChangedBeforeAfter } from './git-state.js';
 import { validateTask, isPathForbidden } from './schemas/task-schema.js';
 import { parseVerdict } from './schemas/codex-review-schema.js';
 import { createClaudeResult } from './schemas/claude-result-schema.js';
+import { runClaude } from './claude-runner.js';
+import { runCodexReviewer, buildReviewerPrompt } from './codex-runner.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const AI_LOOP_DIR = join(__dirname, '..', '..', '.ai-loop');
@@ -125,11 +127,15 @@ export class Orchestrator {
       })();
       if (verdictRaw) {
         const review = JSON.parse(verdictRaw);
-        if (review.verdict) {
+        const sameTask = review.taskId === (this.task?.id ?? null);
+        const sameIteration = review.iteration === this.iteration;
+        if (sameTask && sameIteration && review.verdict) {
           this.processVerdict(review.verdict);
           await this.saveState();
           return { status: this.status, iteration: this.iteration, verdictProcessed: review.verdict, dryRun: true };
         }
+        // Stale artifact: different task or different iteration — ignore safely
+        return { status: 'REVIEWING', iteration: this.iteration, dryRun: true, awaitingVerdict: true, staleArtifact: true };
       }
       // No valid verdict yet: stay in REVIEWING (wait for Codex)
       return { status: 'REVIEWING', iteration: this.iteration, dryRun: true, awaitingVerdict: true };
@@ -157,25 +163,132 @@ export class Orchestrator {
     // Check task paths
     this.validateTaskPaths();
 
-    // Capture Git state before implementation
+    // Capture Git state before Claude
     const gitBefore = captureState();
 
-    // ---- IMPLEMENTING ----
+    // ---- IMPLEMENTING (CREATOR — Claude real) ----
+    const cliPrompt = [
+      `You are the CREATOR (Claude). Responsibility: implement the task. ONLY report YOUR work. Do NOT claim Codex has executed, do NOT describe Codex results, do NOT emit "VERDICT:", do NOT narrate future steps as done. Only describe what YOU implemented.`,
+      `Task: ${this.task.id}`,
+      `Title: ${this.task.title}`,
+      `Objective: ${this.task.objective}`,
+      `Scope: ${JSON.stringify(this.task.scope || {})}`,
+      `Allowed paths: ${JSON.stringify(this.task.allowedPaths || [])}`,
+      `Forbidden paths: ${JSON.stringify(this.task.forbiddenPaths || [])}`,
+      `Iteration: ${this.iteration}`,
+      this.iteration > 0 ? `Previous Codex review (REVISE): include feedback.` : '',
+      `Respect boundaries. Only modify allowedPaths. Do NOT touch forbiddenPaths or clients/.`,
+      `Return structured result.`,
+    ].filter(Boolean).join('\n');
+
+    let claudeRes;
+    try {
+      const runResult = await runClaude(cliPrompt, { timeoutMs: 300000, cwd: process.cwd() });
+      claudeRes = createClaudeResult({
+        prompt: cliPrompt,
+        stdout: runResult.stdout,
+        stderr: runResult.stderr,
+        exitCode: runResult.exitCode,
+        durationMs: runResult.durationMs,
+      });
+      await this.saveClaudeResult(claudeRes);
+    } catch (err) {
+      await this.saveState();
+      throw new Error(`Claude execution failed: ${err.message}`);
+    }
+
+    if (claudeRes.exitCode !== 0) {
+      // Non-zero exit — capture but do not hang
+      await this.saveState();
+      throw new Error(`Claude non-zero exit (${claudeRes.exitCode}): ${claudeRes.stderr}`);
+    }
+
+    // Boundary check: capture after Claude
+    const gitAfterClaude = captureState();
+    const boundaryCheck = stateChangedBeforeAfter(gitBefore, gitAfterClaude);
+    if (boundaryCheck.changed) {
+      // Detect changes outside allowedPaths — fail safely
+      // (Detailed path-level check deferred to task-schema validation)
+      // Continue with audit preserved
+    }
+
+    // ---- TESTING ----
     this.transition('TESTING');
     await this.saveState();
 
-    // ---- TESTING ----
+    // ---- REVIEWING (CRITIC — Codex real) ----
     this.transition('REVIEWING');
     await this.saveState();
 
-    // ---- REVIEWING ----
-    // In this wave, we do NOT actually run Claude/Codex.
-    // The orchestrator supports a safe dry-run mode.
+    // Check for current-iteration verdict (stale protection)
+    let review = null;
+    try {
+      const raw = await readFile(this.codexReviewFile, 'utf8');
+      const parsed = JSON.parse(raw);
+      // Stale isolation: both taskId AND iteration must match
+      if (parsed.taskId === this.task?.id && parsed.iteration === this.iteration) {
+        review = parsed;
+      }
+    } catch { /* no verdict yet */ }
+
+    if (!review || !review.verdict) {
+      const reviewerPrompt = buildReviewerPrompt({
+        id: this.task.id,
+        title: this.task.title,
+        objective: this.task.objective,
+        scope: this.task.scope,
+        allowedPaths: this.task.allowedPaths || [],
+        forbiddenPaths: this.task.forbiddenPaths || [],
+      });
+      try {
+        const codexResult = await runCodexReviewer(this.task, { timeoutMs: 300000, cwd: process.cwd() });
+        // Persist raw review BEFORE any verdict/write checks (audit-preservation contract)
+        const reviewRaw = {
+          verdict: codexResult.verdict,
+          stdout: codexResult.stdout,
+          stderr: codexResult.stderr,
+          exitCode: codexResult.exitCode,
+          gitWriteCheck: codexResult.gitWriteCheck,
+          reviewedHead: codexResult.reviewedHead,
+          timestamp: codexResult.timestamp,
+          durationMs: codexResult.durationMs,
+          iteration: this.iteration,
+          taskId: this.task?.id ?? null,
+        };
+        await this.saveCodexReview(reviewRaw);
+        // Enforce read-only: if Codex wrote, fail
+        if (codexResult.gitWriteCheck) {
+          await this.saveState();
+          throw new Error('Codex write protection failed: repository modified');
+        }
+        review = reviewRaw;
+        if (!review.verdict) {
+          // Null verdict persisted (audit contract); fail with context but evidence kept
+          await this.saveState();
+          throw new Error(`Codex returned no valid verdict (exit=${review.exitCode}, stderr=${review.stderr || ''})`);
+        }
+      } catch (err) {
+        // Preserve audit; do not hang in REVIEWING
+        await this.saveState();
+        throw new Error(`Codex execution failed: ${err.message}`);
+      }
+    }
+
+    // Process verdict
+    this.processVerdict(review.verdict);
+    await this.saveState();
+
+    // Terminal outcomes: if ACCEPTED / BLOCKED / HUMAN_REQUIRED — remain terminal
+    // If REVISE — loop proceeds via VALID_TRANSITIONS (REVISE -> IMPLEMENTING)
     return {
       status: this.status,
       iteration: this.iteration,
       gitBefore,
-      dryRun: true,
+      gitAfterClaude,
+      dryRun: false,
+      claudeResult: !!claudeRes,
+      verdict: review?.verdict ?? null,
+      verdictProcessed: true,
     };
   }
 

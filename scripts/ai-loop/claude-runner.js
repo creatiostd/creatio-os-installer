@@ -1,45 +1,41 @@
 /**
- * Claude-runner.js — minimal wrapper for Claude -p.
- * No product logic. Just execution.
+ * Claude-runner.js — launcher resolution for REAL native binary.
+ * Uses execFile (args separated, no quoting) + CLAUDE_BIN env.
+ * Preserves timeout/stdout/stderr/exitCode/duration.
  */
 
-import { execSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 
-/**
- * Run Claude with a prompt.
- * @param {string} prompt
- * @param {object} opts
- * @param {number} opts.timeoutMs
- * @param {string} opts.cwd
- * @returns {{ stdout: string, stderr: string, exitCode: number, durationMs: number }}
- */
 export function runClaude(prompt, opts = {}) {
-  const { timeoutMs = 120000, cwd = process.cwd() } = opts;
-
+  const { timeoutMs = 300000, cwd = process.cwd() } = opts;
+  const executable = process.env.CLAUDE_BIN || 'claude';
   const start = Date.now();
 
-  try {
-    const stdout = execSync(`claude -p "${prompt.replace(/"/g, '\\"')}"`, {
+  return new Promise((resolve) => {
+    const child = execFile(executable, ['-p', prompt], {
       cwd,
-      encoding: 'utf8',
+      env: { ...process.env },
       timeout: timeoutMs,
       maxBuffer: 10 * 1024 * 1024,
+    }, (err, stdout, stderr) => {
+      const durationMs = Date.now() - start;
+      if (err) {
+        resolve({
+          stdout: (stdout || '').trim(),
+          stderr: (stderr || '').trim() || err.message,
+          exitCode: err.code ?? 1,
+          durationMs,
+        });
+      } else {
+        resolve({ stdout: (stdout || '').trim(), stderr: (stderr || '').trim(), exitCode: 0, durationMs });
+      }
     });
-
-    return {
-      stdout: stdout.trim(),
-      stderr: '',
-      exitCode: 0,
-      durationMs: Date.now() - start,
-    };
-  } catch (err) {
-    return {
-      stdout: err.stdout ? err.stdout.trim() : '',
-      stderr: err.stderr ? err.stderr.trim() : err.message,
-      exitCode: err.status ?? 1,
-      durationMs: Date.now() - start,
-    };
-  }
+    child.on('error', (e) => {
+      if (e.code === 'ENOENT') {
+        resolve({ stdout: '', stderr: 'CLAUDE_EXECUTABLE_NOT_FOUND: ' + executable, exitCode: 127, durationMs: Date.now() - start });
+      }
+    });
+  });
 }
 
 export default { runClaude };
