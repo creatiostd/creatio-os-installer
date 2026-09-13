@@ -16,6 +16,7 @@ const AI_LOOP_DIR = join(__dirname, '..', '..', '.ai-loop');
 
 const VALID_TRANSITIONS = {
   IDLE: ['IMPLEMENTING'],
+  ACTIVATING: ['IMPLEMENTING'],
   IMPLEMENTING: ['TESTING'],
   TESTING: ['REVIEWING'],
   REVIEWING: ['ACCEPTED', 'REVISE', 'BLOCKED'],
@@ -116,7 +117,30 @@ export class Orchestrator {
     await this.loadState();
     await this.loadTask();
 
-    if (this.status === 'IDLE') {
+    // --- VERDICT GATE: REVIEWING must process verdict before any further work ---
+    if (this.status === 'REVIEWING') {
+      // Check for existing verdict file (Codex review result)
+      const verdictRaw = await (async () => {
+        try { return await readFile(this.codexReviewFile, 'utf8'); } catch { return null; }
+      })();
+      if (verdictRaw) {
+        const review = JSON.parse(verdictRaw);
+        if (review.verdict) {
+          this.processVerdict(review.verdict);
+          await this.saveState();
+          return { status: this.status, iteration: this.iteration, verdictProcessed: review.verdict, dryRun: true };
+        }
+      }
+      // No valid verdict yet: stay in REVIEWING (wait for Codex)
+      return { status: 'REVIEWING', iteration: this.iteration, dryRun: true, awaitingVerdict: true };
+    }
+
+    // --- ACTIVATING hand-off from loop activation ---
+    if (this.status === 'ACTIVATING') {
+      // Consume the hand-off from the controller and begin execution
+      this.startedAt = this.startedAt || new Date().toISOString();
+      this.transition('IMPLEMENTING');
+    } else if (this.status === 'IDLE') {
       this.startedAt = new Date().toISOString();
       this.transition('IMPLEMENTING');
     }
@@ -161,7 +185,11 @@ export class Orchestrator {
     await this.loadState();
     await this.loadTask();
 
-    if (this.status === 'IDLE') {
+    // --- ACTIVATING hand-off (dry-run compatibility) ---
+    if (this.status === 'ACTIVATING') {
+      this.startedAt = this.startedAt || new Date().toISOString();
+      this.transition('IMPLEMENTING');
+    } else if (this.status === 'IDLE') {
       this.startedAt = new Date().toISOString();
       this.transition('IMPLEMENTING');
     }

@@ -6,6 +6,7 @@ import { Command } from 'commander';
 import { runInit } from '../src/commands/init.js';
 import { startLoop, getLoopStatus, stopLoop } from '../src/lib/loopController.js';
 import { LOOP_CONTROLLER_ERROR_CODES } from '../src/lib/loopController.js';
+import { runExecutionBridge } from '../src/lib/loopExecution.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -76,6 +77,18 @@ program
           console.log('✅ Loop ativado para a tarefa:', opts.taskId);
           console.log('   Objetivo:', opts.objective);
           console.log('   Max iterações:', task.maxIterations);
+          // Execution wiring: ACTIVATING -> orchestrator (synchronous)
+          try {
+            await runExecutionBridge(aiLoopDir);
+            console.log('✅ Orchestrator executado. Loop prossegue.');
+          } catch (orchErr) {
+            console.error('❌ Falha no orchestrator (recuperação terminal):', orchErr.message);
+            // Preserve audit and reset to IDLE per existing contract
+            const { stopLoop } = await import('../src/lib/loopController.js');
+            await stopLoop(aiLoopDir);
+            console.error('⏹ Loop resetado para IDLE após falha (audit preservado)');
+            process.exitCode = 1;
+          }
         } catch (err) {
           if (err.code === LOOP_CONTROLLER_ERROR_CODES.DOUBLE_ACTIVE) {
             console.error('❌ Loop já ativo:', err.message);
