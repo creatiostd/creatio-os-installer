@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Command } from 'commander';
 import { runInit } from '../src/commands/init.js';
+import { startLoop, getLoopStatus, stopLoop } from '../src/lib/loopController.js';
+import { LOOP_CONTROLLER_ERROR_CODES } from '../src/lib/loopController.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -46,5 +48,82 @@ program
       process.exitCode = 1;
     }
   });
+
+program
+  .command('loop')
+  .description('Controle explícito do AI Loop por tarefa (não global)')
+  .addCommand(
+    new Command('start')
+      .description('Ativar Loop para uma tarefa definida')
+      .requiredOption('--task-id <id>', 'ID da tarefa')
+      .requiredOption('--objective <text>', 'Objetivo da tarefa')
+      .requiredOption('--scope <json>', 'Scope (JSON)')
+      .option('--allowed-paths <arr>', 'Caminhos permitidos (JSON array)', '[]')
+      .option('--forbidden-paths <arr>', 'Caminhos proibidos (JSON array)', '[]')
+      .option('--max-iterations <n>', 'Máximo de iterações', '3')
+      .action(async (opts) => {
+        try {
+          const aiLoopDir = join(process.cwd(), '.ai-loop');
+          const task = {
+            id: opts.taskId,
+            objective: opts.objective,
+            scope: JSON.parse(opts.scope),
+            allowedPaths: JSON.parse(opts.allowedPaths),
+            forbiddenPaths: JSON.parse(opts.forbiddenPaths),
+            maxIterations: parseInt(opts.maxIterations, 10),
+          };
+          await startLoop(aiLoopDir, task);
+          console.log('✅ Loop ativado para a tarefa:', opts.taskId);
+          console.log('   Objetivo:', opts.objective);
+          console.log('   Max iterações:', task.maxIterations);
+        } catch (err) {
+          if (err.code === LOOP_CONTROLLER_ERROR_CODES.DOUBLE_ACTIVE) {
+            console.error('❌ Loop já ativo:', err.message);
+          } else if (err.code === LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK) {
+            console.error('❌ Tarefa inválida:', err.message);
+          } else {
+            console.error('❌ Erro ao ativar Loop:', err.message);
+          }
+          process.exitCode = 1;
+        }
+      }),
+  )
+  .addCommand(
+    new Command('status')
+      .description('Status somente leitura do Loop')
+      .action(async () => {
+        try {
+          const aiLoopDir = join(process.cwd(), '.ai-loop');
+          const status = await getLoopStatus(aiLoopDir);
+          console.log('Status do AI Loop:');
+          console.log('  Ativo:', status.active ? 'sim' : 'não');
+          console.log('  Estado:', status.status);
+          console.log('  Task ID:', status.taskId || 'nenhum');
+          console.log('  Objetivo:', status.objective || 'nenhum');
+          console.log('  Iteração:', status.iteration, '/', status.maxIterations);
+          console.log('  Último veredito:', status.lastVerdict || 'nenhum');
+          if (status.currentTask) {
+            console.log('  Tarefa atual:', JSON.stringify(status.currentTask, null, 2));
+          }
+        } catch (err) {
+          console.error('❌ Erro ao ler status:', err.message);
+          process.exitCode = 1;
+        }
+      }),
+  )
+  .addCommand(
+    new Command('stop')
+      .description('Desativar Loop preservando audit trail')
+      .action(async () => {
+        try {
+          const aiLoopDir = join(process.cwd(), '.ai-loop');
+          await stopLoop(aiLoopDir);
+          console.log('✅ Loop desativado. Audit trail preservado.');
+        } catch (err) {
+          console.error('❌ Erro ao desativar Loop:', err.message);
+          process.exitCode = 1;
+        }
+      }),
+  );
 
 program.parse(process.argv);
