@@ -14,6 +14,7 @@ import {
   CLIENT_IDENTITY_FILENAME,
   deriveStableClientSlug,
 } from './clientIdentity.js';
+import { validateAiLoop } from './aiLoopInstaller.js';
 
 // W3: runFinalValidation uses the W3 spec as the source-of-truth for
 // which folders must exist on a fresh install. Two new checks join the
@@ -213,5 +214,10 @@ async function checkManagedVerticalIntegrity(targetDir) {
       }
     }
   }
+    // AI-LOOP-0R: validate AI Loop installation and state
+    const loopValidation = await validateAiLoop({ targetDir });
+    if (!loopValidation.ok) {
+        issues.push(`AI Loop: ${loopValidation.issue}`);
+    }
   return issues;
 }

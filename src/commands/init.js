@@ -1,4 +1,5 @@
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { resolveDirectoryState } from '../lib/directoryState.js';
 import { runWizard } from '../lib/wizard.js';
 import { createManifest, markReady, writeManifest } from '../lib/manifest.js';
@@ -28,6 +29,7 @@ import {
   writeClientIdentity,
 } from '../lib/clientIdentity.js';
 import { listIntendedPaths, listAvailableSkillIds, findCollisions } from '../lib/preflight.js';
+import { installAiLoop } from '../lib/aiLoopInstaller.js';
 
 // Runs `npx opensquad init` and validates both that OpenSquad itself succeeded
 // and that the Claude Code integration it's responsible for creating (which
@@ -259,6 +261,11 @@ export async function runInit(targetDir, {
   await writeInstanceMetadata(targetDir, instanceMetadata);
 
   const installedSkills = await installSkills(targetDir, skillsSourceDir);
+
+  // AI-LOOP-0R: install permanent AI Loop code and initialize runtime state.
+  // Idempotent: code is overwritten with canonical source, state is preserved.
+  const __installerDir = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+  await installAiLoop({ targetDir, sourceDir: __installerDir });
   const ides = await detectOpenSquadIdes(targetDir);
 
   // The manifest is still `incomplete` on disk (or absent) at this point — the

@@ -762,3 +762,76 @@ test('runInit: already-initialized does NOT backfill client-identity.json (legac
   // No client-identity.json backfill on a legacy project.
   await assert.rejects(access(join(dir, CLIENT_IDENTITY_FILENAME)));
 });
+
+// =============================================================================
+// AI-LOOP-0R — Integration tests for AI Loop installation during init
+// =============================================================================
+
+import { AI_LOOP_DIR_NAME, AI_LOOP_STATE_FILENAME } from '../../src/lib/aiLoopInstaller.js';
+
+test('runInit: fresh install includes AI Loop code and initialized state', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  const result = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+
+  assert.equal(result.status, 'ready');
+
+  // Permanent AI Loop code must exist.
+  await access(join(dir, 'scripts', 'ai-loop', 'orchestrator.js'));
+  await access(join(dir, 'scripts', 'ai-loop', 'git-state.js'));
+  await access(join(dir, 'scripts', 'ai-loop', 'schemas', 'task-schema.js'));
+  await access(join(dir, 'scripts', 'ai-loop', 'schemas', 'codex-review-schema.js'));
+  await access(join(dir, 'scripts', 'ai-loop', 'schemas', 'claude-result-schema.js'));
+
+  // Runtime state must be initialized with default IDLE state.
+  const stateRaw = await readFile(join(dir, AI_LOOP_DIR_NAME, AI_LOOP_STATE_FILENAME), 'utf-8');
+  const state = JSON.parse(stateRaw);
+  assert.equal(state.status, 'IDLE');
+  assert.equal(state.iteration, 0);
+  assert.equal(state.maxIterations, 3);
+  assert.equal(state.taskId, null);
+});
+
+test('runInit: re-run does not destroy AI Loop runtime state', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-init-'));
+
+  // First install — reaches 'ready'.
+  const first = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+  assert.equal(first.status, 'ready');
+
+  // AI Loop state should be initialized.
+  const statePath = join(dir, AI_LOOP_DIR_NAME, AI_LOOP_STATE_FILENAME);
+  const initial = JSON.parse(await readFile(statePath, 'utf-8'));
+  assert.equal(initial.status, 'IDLE');
+
+  // Simulate the loop advancing.
+  const runningState = {
+    status: 'REVIEWING',
+    iteration: 2,
+    maxIterations: 3,
+    taskId: 'task-999',
+    startedAt: '2026-09-12T00:00:00.000Z',
+    updatedAt: '2026-09-12T00:05:00.000Z',
+  };
+  await writeFile(statePath, JSON.stringify(runningState, null, 2), 'utf-8');
+
+  // Re-run init — project is already-initialized so it short-circuits.
+  const second = await runInit(dir, baseOptions({
+    openSquadRun: fakeOpenSquadRunWithClaudeCode(dir),
+    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
+  }));
+  assert.equal(second.status, 'already-initialized');
+
+  // Runtime state must be preserved — already-initialized never touches it.
+  const raw = await readFile(statePath, 'utf-8');
+  const state = JSON.parse(raw);
+  assert.equal(state.status, 'REVIEWING');
+  assert.equal(state.iteration, 2);
+  assert.equal(state.taskId, 'task-999');
+});
