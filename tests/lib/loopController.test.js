@@ -245,6 +245,27 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
     assert.ok(status.currentTask);
   });
 
+  it('ETAPA-9-6: startLoop normaliza title/objective/status e aceita arrays não-vazios (regressão bug CLI)', async () => {
+    const raw = { id: 'T-NO-TITLE', objective: 'Objective only', scope: { files: ['src/**'] }, allowedPaths: ['src/'], forbiddenPaths: ['node_modules/'] };
+    await startLoop(aiLoopDir, raw);
+    const rawFile = await (await import('node:fs/promises')).readFile(join(aiLoopDir, 'current-task.json'), 'utf-8');
+    const ct = JSON.parse(rawFile);
+    assert.strictEqual(ct.title, 'Objective only'); // title derivado de objective
+    assert.strictEqual(ct.status, 'active'); // status normalizado
+    assert.deepStrictEqual(ct.allowedPaths, ['src/']);
+    assert.deepStrictEqual(ct.forbiddenPaths, ['node_modules/']);
+  });
+
+  it('ETAPA-9-7: startLoop rejeita allowedPaths vazio (path safety preservado)', async () => {
+    const bad = { ...validTask, allowedPaths: [], forbiddenPaths: ['node_modules/'] };
+    await assert.rejects(() => startLoop(aiLoopDir, bad), (err) => err.code === LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK);
+  });
+
+  it('ETAPA-9-8: startLoop rejeita forbiddenPaths vazio (path safety preservado)', async () => {
+    const bad = { ...validTask, allowedPaths: ['src/'], forbiddenPaths: [] };
+    await assert.rejects(() => startLoop(aiLoopDir, bad), (err) => err.code === LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK);
+  });
+
   it('ETAPA-9-5: full lifecycle: start -> REVISE -> ACCEPT', async () => {
     await startLoop(aiLoopDir, validTask);
     let status = await getLoopStatus(aiLoopDir);

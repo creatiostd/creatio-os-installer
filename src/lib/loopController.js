@@ -94,8 +94,27 @@ async function saveState(aiLoopDir, state) {
  * @returns {Promise<void>}
  */
 export async function startLoop(aiLoopDir, task) {
-  // Validate task
-  const validation = validateTask(task);
+  // Normalize task: CLI passes objective, schema expects title/status
+  const normalized = {
+    id: task.id,
+    title: task.title || task.objective || '',
+    objective: task.objective || '',
+    scope: task.scope || {},
+    allowedPaths: Array.isArray(task.allowedPaths) ? task.allowedPaths : (task.allowedPaths ? JSON.parse(String(task.allowedPaths)) : []),
+    forbiddenPaths: Array.isArray(task.forbiddenPaths) ? task.forbiddenPaths : (task.forbiddenPaths ? JSON.parse(String(task.forbiddenPaths)) : []),
+    status: 'active',
+  };
+
+  // Path safety: required by schema, must not be empty
+  if (!normalized.allowedPaths || normalized.allowedPaths.length === 0) {
+    throw loopControllerError(LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK, 'allowedPaths cannot be empty');
+  }
+  if (!normalized.forbiddenPaths || normalized.forbiddenPaths.length === 0) {
+    throw loopControllerError(LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK, 'forbiddenPaths cannot be empty');
+  }
+
+  // Validate normalized task
+  const validation = validateTask(normalized);
   if (!validation.valid) {
     throw loopControllerError(LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK, 'Task validation failed: ' + validation.errors.join('; '));
   }
@@ -128,26 +147,27 @@ export async function startLoop(aiLoopDir, task) {
   state.status = 'ACTIVATING';
   state.taskId = task.id;
   state.taskDefinition = {
-    id: task.id,
-    objective: task.objective,
-    scope: task.scope,
-    allowedPaths: task.allowedPaths,
-    forbiddenPaths: task.forbiddenPaths,
+    id: normalized.id,
+    title: normalized.title,
+    objective: normalized.objective,
+    scope: normalized.scope,
+    allowedPaths: normalized.allowedPaths,
+    forbiddenPaths: normalized.forbiddenPaths,
   };
   state.startedAt = now;
   state.iteration = 0;
-  state.currentObjective = task.objective;
+  state.currentObjective = normalized.objective;
   state.maxIterations = (typeof task.maxIterations === 'number') ? task.maxIterations : (state.maxIterations ?? 3);
 
-  // Materializa current-task.json conforme schema existente
+  // Materializa current-task.json exatamente com o objeto normalizado que passou no schema
   const currentTask = {
-    id: task.id,
-    title: task.objective || task.title || '',
-    objective: task.objective || '',
-    scope: task.scope || {},
-    allowedPaths: task.allowedPaths || [],
-    forbiddenPaths: task.forbiddenPaths || [],
-    status: 'active',
+    id: normalized.id,
+    title: normalized.title,
+    objective: normalized.objective,
+    scope: normalized.scope,
+    allowedPaths: normalized.allowedPaths,
+    forbiddenPaths: normalized.forbiddenPaths,
+    status: normalized.status,
   };
   await writeFile(join(aiLoopDir, 'current-task.json'), JSON.stringify(currentTask, null, 2) + '\n', 'utf-8');
 
