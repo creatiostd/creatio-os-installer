@@ -1,6 +1,6 @@
 ---
 id: multichannel-adaptation
-version: "0.2.0-experimental"
+version: "0.4.0-experimental"
 purpose: >
   Adaptar a direção criativa aprovada em peças concretas por canal/formato, carregando
   o best-practice de cada canal sob demanda em vez de ser um agente por canal.
@@ -35,6 +35,33 @@ tool_capabilities:
   - tool_id: blotato
     class: publish
 changelog:
+  - version: "0.4.0-experimental"
+    date: "2026-09-22"
+    change: >
+      Adiciona os campos opcionais `sequence_id`, `sequence_position` e
+      `exit_condition` à estrutura mínima de peça, para peças que
+      pertencem a uma sequência coordenada de e-mails (ver seção
+      "Sequências de e-mail" em
+      `studio/references/channel-adaptation-principles.md`). Todos
+      `null` quando a peça não pertence a uma sequência. Adiciona nota
+      no step 7 sobre peças da mesma sequência compartilharem
+      `sequence_id`. Não altera nenhuma regra de materialização de
+      asset (v0.2.0) nem o caminho de fallback (v0.3.0).
+    issue: "email-sequence skill gap analysis — bounded extension"
+  - version: "0.3.0-experimental"
+    date: "2026-09-22"
+    change: >
+      Documenta o caminho de fallback quando nenhum adapter de vendor
+      vinculado resolve um best-practice para o `channel_id`/`format_id`
+      pedido (step 2), com a referência Studio-owned
+      `studio/references/channel-adaptation-principles.md`. Adiciona o
+      campo de proveniência `guidance_source` na estrutura mínima de
+      peça (seção "Estrutura mínima de uma peça"), obrigatório em toda
+      peça produzida, distinguindo `vendor-adapter:<id>@<version>` de
+      `fallback-generic:channel-adaptation-principles@<version>`. Não
+      altera a regra de materialização de assets (v0.2.0), apenas
+      estende o step 2 e a estrutura de peça.
+    issue: "content-creation skill gap analysis — studio/references/ fallback"
   - version: "0.2.0-experimental"
     date: "2026-08-28"
     change: >
@@ -65,6 +92,15 @@ changelog:
    (ex: `instagram-feed.md`, `instagram-reels.md`, `instagram-stories.md`,
    `linkedin-post.md`) — carregar só o(s) canal(is) desta instância, nunca os
    4 por padrão.
+   - **Fallback**: se o adapter de vendor vinculado à instância não
+     declarar `best_practice_file_exists` para o `channel_id`/`format_id`
+     pedido, ou se nenhum adapter estiver vinculado, ou se o tipo de peça
+     pedido estiver fora da cobertura de canais sociais de qualquer
+     adapter (ex.: landing page, press release, case study), consultar
+     `studio/references/channel-adaptation-principles.md` em vez de
+     bloquear o step por ausência de best-practice. O adapter de vendor
+     tem sempre precedência quando cobre o par canal/formato — a
+     referência Studio nunca é usada nesse caso.
 3. Consultar `channels/{canal}/*` se existir (histórico/particularidades
    daquele canal específico) — segue sendo contexto complementar, não
    bloqueante se ausente.
@@ -91,6 +127,11 @@ changelog:
    Atualizar `assets.manifest.yaml` com a entry correspondente. Após a
    materialização, atualizar o frontmatter da peça com `assets[].asset_ref`,
    `assets_manifest_ref` e o resultado da materialização.
+   - Peças que fazem parte de uma sequência coordenada de e-mails (ver
+     "Sequências de e-mail" em
+     `studio/references/channel-adaptation-principles.md`) compartilham
+     o mesmo `sequence_id` e declaram `sequence_position`/
+     `exit_condition` conforme a "Estrutura mínima de uma peça" abaixo.
 
 ## Materialização de assets (regra crítica v0.2.0)
 
@@ -182,6 +223,10 @@ supersedes: null
 channel: <ex: instagram-feed>
 theme_id: <referência ao tema em themes.md>
 pillar_id: <referência ao pilar em strategy/content-pillars.md>
+guidance_source: <"vendor-adapter:<id>@<version>" ou "fallback-generic:channel-adaptation-principles@<version>">
+sequence_id: <null, ou identificador compartilhado por todas as peças da mesma sequência de e-mails>
+sequence_position: <null, ou inteiro 1-based indicando a posição da peça na sequência>
+exit_condition: <null, ou condição de saída desta peça específica, quando distinta da condição de sucesso/saída geral da sequência>
 ---
 ```
 

@@ -134,6 +134,22 @@ manifest:
       files:
         - brand-audit-qa-criteria.md
 
+    references:
+      description: >
+        Studio-owned, vendor-agnostic reference documents — fallback or
+        extension guidance for a Skill, narrower in authority than a
+        Method (does not justify a Skill's steps) and narrower in scope
+        than a vendor adapter's best-practice files (e.g.
+        resources/creatio-core/adapters/opensquad/). Consulted only
+        when no bound vendor adapter resolves a best-practice for the
+        requested channel_id/format_id, or when the requested content
+        type falls outside any adapter's declared coverage. The
+        `studio/references/` surface was declared not_yet_populated in
+        W5; this is its first inhabitant.
+      source: studio/references/
+      files:
+        - channel-adaptation-principles.md
+
     context_templates:
       description: >
         15 canonical context templates rendered into a fresh client
@@ -180,7 +196,7 @@ manifest:
   # Studio is not implemented in these surfaces (would be invented) -----------
   # As of CRU1 prep, the following were declared not_yet_populated in W5 and
   # are now populated for the first time: methods/, qa/, templates/.
-  # The following remain not_yet_populated: knowledge/, references/.
+  # references/ was populated afterward (channel-adaptation-principles.md).
+  # The following remain not_yet_populated: knowledge/.
   not_yet_populated:
     - studio/knowledge/ # no Studio-owned knowledge corpus yet
-    - studio/references/ # no Studio-owned reference documents yet
