@@ -194,9 +194,13 @@ separation, persists results append-only under an explicit instance root, and
 starts structural dry runs without inventing professional evaluation or human
 decisions.
 
-The next required increment is isolated grader orchestration and run lifecycle:
-expected grader assignments, controlled result submission, deterministic run
-completion, and benchmark aggregation. Human review of the cases must occur
-before any profile can enter `calibrating`. No service may become
-quality-certified merely because its structural evaluation profile, drafted
-Golden Tasks, templates, or dry-run-capable harness exists.
+Isolated grader orchestration and run lifecycle are now implemented: opening a
+run snapshots exact grader assignments, submission is controlled per grader,
+incomplete runs fail closed, completion is deterministic, and aggregation uses
+the conservative verdict precedence defined by the Evaluation Run Contract.
+Aggregation explicitly cannot grant human acceptance.
+
+The next required increment is the executable grader boundary: a provider-
+neutral request/response envelope, read-only artifact access, per-grader
+execution isolation, timeout/failure evidence, and explicit human-review intake.
+Human review of the cases must occur before any profile can enter `calibrating`.

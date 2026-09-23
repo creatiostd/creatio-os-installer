@@ -116,6 +116,7 @@ test('manifest exposes result, calibration, and benchmark authorities', async ()
   const [manifest] = documents;
   for (const ref of [
     'contracts/agency-evaluation-result.contract.md',
+    'contracts/agency-evaluation-run.contract.md',
     'contracts/agency-calibration.contract.md',
     'registry/agency-benchmark-registry.yaml',
   ]) {

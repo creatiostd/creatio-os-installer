@@ -43,6 +43,7 @@ required_references:
   - contracts/agency-golden-task.contract.md
   - registry/agency-golden-task-registry.yaml
   - contracts/agency-evaluation-result.contract.md
+  - contracts/agency-evaluation-run.contract.md
   - contracts/agency-calibration.contract.md
   - registry/agency-benchmark-registry.yaml
 not_contained:
