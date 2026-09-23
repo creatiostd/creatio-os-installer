@@ -126,3 +126,18 @@ test('[3] skill competitive-source-capture declares research-only tools and its 
     assert.ok(text.includes(code), `blocking code ${code} missing`);
   }
 });
+
+test('[4] skill competitive-brief realizes competitive-analysis with no tools and gates on the approved corpus', async () => {
+  const text = await readText(ANALYSIS_SKILL_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.id, 'competitive-brief');
+  assert.equal(fm.realizes_capability, basename(dirname(ANALYSIS_SKILL_PATH)));
+  assert.equal(fm.source, 'studio:skills/competitive-analysis');
+  assert.equal(fm.applies_to_method, 'competitive-evidence-discipline');
+  assert.deepEqual(fm.applies_to_agents, ['competitive-researcher']);
+  assert.deepEqual(fm.enforced_by_standards, UNIVERSAL_STANDARDS);
+  assert.equal(fm.input_kind, 'competitive-corpus');
+  assert.equal(fm.deliverable_template, BRIEF_TEMPLATE_PATH);
+  assert.equal(fm.tool_capabilities, undefined, 'analysis never declares tools');
+  assert.ok(text.includes('CORPUS_NOT_APPROVED'), 'blocking code CORPUS_NOT_APPROVED missing');
+});
