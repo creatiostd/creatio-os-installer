@@ -89,3 +89,27 @@ test('[5] performance templates ship as draft; insights declare derivation and c
   assert.match(insights, /^\s*derived_from_report:/m, 'insights must declare derived_from_report');
   assert.match(insights, /^\s*coverage:/m, 'insights must declare coverage');
 });
+
+test('[3] skill platform-performance-report realizes performance-analysis with measure-only tools', async () => {
+  const fm = frontmatter(await readText(SKILL_PATH));
+  assert.equal(fm.id, 'platform-performance-report');
+  assert.equal(fm.realizes_capability, basename(dirname(SKILL_PATH)), 'realizes_capability must equal the directory name');
+  assert.equal(fm.source, 'studio:skills/performance-analysis');
+  assert.deepEqual(fm.applies_to_agents, ['performance-analyst']);
+  assert.deepEqual(fm.enforced_by_standards, UNIVERSAL_STANDARDS);
+  assert.ok(
+    await exists(join(repoRoot, 'studio', 'methods', `${fm.applies_to_method}.md`)),
+    `applies_to_method "${fm.applies_to_method}" must resolve to a Studio method`,
+  );
+  assert.ok(await exists(join(repoRoot, fm.deliverable_template)), 'deliverable_template must resolve');
+  const classes = fm.tool_capabilities.map((t) => t.class);
+  assert.ok(classes.includes('measure'), 'at least one class: measure tool');
+  assert.ok(!classes.includes('publish'), 'the performance analyst never publishes');
+});
+
+test('[4a] skill declares the three METRICS_* blocking codes', async () => {
+  const text = await readText(SKILL_PATH);
+  for (const code of ['METRICS_CAPABILITY_UNAVAILABLE', 'METRICS_FETCH_FAILED', 'METRICS_FETCH_NOT_ATTEMPTED']) {
+    assert.ok(text.includes(code), `blocking code ${code} missing`);
+  }
+});
