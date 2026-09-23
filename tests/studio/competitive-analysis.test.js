@@ -60,3 +60,50 @@ test('[1] method competitive-evidence-discipline declares origins, levels and th
     assert.match(text, new RegExp(`^\\s*-?\\s*${field}:`, 'm'), `corpus field "${field}" missing`);
   }
 });
+
+const CORPUS_SECTIONS = [
+  'Escopo e concorrentes',
+  'Fontes',
+  'Fontes não capturadas',
+  'Concorrentes sugeridos, não incluídos',
+];
+
+const BRIEF_SECTIONS = [
+  'Resumo executivo',
+  'Escopo, concorrentes e corpus',
+  'Perfil por concorrente',
+  'Posicionamento comparado',
+  'Lacunas de conteúdo',
+  'Tensões',
+  'Incertezas',
+  'Próximas perguntas',
+];
+
+test('[2] competitive templates ship as draft with their sections in order', async () => {
+  const corpus = await readText(CORPUS_TEMPLATE_PATH);
+  const brief = await readText(BRIEF_TEMPLATE_PATH);
+  for (const [name, text] of [['corpus', corpus], ['brief', brief]]) {
+    assert.doesNotMatch(text, /state:\s*approved/, `${name} template must not ship pre-approved`);
+    assert.match(text, /^\s*state:\s*draft\b/m, `${name} template must declare state: draft`);
+  }
+
+  const cfm = frontmatter(corpus);
+  assert.equal(cfm.artifact_family, 'evidence-corpus');
+  assert.equal(cfm.deliverable_type, 'competitive-corpus');
+  assert.equal(cfm.output_skill, 'competitive-source-capture');
+
+  const bfm = frontmatter(brief);
+  assert.equal(bfm.artifact_family, 'deliverable');
+  assert.equal(bfm.deliverable_type, 'competitive-brief');
+  assert.equal(bfm.output_skill, 'competitive-brief');
+  assert.match(brief, /^\s*corpus_ref:/m, 'brief must declare corpus_ref');
+
+  for (const [text, sections] of [[corpus, CORPUS_SECTIONS], [brief, BRIEF_SECTIONS]]) {
+    let last = -1;
+    sections.forEach((heading, i) => {
+      const idx = text.indexOf(`## ${i + 1}. ${heading}`);
+      assert.ok(idx > last, `section "${i + 1}. ${heading}" missing or out of order`);
+      last = idx;
+    });
+  }
+});
