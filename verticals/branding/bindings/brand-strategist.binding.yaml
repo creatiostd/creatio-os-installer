@@ -1,0 +1,36 @@
+# W6 — Vertical → Studio binding (brand-strategist)
+# ============================================================================
+# Declares how this Vertical participates in the shared Studio capability
+# `brand-strategy-formulation`. The binding is the ONLY place this Vertical
+# records concrete run-time facts (state machine reference, write location,
+# output artifact, contract reference).
+#
+# Direction: Vertical → Studio (NEVER Studio → Vertical).
+# The Studio skill body is the authoritative source of HOW; the binding is
+# only the role/capability participation in this Vertical.
+#
+# This binding does NOT install a managed snapshot, does NOT migrate runtime,
+# and does NOT define any adapter. The binding is Product Source only.
+#
+# This binding does NOT touch brand-assessment / public-brand-audit — that
+# Capability remains DIRECT_CAPABILITIES and has no Vertical binding, here
+# or anywhere else.
+
+binding:
+  id: brand-strategist
+  version: "0.1.0-experimental"
+  vertical_id: branding
+
+  # Studio capability reference (read-only from Vertical's perspective)
+  studio_skill_ref: studio/skills/brand-strategy-formulation/SKILL.md
+  studio_agent_ref: studio/agents/brand-strategist.agent.yaml
+
+  # Vertical-specific facts (the only place they are declared)
+  vertical_state_machine_ref: verticals/branding/state-machine/branding.state-machine.yaml
+  vertical_workflow_ref: verticals/branding/workflow/brand-strategy.workflow.yaml
+  vertical_write_location: projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md
+  vertical_output_artifact: brand-strategy-proposal.md
+  vertical_contract_ref: verticals/branding/contracts/brand-strategy-proposal.contract.md
+
+  # Human checkpoint (declared in the workflow, surfaced here for binding visibility)
+  emits_checkpoint: strategy-approval

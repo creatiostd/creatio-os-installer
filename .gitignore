@@ -1,2 +1,10 @@
 .worktrees/
 node_modules/
+
+# AI-LOOP orchestrator runtime state (regenerated per run; not source)
+.ai-loop/
+
+# Editor/manual backup files
+*.bak
+*.bak2
+*.backup

@@ -1,0 +1,27 @@
+schema_version: 1
+registry_id: creatio-agency-golden-tasks
+status: experimental
+provider_neutral: true
+allowed_statuses: [drafted, human-reviewed, calibration-approved]
+
+tasks:
+  - task_id: gt-brand-strategy-001
+    service_id: brand-strategy
+    status: drafted
+    synthetic: true
+    case_ref: evaluation/golden-tasks/brand-strategy/gt-brand-strategy-001.yaml
+    evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
+    human_review:
+      reviewed: false
+      review_record_ref: null
+
+  - task_id: gt-recurring-content-001
+    service_id: recurring-content-operation
+    status: drafted
+    synthetic: true
+    case_ref: evaluation/golden-tasks/recurring-content-operation/gt-recurring-content-001.yaml
+    evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
+    human_review:
+      reviewed: false
+      review_record_ref: null
+

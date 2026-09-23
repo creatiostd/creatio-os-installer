@@ -1,0 +1,49 @@
+blueprint:
+  id: branding
+  version: "0.1.0-experimental"
+  type: engagement
+  objective: >
+    Formular uma proposta de estratégia de marca — diagnóstico estratégico,
+    prioridade de audiência, diferenciação, proposta de valor, proposta de
+    posicionamento e implicações de mensagem/voz — a partir de Contexto
+    canônico aprovado (quando existir) e, opcionalmente, de um
+    brand-audit-report aprovado como evidência adicional (nunca
+    obrigatória). Produz uma proposta CANDIDATA; nunca altera brand/,
+    strategy/ ou design-system/ diretamente — a promoção ao Contexto
+    canônico é um ato de governança separado.
+
+  agents:
+    - brand-strategist
+
+  workflow: brand-strategy
+
+  reads_context:                    # quando existentes, exigem state: approved;
+                                     # ausência é um gap declarado, nunca um bloqueio
+                                     # (cliente novo sem Contexto ainda formulado)
+    - "brand/context.md"
+    - "brand/audience.md"
+    - "brand/positioning.md"
+    - "brand/messaging.md"
+    - "brand/voice.md"
+
+  # Sem reads_complementary: um brand-audit-report aprovado (DIRECT_CAPABILITIES,
+  # skill `public-brand-audit`) não tem um path de instância fixo neste
+  # arquiteture — ver studio/skills/brand-assessment/SKILL.md, que também não
+  # encodifica um path concreto. Declarar um glob de diretório aqui inventaria
+  # uma convenção de path que não existe. O skill brand-strategy-formulation
+  # consome esse deliverable apenas como evidência opcional, quando fornecido
+  # explicitamente ao Work — nunca via descoberta de filesystem.
+
+  writes_context: []                 # nunca brand/, strategy/, design-system/
+
+  writes_project:
+    - "projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md"
+
+  instance_parameters:
+    - name: engagement
+      prompt: "Qual engagement de branding? (ex: acme-rebrand-2026)"
+
+  required_standards:
+    - evidence-before-assertion
+    - context-grounded
+    - human-checkpoint-always

@@ -1,0 +1,68 @@
+schema_version: 1
+registry_id: creatio-agency-service-composition
+status: experimental
+provider_neutral: true
+
+required_stage_kinds: [intake, creation, assurance, human-decision, delivery]
+
+compositions:
+  - service_id: brand-strategy
+    status: operational
+    leadership_roles: [chief-orchestrator]
+    creator_roles: [brand-strategist, creative-director]
+    assurance_roles: [quality-reviewer]
+    optional_roles: [research-evidence-specialist, insight-strategist, strategic-critic, creative-critic]
+    evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
+    human_checkpoints: [direction, commitment, taste, canonical-promotion]
+    delivery_stages:
+      - { id: brand-intake, kind: intake }
+      - { id: strategy-development, kind: creation }
+      - { id: independent-review, kind: assurance }
+      - { id: strategy-and-taste-decision, kind: human-decision }
+      - { id: brand-strategy-delivery, kind: delivery }
+
+  - service_id: recurring-content-operation
+    status: operational
+    leadership_roles: [chief-orchestrator]
+    creator_roles: [content-strategist, creative-director, multichannel-producer]
+    assurance_roles: [quality-reviewer]
+    optional_roles: [research-evidence-specialist, creative-critic]
+    evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
+    human_checkpoints: [direction, taste, publication]
+    delivery_stages:
+      - { id: period-intake, kind: intake }
+      - { id: content-and-creative-production, kind: creation }
+      - { id: independent-review-and-qa, kind: assurance }
+      - { id: content-approval, kind: human-decision }
+      - { id: channel-delivery, kind: delivery }
+
+  - service_id: campaign-development
+    status: candidate
+    leadership_roles: [chief-orchestrator, engagement-lead]
+    creator_roles: [insight-strategist, campaign-concept-creator, creative-director, multichannel-producer]
+    assurance_roles: [strategic-critic, creative-critic, quality-reviewer]
+    optional_roles: [research-evidence-specialist]
+    evaluation_dimensions: [strategic-fit, insight-strength, originality, emotional-force, extensibility, craft, feasibility, risk]
+    human_checkpoints: [direction, taste, risk, publication]
+    delivery_stages:
+      - { id: campaign-intake, kind: intake }
+      - { id: territory-and-concept-development, kind: creation }
+      - { id: strategic-and-creative-review, kind: assurance }
+      - { id: concept-and-risk-decision, kind: human-decision }
+      - { id: campaign-delivery, kind: delivery }
+
+  - service_id: digital-experience
+    status: candidate
+    leadership_roles: [chief-orchestrator, engagement-lead]
+    creator_roles: [brand-strategist, creative-director]
+    assurance_roles: [quality-reviewer]
+    optional_roles: [research-evidence-specialist, strategic-critic, creative-critic]
+    evaluation_dimensions: [usability, accessibility, brand-coherence, task-success, craft, technical-completeness]
+    human_checkpoints: [direction, taste, commitment, publication]
+    delivery_stages:
+      - { id: experience-intake, kind: intake }
+      - { id: experience-design, kind: creation }
+      - { id: experience-review-and-qa, kind: assurance }
+      - { id: design-and-commitment-decision, kind: human-decision }
+      - { id: experience-delivery, kind: delivery }
+

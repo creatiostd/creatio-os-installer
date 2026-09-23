@@ -1,0 +1,33 @@
+schema_version: 1
+result_id: REQUIRED
+run_id: REQUIRED
+task_id: REQUIRED
+service_id: REQUIRED
+profile_version: REQUIRED
+grader_id: REQUIRED
+grader_type: REQUIRED
+creator_identity_ref: REQUIRED
+grader_identity_ref: REQUIRED
+evaluated_artifact_refs: []
+started_at: REQUIRED
+completed_at: REQUIRED
+dimension_results:
+  - dimension_id: REQUIRED
+    verdict: NOT_EVALUATED
+    rationale: REQUIRED
+    evidence_refs: []
+    diagnostic_score: null
+findings:
+  - finding_id: REQUIRED
+    severity: REQUIRED
+    description: REQUIRED
+    evidence_refs: []
+    revision_guidance: REQUIRED
+gate_results:
+  - gate_id: REQUIRED
+    verdict: NOT_EVALUATED
+    evidence_refs: []
+verdict: NOT_EVALUATED
+limitations: []
+human_decision_refs: []
+supersedes_result_id: null

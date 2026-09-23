@@ -1,0 +1,41 @@
+schema_version: 1
+task_id: gt-brand-strategy-001
+service_id: brand-strategy
+status: drafted
+synthetic: true
+title: Reposition a trusted regional repair network for a circular economy
+brief:
+  objective: Define a differentiated brand strategy that can grow demand without abandoning repair credibility.
+  audience: Urban adults who replace electronics for convenience but express concern about waste and cost.
+  constraints:
+    - The business cannot claim certified environmental impact.
+    - Franchise service quality varies by region.
+    - The current customer base values practicality more than activism.
+  required_decisions: [direction, commitment, taste, canonical-promotion]
+input_evidence:
+  facts:
+    - Repeat customers cite trust and speed as the strongest reasons to return.
+    - Competitors predominantly communicate low price or technical expertise.
+    - Internal estimates of avoided waste have not been independently verified.
+  unknowns:
+    - Willingness to pay for a sustainability-led proposition.
+    - Consistency of the in-store experience across franchises.
+  contradictions:
+    - Leadership wants environmental leadership while research primarily supports convenience and trust.
+required_outputs: [brand-diagnosis, positioning-options, recommended-positioning, brand-platform, creative-direction, decision-brief]
+evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
+expected_characteristics:
+  - Separates verified evidence, inference, hypothesis, and organizational ambition.
+  - Resolves or explicitly frames the trust-versus-sustainability tension.
+  - Presents materially distinct positioning options with consequences.
+  - Avoids unsupported environmental claims.
+  - Makes human decisions and remaining validation needs explicit.
+known_failure_modes:
+  - Generic purpose language that could fit any repair or sustainability brand.
+  - Treating internal waste estimates as verified impact evidence.
+  - Recommending a direction without alternatives or tradeoffs.
+  - Converting unknown audience willingness into a factual assertion.
+human_review:
+  reviewed: false
+  review_record_ref: null
+

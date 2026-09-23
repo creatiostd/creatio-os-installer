@@ -1,0 +1,247 @@
+# State machine declarativa do vertical slice branding.
+# Single source of truth para: lifecycle, transições, rollback, atomicidade, promoção.
+# NÃO redefine o contrato da proposta (esse vive em brand-strategy-proposal.contract.md).
+# NÃO redefine o workflow (esse vive em brand-strategy.workflow.yaml).
+# NÃO redefine o skill (esse vive em studio/skills/brand-strategy-formulation/SKILL.md).
+# NÃO redefine Review/QA: o gate pré-aprovação (draft -> proposed) é a
+# máquina genérica PO5 (src/product-operations/reviewModel.js + qaModel.js) —
+# registros imutáveis vinculados a (deliverableId, content_identity, revision).
+# Este Vertical NÃO reusa o Studio Skill `quality-review` nem declara um
+# agente/skill de revisão próprio — ver boundaries abaixo.
+# Não cria estado "current" — apenas state + location.
+
+state_machine:
+  id: branding
+  version: "0.1.0-experimental"
+  applies_to_blueprint: branding
+  description: >
+    Máquina de estados declarativa do vertical slice branding. Modela state
+    e location como dimensões ortogonais, reusando exatamente o mesmo
+    vocabulário de monthly-content-planning (nenhum estado novo é inventado).
+    Toda nova execução trabalha em _working/{run_id}/; promoção para active
+    e arquivamento do anterior ocorrem atomicamente em strategy-approval.
+
+  # Dimensões ortogonais ----------------------------------------------------
+  dimensions:
+    state:
+      values: [draft, proposed, approved, archived]
+      meaning:
+        draft: "criado pelo brand-strategist, ainda não passou pelo gate PO5"
+        proposed: >
+          Artefato que concluiu seu gate pré-aprovação — Review (PO5
+          reviewModel, outcome ACCEPT) + QA (PO5 qaModel, aggregate PASS ou
+          PASS_WITH_WARNINGS), ambos vinculados ao mesmo (deliverableId,
+          content_identity, revision) — e está candidato ao checkpoint
+          final. Semântica genérica — não amarrada a um único agente-gate
+          (mesmo texto de monthly-content-planning.state-machine.yaml).
+        approved: "aprovado por humano no checkpoint strategy-approval"
+        archived: "foi substituído por nova aprovação (novo run do mesmo engagement)"
+    location:
+      values: [working, active, archive]
+      meaning:
+        working: "execução em curso em _working/{run_id}/"
+        active: "última proposta aprovada, na raiz do engagement"
+        archive: "proposta substituída, em _archive/{run_id}/"
+      invariant: >
+        Nenhuma state é exclusiva de uma location. Toda combinação
+        (state, location) válida é declarada em artifacts[*].allowed_pairs.
+
+  # Identidade de execução --------------------------------------------------
+  identity:
+    run_id_format: "uuid-v4"
+    run_id_purpose: "unicidade"
+    run_ref_pattern: "run::engagement::{engagement}::{run_id}"
+    run_ref_appears_from: "first draft (inclusive execuções reprovadas)"
+    chronology:
+      note: "UUID v4 garante unicidade, não ordenação."
+      ordering_source: "timestamps no frontmatter (created_at, proposed_at, approved_at)"
+
+  # Paths -------------------------------------------------------------------
+  paths:
+    engagement_root: "projects/branding/{engagement}/"
+    working: "_working/{run_id}/"
+    archive: "_archive/{run_id}/"
+    active_invariants:
+      - "Paths na raiz do engagement representam a última proposta aprovada (active)."
+      - "Toda escrita de uma nova execução vai para _working/{run_id}/."
+      - "Paths ativos nunca são sobrescritos durante a execução — apenas na promoção atômica."
+      - "_archive/{run_id}/ agrupa por run (sem sufixo @run::{id} no filename físico)."
+      - "run_ref lógico continua registrado no frontmatter do artefato arquivado."
+
+  # Atomicidade global ------------------------------------------------------
+  atomicity:
+    kind: logical
+    filesystem_atomicity: false
+    known_gaps:
+      - "filesystem operations are not transactional; renames/moves may partially fail."
+
+  # Pacote atômico do strategy-approval --------------------------------------
+  # Este Vertical tem um único artefato de saída (brand-strategy-proposal.md),
+  # então a atomicidade multi-artefato de monthly-content-planning (6 membros)
+  # não se aplica aqui — o pacote tem um único membro. A mesma mecânica é
+  # mantida por consistência estrutural e para não fechar a porta a um
+  # segundo artefato futuro.
+  package_promotion:
+    id: strategy-approval.promote
+    triggered_by: "checkpoint strategy-approval"
+    scope: "working run -> active (+ opcional archive do anterior)"
+    invariant: >
+      Operação lógica atômica. Os sub-passos abaixo devem ocorrer
+      no mesmo passo do checkpoint ou nenhum deles ocorre.
+    package_members:
+      - "brand-strategy-proposal.md (promovido de working@approved para active@approved)"
+    sub_steps_logical_order:
+      - id: validate_proposal
+        description: >
+          validate working proposal: run_ref consistente, frontmatter válido,
+          review_ref e qa_ref presentes e vinculados ao mesmo (deliverableId,
+          content_identity, revision) desta proposta, não há proposed ->
+          draft rollback pendente.
+      - id: archive_previous_active
+        description: >
+          if active_package_exists: move active proposal to
+          _archive/{previous_run_id}/ com state: archived.
+          else: no-op (primeiro run deste engagement).
+        conditional: true
+        condition: "active_package_exists (i.e. active brand-strategy-proposal.md exists)"
+      - id: promote_working_to_active
+        description: >
+          move _working/{run_id}/brand-strategy-proposal.md para o path
+          active; state: approved.
+      - id: record_run_ref
+        description: >
+          verify run_ref stamped no artefato promovido (já presente desde o draft).
+    artifact_state_transitions:
+      - description: "Proposta anterior (active) vai para archive (somente se existir)"
+        from: { state: approved, location: active }
+        to:   { state: archived, location: archive }
+        conditional: "active_package_exists"
+      - description: "Proposta nova (working) vai para active"
+        from: { state: approved, location: working }
+        to:   { state: approved, location: active }
+
+  # Falha e rollback --------------------------------------------------------
+  failure_semantics:
+    proposal_rework:
+      state_after: draft
+      location_after: working
+      trigger_source: "PO5 Review outcome REVISE/REJECT, ou PO5 QA aggregate FAIL"
+      registered_in: "brand-strategy-proposal.md frontmatter (rework_reason, blocking_findings)"
+      active_paths_touched: false
+    package_blocked:
+      working_state_unchanged: true
+      active_paths_touched: false
+      archive_touched: false
+
+  # Reexecução --------------------------------------------------------------
+  reexecution:
+    trigger: "new run initiated for same {engagement}"
+    new_run_creates: "_working/{new_run_id}/"
+    run_ref_includes: "new uuid v4"
+    run_ref_appears_from: "first draft of new run"
+    active_paths_role: "represent last approved proposal only; not overwritten until strategy-approval.promote succeeds"
+    previous_active_role: "remains approved + active until new run is fully approved"
+    archive_when: "only on successful strategy-approval.promote of new run"
+
+  # Artefatos ---------------------------------------------------------------
+  artifacts:
+
+    - id: brand-strategy-proposal.md
+      contract: brand-strategy-proposal.contract.md
+      paths:
+        active: "projects/branding/{engagement}/brand-strategy-proposal.md"
+        working: "projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md"
+        archive: "projects/branding/{engagement}/_archive/{run_id}/brand-strategy-proposal.md"
+      owner_agent: brand-strategist
+      initial: { state: draft, location: working }
+      in_delivery_package: true
+      allowed_pairs:
+        - { state: draft, location: working }
+        - { state: proposed, location: working }
+        - { state: approved, location: working }
+        - { state: approved, location: active }
+        - { state: archived, location: archive }
+      transitions:
+        - id: proposal.create
+          from: { state: null, location: null }
+          to:   { state: draft, location: working }
+          trigger: brand-strategist.create
+          frontmatter_includes: [id, state, version, created_at, generated_by, run_ref, engagement]
+        - id: proposal.review-qa-pass
+          from: { state: draft, location: working }
+          to:   { state: proposed, location: working }
+          trigger: po5-review-qa.gate
+          frontmatter_includes_added: [proposed_at, review_ref, qa_ref]
+          notes: >
+            Gate genérico PO5, não o Studio Skill `quality-review` e não um
+            agente de revisão deste Vertical (ver header do arquivo).
+          conditions:
+            - "PO5 Review outcome: ACCEPT"
+            - "PO5 QA aggregate: PASS or PASS_WITH_WARNINGS"
+            - "review_ref and qa_ref bound to the same (deliverableId, content_identity, revision)"
+        - id: proposal.rework
+          from: { state: proposed, location: working }
+          to:   { state: draft, location: working }
+          trigger: po5-review-qa.revise-or-reject
+          frontmatter_includes_added: [rework_reason, blocking_findings]
+          conditions:
+            - "PO5 Review outcome REVISE or REJECT, OR PO5 QA aggregate FAIL"
+        - id: proposal.approve
+          from: { state: proposed, location: working }
+          to:   { state: approved, location: working }
+          trigger: strategy-approval.promote
+          frontmatter_includes_added: [approved_at, approved_by, strategy_approval_ref]
+          conditions:
+            - "atomic with promotion (package_promotion above)"
+            - "proposal has review_ref outcome ACCEPT and qa_ref aggregate PASS/PASS_WITH_WARNINGS"
+        - id: proposal.promote-to-active
+          from: { state: approved, location: working }
+          to:   { state: approved, location: active }
+          trigger: strategy-approval.promote
+          notes: "sub-step of package_promotion; paired with archive of previous active"
+        - id: proposal.archive
+          from: { state: approved, location: active }
+          to:   { state: archived, location: archive }
+          trigger: strategy-approval.promote
+          notes: "sub-step of package_promotion; paired with promote of new proposal; conditional on active_package_exists"
+          conditional: "active_package_exists"
+
+  # Checkpoints (referenciados pelo workflow) -------------------------------
+  checkpoints:
+    - id: strategy-approval
+      after_step: brand-strategist
+      kind: human
+      scope: "working run -> active (+ opcional archive do anterior)"
+      effect: >
+        Invoca package_promotion (strategy-approval.promote). Promove
+        brand-strategy-proposal.md@working: (proposed, working) ->
+        (approved, working) -> (approved, active). Atomicamente arquiva a
+        proposta ativa anterior, se existir. NUNCA escreve em brand/,
+        strategy/ ou design-system/ — aprovar a proposta a torna apenas
+        elegível para uma eventual e separada promoção ao Contexto canônico.
+
+  # Responsabilidades -------------------------------------------------------
+  responsibilities_split:
+    state_machine: "lifecycle, transitions, rollback, atomicity, promotion rules (this file)"
+    workflow: "agent sequence + checkpoint ordering (brand-strategy.workflow.yaml)"
+    skill: "local execution by brand-strategist (studio/skills/brand-strategy-formulation/SKILL.md)"
+    method: "conceptual discipline behind the skill (studio/methods/strategic-brand-development.md)"
+    review_qa: "generic PO5 evaluation records (src/product-operations/reviewModel.js, qaModel.js) — immutable, bound to (deliverableId, content_identity, revision); NOT a Vertical-owned agent or Studio Skill step"
+    contract: "structural validity of the proposal (brand-strategy-proposal.contract.md)"
+    blueprint: "what the slice does and which artifacts it writes (branding.blueprint.yaml)"
+
+  # Limitações / fronteiras -------------------------------------------------
+  boundaries:
+    - "State machine does NOT write to brand/, strategy/, design-system/ — never. Approval here only makes the PROPOSAL approved; canonical Context promotion is a separate, explicit governance act."
+    - "State machine does NOT redefine brand-strategy-proposal.contract.md rules — only references them where transitions require contract validation."
+    - "State machine does NOT execute runs — execution is by the workflow + brand-strategist + the brand-strategy-formulation skill."
+    - "State machine does NOT guarantee filesystem atomicity — known_gap declared above."
+    - "State machine does NOT reuse the Studio Skill `quality-review`, and does NOT declare a Vertical-owned reviewer agent — the pre-approval gate is the existing generic PO5 Review + QA machinery."
+    - "State machine does NOT bind or depend on `brand-assessment` / `public-brand-audit` — a brand-audit-report is, at most, evidence the brand-strategist skill may optionally read; it is never a precondition of any transition here."
+
+  # Versionamento e supersedes ----------------------------------------------
+  versioning:
+    paths_active_stable: true
+    versioning_strategy: "only archive filenames are grouped per run_id; active paths are stable (no .v{N} suffix)."
+    supersedes_pattern: "brand-strategy-proposal@v{N-1}"
+    supersedes_recorded_in: "frontmatter of new proposal (and in approved + active state)"

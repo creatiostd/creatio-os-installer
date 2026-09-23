@@ -58,7 +58,8 @@ import {
   writeApprovalFile, findLatestPromotionForTarget,
 } from '../../src/governance/canonicalContextPromotion.js';
 import { resolveResolution } from '../../src/resolution/coordinator.js';
-import { materializeResolution } from '../../src/runtime/materializer.js';
+import { executeAdmittedRequest } from '../../src/runtime/execution-runtime.js';
+import { runtimeKeyFromBuildRef, RUNTIME_ROOTS } from '../../src/runtime/build-reference.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, '..', '..');
@@ -201,8 +202,23 @@ test('W16-NO-RESURRECTION [G1-NO-REC] full new-architecture E2E does NOT re-crea
     `unmet=${JSON.stringify(resolution.unmet_requirements)}`);
 
   // W12 materialize
-  const mat = await materializeResolution(dir, resolution);
-  assert.equal(mat.build_ref, resolution.build_ref);
+  const req = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w16-exec-01', build_ref: resolution.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+      correlation_key: 'w16-corr-01',
+    },
+    materialization_input: { build_ref: resolution.build_ref, resolver_result_ref: resolution },
+    execution_binding: { executor: 'w16-executor', adapter: 'w16-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w16-sc-01' },
+    retry_correlation: { execution_id: 'w16-exec-01', idempotency_key: 'w16-idemp-01' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
+  const matResult = await executeAdmittedRequest(req, { instanceRoot: dir });
+  assert.strictEqual(matResult.status, 'completed');
+  assert.equal(matResult.build_ref, resolution.build_ref);
 
   // After the full pipeline: no G1 resurrection anywhere under the client.
   // A resurrection would look like a managedResourcesSpec.js file under any

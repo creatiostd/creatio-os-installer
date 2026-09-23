@@ -1,0 +1,92 @@
+---
+id: studio-resource-registry.yaml
+version: "0.1.0-core-06"
+layer: studio-intelligence
+resolution_target: studio/studio-intelligence/registry/
+provenance: studio/studio-intelligence/
+entries:
+  # Representative resources only (minimality). Full encoding deferred.
+  - resource_id: principles-authority-prospection
+    kind: principle
+    path: principles/authority-prospection.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: principles-evidence-first
+    kind: principle
+    path: principles/evidence-first.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: method-strategic-reasoning
+    kind: methodology
+    path: methodology/strategic-reasoning.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: method-creative-reasoning
+    kind: methodology
+    path: methodology/creative-reasoning.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: standard-evidence-before-assertion
+    kind: standard
+    path: standards/evidence-before-assertion.md
+    version_ref: "0.2.0-experimental"
+    provenance: studio/standards
+    canonical_path: studio/standards/evidence-before-assertion.md
+    resolution_note: "preserved canonical source explicitly identified — never copied into studio-intelligence"
+    layer_only: studio-intelligence
+    note: "preserved from studio/; reused as Studio-standard reference"
+  - resource_id: standard-context-grounded
+    kind: standard
+    path: standards/context-grounded.md
+    version_ref: "0.2.0-experimental"
+    provenance: studio/standards
+    canonical_path: studio/standards/context-grounded.md
+    resolution_note: "preserved canonical source explicitly identified — never copied into studio-intelligence"
+    layer_only: studio-intelligence
+    note: "preserved from studio/"
+  - resource_id: standard-human-checkpoint-always
+    kind: standard
+    path: standards/human-checkpoint-always.md
+    version_ref: "0.2.0-experimental"
+    provenance: studio/standards
+    canonical_path: studio/standards/human-checkpoint-always.md
+    resolution_note: "preserved canonical source explicitly identified — never copied into studio-intelligence"
+    layer_only: studio-intelligence
+  - resource_id: skill-strategic-readiness
+    kind: skill
+    path: skills/strategic-readiness/SKILL.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: skill-quality-criteria
+    kind: skill
+    path: skills/quality-criteria/SKILL.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: workflow-quality-gate
+    kind: workflow
+    path: workflows/quality-gate.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: research-evidence-review
+    kind: research-method
+    path: research/evidence-review.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+  - resource_id: output-presentation-standards
+    kind: output-standard
+    path: output-standards/presentation.md
+    version_ref: "0.1.0-core-06"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
+inspection_support: true
+client_specific: false
+vertical_specific: false
+provider_specific: false

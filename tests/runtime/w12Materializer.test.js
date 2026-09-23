@@ -64,12 +64,11 @@ import {
   listGovernedTargets,
 } from '../../src/governance/canonicalContextPromotion.js';
 import { resolveResolution } from '../../src/resolution/coordinator.js';
+import { runtimeKeyFromBuildRef, RUNTIME_ROOTS } from '../../src/runtime/build-reference.js';
 import {
   materializeResolution,
   openSession,
   recordFailure,
-  runtimeKeyFromBuildRef,
-  RUNTIME_ROOTS,
   W12_MATERIALIZER_VERSION,
   MaterializerError,
 } from '../../src/runtime/materializer.js';
@@ -827,28 +826,30 @@ test('W12 [Z] all new directories are under runtime/', async () => {
     ],
   };
   const r = await resolveResolution(dir, req);
+
+  // Capture the fresh-install surface before materialization.
+  // W12 owns only the delta introduced by materializeResolution;
+  // pre-existing installer roots are outside this invariant.
+  const beforeTop = new Set(await readdir(dir));
+
   await materializeResolution(dir, r, { request: req, now: NOW });
+
   const roots = ['builds', 'manifests', 'materialized'].map((s) => join(dir, 'runtime', s));
   for (const p of roots) {
     const s = await stat(p);
     assert.ok(s.isDirectory());
   }
-  // No top-level roots other than `runtime/` and the pre-existing
-  // W3 instance roots should be present.
-  const top = await readdir(dir);
-  for (const t of top) {
-    if (t === 'runtime') continue;
-    // Otherwise the top-level must be a pre-existing instance root
-    // (instance.json, client-identity.json, .creatio-os.json,
-    // managed/, domain/, records/, intake/, derived/, squads/,
-    // .claude/, .gitignore, etc.).
-    assert.ok(
-      [
-        'instance.json', 'client-identity.json', '.creatio-os.json', 'managed',
-        'domain', 'records', 'intake', 'derived', 'squads', '.claude',
-        '.gitignore',
-      ].includes(t),
-      `unexpected top-level: ${t}`,
+
+  // Any NEW top-level root introduced by W12 must be runtime/.
+  // Do not maintain a hardcoded allowlist of installer-owned roots.
+  const afterTop = await readdir(dir);
+  const newTop = afterTop.filter((t) => !beforeTop.has(t));
+
+  for (const t of newTop) {
+    assert.equal(
+      t,
+      'runtime',
+      `unexpected new top-level created by materialization: ${t}`,
     );
   }
 });

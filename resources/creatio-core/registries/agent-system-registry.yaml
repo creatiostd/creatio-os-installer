@@ -1,0 +1,133 @@
+# Agent System Registry — CREATIO-CORE-04
+# =====================================================================
+# Provider-neutral agent identity + capability mapping.
+# Independent of Claude, Codex, OpenAI, Anthropic, multi-agent framework.
+# References CORE-02 (distribution) and CORE-03 (composition/resolution).
+# Client isolation: clients/ never referenced.
+# No stage/commit performed; live worktree preserved.
+# =====================================================================
+
+domains:
+  - agent-system
+
+layer_order:
+  - agent-system
+
+rejected_integration_modes:
+  - shadow
+  - mirror
+  - clone
+  - replication
+  - fork
+
+agent_entries:
+  - bundle_id: agent-system-core
+    domain: agent-system
+    version_ref: 0.1.0-experimental
+    registry_path: resources/creatio-core/registries/agent-system-registry.yaml
+    contract_ref: agents/contracts/agent-system-foundation.contract.mjs
+    result_contract_ref: agents/contracts/agent-result.contract.mjs
+    identity_policy: agent_identity_independent_of_provider_adapter
+    provider_neutral: true
+    capabilities_registered: true
+    registry_note: identity + capability mapping declared; domain intelligence not implemented (deliberate omission)
+
+  # Shared essential agents (identity declared; full domain intelligence deferred)
+  - agent_id: chief-orchestrator
+    domain: agent-system
+    capabilities: [orchestration.capability-match, orchestration.build-plan, orchestration.observe-result, orchestration.handle-failure]
+    registry_path: agents/src/chief-orchestrator.agent.yaml
+    specialization_policy: vertical-can-declare-specialized-orchestrator-extending-core
+
+  - agent_id: context-memory
+    domain: agent-system
+    capabilities: [knowledge.retrieval, knowledge.integration, knowledge.provenance-preservation]
+    registry_path: agents/src/context-memory.agent.yaml
+    notes: full Context/Memory subsystem NOT implemented (deliberate omission)
+
+  - agent_id: research-evidence
+    domain: agent-system
+    capabilities: [evidence.gather, evidence.evaluate, evidence.reference]
+    registry_path: agents/src/research-evidence.agent.yaml
+    notes: identity declared only
+
+  - agent_id: market-intelligence
+    domain: agent-system
+    capabilities: [intelligence.gather, intelligence.synthesize]
+    registry_path: agents/src/market-intelligence.agent.yaml
+
+  - agent_id: strategy
+    domain: agent-system
+    capabilities: [strategy.formulate, strategy.recommend]
+    registry_path: agents/src/strategy.agent.yaml
+
+  - agent_id: opportunity
+    domain: agent-system
+    capabilities: [opportunity.identify, opportunity.assess]
+    registry_path: agents/src/opportunity.agent.yaml
+
+  - agent_id: creative-director
+    domain: agent-system
+    capabilities: [creative.direction, creative.review]
+    registry_path: agents/src/creative-director.agent.yaml
+
+  - agent_id: contrarian-red-team
+    domain: agent-system
+    capabilities: [critical-analysis.contradiction, critical-analysis.risk-identification]
+    registry_path: agents/src/contrarian-red-team.agent.yaml
+
+  - agent_id: experiment-performance
+    domain: agent-system
+    capabilities: [measurement.design, measurement.evaluate]
+    registry_path: agents/src/experiment-performance.agent.yaml
+
+  - agent_id: learning
+    domain: agent-system
+    capabilities: [learning.synthesize, learning.recommend]
+    registry_path: agents/src/learning.agent.yaml
+
+  # Operational execution roles (identity declared; full implementation deferred)
+  - agent_id: planner
+    domain: agent-system
+    capabilities: [execution.planning]
+    registry_path: agents/src/planner.agent.yaml
+
+  - agent_id: implementer
+    domain: agent-system
+    capabilities: [execution.implementation]
+    registry_path: agents/src/implementer.agent.yaml
+
+  - agent_id: reviewer
+    domain: agent-system
+    capabilities: [execution.review]
+    registry_path: agents/src/reviewer.agent.yaml
+
+  - agent_id: tester
+    domain: agent-system
+    capabilities: [execution.testing]
+    registry_path: agents/src/tester.agent.yaml
+
+  - agent_id: debugger
+    domain: agent-system
+    capabilities: [execution.debugging]
+    registry_path: agents/src/debugger.agent.yaml
+
+dependency_edges:
+  # Explicit; acyclic per CORE-03; no hidden edges.
+  # Orchestration primitives reference capabilities, not direct agent-to-agent dependencies.
+  # Future specialization: vertical references core agent-system-core without copying identity.
+  - from: agent-system-core
+    to: []
+
+client_isolation:
+  clients_referenced: false
+  clients_path_mentioned: false
+  policy: isolation_enforced; clients/ never inside agent registry
+
+provider_neutral_check:
+  claude_mentioned_in_registry: false
+  codex_mentioned_in_registry: false
+  openai_mentioned_in_registry: false
+  anthropic_mentioned_in_registry: false
+  framework_mentioned_in_registry: false
+  adapter_ref_policy: adapter_ref_is_neutral_reference_only

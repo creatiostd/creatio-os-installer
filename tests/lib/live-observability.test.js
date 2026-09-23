@@ -1,0 +1,1 @@
+import { describe, it } from "node:test"; import assert from "node:assert"; import { emitEvent, readLiveEvents } from "../../scripts/ai-loop/stream-observability.js"; describe("Live Observability", () => { it("works", () => { emitEvent({ event: "test", actor: "claude" }); assert.ok(readLiveEvents().length >= 1); }); });

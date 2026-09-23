@@ -1,0 +1,220 @@
+import { constants as fsConstants } from 'node:fs';
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { isAbsolute, join, resolve, sep } from 'node:path';
+import yaml from 'js-yaml';
+
+export const EVALUATION_RUN_STORAGE_DIR = 'records/evaluations/runs';
+export const EVALUATION_RESULT_SCHEMA_VERSION = 1;
+export const EVALUATION_VERDICTS = Object.freeze(['PASS', 'REVISE', 'BLOCK', 'NOT_EVALUATED']);
+export const EVALUATION_GRADER_TYPES = Object.freeze(['deterministic', 'evidence', 'specialist-critic', 'human']);
+export const DRY_RUN_STATUS = 'STRUCTURE_VALIDATED';
+export const EVALUATION_ERROR_CODES = Object.freeze({
+  INVALID: 'CREATIO_OS_EVALUATION_INVALID',
+  NOT_FOUND: 'CREATIO_OS_EVALUATION_NOT_FOUND',
+  IDENTITY_COLLISION: 'CREATIO_OS_EVALUATION_IDENTITY_COLLISION',
+  ALREADY_EXISTS: 'CREATIO_OS_EVALUATION_ALREADY_EXISTS',
+  PATH_ESCAPE: 'CREATIO_OS_EVALUATION_PATH_ESCAPE',
+  CORRUPT_RECORD: 'CREATIO_OS_EVALUATION_CORRUPT_RECORD',
+});
+
+const ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,126}[a-z0-9])?$/;
+
+function evaluationError(code, message, detail = undefined) {
+  const error = new Error(message);
+  error.code = code;
+  if (detail !== undefined) error.detail = detail;
+  return error;
+}
+
+function requireId(value, field) {
+  if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
+    throw evaluationError(EVALUATION_ERROR_CODES.INVALID, `${field} must be a safe kebab-case identity`, { field });
+  }
+  return value;
+}
+
+function safePath(root, ...parts) {
+  if (typeof root !== 'string' || root.length === 0) {
+    throw evaluationError(EVALUATION_ERROR_CODES.INVALID, 'root must be a non-empty path');
+  }
+  if (parts.some((part) => typeof part !== 'string' || isAbsolute(part))) {
+    throw evaluationError(EVALUATION_ERROR_CODES.PATH_ESCAPE, 'path components must be relative strings');
+  }
+  const resolvedRoot = resolve(root);
+  const target = resolve(resolvedRoot, ...parts);
+  const prefix = resolvedRoot.endsWith(sep) ? resolvedRoot : `${resolvedRoot}${sep}`;
+  if (target !== resolvedRoot && !target.startsWith(prefix)) {
+    throw evaluationError(EVALUATION_ERROR_CODES.PATH_ESCAPE, 'evaluation path escapes its root');
+  }
+  return target;
+}
+
+async function loadYaml(path, label) {
+  let source;
+  try {
+    source = await readFile(path, 'utf8');
+  } catch (cause) {
+    if (cause?.code === 'ENOENT') throw evaluationError(EVALUATION_ERROR_CODES.NOT_FOUND, `${label} not found`);
+    throw cause;
+  }
+  try {
+    return yaml.load(source);
+  } catch {
+    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `${label} is not valid YAML`);
+  }
+}
+
+export async function loadEvaluationDefinition(intelligenceRoot, taskId) {
+  requireId(taskId, 'taskId');
+  const registryRoot = safePath(intelligenceRoot, 'registry');
+  const [golden, evaluations, benchmarks] = await Promise.all([
+    loadYaml(safePath(registryRoot, 'agency-golden-task-registry.yaml'), 'Golden Task registry'),
+    loadYaml(safePath(registryRoot, 'agency-evaluation-registry.yaml'), 'evaluation registry'),
+    loadYaml(safePath(registryRoot, 'agency-benchmark-registry.yaml'), 'benchmark registry'),
+  ]);
+  const taskRegistration = golden.tasks?.find((task) => task.task_id === taskId);
+  if (!taskRegistration) throw evaluationError(EVALUATION_ERROR_CODES.NOT_FOUND, `Golden Task '${taskId}' not found`);
+  const profile = evaluations.profiles?.find((entry) => entry.service_id === taskRegistration.service_id);
+  const suite = benchmarks.suites?.find((entry) => entry.suite_id === profile?.benchmark_suite?.suite_ref);
+  if (!profile || !suite || !suite.task_refs.includes(taskId)) {
+    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Evaluation definition for '${taskId}' is inconsistent`);
+  }
+  const task = await loadYaml(safePath(intelligenceRoot, taskRegistration.case_ref), `Golden Task '${taskId}'`);
+  if (task.task_id !== taskId || task.service_id !== profile.service_id) {
+    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Golden Task '${taskId}' identity does not match its registration`);
+  }
+  return { taskRegistration, task, profile, suite };
+}
+
+export function validateEvaluationResult(result, definition) {
+  const errors = [];
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return { valid: false, errors: ['result must be an object'] };
+  for (const field of ['result_id', 'run_id', 'task_id', 'service_id', 'profile_version', 'grader_id', 'grader_type', 'creator_identity_ref', 'grader_identity_ref', 'started_at', 'completed_at']) {
+    if (typeof result[field] !== 'string' || result[field].length === 0) errors.push(`${field} is required`);
+  }
+  if (!EVALUATION_VERDICTS.includes(result.verdict)) errors.push('verdict is invalid');
+  if (!EVALUATION_GRADER_TYPES.includes(result.grader_type)) errors.push('grader_type is invalid');
+  for (const field of ['evaluated_artifact_refs', 'dimension_results', 'findings', 'gate_results', 'limitations', 'human_decision_refs']) {
+    if (!Array.isArray(result[field])) errors.push(`${field} must be an array`);
+  }
+  if (Array.isArray(result.evaluated_artifact_refs) && result.evaluated_artifact_refs.length === 0) {
+    errors.push('evaluated_artifact_refs must identify at least one artifact');
+  }
+  if (result.grader_type === 'specialist-critic' && result.creator_identity_ref === result.grader_identity_ref) {
+    errors.push('specialist critic identity must differ from creator identity');
+  }
+  if (definition) {
+    if (result.task_id !== definition.task.task_id) errors.push('task_id does not match definition');
+    if (result.service_id !== definition.profile.service_id) errors.push('service_id does not match definition');
+    const grader = definition.profile.graders.find(({ id }) => id === result.grader_id);
+    if (!grader || grader.type !== result.grader_type) errors.push('grader does not match evaluation profile');
+    const dimensions = new Set(definition.profile.dimensions.map(({ id }) => id));
+    const observedDimensions = new Set();
+    for (const item of result.dimension_results || []) {
+      if (!dimensions.has(item.dimension_id)) errors.push(`unknown dimension: ${item.dimension_id}`);
+      if (observedDimensions.has(item.dimension_id)) errors.push(`duplicate dimension: ${item.dimension_id}`);
+      observedDimensions.add(item.dimension_id);
+      if (!EVALUATION_VERDICTS.includes(item.verdict)) errors.push(`invalid dimension verdict: ${item.dimension_id}`);
+      if (!Array.isArray(item.evidence_refs) || item.evidence_refs.length === 0) errors.push(`dimension evidence is required: ${item.dimension_id}`);
+    }
+    if (grader) {
+      const assignedDimensions = definition.profile.dimensions
+        .filter(({ method }) => method === grader.type)
+        .map(({ id }) => id);
+      for (const dimensionId of assignedDimensions) {
+        if (!observedDimensions.has(dimensionId)) errors.push(`assigned dimension is missing: ${dimensionId}`);
+      }
+      for (const dimensionId of observedDimensions) {
+        if (!assignedDimensions.includes(dimensionId)) errors.push(`dimension is not assigned to grader: ${dimensionId}`);
+      }
+    }
+    const gates = new Set(definition.profile.gates.map(({ id }) => id));
+    const observedGates = new Set();
+    for (const item of result.gate_results || []) {
+      if (!gates.has(item.gate_id)) errors.push(`unknown gate: ${item.gate_id}`);
+      if (observedGates.has(item.gate_id)) errors.push(`duplicate gate: ${item.gate_id}`);
+      observedGates.add(item.gate_id);
+      if (!EVALUATION_VERDICTS.includes(item.verdict)) errors.push(`invalid gate verdict: ${item.gate_id}`);
+    }
+    for (const gateId of gates) {
+      if (!observedGates.has(gateId)) errors.push(`gate result is missing: ${gateId}`);
+    }
+    for (const decision of result.human_decision_refs || []) {
+      if (!definition.profile.human_acceptance.includes(decision)) errors.push(`unknown human decision: ${decision}`);
+    }
+  }
+  for (const finding of result.findings || []) {
+    if (typeof finding.finding_id !== 'string' || finding.finding_id.length === 0) errors.push('finding_id is required');
+    if (typeof finding.description !== 'string' || finding.description.length === 0) errors.push('finding description is required');
+    if (!Array.isArray(finding.evidence_refs) || finding.evidence_refs.length === 0) errors.push(`finding evidence is required: ${finding.finding_id || 'unknown'}`);
+    if (typeof finding.revision_guidance !== 'string' || finding.revision_guidance.length === 0) errors.push(`finding revision guidance is required: ${finding.finding_id || 'unknown'}`);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export async function appendEvaluationResult(instanceRoot, result, definition) {
+  const validation = validateEvaluationResult(result, definition);
+  if (!validation.valid) throw evaluationError(EVALUATION_ERROR_CODES.INVALID, 'evaluation result is invalid', validation.errors);
+  requireId(result.run_id, 'run_id');
+  requireId(result.result_id, 'result_id');
+  const resultsDir = safePath(instanceRoot, EVALUATION_RUN_STORAGE_DIR, result.run_id, 'results');
+  await mkdir(resultsDir, { recursive: true });
+  const path = safePath(resultsDir, `${result.result_id}.json`);
+  try {
+    await writeFile(path, `${JSON.stringify({ schemaVersion: EVALUATION_RESULT_SCHEMA_VERSION, ...result }, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+  } catch (cause) {
+    if (cause?.code === 'EEXIST') throw evaluationError(EVALUATION_ERROR_CODES.ALREADY_EXISTS, `result '${result.result_id}' already exists`);
+    throw cause;
+  }
+  return path;
+}
+
+export async function startEvaluationDryRun({ instanceRoot, intelligenceRoot, taskId, runId, creatorIdentityRef, now = () => new Date().toISOString() }) {
+  requireId(runId, 'runId');
+  if (typeof creatorIdentityRef !== 'string' || creatorIdentityRef.length === 0) {
+    throw evaluationError(EVALUATION_ERROR_CODES.INVALID, 'creatorIdentityRef is required');
+  }
+  const definition = await loadEvaluationDefinition(intelligenceRoot, taskId);
+  const runDir = safePath(instanceRoot, EVALUATION_RUN_STORAGE_DIR, runId);
+  await mkdir(runDir, { recursive: true });
+  const manifestPath = safePath(runDir, 'run.json');
+  const manifest = {
+    schemaVersion: 1,
+    runId,
+    taskId,
+    serviceId: definition.profile.service_id,
+    suiteId: definition.suite.suite_id,
+    creatorIdentityRef,
+    status: DRY_RUN_STATUS,
+    professionalEvaluationPerformed: false,
+    humanDecisionPerformed: false,
+    resultCount: 0,
+    createdAt: now(),
+  };
+  try {
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+  } catch (cause) {
+    if (cause?.code === 'EEXIST') throw evaluationError(EVALUATION_ERROR_CODES.ALREADY_EXISTS, `run '${runId}' already exists`);
+    throw cause;
+  }
+  return { manifest, definition, manifestPath };
+}
+
+export async function listEvaluationResults(instanceRoot, runId) {
+  requireId(runId, 'runId');
+  const resultsDir = safePath(instanceRoot, EVALUATION_RUN_STORAGE_DIR, runId, 'results');
+  try {
+    await access(resultsDir, fsConstants.R_OK);
+  } catch (cause) {
+    if (cause?.code === 'ENOENT') return [];
+    throw cause;
+  }
+  const files = (await readdir(resultsDir)).filter((name) => name.endsWith('.json')).sort();
+  return Promise.all(files.map(async (name) => {
+    try {
+      return JSON.parse(await readFile(safePath(resultsDir, name), 'utf8'));
+    } catch {
+      throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `evaluation result '${name}' is corrupt`);
+    }
+  }));
+}

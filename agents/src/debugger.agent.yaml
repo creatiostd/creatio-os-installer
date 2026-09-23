@@ -1,0 +1,13 @@
+agent_id: debugger
+domain: agent-system
+version_ref: 0.1.0-experimental
+status: declared-not-implemented
+capabilities:
+  - execution.debugging
+input_context:
+  - task_context
+  - agent_result_evidence
+output_contract_ref: agents/contracts/agent-result.contract.mjs
+provider_adapter_ref: adapter/neutral-default
+vertical_extension_policy: vertical-can-request-shared-agent-or-declare-specialized-execution-agent
+notes: identity declared only; operational role not fully implemented

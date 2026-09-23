@@ -1,0 +1,20 @@
+agent_id: context-memory
+domain: agent-system
+version_ref: 0.1.0-experimental
+status: declared-not-implemented
+capabilities:
+  - knowledge.retrieval
+  - knowledge.integration
+  - knowledge.provenance-preservation
+input_context:
+  - task_context
+  - project_context
+  - evidence_context
+  - agent_result_evidence
+output_contract_ref: agents/contracts/agent-result.contract.mjs
+provider_adapter_ref: adapter/neutral-default
+studio_reference_ids:
+  - studio/systems/context-memory-methodology
+vertical_extension_policy: vertical-can-request-shared-agent-or-declare-specialized-memory-agent
+identity_notes: not a full Context/Memory subsystem (deliberate omission per scope); identity declared only
+notes: full subsystem not implemented; registry/reference only

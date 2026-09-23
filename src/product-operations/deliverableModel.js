@@ -47,6 +47,10 @@ import {
   validateOutputDeliverable,
 } from '../../platform-core/public/contracts/output-deliverable.contract.js';
 import { getWork, WORK_ERROR_CODES as WORK_ERRS } from './workModel.js';
+// Semantic Runtime build-reference boundary — read-only lookup of Runtime build record
+// by semantic build_ref. Keeps fs_key / physical path fully internal to Runtime.
+// This import is permitted by C07 (Product Operations -> build-reference.js only).
+import { lookupRuntimeBuildReference } from '../runtime/build-reference.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -479,7 +483,7 @@ async function listDeliverableIds(instanceRoot) {
 //   CREATIO_OS_DELIVERABLE_ALREADY_EXISTS — id already on disk
 //   CREATIO_OS_DELIVERABLE_INVALID_CONTENT_REF — payload_ref or content_identity malformed
 //   CREATIO_OS_DELIVERABLE_INVALID_ORIGIN — origin.kind outside {MANUAL, RUNTIME_BUILD} or buildRef mismatch
-//   CREATIO_OS_DELIVERABLE_ORIGIN_NOT_FOUND — RUNTIME_BUILD but no runtime/builds/<id>.json
+//   CREATIO_OS_DELIVERABLE_ORIGIN_NOT_FOUND — RUNTIME_BUILD but semantic build_ref does not resolve to Runtime build reference
 export async function createDeliverable(instanceRoot, input, { now } = {}) {
   if (typeof instanceRoot !== 'string' || instanceRoot.length === 0) {
     const e = new Error('Deliverable persistence requires an instanceRoot');
@@ -619,18 +623,16 @@ export async function createDeliverable(instanceRoot, input, { now } = {}) {
       e.detail = { field: 'origin.buildRef' };
       throw e;
     }
-    // Read-only existence check on runtime/builds/<buildRef>.json.
+    // Read-only semantic build-reference lookup via Runtime boundary.
     // PO4 does NOT re-run Runtime, does NOT materialize, does NOT
-    // create any Runtime artifact.
-    const buildPath = safeJoinInstancePath(
+    // create any Runtime artifact, does NOT derive fs_key.
+    const runtimeRef = await lookupRuntimeBuildReference({
       instanceRoot,
-      'runtime',
-      'builds',
-      `${originBuildRef}${DELIVERABLE_FILENAME_EXTENSION}`
-    );
-    if (!existsSync(buildPath)) {
+      buildRef: originBuildRef,
+    });
+    if (runtimeRef === null) {
       const e = new Error(
-        `createDeliverable: origin.buildRef '${originBuildRef}' does not exist in runtime/builds/`
+        `createDeliverable: origin.buildRef '${originBuildRef}' does not resolve to a Runtime build reference`
       );
       e.code = DELIVERABLE_ERROR_CODES.ORIGIN_NOT_FOUND;
       e.detail = { buildRef: originBuildRef };

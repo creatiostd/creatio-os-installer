@@ -11,7 +11,6 @@ case_agnostic: true
 vertical: NONE
 second_authority_created: NO
 architecture_change: NO
-widelab_encoded: NO
 ---
 
 # Studio Standard — Visual Materialization Requirement (OWS2)
@@ -24,8 +23,8 @@ Inspection (W3).
 
 Scope: Studio-only (methodology layer). Does NOT expand core, adapter,
 vertical, or product distribution. Tool-agnostic (visual execution engine
-is external, not this standard). Case-agnostic (Widelab evidence only;
-not encoded here).
+is external, not this standard). Case-agnostic (no client-specific
+evidence encoded here).
 
 Architecture boundary: Studio standard / requirement. No second authority.
 No new lifecycle. No new approval contract.
@@ -82,7 +81,7 @@ satisfy visual materialization:
 This requirement applies only when visual judgment is required for the
 Work (examples, non-exhaustive): branding execution; creative direction
 execution; campaign visual; social creative; page/interface design;
-editorial layout; presentation design; identity application.
+editorial design; presentation design; identity application.
 
 Non-visual Work remains unaffected (examples, non-exhaustive): strategic
 diagnosis; written strategy; naming research; analysis; planning.
@@ -118,9 +117,10 @@ ACCEPT / REVISE / REJECT semantics are preserved unchanged.
 
 - W1 (visual execution provenance): source/reference identity, derivative
   identity, lineage — reused, not duplicated.
-- W2 (exploratory content safety / external execution handoff): reuse
-  handoff and safety practices; external execution engine remains
-  tool-agnostic and vendor-agnostic.
+- W2 (exploratory content safety / external visual execution
+  handoff): this standard reuses W2's handoff and safety practices as-is
+  and does not redefine or own external visual execution; the engine
+  remains tool-agnostic and vendor-agnostic.
 - W3 (Human Visual Inspection): reused; this standard provides only the
   material prerequisite, not a new inspection mechanism.
 
@@ -133,9 +133,10 @@ Studio directs; tools execute.
 
 # 10. No second authority / no case-specific encoding
 
-No second writable truth store is created. Widelab / OUG-E1 / PNG /
-specific direction / copy / layout are not encoded in this standard.
-The requirement is client/tool/case-agnostic.
+No second writable truth store is created. No client name, project
+code, or specific creative-direction content is encoded in this
+standard. The requirement is client-agnostic, tool-agnostic, and
+case-agnostic.
 
 # 11. Deliverable / revision continuity
 

@@ -1,0 +1,158 @@
+schema_version: 1
+registry_id: creatio-agency-capabilities
+status: experimental
+provider_neutral: true
+
+families:
+  - research-intelligence
+  - business-strategy
+  - brand-strategy
+  - creative-strategy
+  - design-production
+  - content-channel
+  - experience
+  - review-quality
+  - measurement-learning
+
+human_decision_classes:
+  - direction
+  - commitment
+  - taste
+  - risk
+  - canonical-promotion
+  - publication
+
+capabilities:
+  - id: evidence-research
+    family: research-intelligence
+    definition: Gather, qualify, synthesize, and reference evidence for strategic and creative work.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [source-quality, coverage, groundedness, provenance]
+    human_decisions: []
+
+  - id: market-intelligence
+    family: research-intelligence
+    definition: Produce decision-relevant category, competitor, audience, and cultural intelligence.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [relevance, differentiation, evidence-quality, uncertainty-discipline]
+    human_decisions: [direction]
+
+  - id: brand-assessment
+    family: brand-strategy
+    definition: Diagnose a brand from bounded public evidence without converting inference into client truth.
+    maturity: realized
+    method_refs: [public-source-brand-assessment]
+    skill_refs: [brand-assessment]
+    evaluation_dimensions: [evidence-quality, diagnostic-depth, uncertainty-discipline, actionability]
+    human_decisions: [direction, canonical-promotion]
+
+  - id: brand-strategy-formulation
+    family: brand-strategy
+    definition: Formulate positioning and a coherent brand platform from approved context and evidence.
+    maturity: realized
+    method_refs: [strategic-brand-development]
+    skill_refs: [brand-strategy-formulation]
+    evaluation_dimensions: [strategic-coherence, distinctiveness, relevance, decision-clarity]
+    human_decisions: [direction, commitment, canonical-promotion]
+
+  - id: insight-development
+    family: creative-strategy
+    definition: Transform evidence into defensible human, cultural, category, or behavioral tensions.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [truth, tension, relevance, generative-potential]
+    human_decisions: [direction]
+
+  - id: campaign-concept-development
+    family: creative-strategy
+    definition: Develop distinct campaign territories and extensible organizing ideas from an approved strategy.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [strategic-fit, originality, emotional-force, extensibility, feasibility]
+    human_decisions: [direction, taste, risk]
+
+  - id: creative-direction
+    family: design-production
+    definition: Convert approved strategy and concepts into a coherent verbal, visual, and production direction.
+    maturity: realized
+    method_refs: []
+    skill_refs: [creative-direction]
+    evaluation_dimensions: [concept-fidelity, visual-coherence, distinctiveness, craft-potential]
+    human_decisions: [direction, taste, risk]
+
+  - id: content-strategy-formulation
+    family: content-channel
+    definition: Define evidence-grounded themes, priorities, and editorial logic for a bounded period or objective.
+    maturity: realized
+    method_refs: []
+    skill_refs: [content-strategy-formulation]
+    evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-utility]
+    human_decisions: [direction]
+
+  - id: multichannel-adaptation
+    family: content-channel
+    definition: Adapt an approved idea into channel-native deliverables without losing strategic or creative intent.
+    maturity: realized
+    method_refs: []
+    skill_refs: [multichannel-adaptation]
+    evaluation_dimensions: [idea-preservation, channel-fit, craft, completeness]
+    human_decisions: [taste, publication]
+
+  - id: digital-experience-design
+    family: experience
+    definition: Design usable and brand-coherent digital journeys, interfaces, and experiences.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [usability, accessibility, brand-coherence, task-success]
+    human_decisions: [direction, taste, commitment, publication]
+
+  - id: quality-review
+    family: review-quality
+    definition: Independently review deliverables against strategic, creative, evidentiary, and technical criteria.
+    maturity: realized
+    method_refs: []
+    skill_refs: [quality-review]
+    evaluation_dimensions: [correctness, strategic-fit, creative-quality, completeness, provenance]
+    human_decisions: [risk, publication]
+
+  - id: performance-learning
+    family: measurement-learning
+    definition: Interpret observed performance and produce bounded learning candidates with provenance.
+    maturity: declared
+    method_refs: []
+    skill_refs: []
+    evaluation_dimensions: [measurement-validity, causal-discipline, usefulness, scope-control]
+    human_decisions: [direction, canonical-promotion]
+
+services:
+  - id: brand-strategy
+    outcome: Evidence-grounded diagnosis, positioning, brand platform, and creative direction.
+    required_capabilities: [brand-assessment, brand-strategy-formulation, creative-direction, quality-review]
+    optional_capabilities: [evidence-research, market-intelligence, insight-development]
+    human_decisions: [direction, commitment, taste, canonical-promotion]
+
+  - id: campaign-development
+    outcome: Strategy-led campaign platform with concepts, direction, and channel-ready executions.
+    required_capabilities: [insight-development, campaign-concept-development, creative-direction, multichannel-adaptation, quality-review]
+    optional_capabilities: [market-intelligence, performance-learning]
+    human_decisions: [direction, taste, risk, publication]
+
+  - id: recurring-content-operation
+    outcome: Governed recurring content strategy, production, review, and channel adaptation.
+    required_capabilities: [content-strategy-formulation, creative-direction, multichannel-adaptation, quality-review]
+    optional_capabilities: [performance-learning, market-intelligence]
+    human_decisions: [direction, taste, publication]
+
+  - id: digital-experience
+    outcome: Brand-coherent digital experience from strategic definition through production-ready design.
+    required_capabilities: [brand-strategy-formulation, creative-direction, digital-experience-design, quality-review]
+    optional_capabilities: [evidence-research, performance-learning]
+    human_decisions: [direction, taste, commitment, publication]
+

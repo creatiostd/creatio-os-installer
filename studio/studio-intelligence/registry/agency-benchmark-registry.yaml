@@ -1,0 +1,40 @@
+schema_version: 1
+registry_id: creatio-agency-benchmarks
+status: experimental
+provider_neutral: true
+
+suite_statuses: [drafted, review-ready, calibrating, calibrated, invalidated]
+disagreement_classes:
+  - evidence-interpretation
+  - professional-judgment
+  - rubric-ambiguity
+  - missing-context
+  - grader-instability
+  - human-review-disagreement
+  - execution-defect
+
+suites:
+  - suite_id: benchmark-brand-strategy-v1
+    service_id: brand-strategy
+    status: drafted
+    task_refs: [gt-brand-strategy-001]
+    required_grader_types: [deterministic, evidence, specialist-critic, human]
+    minimum_runs_per_task: 3
+    result_contract_ref: contracts/agency-evaluation-result.contract.md
+    result_template_ref: evaluation/results/evaluation-result.template.yaml
+    calibration_contract_ref: contracts/agency-calibration.contract.md
+    calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
+    calibration_record_ref: null
+
+  - suite_id: benchmark-recurring-content-v1
+    service_id: recurring-content-operation
+    status: drafted
+    task_refs: [gt-recurring-content-001]
+    required_grader_types: [deterministic, evidence, specialist-critic, human]
+    minimum_runs_per_task: 3
+    result_contract_ref: contracts/agency-evaluation-result.contract.md
+    result_template_ref: evaluation/results/evaluation-result.template.yaml
+    calibration_contract_ref: contracts/agency-calibration.contract.md
+    calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
+    calibration_record_ref: null
+

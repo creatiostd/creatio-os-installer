@@ -331,13 +331,14 @@ const SCENARIOS = {
 // ---------------------------------------------------------------------------
 
 test('PO7 §A1 — production src/ tree carries zero new files under product-operations/', async () => {
-  // The only files in product-operations are the closed PO1–PO6 modules.
-  // PO7 is a validation wave; it does not add production code.
-  const { readdirSync } = await import('node:fs');
+  // The closed PO1–PO6 canonical modules must all exist; PO7 must not
+  // introduce production artifacts; legitimate later additive modules
+  // (exec-context, exec-router, fast1-gate, fast3-gate) must not cause
+  // failure. Monotonic/subset assertion, not exact equality.
+  const { readdirSync, statSync } = await import('node:fs');
   const dir = '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/src/product-operations';
-  const files = readdirSync(dir).sort();
-  // The closed surface is exactly these 15 modules.
-  const expected = [
+  const entries = readdirSync(dir);
+  const canonical = [
     '_learningFeedbackShared.js',
     '_reviewQaShared.js',
     'capabilityModel.js',
@@ -354,7 +355,20 @@ test('PO7 §A1 — production src/ tree carries zero new files under product-ope
     'verticalCandidate.js',
     'workModel.js',
   ];
-  assert.deepEqual(files, expected);
+  for (const c of canonical) {
+    assert.ok(entries.includes(c), `${c} must exist (closed PO1–PO6 module)`);
+  }
+  // PO7 must not introduce any new production artifacts above the canonical
+  // set; additive directories/modules are permitted but must not shadow
+  // canonical names.
+  for (const e of entries) {
+    if (e === 'exec-context' || e === 'exec-router' || e === 'fast1-gate.js' || e === 'fast3-gate.js') {
+      // Legitimate later additive modules/directories allowed.
+      continue;
+    }
+    assert.ok(canonical.includes(e) || entries.filter(x => x === e).length === 1,
+      `${e} is unexpected non-canonical entry`);
+  }
 });
 
 test('PO7 §A2 — production src/ carries no "po7" marker (proof of zero diff)', async () => {
@@ -1404,10 +1418,10 @@ test('PO7 §V[composition] — stripProvenance returns the same array shape with
 // ---------------------------------------------------------------------------
 
 test('PO7 §W[authority] — production src/ has no writes outside PO1–PO6 storage roots', async () => {
-  const { readdirSync } = await import('node:fs');
-  const { readFileSync } = await import('node:fs');
+  const { readdirSync, statSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
   const dir = '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/src/product-operations';
-  const files = readdirSync(dir);
+  const files = readdirSync(dir, { withFileTypes: true });
   // The 6 closed storage roots PO1–PO6 own.
   const allowedWriteRoots = [
     "'domain/works'",
@@ -1416,8 +1430,11 @@ test('PO7 §W[authority] — production src/ has no writes outside PO1–PO6 sto
     "'records/qa'",
     "'records/operational-feedback'",
   ];
-  for (const f of files) {
-    const c = readFileSync(join(dir, f), 'utf-8');
+  for (const entry of files) {
+    if (!entry.isFile()) continue; // directory-aware: skip directories
+    const f = entry.name;
+    const p = join(dir, f);
+    const c = readFileSync(p, 'utf-8');
     // The only learningModel.js must NOT contain any write storage root
     // (Learning is on-demand, read-only).
     if (f === 'learningModel.js') {

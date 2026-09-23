@@ -1,0 +1,123 @@
+# Context + Memory Registry — Creatio OS Platform Core (CREATIO-CORE-05)
+# ============================================================================
+# Neutral registry of context hierarchy layers. Each entry is a reference
+# (NOT an embedded content copy). No clients/ content embedded; one independent
+# workspace reference only; provenance points to core contracts (not rewritten).
+# Integration mode: reference / adapter only. Rejected: shadow, mirror, clone,
+# replication, embedded_content, provider_coupling.
+# ============================================================================
+
+bundle: creatio-core-context-memory
+version: "0.1.0-experimental"
+description: >
+  Context + Memory layer registry: hierarchy from shared to specific.
+  Client workspace isolation enforced; provenance references only.
+
+layers:
+  - layer_id: platform-core
+    domain: platform-core
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "platform-core/public/contracts/"
+    source_identity_ref: "platform-core-contracts"
+    provenance_ref:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+      evidence_ref: "resources/creatio-core/contracts/source-record.contract.js"
+    dependency_edges: []
+    enabled: true
+    isolation_policy: "shared; generic; never embedded; never client-specific"
+
+  - layer_id: studio-intelligence
+    domain: studio-layer
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "resources/creatio-core/skills/"
+    source_identity_ref: "studio-intelligence-context"
+    provenance_ref:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+      evidence_ref: "agents/contracts/agent-result.contract.mjs"
+    dependency_edges:
+      - layer_id: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    enabled: true
+    isolation_policy: "shared; studio-level specialization only via explicit_reference"
+
+  - layer_id: vertical
+    domain: vertical
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "verticals/"
+    source_identity_ref: "vertical-context"
+    provenance_ref:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_edges:
+      - layer_id: studio-intelligence
+        version_constraint: ">=0.1.0-experimental"
+      - layer_id: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    enabled: true
+    isolation_policy: "vertical specialization of studio; explicit_reference only; no hidden mutation"
+
+  - layer_id: client-workspace
+    domain: client-workspace
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "clients/"
+    source_identity_ref: "client-workspace-independent-ref"
+    provenance_ref:
+      fingerprint: null  # reference only; no embedded content fingerprint
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_edges:
+      - layer_id: vertical
+        version_constraint: ">=0.1.0-experimental"
+      - layer_id: studio-intelligence
+        version_constraint: ">=0.1.0-experimental"
+    enabled: true
+    isolation_policy: "exactly_one_client_workspace_reference; path_string_only; content_never_embedded; clients/ never in core registry"
+    note: "One independent workspace = exactly one client; workspace isolation verified: registry contains zero clients/ content references"
+
+  - layer_id: project
+    domain: project
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "project/"
+    source_identity_ref: "project-context-declarative"
+    provenance_ref:
+      fingerprint: null
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_edges:
+      - layer_id: client-workspace
+        version_constraint: ">=0.1.0-experimental"
+      - layer_id: vertical
+        version_constraint: ">=0.1.0-experimental"
+    enabled: true
+    isolation_policy: "declarative_reference_only; never embedded content"
+
+  - layer_id: task
+    domain: task
+    version_ref: "0.1.0-experimental"
+    canonical_ref: "task/"
+    source_identity_ref: "task-context-declarative"
+    provenance_ref:
+      fingerprint: null
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_edges:
+      - layer_id: project
+        version_constraint: ">=0.1.0-experimental"
+      - layer_id: client-workspace
+        version_constraint: ">=0.1.0-experimental"
+    enabled: true
+    isolation_policy: "declarative_reference_only; never embedded content"
+
+resolution_policy:
+  loader_policy: "explicit_declaration_only; no_filesystem_scan_for_client_content"
+  client_isolation: "workspace_ref_is_string_path_only; clients/ content_never_embedded"
+  precedence: "explicit_reference_only; precedence_log_required"
+  conflict_policy: "fail_deterministic_or_represent_in_resolved; never_silently_resolve"
+  provenance_preserved: true
+  budget_required: true
+  context_dump_forbidden: true

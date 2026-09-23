@@ -1,0 +1,56 @@
+{
+  "vertical_id": "branding",
+  "vertical_version": "0.1.0-experimental",
+  "schema_version": "0.1.0-experimental",
+  "schema_refs": [
+    "platform-core/public/contracts/vertical-manifest.contract.js"
+  ],
+  "capabilities": [
+    "brand-strategy-formulation"
+  ],
+  "content_types": [
+    "brand-strategy-proposal"
+  ],
+  "agents": [
+    "brand-strategist"
+  ],
+  "adapters": [],
+  "compatibility": [
+    "platform-core:0.1.0-experimental",
+    "studio:0.1.0-experimental"
+  ],
+  "extension_surface": {
+    "blueprint": {
+      "path": "verticals/branding/blueprint/branding.blueprint.yaml",
+      "id": "branding",
+      "version": "0.1.0-experimental"
+    },
+    "state_machine": {
+      "path": "verticals/branding/state-machine/branding.state-machine.yaml",
+      "id": "branding",
+      "version": "0.1.0-experimental"
+    },
+    "workflow": {
+      "path": "verticals/branding/workflow/brand-strategy.workflow.yaml",
+      "id": "brand-strategy",
+      "version": "0.1.0-experimental"
+    },
+    "contracts": [
+      {
+        "id": "brand-strategy-proposal.contract",
+        "version": "0.1.0-experimental",
+        "path": "verticals/branding/contracts/brand-strategy-proposal.contract.md"
+      }
+    ],
+    "bindings": {
+      "brand-strategist": {
+        "agent_id": "brand-strategist",
+        "skill_id": "brand-strategy-formulation",
+        "state_machine_ref": "verticals/branding/state-machine/branding.state-machine.yaml",
+        "write_location": "projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md",
+        "output_artifact": "brand-strategy-proposal.md",
+        "contract_ref": "verticals/branding/contracts/brand-strategy-proposal.contract.md"
+      }
+    }
+  }
+}

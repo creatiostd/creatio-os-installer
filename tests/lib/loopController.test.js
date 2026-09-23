@@ -10,6 +10,25 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { startLoop, getLoopStatus, stopLoop, handleVerdict, checkMaxIterations, LOOP_CONTROLLER_ERROR_CODES } from '../../src/lib/loopController.js';
 
+// Critic integrity (verdict/identity/read-only) is mandatory for every
+// ACCEPT regardless of testGate presence — see scripts/ai-loop/schemas/
+// acceptance-gate.js. Tests that drive handleVerdict('ACCEPT', ...) directly
+// must persist a matching, valid codex-review.json first.
+async function writeValidCriticArtifact(aiLoopDir, taskId, iteration) {
+  const state = JSON.parse(await readFile(join(aiLoopDir, 'state.json'), 'utf-8'));
+  await writeFile(
+    join(aiLoopDir, 'codex-review.json'),
+    JSON.stringify({
+      verdict: 'ACCEPT',
+      runId: state.runId,
+      taskId,
+      iteration,
+      gitWriteCheck: false,
+    }, null, 2) + '\n',
+    'utf-8'
+  );
+}
+
 describe('AI Loop Controller — Task-scoped Activation', () => {
   let tmpDir;
   let aiLoopDir;
@@ -106,10 +125,13 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
 
   it('ETAPA-6-1: handleVerdict ACCEPT auto-deactivates loop', async () => {
     await startLoop(aiLoopDir, validTask);
+    await writeValidCriticArtifact(aiLoopDir, validTask.id, 0);
     await handleVerdict(aiLoopDir, 'ACCEPT', 0);
     const status = await getLoopStatus(aiLoopDir);
     assert.strictEqual(status.active, false);
-    assert.strictEqual(status.status, 'IDLE');
+    assert.strictEqual(status.status, 'ACCEPTED');
+    assert.strictEqual(status.lastVerdict, 'ACCEPT');
+    assert.ok(status.taskId || status.currentTask, 'task/audit identity inspectable');
   });
 
   it('ETAPA-6-2: handleVerdict BLOCK auto-deactivates loop', async () => {
@@ -117,7 +139,9 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
     await handleVerdict(aiLoopDir, 'BLOCK', 0);
     const status = await getLoopStatus(aiLoopDir);
     assert.strictEqual(status.active, false);
-    assert.strictEqual(status.status, 'IDLE');
+    assert.strictEqual(status.status, 'BLOCKED');
+    assert.strictEqual(status.lastVerdict, 'BLOCK');
+    assert.ok(status.stoppedAt || status.updatedAt, 'audit remains inspectable');
   });
 
   it('ETAPA-6-3: handleVerdict REVISE increments iteration and stays active', async () => {
@@ -128,22 +152,21 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
     assert.strictEqual(status.iteration, 1);
   });
 
-  it('ETAPA-6-4: handleVerdict REVISE triggers HUMAN_REQUIRED when maxIterations reached (terminal audit preserved, then IDLE)', async () => {
+  it('ETAPA-6-4: handleVerdict REVISE triggers HUMAN_REQUIRED when maxIterations reached (terminal audit preserved, HUMAN_REQUIRED)', async () => {
     const taskWithMax1 = { ...validTask, maxIterations: 1 };
     await startLoop(aiLoopDir, taskWithMax1);
     await handleVerdict(aiLoopDir, 'REVISE', 0);
     // Terminal outcome: HUMAN_REQUIRED registrado; audit preservado
     const rawAfterVerdict = await (await import('node:fs/promises')).readFile(join(aiLoopDir, 'state.json'), 'utf-8');
     const stateVerdict = JSON.parse(rawAfterVerdict);
-    assert.strictEqual(stateVerdict.status, 'IDLE'); // audit terminal preservado via lastVerdict + stoppedAt
+    assert.strictEqual(stateVerdict.status, 'HUMAN_REQUIRED'); // terminal audit preserved
     assert.strictEqual(stateVerdict.lastVerdict, 'REVISE');
     assert.ok(stateVerdict.stoppedAt || stateVerdict.updatedAt);
 
-    // Depois de terminal, loop operacional depõe a IDLE (via stopLoop interno)
-    // Audit preservado: HUMAN_REQUIRED não apagado; lastVerdict='REVISE'; stoppedAt preservado
+    // Terminal audit preserved: HUMAN_REQUIRED not erased; lastVerdict='REVISE'; stoppedAt preserved
     const status = await getLoopStatus(aiLoopDir);
     assert.strictEqual(status.active, false);
-    assert.strictEqual(status.status, 'IDLE');
+    assert.strictEqual(status.status, 'HUMAN_REQUIRED');
     assert.strictEqual(status.lastVerdict, 'REVISE');
     assert.ok(status.stoppedAt);
   });
@@ -266,6 +289,25 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
     await assert.rejects(() => startLoop(aiLoopDir, bad), (err) => err.code === LOOP_CONTROLLER_ERROR_CODES.INVALID_TASK);
   });
 
+  it('AI-LOOP-HARDEN-02C: new run isolates previous lastVerdict', async () => {
+    // Start previous task with maxIterations: 1 and REVISE to terminal state
+    await startLoop(aiLoopDir, { ...validTask, maxIterations: 1 });
+    await handleVerdict(aiLoopDir, 'REVISE', 0);
+    const stateAfter = JSON.parse(await (await import('node:fs/promises')).readFile(join(aiLoopDir, 'state.json'), 'utf-8'));
+    assert.strictEqual(stateAfter.status, 'HUMAN_REQUIRED');
+    assert.strictEqual(stateAfter.lastVerdict, 'REVISE');
+    assert.ok(stateAfter.runId);
+    // Start fresh run
+    await startLoop(aiLoopDir, validTask);
+    const stateNew = JSON.parse(await (await import('node:fs/promises')).readFile(join(aiLoopDir, 'state.json'), 'utf-8'));
+    assert.notStrictEqual(stateNew.runId, stateAfter.runId);
+    assert.strictEqual(stateNew.iteration, 0);
+    assert.strictEqual(stateNew.lastVerdict, null);
+    const ctNew = JSON.parse(await (await import('node:fs/promises')).readFile(join(aiLoopDir, 'current-task.json'), 'utf-8'));
+    assert.strictEqual(ctNew.lastVerdict, null);
+    assert.strictEqual(ctNew.runId, stateNew.runId);
+  });
+
   it('ETAPA-9-5: full lifecycle: start -> REVISE -> ACCEPT', async () => {
     await startLoop(aiLoopDir, validTask);
     let status = await getLoopStatus(aiLoopDir);
@@ -277,10 +319,12 @@ describe('AI Loop Controller — Task-scoped Activation', () => {
     assert.strictEqual(status.active, true);
     assert.strictEqual(status.iteration, 1);
 
-    // ACCEPT
+    // ACCEPT terminates lifecycle
+    await writeValidCriticArtifact(aiLoopDir, validTask.id, 1);
     await handleVerdict(aiLoopDir, 'ACCEPT', 1);
     status = await getLoopStatus(aiLoopDir);
     assert.strictEqual(status.active, false);
-    assert.strictEqual(status.status, 'IDLE');
+    assert.strictEqual(status.status, 'ACCEPTED');
+    assert.strictEqual(status.lastVerdict, 'ACCEPT');
   });
 });

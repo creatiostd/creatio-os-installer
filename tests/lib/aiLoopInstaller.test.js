@@ -312,4 +312,11 @@ describe('installAiLoop (full)', () => {
       /Failed to parse AI Loop state file/
     );
   });
+
+  test('install throws when sourceDir missing', async () => {
+    await assert.rejects(
+      () => installAiLoop({ targetDir: '/nonexistent', sourceDir: '/also-missing' }),
+      /AI Loop source not found/
+    );
+  });
 });

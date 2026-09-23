@@ -18,7 +18,9 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateTask, isPathForbidden } from '../../scripts/ai-loop/schemas/task-schema.js';
+import { isAcceptanceEligible, summarizeAcceptanceState } from '../../scripts/ai-loop/schemas/acceptance-gate.js';
 import { DEFAULT_LOOP_STATE } from './aiLoopInstaller.js';
+import { randomUUID } from 'node:crypto';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const AI_LOOP_DIR = join(__dirname, '..', '..', '.ai-loop');
@@ -54,8 +56,22 @@ function isActiveStatus(status) {
  * Check if a status is a terminal state that auto-deactivates
  */
 function isTerminalStatus(status) {
-  const terminalStatuses = ['ACCEPTED', 'BLOCKED', 'HUMAN_REQUIRED', 'MAX_ITERATIONS', 'MANUAL_STOP', 'STOPPED'];
+  const terminalStatuses = ['ACCEPTED', 'BLOCKED', 'HUMAN_REQUIRED', 'MAX_ITERATIONS', 'MANUAL_STOP', 'STOPPED', 'FAILED'];
   return terminalStatuses.includes(status);
+}
+
+async function syncTerminalTask(aiLoopDir, status) {
+  const path = join(aiLoopDir, 'current-task.json');
+  try {
+    const raw = await readFile(path, 'utf-8');
+    const task = JSON.parse(raw);
+    if (task && typeof task === 'object') {
+      task.status = status;
+      await writeFile(path, JSON.stringify(task, null, 2) + '\n', 'utf-8');
+    }
+  } catch {
+    // ignore
+  }
 }
 
 /**
@@ -85,6 +101,47 @@ async function loadState(aiLoopDir) {
 async function saveState(aiLoopDir, state) {
   const statePath = join(aiLoopDir, 'state.json');
   await writeFile(statePath, JSON.stringify(state, null, 2) + '\n', 'utf-8');
+}
+
+/**
+ * Read a JSON artifact, returning null if missing/invalid instead of throwing.
+ * Used to load untrusted-but-persisted test/critic evidence for the
+ * acceptance gate — a missing or corrupt artifact must never crash the
+ * controller, it must simply fail the gate.
+ */
+async function readJsonSafe(path) {
+  try {
+    const raw = await readFile(path, 'utf-8');
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Assemble the acceptance-gate inputs from persisted, identity-scoped
+ * artifacts (never from Creator prose). `iteration` is the iteration the
+ * verdict under consideration applies to.
+ */
+async function buildAcceptanceInputs(aiLoopDir, state, iteration) {
+  const testGate = (state.taskDefinition && state.taskDefinition.scope && state.taskDefinition.scope.testGate) || null;
+  const identity = {
+    runId: state.runId ?? null,
+    taskId: state.taskId ?? null,
+    iteration: typeof iteration === 'number' ? iteration : null,
+  };
+  const testEvidence = await readJsonSafe(join(aiLoopDir, 'test-result.json'));
+  const criticRaw = await readJsonSafe(join(aiLoopDir, 'codex-review.json'));
+  const critic = criticRaw
+    ? {
+        verdict: criticRaw.verdict ?? null,
+        runId: criticRaw.runId ?? null,
+        taskId: criticRaw.taskId ?? null,
+        iteration: typeof criticRaw.iteration === 'number' ? criticRaw.iteration : null,
+        readOnlyValid: criticRaw.gitWriteCheck !== true,
+      }
+    : null;
+  return { testGate, testEvidence, critic, identity };
 }
 
 /**
@@ -155,7 +212,9 @@ export async function startLoop(aiLoopDir, task) {
     forbiddenPaths: normalized.forbiddenPaths,
   };
   state.startedAt = now;
+  state.runId = randomUUID();
   state.iteration = 0;
+  state.lastVerdict = null;
   state.currentObjective = normalized.objective;
   state.maxIterations = (typeof task.maxIterations === 'number') ? task.maxIterations : (state.maxIterations ?? 3);
 
@@ -168,6 +227,10 @@ export async function startLoop(aiLoopDir, task) {
     allowedPaths: normalized.allowedPaths,
     forbiddenPaths: normalized.forbiddenPaths,
     status: normalized.status,
+    runId: state.runId,
+    iteration: state.iteration,
+    startedAt: state.startedAt,
+    lastVerdict: null,
   };
   await writeFile(join(aiLoopDir, 'current-task.json'), JSON.stringify(currentTask, null, 2) + '\n', 'utf-8');
 
@@ -192,6 +255,8 @@ export async function getLoopStatus(aiLoopDir) {
     // current-task.json doesn't exist yet or is invalid
   }
 
+  const acceptanceInputs = await buildAcceptanceInputs(aiLoopDir, state, state.iteration);
+
   const status = {
     active: isActiveStatus(state.status),
     status: state.status,
@@ -204,6 +269,7 @@ export async function getLoopStatus(aiLoopDir) {
     stoppedAt: state.stoppedAt || null,
     stopReason: state.stopReason || null,
     terminalReason: state.stopReason || null,
+    testGate: summarizeAcceptanceState(acceptanceInputs),
   };
 
   return status;
@@ -222,27 +288,33 @@ export async function stopLoop(aiLoopDir) {
     return; // Already stopped
   }
 
-  // Preserve audit trail - mark as STOPPED
   const now = new Date().toISOString();
-  state.stoppedAt = now;
+  // Only mark STOPPED for active loops; terminal states (ACCEPTED, BLOCKED, HUMAN_REQUIRED, FAILED) keep audit
+  if (!isActiveStatus(state.status)) {
+    // Terminal state (ACCEPTED, BLOCKED, HUMAN_REQUIRED, FAILED): preserve audit, do not reset
+    state.stoppedAt = now;
+    state.updatedAt = now;
+    await saveState(aiLoopDir, state);
+    return;
+  }
   state.status = 'STOPPED';
+  state.stoppedAt = now;
   state.updatedAt = now;
-
   await saveState(aiLoopDir, state);
 
-  // Preserve audit for MANUAL STOP / terminal outcomes
-  // Terminal audit (STOPPED/HUMAN_REQUIRED with reason) preserved in state history
-  // Operational state volta a IDLE after audit saved
-  // current-task.json preserved (not removed) for audit trail
+  // Preserve the terminal task audit state before clearing the operational
+  // loop state back to IDLE. Without this synchronization, state.json can
+  // become IDLE while current-task.json incorrectly remains active.
+  await syncTerminalTask(aiLoopDir, 'STOPPED');
 
-  // Reset to IDLE for next task (audit preserved: lastVerdict / stoppedAt / stopReason NOT cleared)
+  // Only reset operational fields for active loops that completed
   state.status = 'IDLE';
   state.taskId = null;
   state.taskDefinition = null;
   state.currentObjective = null;
   state.startedAt = null;
+  state.runId = null;
   state.iteration = 0;
-
   await saveState(aiLoopDir, state);
 }
 
@@ -257,8 +329,23 @@ export async function handleVerdict(aiLoopDir, verdict, iteration) {
   let state = await loadState(aiLoopDir);
 
   if (verdict === 'ACCEPT') {
+    // REQUIRED-GATE INVARIANT: when the task's trusted testGate.required is
+    // true, ACCEPTED is reachable ONLY through isAcceptanceEligible(). When
+    // testGate is absent/optional, this is a no-op pass-through (backward
+    // compatible with the pre-existing Codex-ACCEPT-only behavior).
+    const acceptanceInputs = await buildAcceptanceInputs(aiLoopDir, state, iteration);
+    const gate = isAcceptanceEligible(acceptanceInputs);
+    if (!gate.eligible) {
+      throw loopControllerError(
+        LOOP_CONTROLLER_ERROR_CODES.INVALID_STATE,
+        `ACCEPT rejected by acceptance gate: ${gate.reason}`,
+        { reason: gate.reason }
+      );
+    }
+
     state.status = 'ACCEPTED';
     state.lastVerdict = 'ACCEPT';
+    await syncTerminalTask(aiLoopDir, 'ACCEPTED');
     state.updatedAt = new Date().toISOString();
     await saveState(aiLoopDir, state);
     // Auto-deactivate
@@ -269,6 +356,7 @@ export async function handleVerdict(aiLoopDir, verdict, iteration) {
   if (verdict === 'BLOCK') {
     state.status = 'BLOCKED';
     state.lastVerdict = 'BLOCK';
+    await syncTerminalTask(aiLoopDir, 'BLOCKED');
     state.updatedAt = new Date().toISOString();
     await saveState(aiLoopDir, state);
     // Auto-deactivate
@@ -284,6 +372,7 @@ export async function handleVerdict(aiLoopDir, verdict, iteration) {
       // Terminal outcome: HUMAN_REQUIRED (operational); motivo = MAX_ITERATIONS
       state.status = 'HUMAN_REQUIRED';
       state.stopReason = 'MAX_ITERATIONS';
+      await syncTerminalTask(aiLoopDir, 'HUMAN_REQUIRED');
       await saveState(aiLoopDir, state);
       await stopLoop(aiLoopDir);
     } else {
@@ -308,6 +397,7 @@ export async function checkMaxIterations(aiLoopDir) {
   if (state.iteration >= state.maxIterations && isActiveStatus(state.status)) {
     state.status = 'HUMAN_REQUIRED';
     state.lastVerdict = 'MAX_ITERATIONS';
+    await syncTerminalTask(aiLoopDir, 'HUMAN_REQUIRED');
     state.stoppedAt = new Date().toISOString();
     await saveState(aiLoopDir, state);
     // Auto-deactivate

@@ -24,9 +24,10 @@
 // contract). It does NOT import from `platform-core/internal/**`.
 // It does NOT touch `_opensquad/core/**` vendor implementation.
 
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { validateVerticalManifest } from '../../platform-core/public/contracts/vertical-manifest.contract.js';
+import { createHash } from 'node:crypto';
 
 export const ADAPTER_ID = 'opensquad';
 export const ADAPTER_VERSION = '0.1.0';
@@ -272,4 +273,33 @@ export const LEGACY_MAPPINGS_DEFAULT_PATH = 'resources/creatio-core/adapters/ope
 
 export function legacyMappingsDir(repoRoot) {
   return join(repoRoot, LEGACY_MAPPINGS_DEFAULT_PATH);
+}
+
+// ---------------------------------------------------------------------------
+// OpenSquad derived-output emitter (PRE-C10 M2 adapter execution seam)
+// ---------------------------------------------------------------------------
+// Owns generation of opensquad/compatibility.json with classification
+// LEGACY_COMPATIBILITY_DERIVED_OUTPUT. Does NOT import Materializer,
+// does NOT import execution-runtime, does NOT infer invocation.
+// ---------------------------------------------------------------------------
+export async function emitLegacyCompatibilityArtifact({ materializedRoot, buildRef, generatedAt, materializerVersion }) {
+  const osDir = join(materializedRoot, 'opensquad');
+  await mkdir(osDir, { recursive: true });
+  const compat = {
+    classification: 'LEGACY_COMPATIBILITY_DERIVED_OUTPUT',
+    build_ref: buildRef,
+    generated_at: generatedAt,
+    materializer_version: materializerVersion,
+    note: 'OpenSquad engine representation is produced by adapters/opensquad/. Compatibility marker emitted only when explicit adapterBinding is exactly "opensquad"; vertical.* artifacts no longer imply OpenSquad selection.',
+  };
+  const compatJson = `${JSON.stringify(compat, null, 2)}\n`;
+  const compatPath = join(osDir, 'compatibility.json');
+  await writeFile(compatPath, compatJson, 'utf-8');
+  const compatIdentity = `sha256:${createHash('sha256').update(compatJson, 'utf-8').digest('hex')}`;
+  return {
+    path: 'opensquad/compatibility.json',
+    source: 'derived',
+    content_identity: compatIdentity,
+    bytes: Buffer.byteLength(compatJson, 'utf-8'),
+  };
 }

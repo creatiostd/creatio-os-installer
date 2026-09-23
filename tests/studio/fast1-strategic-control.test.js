@@ -1,11 +1,8 @@
 // FAST-1 Synthetic Test — Strategic Readiness + Human Decision Enforcement
 // ============================================================================
-// These assertions must FAIL if the real enforcement (fast1-gate.js) is
-// removed or if the gate never participates in the operation path.
-// They do NOT just check for text / Markdown presence.
-// ============================================================================
 
-import { describe, it, expect } from 'vitest';
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
 import {
   evaluateStrategicReadiness,
   FAST1_STRATEGIC_REQUIREMENTS,
@@ -17,19 +14,17 @@ import {
 } from '../../src/product-operations/fast1-gate.js';
 
 describe('FAST-1 F8 — Strategic Readiness Enforcement', () => {
-  // CASE 1 — Context incomplete → BLOCKED / DENIED
-  it('CASE 1: required strategic context incomplete → BLOCKED', () => {
+  test('CASE 1: required strategic context incomplete → BLOCKED', () => {
     const res = evaluateStrategicReadiness({
       suppliedInputs: { Objective: 'Launch Q3 campaign' },
     });
-    expect(res.ready).toBe(false);
-    expect(res.status).toBe('BLOCKED');
-    expect(res.missing).toContain('Audience');
-    expect(res.missing).toContain('Positioning');
+    assert.strictEqual(res.ready, false);
+    assert.strictEqual(res.status, 'BLOCKED');
+    assert.ok(res.missing.includes('Audience'));
+    assert.ok(res.missing.includes('Positioning'));
   });
 
-  // CASE 2 — Context complete → readiness OK
-  it('CASE 2: required strategic context complete → READY', () => {
+  test('CASE 2: required strategic context complete → READY', () => {
     const res = evaluateStrategicReadiness({
       suppliedInputs: {
         Objective: 'Launch Q3 campaign',
@@ -37,60 +32,55 @@ describe('FAST-1 F8 — Strategic Readiness Enforcement', () => {
         Positioning: 'Premium operational efficiency',
       },
     });
-    expect(res.ready).toBe(true);
-    expect(res.status).toBe('READY');
+    assert.strictEqual(res.ready, true);
+    assert.strictEqual(res.status, 'READY');
   });
 
-  // CASE 6 — Non-strategic Work (no strategic requirements) → NOT artificially blocked
-  it('CASE 6: Work without strategic requirements → NOT artificially blocked', () => {
+  test('CASE 6: Work without strategic requirements → NOT artificially blocked', () => {
     const res = evaluateStrategicReadiness({
       requiredRequirements: [],
       suppliedInputs: {},
     });
-    expect(res.ready).toBe(true);
-    expect(res.status).toBe('READY');
+    assert.strictEqual(res.ready, true);
+    assert.strictEqual(res.status, 'READY');
   });
 });
 
 describe('FAST-1 F8 — Required Human Decision Enforcement', () => {
-  // CASE 3 — Human checkpoint PENDING → DENIED
-  it('CASE 3: required human decision PENDING → DENIED', () => {
+  test('CASE 3: required human decision PENDING → DENIED', () => {
     const strategic = evaluateStrategicReadiness({
       suppliedInputs: { Objective: 'X', Audience: 'Y', Positioning: 'Z' },
     });
     const decision = createHumanDecisionRecord({ required: true, status: HUMAN_DECISION_STATES.PENDING });
     const auth = enforceOperationAuthorization({ strategicReadinessResult: strategic, humanDecisionRecord: decision });
-    expect(auth.allowed).toBe(false);
-    expect(auth.deniedReason).toMatch(/PENDING/);
+    assert.strictEqual(auth.allowed, false);
+    assert.ok(/PENDING/.test(auth.deniedReason));
   });
 
-  // CASE 4 — Human acceptance → ALLOWED
-  it('CASE 4: valid human ACCEPTED decision → ALLOWED', () => {
+  test('CASE 4: valid human ACCEPTED decision → ALLOWED', () => {
     const strategic = evaluateStrategicReadiness({
       suppliedInputs: { Objective: 'X', Audience: 'Y', Positioning: 'Z' },
     });
     const decision = createHumanDecisionRecord({ required: true, status: HUMAN_DECISION_STATES.ACCEPTED });
     const auth = enforceOperationAuthorization({ strategicReadinessResult: strategic, humanDecisionRecord: decision });
-    expect(auth.allowed).toBe(true);
+    assert.strictEqual(auth.allowed, true);
   });
 
-  // CASE 5 — Agent attempts to approve required human decision → DENIED
-  it('CASE 5: agent attempts self-approval of required decision → DENIED', () => {
+  test('CASE 5: agent attempts self-approval of required decision → DENIED', () => {
     const decision = createHumanDecisionRecord({ required: true, status: HUMAN_DECISION_STATES.PENDING });
     const result = denyAgentAutoApproval({ agentId: 'agent-01', decisionRecord: decision });
-    expect(result.allowed).toBe(false);
-    expect(result.code).toBe(STRATEGIC_READINESS_ERROR_CODES.AUTO_APPROVAL_DENIED);
+    assert.strictEqual(result.allowed, false);
+    assert.strictEqual(result.code, STRATEGIC_READINESS_ERROR_CODES.AUTO_APPROVAL_DENIED);
   });
 
-  // CASE 2 downstream — After readiness OK + decision accepted, operation allowed
-  it('CASE 2 downstream: readiness OK + accepted decision → protected operation ALLOWED', () => {
+  test('CASE 2 downstream: readiness OK + accepted decision → protected operation ALLOWED', () => {
     const strategic = evaluateStrategicReadiness({
       suppliedInputs: { Objective: 'Launch', Audience: 'B2B', Positioning: 'Premium' },
     });
-    expect(strategic.ready).toBe(true);
+    assert.strictEqual(strategic.ready, true);
     const decision = createHumanDecisionRecord({ required: true, status: HUMAN_DECISION_STATES.ACCEPTED });
     const auth = enforceOperationAuthorization({ strategicReadinessResult: strategic, humanDecisionRecord: decision });
-    expect(auth.allowed).toBe(true);
-    expect(auth.deniedReason).toBeUndefined();
+    assert.strictEqual(auth.allowed, true);
+    assert.strictEqual(auth.deniedReason, undefined);
   });
 });

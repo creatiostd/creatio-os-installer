@@ -1,0 +1,20 @@
+agent_id: chief-orchestrator
+domain: agent-system
+version_ref: 0.1.0-experimental
+status: declared-not-implemented
+capabilities:
+  - orchestration.capability-match
+  - orchestration.build-plan
+  - orchestration.observe-result
+  - orchestration.handle-failure
+input_context:
+  - task_context
+  - capability_registry
+  - agent_registry
+  - previous_result_evidence
+output_contract_ref: agents/contracts/agent-result.contract.mjs
+provider_adapter_ref: adapter/neutral-default
+studio_reference_ids:
+  - studio/systems/orchestration-methodology
+vertical_extension_policy: vertical-can-declare-specialized-orchestrator-extending-core
+identity_notes: provider-neutral; independent of Claude/Codex/OpenAI/Anthropic; identity does not contain provider/model name

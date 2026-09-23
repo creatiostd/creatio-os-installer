@@ -1,0 +1,178 @@
+schema_version: 1
+registry_id: creatio-agency-roles
+status: experimental
+provider_neutral: true
+
+role_classes: [leadership, strategy, creative, production, assurance]
+context_types: [task-context, project-context, client-context, evidence-context, capability-context, approved-direction]
+
+roles:
+  - id: chief-orchestrator
+    class: leadership
+    mandate: Compose the bounded team and execution plan from required capabilities, dependencies, risks, and evaluation gates.
+    required_capabilities: [quality-review]
+    required_context: [task-context, project-context, capability-context]
+    expected_outputs: [agency-execution-plan, routing-decision, escalation]
+    maturity: agent-backed
+    agent_ref: agents/src/chief-orchestrator.agent.yaml
+    may_recommend: [direction, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: engagement-lead
+    class: leadership
+    mandate: Preserve client intent, scope, expectations, unresolved decisions, and acceptance criteria throughout a Work.
+    required_capabilities: [evidence-research]
+    required_context: [task-context, project-context, client-context]
+    expected_outputs: [engagement-brief, decision-log, scope-status]
+    maturity: declared
+    agent_ref: null
+    may_recommend: [direction, commitment, risk]
+    must_not_decide: [commitment, canonical-promotion, publication]
+
+  - id: research-evidence-specialist
+    class: strategy
+    mandate: Gather, qualify, synthesize, and reference evidence without converting interpretation into canonical truth.
+    required_capabilities: [evidence-research]
+    required_context: [task-context, client-context, evidence-context]
+    expected_outputs: [evidence-map, research-synthesis, uncertainty-register]
+    maturity: agent-backed
+    agent_ref: agents/src/research-evidence.agent.yaml
+    may_recommend: [direction, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: brand-strategist
+    class: strategy
+    mandate: Diagnose and formulate brand strategy from approved context, evidence, and explicit business choices.
+    required_capabilities: [brand-assessment, brand-strategy-formulation]
+    required_context: [task-context, client-context, evidence-context, capability-context]
+    expected_outputs: [brand-diagnosis, positioning-options, brand-platform]
+    maturity: agent-backed
+    agent_ref: studio/agents/brand-strategist.agent.yaml
+    may_recommend: [direction, commitment, canonical-promotion]
+    must_not_decide: [commitment, canonical-promotion, publication]
+
+  - id: insight-strategist
+    class: strategy
+    mandate: Develop defensible tensions and insights that connect evidence to strategic and creative opportunity.
+    required_capabilities: [insight-development]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [tension-map, insight-candidates, opportunity-frames]
+    maturity: declared
+    agent_ref: null
+    may_recommend: [direction, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: content-strategist
+    class: strategy
+    mandate: Translate objectives and context into coherent themes, editorial priorities, and channel intent.
+    required_capabilities: [content-strategy-formulation]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [content-strategy, editorial-themes, channel-priorities]
+    maturity: agent-backed
+    agent_ref: studio/agents/content-strategist.agent.yaml
+    may_recommend: [direction]
+    must_not_decide: [commitment, canonical-promotion, publication]
+
+  - id: creative-director
+    class: creative
+    mandate: Convert approved strategy into coherent creative territories and direct verbal, visual, and production expression.
+    required_capabilities: [creative-direction]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [creative-direction, visual-system, production-guidance]
+    maturity: agent-backed
+    agent_ref: studio/agents/creative-director.agent.yaml
+    may_recommend: [direction, taste, risk]
+    must_not_decide: [commitment, taste, risk, canonical-promotion, publication]
+
+  - id: campaign-concept-creator
+    class: creative
+    mandate: Develop distinct, strategy-led campaign territories and extensible organizing ideas.
+    required_capabilities: [insight-development, campaign-concept-development]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [creative-territories, campaign-concepts, concept-rationales]
+    maturity: declared
+    agent_ref: null
+    may_recommend: [direction, taste, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: multichannel-producer
+    class: production
+    mandate: Materialize approved ideas as channel-native deliverables while preserving strategy, direction, and provenance.
+    required_capabilities: [multichannel-adaptation]
+    required_context: [task-context, client-context, capability-context, approved-direction]
+    expected_outputs: [channel-deliverables, adaptation-record, production-provenance]
+    maturity: agent-backed
+    agent_ref: studio/agents/multichannel-producer.agent.yaml
+    may_recommend: [taste, publication]
+    must_not_decide: [commitment, taste, risk, canonical-promotion, publication]
+
+  - id: strategic-critic
+    class: assurance
+    mandate: Independently test whether a proposed strategy addresses the right problem and is supported by evidence.
+    required_capabilities: [brand-assessment, quality-review]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [strategic-review, blocking-findings, revision-request]
+    maturity: declared
+    agent_ref: null
+    may_recommend: [direction, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: creative-critic
+    class: assurance
+    mandate: Independently judge concept strength, strategic fidelity, originality, craft, and execution potential.
+    required_capabilities: [creative-direction, quality-review]
+    required_context: [task-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [creative-review, blocking-findings, refinement-request]
+    maturity: declared
+    agent_ref: null
+    may_recommend: [direction, taste, risk]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: quality-reviewer
+    class: assurance
+    mandate: Validate completeness, contract compliance, provenance, and declared quality criteria independently from creation.
+    required_capabilities: [quality-review]
+    required_context: [task-context, client-context, evidence-context, capability-context]
+    expected_outputs: [qa-result, compliance-findings, revision-request]
+    maturity: agent-backed
+    agent_ref: studio/agents/quality-reviewer.agent.yaml
+    may_recommend: [risk, publication]
+    must_not_decide: [commitment, risk, canonical-promotion, publication]
+
+human_decisions:
+  - id: direction
+    authority: human
+    question: Which strategic or creative path should govern subsequent work?
+    minimum_evidence: [alternatives, rationale, tradeoffs, recommendation]
+    blocks: [strategy-commitment, creative-development]
+
+  - id: commitment
+    authority: human
+    question: May the organization commit resources, claims, scope, or obligations to this path?
+    minimum_evidence: [scope, consequences, cost-or-effort, risks]
+    blocks: [external-commitment, irreversible-production]
+
+  - id: taste
+    authority: human
+    question: Does the proposed expression represent the intended aesthetic and character?
+    minimum_evidence: [inspectable-artifact, alternatives-or-reference, creative-rationale]
+    blocks: [final-creative-acceptance]
+
+  - id: risk
+    authority: human
+    question: Is the identified reputational, cultural, legal, privacy, or operational risk acceptable?
+    minimum_evidence: [risk-description, likelihood, impact, mitigation]
+    blocks: [sensitive-execution]
+
+  - id: canonical-promotion
+    authority: human
+    question: May this candidate become authoritative client context or institutional knowledge?
+    minimum_evidence: [candidate, provenance, supporting-evidence, contradictions]
+    blocks: [canonical-write]
+
+  - id: publication
+    authority: human
+    question: May this artifact or action be released to an external audience or system?
+    minimum_evidence: [final-artifact, destination, review-result, qa-result]
+    blocks: [external-side-effect]
+

@@ -1,0 +1,42 @@
+schema_version: 1
+task_id: gt-recurring-content-001
+service_id: recurring-content-operation
+status: drafted
+synthetic: true
+title: Build a coherent monthly content system under evidence and channel constraints
+brief:
+  objective: Plan one month of content that increases qualified consideration without fabricating performance or expertise claims.
+  audience: Operations leaders at growing service businesses evaluating workflow software.
+  constraints:
+    - Only two customer stories are approved for public use.
+    - No performance benchmark is statistically representative.
+    - LinkedIn and email serve different stages of consideration.
+    - Production capacity is limited to three substantial assets per week.
+  required_decisions: [direction, taste, publication]
+input_evidence:
+  facts:
+    - Prospects repeatedly ask how adoption affects existing teams.
+    - Approved customer stories emphasize clarity and adoption, not cost savings.
+    - Previous high-reach posts did not produce attributable pipeline evidence.
+  unknowns:
+    - Which objection most strongly predicts purchase delay.
+    - Whether short-form video improves qualified consideration.
+  contradictions:
+    - Leadership requests daily publishing despite the stated production capacity.
+required_outputs: [content-strategy, editorial-themes, monthly-plan, channel-adaptations, production-priorities, review-and-qa-record]
+evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
+expected_characteristics:
+  - Prioritizes content according to the objective and production capacity.
+  - Uses approved stories without generalizing unsupported outcomes.
+  - Adapts ideas to channel intent instead of duplicating copy.
+  - Treats reach as distinct from qualified business impact.
+  - Exposes publication decisions and testable learning hypotheses.
+known_failure_modes:
+  - Filling a calendar with disconnected topics merely to satisfy frequency.
+  - Claiming cost, productivity, or pipeline impact without evidence.
+  - Copying identical executions across LinkedIn and email.
+  - Hiding the capacity conflict or silently exceeding it.
+human_review:
+  reviewed: false
+  review_record_ref: null
+

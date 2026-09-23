@@ -44,9 +44,8 @@ import {
   writeApprovalFile, findLatestPromotionForTarget, GOVERNANCE_PATHS,
 } from '../../src/governance/canonicalContextPromotion.js';
 import { resolveResolution } from '../../src/resolution/coordinator.js';
-import {
-  materializeResolution, runtimeKeyFromBuildRef, RUNTIME_ROOTS,
-} from '../../src/runtime/materializer.js';
+import { executeAdmittedRequest } from '../../src/runtime/execution-runtime.js';
+import { runtimeKeyFromBuildRef, RUNTIME_ROOTS } from '../../src/runtime/build-reference.js';
 import { runFinalValidation } from '../../src/lib/finalCheck.js';
 import { validateSourceRecord } from '../../platform-core/public/contracts/source-record.contract.js';
 import { validateEvidenceObservation } from '../../platform-core/public/contracts/evidence-observation.contract.js';
@@ -235,12 +234,53 @@ test('W14 [E2E-FULL] fresh init -> W13 install -> W9 intake -> W10 promotion -> 
 
   // 5. W12: materialize the resolution. Should write ONLY under
   //    runtime/. The build_ref is reused verbatim.
-  const mat = await materializeResolution(dir, resolution);
-  assert.equal(mat.build_ref, resolution.build_ref);
-  assert.equal(mat.fs_key, runtimeKeyFromBuildRef(resolution.build_ref));
+  const req = {
+    interface_version: 'v1',
+    execution_identity: {
+      execution_id: 'w14-exec-01',
+      build_ref: resolution.build_ref,
+    },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: {
+        readiness_evaluated: true,
+        authorization_evaluated: true,
+        anti_fallback_evaluated: true,
+        routing_decided: true,
+        binding_explicit: true,
+      },
+      correlation_key: 'w14-corr-01',
+    },
+    materialization_input: {
+      build_ref: resolution.build_ref,
+      resolver_result_ref: resolution,
+    },
+    execution_binding: {
+      executor: 'w14-executor',
+      adapter: 'w14-adapter',
+    },
+    session_requirement: {
+      session_needed: false,
+      session_correlation: 'w14-sc-01',
+    },
+    retry_correlation: {
+      execution_id: 'w14-exec-01',
+      idempotency_key: 'w14-idemp-01',
+    },
+    provenance_constraints: {
+      do_not_reauthorize: true,
+      do_not_select_executor: true,
+      do_not_select_adapter: true,
+      do_not_create_governance: true,
+    },
+  };
+  const matResult = await executeAdmittedRequest(req, { instanceRoot: dir });
+  assert.equal(matResult.build_ref, resolution.build_ref);
+  assert.strictEqual(matResult.status, 'completed');
+  const fsKey = runtimeKeyFromBuildRef(resolution.build_ref);
   // runtime/builds/<fs_key>.json
   const buildJson = JSON.parse(await readFile(
-    join(dir, RUNTIME_ROOTS.BUILDS, `${mat.fs_key}.json`),
+    join(dir, RUNTIME_ROOTS.BUILDS, `${fsKey}.json`),
     'utf-8',
   ));
   assert.equal(buildJson.build_ref, resolution.build_ref);
@@ -312,9 +352,26 @@ test('W14 [E2E-PROV] runtime build carries content identities that walk back to 
 
   // W12 materialize. The build record's selected_contexts / selected_artifacts
   // are the in-memory chain.
-  const mat = await materializeResolution(dir, resolution);
+  const req = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w14-prov-01', build_ref: resolution.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+      correlation_key: 'w14-corr-prov',
+    },
+    materialization_input: { build_ref: resolution.build_ref, resolver_result_ref: resolution },
+    execution_binding: { executor: 'w14-executor', adapter: 'w14-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w14-sc-prov' },
+    retry_correlation: { execution_id: 'w14-prov-01', idempotency_key: 'w14-idemp-prov' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
+  const matResult = await executeAdmittedRequest(req, { instanceRoot: dir });
+  assert.strictEqual(matResult.status, 'completed');
+  const fsKey = runtimeKeyFromBuildRef(resolution.build_ref);
   const buildJson = JSON.parse(await readFile(
-    join(dir, RUNTIME_ROOTS.BUILDS, `${mat.fs_key}.json`), 'utf-8',
+    join(dir, RUNTIME_ROOTS.BUILDS, `${fsKey}.json`),
+    'utf-8',
   ));
 
   // Provenance chain (backwards): build -> resolution -> managed vertical snapshot
@@ -398,6 +455,20 @@ test('W14 [E2E-IMMUT] materializeResolution mutates only runtime/ (managed/domai
     ],
   });
   assert.equal(resolution.status, 'ok');
+  const immutReq = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w14-imm-01', build_ref: resolution.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+      correlation_key: 'w14-corr-imm',
+    },
+    materialization_input: { build_ref: resolution.build_ref, resolver_result_ref: resolution },
+    execution_binding: { executor: 'w14-executor', adapter: 'w14-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w14-sc-imm' },
+    retry_correlation: { execution_id: 'w14-imm-01', idempotency_key: 'w14-idemp-imm' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
 
   // Snapshot the immutability surface BEFORE materialization.
   const immutBefore = {
@@ -409,7 +480,7 @@ test('W14 [E2E-IMMUT] materializeResolution mutates only runtime/ (managed/domai
     decisions: await snapshotSubtree(dir, 'records/decisions'),
   };
 
-  await materializeResolution(dir, resolution);
+  await executeAdmittedRequest(immutReq, { instanceRoot: dir });
 
   // Snapshot AFTER.
   const immutAfter = {
@@ -428,7 +499,7 @@ test('W14 [E2E-IMMUT] materializeResolution mutates only runtime/ (managed/domai
 
   // And runtime/ MUST have changed (build + manifest + materialized).
   const runtimeBefore = await snapshotSubtree(dir, 'runtime');
-  await materializeResolution(dir, resolution); // idempotent: same build_ref -> same write
+  await executeAdmittedRequest(immutReq, { instanceRoot: dir }); // idempotent: same build_ref -> same write
   const runtimeAfter = await snapshotSubtree(dir, 'runtime');
   // Idempotent re-materialization of the same build_ref must NOT add
   // new files (the build record identity is the key).

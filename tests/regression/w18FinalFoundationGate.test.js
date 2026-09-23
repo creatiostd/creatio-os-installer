@@ -51,8 +51,9 @@ import {
   writeApprovalFile,
 } from '../../src/governance/canonicalContextPromotion.js';
 import { resolveResolution } from '../../src/resolution/coordinator.js';
-import { materializeResolution } from '../../src/runtime/materializer.js';
+import { executeAdmittedRequest } from '../../src/runtime/execution-runtime.js';
 import { readClientIdentity } from '../../src/lib/clientIdentity.js';
+import { runtimeKeyFromBuildRef, RUNTIME_ROOTS } from '../../src/runtime/build-reference.js';
 import { contentAddress } from '../../src/lib/packageIdentity.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -343,11 +344,22 @@ test('[D] Full Foundation E2E: init → install → governance → resolve → m
   assert.ok((res1.resolved_artifacts || []).length > 0);
 
   // W12 materialize v0.1.0.
-  const mat1 = await materializeResolution(
-    clientDir, res1,
-    { request: req, now: '2026-09-02T00:00:04.000Z' }
-  );
-  assert.equal(mat1.ok, true);
+  const reqMat = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w18-mat-01', build_ref: res1.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+    },
+    materialization_input: { build_ref: res1.build_ref, resolver_result_ref: res1 },
+    execution_binding: { executor: 'w18-executor', adapter: 'w18-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w18-sc-01' },
+    retry_correlation: { execution_id: 'w18-mat-01', idempotency_key: 'w18-idemp-01' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
+  const mat1 = await executeAdmittedRequest(reqMat, { instanceRoot: clientDir });
+  assert.strictEqual(mat1.status, 'completed');
+  assert.equal(mat1.build_ref, res1.build_ref);
 
   // W17 upgrade to v0.2.0 with different content.
   const v2 = await buildSyntheticSourcePackage({ id: 'mcp-d-test', version: '0.2.0', suffix: '-v2' });
@@ -364,11 +376,22 @@ test('[D] Full Foundation E2E: init → install → governance → resolve → m
   assert.notEqual(res2.build_ref, res1.build_ref);
 
   // W12 materialize v0.2.0.
-  const mat2 = await materializeResolution(
-    clientDir, res2,
-    { request: req, now: '2026-09-02T00:00:07.000Z' }
-  );
-  assert.equal(mat2.ok, true);
+  const reqMat2 = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w18-mat-02', build_ref: res2.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+    },
+    materialization_input: { build_ref: res2.build_ref, resolver_result_ref: res2 },
+    execution_binding: { executor: 'w18-executor', adapter: 'w18-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w18-sc-02' },
+    retry_correlation: { execution_id: 'w18-mat-02', idempotency_key: 'w18-idemp-02' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
+  const mat2 = await executeAdmittedRequest(reqMat2, { instanceRoot: clientDir });
+  assert.strictEqual(mat2.status, 'completed');
+  assert.equal(mat2.build_ref, res2.build_ref);
   assert.notEqual(mat2.build_ref, mat1.build_ref);
 
   // Upgrade history records the transition.
@@ -406,31 +429,34 @@ test('[E] Provenance trace: runtime build content_identity matches rehash of bui
     },
     { now: '2026-09-02T00:00:03.500Z' }
   );
-  const mat = await materializeResolution(
-    clientDir, res,
-    {
-      request: {
-        artifact_targets: [{ kind: 'package:mcp-e-test' }],
-        context_requirements: [
-          { context_ref: 'brand/voice.md', required_state: 'approved', blocking: true },
-        ],
-      },
-      now: '2026-09-02T00:00:04.000Z',
-    }
-  );
-  assert.equal(mat.ok, true);
-  assert.match(mat.build_ref, /^sha256:[0-9a-f]{64}$/);
+  const reqMatE = {
+    interface_version: 'v1',
+    execution_identity: { execution_id: 'w18-mat-e', build_ref: res.build_ref },
+    admission_proof: {
+      admission_marker: 'EXECUTION_CONTROL_ADMITTED_V1',
+      admission_path: { readiness_evaluated: true, authorization_evaluated: true, anti_fallback_evaluated: true, routing_decided: true, binding_explicit: true },
+    },
+    materialization_input: { build_ref: res.build_ref, resolver_result_ref: res },
+    execution_binding: { executor: 'w18-executor', adapter: 'w18-adapter' },
+    session_requirement: { session_needed: false, session_correlation: 'w18-sc-e' },
+    retry_correlation: { execution_id: 'w18-mat-e', idempotency_key: 'w18-idemp-e' },
+    provenance_constraints: { do_not_reauthorize: true, do_not_select_executor: true, do_not_select_adapter: true, do_not_create_governance: true },
+  };
+  const mat = await executeAdmittedRequest(reqMatE, { instanceRoot: clientDir });
+  assert.strictEqual(mat.status, 'completed');
+  assert.equal(mat.build_ref, res.build_ref);
+  assert.equal(mat.build_ref, res.build_ref); // build_ref identity preserved
 
   // Build record exists at runtime/builds/<fs_key>.json and its
   // provenance.resolution_build_ref matches mat.build_ref.
-  const buildPath = join(clientDir, 'runtime', 'builds', `${mat.fs_key}.json`);
+  const buildPath = join(clientDir, 'runtime', 'builds', `${runtimeKeyFromBuildRef(mat.build_ref)}.json`);
   const buildBytes = await readFile(buildPath, 'utf-8');
   const buildRec = JSON.parse(buildBytes);
   assert.equal(buildRec.build_ref, mat.build_ref);
   assert.equal(buildRec.provenance.resolution_build_ref, mat.build_ref);
 
   // Manifest also re-derives the same build_ref.
-  const manifestPath = join(clientDir, 'runtime', 'manifests', `${mat.fs_key}.json`);
+  const manifestPath = join(clientDir, 'runtime', 'manifests', `${runtimeKeyFromBuildRef(mat.build_ref)}.json`);
   const manifestBytes = await readFile(manifestPath, 'utf-8');
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.build_ref, mat.build_ref);

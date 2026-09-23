@@ -90,6 +90,10 @@ describe('AI Loop — Execution Wiring (AI-LOOP-0R)', () => {
     assert.strictEqual(s.active, false);
     assert.strictEqual(s.status, 'IDLE');
     assert.ok(s.stoppedAt); // audit preserved
+
+    const raw = await readFile(join(aiLoopDir, 'current-task.json'), 'utf-8');
+    const currentTask = JSON.parse(raw);
+    assert.strictEqual(currentTask.status, 'STOPPED');
   });
 
   // F. REVISE cycle: simulated via handleVerdict (loopController contract preserved)

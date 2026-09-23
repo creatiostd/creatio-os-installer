@@ -1,12 +1,88 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
-import assert from 'node:assert';
-import { mkdtemp, rm, mkdir, writeFile, readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { startLoop, getLoopStatus, stopLoop } from '../../src/lib/loopController.js';
-import { runExecutionBridge } from '../../src/lib/loopExecution.js';
 
-describe('AI-LOOP-0R — Real Bridge + Fake Cycle', () => {
+import {
+  startLoop,
+  getLoopStatus,
+  stopLoop,
+} from '../../src/lib/loopController.js';
+
+import {
+  runExecutionBridge,
+} from '../../src/lib/loopExecution.js';
+
+function fakeCreator(calls = []) {
+  return async (_prompt, opts = {}) => {
+    calls.push({
+      iteration: opts.iteration,
+      taskId: opts.taskId,
+      runId: opts.runId,
+    });
+
+    return {
+      stdout: 'fake creator',
+      stderr: '',
+      exitCode: 0,
+      durationMs: 1,
+    };
+  };
+}
+
+function fakeCritic(verdicts, calls = []) {
+  let i = 0;
+
+  return async (task, opts = {}) => {
+    const verdict = verdicts[i++];
+
+    calls.push({
+      verdict,
+      iteration: opts.iteration,
+      taskId: opts.taskId,
+      runId: opts.runId,
+    });
+
+    return {
+      verdict,
+      stdout: `VERDICT: ${verdict}`,
+      stderr: '',
+      exitCode: 0,
+      gitWriteCheck: false,
+      reviewedHead: 'fake',
+      timestamp: new Date().toISOString(),
+      durationMs: 1,
+      taskId: task.id,
+      iteration: opts.iteration,
+      runId: opts.runId,
+    };
+  };
+}
+
+function fakeTests(exitCode = 0, calls = []) {
+  return async (opts = {}) => {
+    calls.push({
+      iteration: opts.iteration,
+      taskId: opts.taskId,
+      runId: opts.runId,
+    });
+
+    return {
+      command: 'fake test command',
+      stdout: exitCode === 0 ? 'fake tests green' : 'fake tests failing',
+      stderr: exitCode === 0 ? '' : 'assertion failed',
+      exitCode,
+      durationMs: 1,
+    };
+  };
+}
+
+async function json(path) {
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+describe('AI-LOOP-0R — isolated real bridge + fake actors', () => {
   let tmpDir;
   let aiLoopDir;
 
@@ -19,116 +95,164 @@ describe('AI-LOOP-0R — Real Bridge + Fake Cycle', () => {
     await rm(tmpDir, { recursive: true, force: true });
   });
 
-  // F. REAL BRIDGE TEST: chama de fato a bridge, prova ACTIVATING -> IMPLEMENTING
-  it('F: REAL — runExecutionBridge(activatingDir) => IMPLEMENTING (fake stub)', async () => {
+  it('F: real bridge uses injected actors and reaches ACCEPTED', async () => {
     await startLoop(aiLoopDir, {
-      id: 'REVISE-01',
-      title: 'Revisão',
-      objective: 'Teste ciclo',
-      scope: { files: ['src/**'] },
-      allowedPaths: ['src/'],
-      forbiddenPaths: ['node_modules/'],
-      status: 'active',
-    });
-
-    const sBefore = await getLoopStatus(aiLoopDir);
-    assert.strictEqual(sBefore.status, 'ACTIVATING');
-    assert.strictEqual(sBefore.active, true);
-
-    // Executa a bridge REAL (não mock de função, apenas stub dos atores externos via import.meta)
-    // O orchestrator roda em dry-run; isso prova o caminho executável.
-    const result = await runExecutionBridge(aiLoopDir);
-    assert.ok(result, 'Bridge retornou resultado');
-
-    const sAfter = await getLoopStatus(aiLoopDir);
-    // Orchestrator atualiza state.json para IMPLEMENTING após transição
-    assert.strictEqual(sAfter.status, 'IMPLEMENTING', 'ACTIVATING -> IMPLEMENTING confirmado');
-    assert.strictEqual(sAfter.active, true);
-  });
-
-  // G. FULL FAKE CYCLE: loop start -> bridge -> IMPLEMENTING -> fake Claude -> TESTING -> REVIEWING -> fake Codex ACCEPT -> audit -> IDLE
-  it('G: FULL FAKE CYCLE — ativação, bridge, implementação, revisão, aceite, audit', async () => {
-    // Ativação
-    await startLoop(aiLoopDir, {
-      id: 'CYCLE',
-      title: 'Ciclo completo',
-      objective: 'Provar ciclo fake',
+      id: 'BRIDGE-ACCEPT',
+      title: 'Bridge accept',
+      objective: 'Test injected bridge',
       scope: {},
-      allowedPaths: ['.'],
-      forbiddenPaths: ['node_modules/'],
-      status: 'active',
-    });
-
-    // Bridge real (dry-run) + IMPLEMENTING
-    const res = await runExecutionBridge(aiLoopDir);
-    assert.strictEqual(res.status, 'REVIEWING', 'Ciclo dry-run completa IMPLEMENTING->TESTING->REVIEWING');
-
-    // Fake Claude result (simulado — não invoca Claude real)
-    await writeFile(join(aiLoopDir, 'claude-result.json'), JSON.stringify({ status: 'done', iteration: 0 }), 'utf8');
-
-    // Fake Codex review ACCEPT
-    await writeFile(join(aiLoopDir, 'codex-review.json'), JSON.stringify({ verdict: 'ACCEPT', gitWriteCheck: false }), 'utf8');
-
-    // Processa veredito (simulado via handleVerdict — contrato existente)
-    const { handleVerdict } = await import('../../src/lib/loopController.js');
-    await handleVerdict(aiLoopDir, 'ACCEPT', 0);
-
-    const final = await getLoopStatus(aiLoopDir);
-    assert.strictEqual(final.status, 'IDLE');
-    assert.strictEqual(final.active, false);
-    assert.strictEqual(final.lastVerdict, 'ACCEPT');
-    assert.ok(final.stoppedAt);
-  });
-
-  // H. REVISE TEST (preservado + expandido com bridge real)
-  it('H: REVISE — IMPLEMENTING -> REVIEWING -> REVISE -> IMPLEMENTING (sem agentes reais)', async () => {
-    await startLoop(aiLoopDir, {
-      id: 'REVISE-TEST',
-      title: 'Revisão',
-      objective: 'Revisar',
-      scope: {},
-      allowedPaths: ['.'],
-      forbiddenPaths: ['node_modules/'],
+      allowedPaths: ['scripts/ai-loop/'],
+      forbiddenPaths: ['clients/'],
       status: 'active',
       maxIterations: 2,
     });
 
-    await runExecutionBridge(aiLoopDir); // IMPLEMENTING
+    const creators = [];
+    const critics = [];
 
-    const { handleVerdict } = await import('../../src/lib/loopController.js');
-    await handleVerdict(aiLoopDir, 'REVISE', 0); // -> IMPLEMENTING (iteration=1)
+    const result = await runExecutionBridge(aiLoopDir, {
+      runClaude: fakeCreator(creators),
+      runCodexReviewer: fakeCritic(['ACCEPT'], critics),
+      runTests: fakeTests(0),
+      maxIterations: 2,
+    });
 
-    let s = await getLoopStatus(aiLoopDir);
-    assert.strictEqual(s.status, 'IMPLEMENTING');
-    assert.strictEqual(s.iteration, 1);
+    assert.equal(result.status, 'ACCEPTED');
+    assert.equal(creators.length, 1);
+    assert.equal(critics.length, 1);
 
-    await handleVerdict(aiLoopDir, 'REVISE', 1); // -> HUMAN_REQUIRED (max=2 atingido)
-    s = await getLoopStatus(aiLoopDir);
-    assert.strictEqual(s.status, 'IDLE');
-    assert.strictEqual(s.lastVerdict, 'REVISE');
-    assert.ok(s.stoppedAt);
+    const status = await getLoopStatus(aiLoopDir);
+    assert.equal(status.status, 'ACCEPTED');
+    assert.equal(status.active, false);
   });
 
-  // I. FAILURE RECOVERY (preservado + verificado após bridge real)
-  it('I: FAILURE — falha no bridge / startup -> audit preservado -> IDLE', async () => {
+  it('G: one bridge invocation performs REVISE then ACCEPT', async () => {
     await startLoop(aiLoopDir, {
-      id: 'FAIL',
-      title: 'Falha',
-      objective: 'Falhar',
+      id: 'BRIDGE-REVISE',
+      title: 'Bridge revise',
+      objective: 'Test autonomous revision',
       scope: {},
-      allowedPaths: ['.'],
-      forbiddenPaths: ['node_modules/'],
+      allowedPaths: ['scripts/ai-loop/'],
+      forbiddenPaths: ['clients/'],
+      status: 'active',
+      maxIterations: 2,
+    });
+
+    const creators = [];
+    const critics = [];
+
+    const result = await runExecutionBridge(aiLoopDir, {
+      runClaude: fakeCreator(creators),
+      runCodexReviewer: fakeCritic(
+        ['REVISE', 'ACCEPT'],
+        critics
+      ),
+      runTests: fakeTests(0),
+      maxIterations: 2,
+    });
+
+    assert.equal(result.status, 'ACCEPTED');
+
+    assert.deepEqual(
+      creators.map(x => x.iteration),
+      [0, 1]
+    );
+
+    assert.deepEqual(
+      critics.map(x => x.verdict),
+      ['REVISE', 'ACCEPT']
+    );
+
+    const state = await json(join(aiLoopDir, 'state.json'));
+    const task = await json(join(aiLoopDir, 'current-task.json'));
+
+    assert.equal(state.lastVerdict, 'ACCEPT');
+    assert.equal(task.status, 'ACCEPTED');
+    assert.equal(task.runId, state.runId);
+  });
+
+  it('H: repeated REVISE reaches HUMAN_REQUIRED', async () => {
+    await startLoop(aiLoopDir, {
+      id: 'BRIDGE-HUMAN',
+      title: 'Bridge human',
+      objective: 'Test bounded revisions',
+      scope: {},
+      allowedPaths: ['scripts/ai-loop/'],
+      forbiddenPaths: ['clients/'],
+      status: 'active',
+      maxIterations: 2,
+    });
+
+    const result = await runExecutionBridge(aiLoopDir, {
+      runClaude: fakeCreator(),
+      runCodexReviewer: fakeCritic(['REVISE', 'REVISE']),
+      runTests: fakeTests(0),
+      maxIterations: 2,
+    });
+
+    assert.equal(result.status, 'HUMAN_REQUIRED');
+
+    const status = await getLoopStatus(aiLoopDir);
+    assert.equal(status.status, 'HUMAN_REQUIRED');
+    assert.equal(status.active, false);
+    assert.equal(status.lastVerdict, 'REVISE');
+
+    const task = await json(join(aiLoopDir, 'current-task.json'));
+    assert.equal(task.status, 'HUMAN_REQUIRED');
+  });
+
+  it('J: failing test-evidence gate blocks Critic and preserves audit evidence', async () => {
+    await startLoop(aiLoopDir, {
+      id: 'BRIDGE-TEST-GATE',
+      title: 'Bridge test gate',
+      objective: 'Failing tests must block Codex review',
+      scope: {},
+      allowedPaths: ['scripts/ai-loop/'],
+      forbiddenPaths: ['clients/'],
+      status: 'active',
+      maxIterations: 2,
+    });
+
+    const critics = [];
+
+    await assert.rejects(
+      () => runExecutionBridge(aiLoopDir, {
+        runClaude: fakeCreator(),
+        runCodexReviewer: fakeCritic(['ACCEPT'], critics),
+        runTests: fakeTests(1),
+        maxIterations: 2,
+      }),
+      /Test evidence gate failed/
+    );
+
+    // Critic must never run when test evidence fails the gate.
+    assert.equal(critics.length, 0);
+
+    const testResult = await json(join(aiLoopDir, 'test-result.json'));
+    assert.equal(testResult.exitCode, 1);
+    assert.equal(testResult.passed, false);
+  });
+
+  it('I: explicit stop of active loop returns operational state to IDLE', async () => {
+    await startLoop(aiLoopDir, {
+      id: 'STOP',
+      title: 'Stop',
+      objective: 'Test explicit stop',
+      scope: {},
+      allowedPaths: ['scripts/ai-loop/'],
+      forbiddenPaths: ['clients/'],
       status: 'active',
     });
 
-    // Simula falha de bridge (não executa bridge; simula exception no orquestrador)
-    // Certifica que stopLoop preserva audit
     await stopLoop(aiLoopDir);
 
-    const s = await getLoopStatus(aiLoopDir);
-    assert.strictEqual(s.active, false);
-    assert.strictEqual(s.status, 'IDLE');
-    assert.ok(s.stoppedAt);
-    assert.strictEqual(s.lastVerdict, null); // não houve veredito
+    const status = await getLoopStatus(aiLoopDir);
+
+    assert.equal(status.active, false);
+    assert.equal(status.status, 'IDLE');
+    assert.ok(status.stoppedAt);
+
+    const task = await json(join(aiLoopDir, 'current-task.json'));
+    assert.equal(task.status, 'STOPPED');
   });
 });

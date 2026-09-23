@@ -1,0 +1,54 @@
+---
+id: studio-intelligence-layer
+name: Studio Intelligence Foundation
+layer: studio-intelligence
+scope: reusable-studio-capabilities
+version: "0.1.0-core-06"
+status: production
+source_of_truth: studio/studio-intelligence/
+provenance: creatio-os-core-06
+client_agnostic: true
+vertical_agnostic: true
+description: |
+  Studio Intelligence = HOW Creatio thinks and works (methodology,
+  principles, shared skills/workflows, quality/research criteria,
+  strategic/creative reasoning, output standards, reusable Studio
+  knowledge). Client-agnostic; vertical-agnostic; versionable identity
+  per resource; referenced explicitly by agents; never copied into
+  agent definitions; never mutates central Studio sources.
+layer_order:
+  - creatio-os
+  - studio-intelligence  # this layer
+  - vertical
+  - client-workspace
+  - project
+  - task
+resolution_contract:
+  resource_reference_type: explicit_reference
+  resolution_target: registry/studio-resource-registry.yaml
+  immutability: central_sources_immutable; local_specialization_explicit_only
+provider_neutrality: true
+required_references:
+  - contracts/studio-resource.contract.md
+  - registry/studio-resource-registry.yaml
+  - contracts/studio-reference.contract.md
+  - contracts/agency-capability.contract.md
+  - registry/agency-capability-registry.yaml
+  - contracts/agency-role.contract.md
+  - registry/agency-role-registry.yaml
+  - contracts/agency-service-composition.contract.md
+  - registry/agency-service-composition.yaml
+  - contracts/agency-evaluation.contract.md
+  - registry/agency-evaluation-registry.yaml
+  - contracts/agency-golden-task.contract.md
+  - registry/agency-golden-task-registry.yaml
+  - contracts/agency-evaluation-result.contract.md
+  - contracts/agency-calibration.contract.md
+  - registry/agency-benchmark-registry.yaml
+not_contained:
+  - platform-core (see platform-core/)
+  - agent-system definitions (see studio/agents/ and resources/creatio-core/agents/)
+  - vertical-specialization (verticals/)
+  - client-workspace (clients/)
+  - provider/model/framework identity
+---

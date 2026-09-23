@@ -79,7 +79,13 @@ export function critiqueVisualExecution({
     triggers.push({ code: FAST3_ERROR_CODES.DIRECTION_MISMATCH, category: 'execution', message: 'Direction not observable in execution' });
   }
 
-  const hasSevere = triggers.some(t => ['templateLook','genericPremium','noDistinctiveMechanism','weakTension'].includes(t.category));
+  const severeCodes = new Set([
+    FAST3_ERROR_CODES.TEMPLATE_LOOK,
+    FAST3_ERROR_CODES.GENERIC_PREMIUM,
+    FAST3_ERROR_CODES.NO_DISTINCTIVE_MECHANISM,
+    FAST3_ERROR_CODES.WEAK_COMPOSITIONAL_TENSION,
+  ]);
+  const hasSevere = triggers.some(t => severeCodes.has(t.code));
 
   return {
     critiqueId: `fast3-critique-${Date.now()}`,
@@ -192,13 +198,13 @@ export function evaluateCreativeReview({
 // QA — deterministic / completeness (separate from Review)
 // ---------------------------------------------------------------------------
 
-export function evaluateQA({ dimensions = [], formats = [], spelling = true, assets = true, export = true }) {
+export function evaluateQA({ dimensions = [], formats = [], spelling = true, assets = true, export: exportOk = true }) {
   const failures = [];
   if (dimensions.some(d => !d.ok)) failures.push('DIMENSION_FAIL');
   if (formats.some(f => !f.ok)) failures.push('FORMAT_FAIL');
   if (!spelling) failures.push('SPOKING_FAIL');
   if (!assets) failures.push('ASSET_FAIL');
-  if (!export) failures.push('EXPORT_FAIL');
+  if (!exportOk) failures.push('EXPORT_FAIL');
   return {
     qaType: 'QA', // NOT review
     failures,

@@ -1,0 +1,34 @@
+schema_version: 1
+calibration_id: REQUIRED
+suite_id: REQUIRED
+suite_version: REQUIRED
+service_id: REQUIRED
+profile_version: REQUIRED
+golden_task_refs: []
+run_refs: []
+grader_refs: []
+human_reviewer_refs: []
+window:
+  started_at: REQUIRED
+  completed_at: REQUIRED
+agreement:
+  verdict: NOT_MEASURED
+  dimensions: []
+failure_mode_detection: []
+false_passes: []
+false_blocks: []
+disagreements:
+  - disagreement_id: REQUIRED
+    class: REQUIRED
+    evidence_refs: []
+    adjudication: PENDING
+stability_observations: []
+limitations: []
+proposed_changes: []
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: PENDING
+  owner_ref: null
+  decided_at: null
+  rationale: null
+

@@ -50,6 +50,7 @@ manifest:
         - content-strategist.agent.yaml
         - multichannel-producer.agent.yaml
         - quality-reviewer.agent.yaml
+        - brand-strategist.agent.yaml
 
     standards:
       description: >
@@ -89,6 +90,7 @@ manifest:
         - multichannel-adaptation/SKILL.md
         - quality-review/SKILL.md
         - brand-assessment/SKILL.md
+        - brand-strategy-formulation/SKILL.md
 
     methods:
       description: >
@@ -104,6 +106,7 @@ manifest:
       source: studio/methods/
       files:
         - public-source-brand-assessment.md
+        - strategic-brand-development.md
 
     templates:
       description: >

@@ -1,0 +1,154 @@
+# Composition Registry — Creatio OS Platform Core (CREATIO-CORE-03)
+# ============================================================================
+# Extends CORE-02 distribution registry with resolution/composition rules.
+# Defines how Platform Core + Agent System + Studio Intelligence + Vertical
+# + ONE client workspace + project + task compose deterministically.
+# Client isolation enforced: clients/ never referenced by registry content.
+# Integration modes allowed: native-reimplementation, adapter, reference-only.
+# Rejected: shadow, mirror, clone, replication, fork (same as CORE-02).
+# ============================================================================
+
+composition: creatio-core-03-composition
+version: "0.1.0-experimental"
+description: >
+  Core resolution/composition foundation. Defines deterministic discovery,
+  ordering, precedence, conflict detection, provenance preservation, and
+  composition boundaries. No Studio/Vertical/client workspace embedded;
+  references only.
+
+layers_order:
+  - id: platform-core
+    domain: platform-core
+    precedence: 1
+  - id: agent-system
+    domain: agent-system
+    precedence: 2
+  - id: studio-intelligence
+    domain: studio-layer
+    precedence: 3
+  - id: vertical
+    domain: vertical
+    precedence: 4
+  # Client / project / task are NOT registry bundles; they are composition
+  # context references declared separately per execution (isolation enforced).
+
+composition_entries:
+  - id: resolution-composition-contract
+    domain: platform-core
+    layer_ref: platform-core
+    version_ref: "0.1.0-experimental"
+    canonical_path: "platform-core/public/contracts/resolution/"
+    content_identity: contracts
+    dependency_edges: []
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: none
+    integration_mode: native-reimplementation
+    enabled: true
+
+  - id: agent-system-core
+    domain: agent-system
+    layer_ref: agent-system
+    version_ref: "0.1.0-experimental"
+    canonical_path: "resources/creatio-core/agents/"
+    content_identity: agents
+    dependency_edges:
+      - bundle_id: platform-core-contracts
+        domain: platform-core
+        version_constraint: ">=0.1.0-experimental"
+      - bundle_id: resolution-composition-contract
+        domain: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: explicit_reference
+    integration_mode: adapter
+    enabled: true
+
+  - id: studio-intelligence-core
+    domain: studio-layer
+    layer_ref: studio-intelligence
+    version_ref: "0.1.0-experimental"
+    canonical_path: "resources/creatio-core/skills/"
+    content_identity: skills
+    dependency_edges:
+      - bundle_id: agent-system-core
+        domain: agent-system
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: loose
+    local_override_policy: explicit_reference
+    integration_mode: adapter
+    enabled: true
+
+  - id: vertical-monthly-content-planning
+    domain: vertical
+    layer_ref: vertical
+    version_ref: "0.1.0-experimental"
+    # Same note as CORE-02: vertical path is not yet built; registry references
+    # by declaration; resolution permits missing canonical_path for reference.
+    canonical_path: "verticals/monthly-content-planning/"
+    content_identity: blueprints
+    dependency_edges:
+      - bundle_id: studio-intelligence-core
+        domain: studio-layer
+        version_constraint: ">=0.1.0-experimental"
+      - bundle_id: agent-system-core
+        domain: agent-system
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: none
+    integration_mode: native-reimplementation
+    enabled: true
+
+resolution_rules_applied:
+  - rule_id: 1
+    name: domain_verification
+    description: bundle domain matches layer declaration; cross-contamination fails
+  - rule_id: 2
+    name: dependency_acyclic
+    description: DFS over dependency_edges; cycle => fail
+  - rule_id: 3
+    name: deterministic_ordering
+    description: topological_sort + domain_precedence + lex_tie_break
+  - rule_id: 4
+    name: fingerprint_format
+    description: sha256:[a-f0-9]{64}; validated; content verification deferred
+  - rule_id: 5
+    name: client_isolation
+    description: clients/ never appears in registry content or resolved state
+  - rule_id: 6
+    name: explicit_override_only
+    description: local_override_policy must be explicit_reference; shadow/rejected modes fail
+  - rule_id: 7
+    name: missing_capability_handled
+    description: strict => fail; loose => reference_only (no embed)
+  - rule_id: 8
+    name: provenance_preserved
+    description: provenance tuple preserved in resolved_state; never rewritten
+  - rule_id: 9
+    name: inspectable_state
+    description: resolved_state is deterministic and fully observable after resolution
+  - rule_id: 10
+    name: no_silent_mutation
+    description: only declared dependency edges; no hidden import/scanning
+
+client_context_policy:
+  # Each execution uses ONE independent client workspace.
+  isolation: true
+  reference_only: true
+  never_embedded: true
+  override_mechanism: explicit_reference_only

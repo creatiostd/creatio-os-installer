@@ -143,6 +143,31 @@ test('W8 [BOUND-5b] adapters/** may consume platform-core/public', () => {
 });
 
 // 6. W4 + W7 + W8 generic registry semantics are unchanged
+test('W8 [BOUND-7] Materializer does not import OpenSquad adapter and adapter does not import Materializer', () => {
+  const mat = readSource('src/runtime/materializer.js');
+  const os = readSource('adapters/opensquad/opensquad.js');
+  // Actual module dependency syntax: import ... from, import(...), require(...).
+  // Comments documenting boundary are allowed.
+  const importRegex = /(import\s+.*\s+from\s+['"]|import\(|require\()['"]([^'"]+)['"]/g;
+  function getImports(src) {
+    const arr = [];
+    let m;
+    while ((m = importRegex.exec(src)) !== null) {
+      arr.push(m[2]);
+    }
+    return arr;
+  }
+  const matImports = getImports(mat);
+  const osImports = getImports(os);
+  assert.ok(!matImports.some(p => p.includes('adapters/opensquad')), 'Materializer must not import adapter');
+  assert.ok(!osImports.some(p => p.includes('materializer') || p.includes('execution-runtime') || p.includes('execution-runtime.js')), 'adapter must not import Materializer/execution-runtime');
+  // Verify no dynamic import of adapter in materializer.
+  const matDynamic = mat.includes("import('adapters/opensquad") || mat.includes('import("adapters/opensquad');
+  assert.equal(matDynamic, false, 'Materializer must not dynamically import adapter');
+  // Comments mentioning architectural boundary are permitted; only syntax counts.
+  assert.ok(mat.includes('adapters/opensquad/'), 'comment reference permitted');
+});
+
 test('W8 [BOUND-6] W7 generic registry code sections are unchanged in spirit (no fs acquisition added)', () => {
   const reg = readSource('platform-core/internal/registry/in-memory-registry.js');
   const code = codeSection(reg);

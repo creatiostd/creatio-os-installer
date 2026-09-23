@@ -1,0 +1,59 @@
+workflow:
+  id: brand-strategy
+  version: "0.1.0-experimental"
+  applies_to_blueprint_types: [engagement]
+
+  # State machine de referência (single source of truth do lifecycle, transições,
+  # rollback, atomicidade e promoção). Este workflow apenas referencia; não duplica.
+  state_machine_ref: "verticals/branding/state-machine/branding.state-machine.yaml"
+
+  # Staging: toda escrita de execução vai para _working/{run_id}/. Paths ativos
+  # na raiz do engagement só são tocados pela promoção atômica de strategy-approval.
+  working_path: "projects/branding/{engagement}/_working/{run_id}/"
+
+  steps:
+    - agent_id: brand-strategist
+      order: 1
+      grants:
+        read:
+          - "brand/context.md"
+          - "brand/audience.md"
+          - "brand/positioning.md"
+          - "brand/messaging.md"
+          - "brand/voice.md"
+        # Nenhum read_complementary declarado: um brand-audit-report aprovado
+        # (DIRECT_CAPABILITIES) não tem path de instância fixo nesta
+        # arquitetura — ver blueprint/branding.blueprint.yaml. Quando
+        # fornecido explicitamente ao Work, é consumido como evidência
+        # opcional pelo skill, não descoberto via glob de filesystem.
+        write:
+          - "projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md"
+
+    # Nenhum step de agente de revisão é declarado aqui. O gate pré-aprovação
+    # (draft -> proposed) é a máquina genérica PO5 (Review + QA — ver
+    # src/product-operations/reviewModel.js e qaModel.js), invocada fora do
+    # loop de agentes/skills deste Vertical. Este Vertical não reusa o
+    # Studio Skill `quality-review` e não declara um agente próprio para
+    # revisão (ver state-machine boundaries).
+
+  checkpoints:
+    - id: strategy-approval
+      after_step: brand-strategist
+      kind: strategy-approval
+      name: "Aprovação da proposta de estratégia de marca"
+      state_machine_ref: "verticals/branding/state-machine/branding.state-machine.yaml#package_promotion"
+      effect: >
+        Operação lógica atômica (package_promotion). Em uma única aprovação:
+        1) Valida a proposta em working (review_ref outcome ACCEPT, qa_ref
+           aggregate PASS/PASS_WITH_WARNINGS, run_ref consistente,
+           frontmatter válido).
+        2) Se active_package_exists: move a proposta ativa -> _archive/{previous_run_id}/
+           (state: archived). Caso contrário: no-op.
+        3) Move _working/{run_id}/brand-strategy-proposal.md -> path active
+           (state: approved).
+        4) Verifica run_ref consistente no artefato promovido.
+        NUNCA escreve em brand/, strategy/ ou design-system/ — a proposta
+        aprovada fica apenas elegível para uma eventual e separada promoção
+        ao Contexto canônico.
+      promotes:
+        - "projects/branding/{engagement}/_working/{run_id}/brand-strategy-proposal.md"

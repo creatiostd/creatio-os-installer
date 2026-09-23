@@ -2243,7 +2243,8 @@ describe('[BS] no open-squad / vendor imports', () => {
     const allowed = imports.every((p) => (
       p.startsWith('node:') ||
       p === './workModel.js' ||
-      p.startsWith('../../platform-core/public/')
+      p.startsWith('../../platform-core/public/') ||
+      p === '../runtime/build-reference.js'
     ));
     assert.equal(allowed, true, `unexpected import(s): ${imports.join(', ')}`);
   });

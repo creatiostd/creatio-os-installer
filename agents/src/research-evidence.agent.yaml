@@ -1,0 +1,17 @@
+agent_id: research-evidence
+domain: agent-system
+version_ref: 0.1.0-experimental
+status: declared-not-implemented
+capabilities:
+  - evidence.gather
+  - evidence.evaluate
+  - evidence.reference
+input_context:
+  - task_context
+  - evidence_context
+output_contract_ref: agents/contracts/agent-result.contract.mjs
+provider_adapter_ref: adapter/neutral-default
+studio_reference_ids:
+  - studio/systems/research-methodology
+vertical_extension_policy: vertical-can-request-shared-agent-or-add-specialized-evidence-agent
+notes: identity declared only; domain intelligence deferred

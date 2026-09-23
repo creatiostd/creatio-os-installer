@@ -1,0 +1,64 @@
+{
+  "name": "creatio-loop-monitor",
+  "displayName": "Creatio Intelligence Loop Monitor",
+  "description": "Read-only real-time monitor for the Creatio Intelligence Loop.",
+  "version": "0.1.0",
+  "publisher": "creatio",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:creatioLoopMonitor"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "creatioLoopMonitor.refresh",
+        "title": "Creatio Loop Monitor: Refresh"
+      },
+      {
+        "command": "creatioLoopMonitor.openState",
+        "title": "Creatio Loop Monitor: Open State"
+      },
+      {
+        "command": "creatioLoopMonitor.openTask",
+        "title": "Creatio Loop Monitor: Open Current Task"
+      },
+      {
+        "command": "creatioLoopMonitor.openCreatorResult",
+        "title": "Creatio Loop Monitor: Open Creator Result"
+      },
+      {
+        "command": "creatioLoopMonitor.openCriticReview",
+        "title": "Creatio Loop Monitor: Open Critic Review"
+      },
+      {
+        "command": "creatioLoopMonitor.openLiveLog",
+        "title": "Creatio Loop Monitor: Open Live Log"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "creatioIntelligenceLoop",
+          "title": "Creatio Intelligence Loop",
+          "icon": "media/loop.svg"
+        }
+      ]
+    },
+    "views": {
+      "creatioIntelligenceLoop": [
+        {
+          "id": "creatioLoopMonitor",
+          "name": "Loop Monitor"
+        }
+      ]
+    }
+  }
+}

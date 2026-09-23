@@ -1,0 +1,84 @@
+# Canonical Repository Source Registry — Creatio OS Platform Core
+# ============================================================================
+# This file is the canonical registry of external repositories / frameworks
+# that Creatio OS can study, register, import, or compose from. It is a
+# declaration file — NOT a download mechanism. No arbitrary repository
+# downloads occur from this file alone.
+#
+# Why Platform Core (not Studio / Vertical):
+# - Source intake is identity + provenance + adapter resolution.
+# - Studio Layer defines methodology; Verticals compose from sources.
+# - Platform Core owns contracts, registries, resolvers, adapters.
+#
+# Provenance: provenance metadata preserved (observed_at, observer,
+# evidence_ref). Not rewritten. The registry references; it does not
+# embed body content.
+#
+# Integration modes allowed (must match registry contract):
+#   reference-only  — study/reference, no import
+#   adapter         — adapter maps to external interface
+#   vendored        — vendored into platform materialization
+#   extracted-pattern — pattern extracted, original kept as reference
+#   native-reimplementation — rebuilt natively, provenance preserved
+#
+# Rejected modes (will fail contract validation):
+#   fork, mirror, clone (without provenance), replication, shadow
+
+sources:
+  - id: opensquad
+    name: "OpenSquad"
+    sourceType: framework
+    upstreamUrl: "https://github.com/opensquad/core"
+    upstreamRef: ">=0.1.15"
+    license: "MIT"
+    roleInCreatioOS: "reference-framework-for-content-quality-and-squad-patterns"
+    targetLayer: core
+    capabilities:
+      - quality-review-patterns
+      - squad-coordination-contracts
+    integrationMode: adapter
+    localMaterializationPath: "adapters/opensquad/"
+    provenance:
+      observed_at: "2026-09-13"
+      observer: "creatio-os-installer"
+      evidence_ref: "observed.at/opensquad/core.v0.1.15"
+    enabled: true
+
+  - id: creatio-studio-methodology
+    name: "Creatio Studio Methodology Reference"
+    sourceType: framework
+    upstreamUrl: "https://github.com/creatio/studio-methodology"
+    upstreamRef: "v1.0.0-experimental"
+    license: "AGPL-3.0"
+    roleInCreatioOS: "methodology-source-for-studio-layer-standards"
+    targetLayer: studio
+    capabilities:
+      - branding-methodology
+      - marketing-methodology
+      - creative-direction-standards
+    integrationMode: reference-only
+    localMaterializationPath: "references/studio-methodology/"
+    provenance:
+      observed_at: "2026-09-13"
+      observer: "creatio-os-installer"
+      evidence_ref: "observed.at/creatio.studio.methodology.v1.0.0"
+    enabled: true
+
+  - id: openai-assist
+    name: "OpenAI Assist SDK (Reference)"
+    sourceType: library
+    upstreamUrl: "https://github.com/openai/openai-node"
+    upstreamRef: "v4.100.0"
+    license: "MIT"
+    roleInCreatioOS: "reference-library-for-ai-adapter-interface-patterns"
+    targetLayer: core
+    capabilities:
+      - ai-interface-pattern-reference
+      - adapter-contract-pattern
+    integrationMode: reference-only
+    localMaterializationPath: "references/openai-assist/"
+    provenance:
+      observed_at: "2026-09-13"
+      observer: "creatio-os-installer"
+      evidence_ref: "observed.at/openai.assist.v4.100.0"
+    enabled: false

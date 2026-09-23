@@ -15,7 +15,7 @@
 // LAYERS
 //   - src/resolution/coordinator.js  : W11 Resolver (consumes; pure)
 //   - src/runtime/materializer.js    : W12 Materializer (this module; I/O)
-//   - adapters/opensquad/            : engine translation (boundary)
+//   - adapters/opensquad/          : adapter boundary (not imported)
 //
 // W12 OWNS
 //   - reading a W11 ResolverResult and verifying it is materializable
@@ -44,20 +44,12 @@ import {
   findLatestPromotionForTarget,
 } from '../governance/canonicalContextPromotion.js';
 import { ephemeralId, LABEL } from '../../platform-core/public/types/identity.js';
+import { runtimeKeyFromBuildRef, RUNTIME_ROOTS } from './build-reference.js';
 
 // ---------------------------------------------------------------------------
 // Version + roots
 // ---------------------------------------------------------------------------
 export const W12_MATERIALIZER_VERSION = '0.1.0';
-
-export const RUNTIME_ROOTS = Object.freeze({
-  BUILDS: 'runtime/builds',
-  MANIFESTS: 'runtime/manifests',
-  MATERIALIZED: 'runtime/materialized',
-  WORKSPACES: 'runtime/workspaces',
-  SESSIONS: 'runtime/sessions',
-  FAILED: 'runtime/failed',
-});
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -82,26 +74,6 @@ export class MaterializerError extends Error {
 // It is deterministic, collision-safe (same content => same key), and
 // reversible given the original build_ref. The full build_ref is
 // preserved in every record body and on the materialized tree manifest.
-// ---------------------------------------------------------------------------
-export function runtimeKeyFromBuildRef(buildRef) {
-  if (typeof buildRef !== 'string' || buildRef.length === 0) {
-    throw new MaterializerError(
-      'CREATIO_RUNTIME_INVALID_BUILD_REF',
-      'runtimeKeyFromBuildRef: buildRef must be a non-empty string',
-    );
-  }
-  if (buildRef.includes('/') || buildRef.includes(sep)) {
-    throw new MaterializerError(
-      'CREATIO_RUNTIME_INVALID_BUILD_REF',
-      'runtimeKeyFromBuildRef: buildRef must not contain path separators',
-    );
-  }
-  if (buildRef.startsWith('sha256:')) {
-    return buildRef.slice('sha256:'.length);
-  }
-  return buildRef;
-}
-
 // ---------------------------------------------------------------------------
 // Pre-flight rejection
 // ---------------------------------------------------------------------------
@@ -402,14 +374,9 @@ async function writeManifest({
 //                      each selected governed context
 //   manifest.json    — the materialized-tree manifest (operational;
 //                      not authority)
-// No opensquad/ tree is produced by generic W12. Engine
-// representation is the OpenSquad adapter's job and is invoked
-// through adapters/opensquad/translateEngineRepresentation(), which
-// is wired only when the W11 selection explicitly opts-in via the
-// resolution's selected_artifacts metadata (see §5: conditional
-// integration). For W12 we classify opensquad output as
-// LEGACY_COMPATIBILITY_DERIVED_OUTPUT and emit it only when the
-// W11 selection declares an opensquad adapter binding.
+// No adapter-specific tree is produced by generic Materializer.
+// Derived-output emission is supplied generically by Runtime when an
+// explicit adapter binding requires it (PRE-C10 M2 adapter execution seam).
 // ---------------------------------------------------------------------------
 function treeRootPath({ instanceRoot, fsKey }) {
   return join(instanceRoot, RUNTIME_ROOTS.MATERIALIZED, fsKey);
@@ -424,27 +391,11 @@ function basenameSafe(p) {
   return i === -1 ? p : p.slice(i + 1);
 }
 
-// Detect whether the W11 resolution opts the build into OpenSquad
-// engine translation. The W11 ResolverResult does not carry an
-// explicit binding; we conservatively require an artifact whose
-// kind is a vertical-type (matches any kind starting with
-// `vertical.`). If no such artifact is selected, we do NOT emit
-// OpenSquad output. W12 will be revisited in a later week if
-// vertical-binding becomes a Core-level concept.
-function resolutionBindsOpenSquad(resolution) {
-  const sel = resolution.resolved_artifacts || [];
-  return sel.some((a) => {
-    if (!a || typeof a.kind !== 'string') return false;
-    // No hardcoded product names. The kind is opaque to generic
-    // Runtime; we only check the structural prefix that verticals
-    // advertise in W7 manifests.
-    return a.kind.startsWith('vertical.');
-  });
-}
-
 async function writeMaterializedTree({
   instanceRoot, fsKey, buildRef, resolution, now, materializerVersion,
   effectiveContextRefs, drift, selectedArtifactProvenance,
+  adapterBinding,
+  derivedOutputEmitter,
 }) {
   const root = treeRootPath({ instanceRoot, fsKey });
   await mkdir(root, { recursive: true });
@@ -475,28 +426,18 @@ async function writeMaterializedTree({
     });
   }
 
-  // Conditional OpenSquad engine translation. Classified as
-  // LEGACY_COMPATIBILITY_DERIVED_OUTPUT. See module header.
-  if (resolutionBindsOpenSquad(resolution)) {
-    const osDir = join(root, 'opensquad');
-    await mkdir(osDir, { recursive: true });
-    const compat = {
-      classification: 'LEGACY_COMPATIBILITY_DERIVED_OUTPUT',
-      build_ref: buildRef,
-      generated_at: now,
-      materializer_version: materializerVersion,
-      note: 'OpenSquad engine representation is produced by adapters/opensquad/. W12 only emits this compatibility marker when the W11 selection includes a vertical-type artifact.',
-    };
-    const compatPath = join(osDir, 'compatibility.json');
-    const compatJson = `${JSON.stringify(compat, null, 2)}\n`;
-    await writeFile(compatPath, compatJson, 'utf-8');
-    const compatIdentity = `sha256:${createHash('sha256').update(compatJson, 'utf-8').digest('hex')}`;
-    tree.files.push({
-      path: 'opensquad/compatibility.json',
-      source: 'derived',
-      content_identity: compatIdentity,
-      bytes: Buffer.byteLength(compatJson, 'utf-8'),
+  // Generic derived-output emitter (PRE-C10 M2 adapter execution seam).
+  // Receives only a generic capability; does NOT know adapter identity.
+  if (typeof derivedOutputEmitter === 'function') {
+    const derivedMeta = await derivedOutputEmitter({
+      materializedRoot: root,
+      buildRef,
+      generatedAt: now,
+      materializerVersion,
     });
+    if (derivedMeta && typeof derivedMeta === 'object' && derivedMeta.path) {
+      tree.files.push(derivedMeta);
+    }
   }
 
   const treeManifestPath = join(root, 'manifest.json');
@@ -609,6 +550,8 @@ export async function materializeResolution(instanceRoot, resolution, options = 
   const { root: materializedRoot, tree } = await writeMaterializedTree({
     instanceRoot, fsKey, buildRef, resolution, now, materializerVersion,
     effectiveContextRefs, drift, selectedArtifactProvenance,
+    adapterBinding: options.adapterBinding,
+    derivedOutputEmitter: options.derivedOutputEmitter,
   });
 
   const out = {
@@ -705,6 +648,3 @@ export async function recordFailure({
   await writeFile(path, `${JSON.stringify(record, null, 2)}\n`, 'utf-8');
   return { session_id: id, path, record };
 }
-
-// Re-export the roots under the historical alias.
-export { RUNTIME_ROOTS as RUNTIME_PATHS };

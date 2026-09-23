@@ -1,0 +1,96 @@
+# Distribution Registry — Creatio OS Platform Core (CREATIO-CORE-02)
+# ============================================================================
+# Canonical registry of distributable bundles. Each entry is a reference,
+# NOT an embedded copy. Integration modes allowed: reference, adapter,
+# vendored (explicit path declared), native-reimplementation (provenance kept).
+# Rejected: fork, mirror, clone, replication, shadow.
+#
+# Ownership boundary: Platform Core owns registry structure; Studio/Vertical
+# owns bundle definitions referenced by this registry. Client context
+# (clients/) is NEVER overwritten by registry resolution.
+
+bundle: creatio-core-distribution
+version: "0.1.0-experimental"
+description: >
+  Distribution registry for shared bundles across platform/studio/vertical.
+  Minimal coherent foundation; does NOT define full install/update runtime.
+
+bundles:
+  - id: platform-core-contracts
+    domain: platform-core
+    version_ref: "0.1.0-experimental"
+    canonical_path: "platform-core/public/contracts/"
+    content_identity: contracts
+    dependency_edges:
+      - bundle_id: opensquad-core
+        domain: platform-core
+        version_constraint: ">=0.1.0"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: none
+    integration_mode: native-reimplementation
+    enabled: true
+
+  - id: open-squad-adapter
+    domain: platform-core
+    version_ref: "0.1.0-experimental"
+    canonical_path: "resources/creatio-core/adapters/opensquad/"
+    content_identity: adapter
+    dependency_edges:
+      - bundle_id: platform-core-contracts
+        domain: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: explicit_reference
+    integration_mode: adapter
+    enabled: true
+
+  - id: studio-quality-skill
+    domain: studio-layer
+    version_ref: "0.1.0-experimental"
+    canonical_path: "resources/creatio-core/skills/quality-review/"
+    content_identity: skills
+    dependency_edges:
+      - bundle_id: open-squad-adapter
+        domain: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: loose
+    local_override_policy: explicit_reference
+    integration_mode: native-reimplementation
+    enabled: true
+
+  - id: vertical-monthly-content-planning
+    domain: vertical
+    version_ref: "0.1.0-experimental"
+    canonical_path: "verticals/monthly-content-planning/"
+    # NOTE (CREATOR): vertical path does not exist in this worktree (verticals/ forbidden
+    # from this task's allowed paths and not yet built by Studio/Vertical layer). Registry
+    # declares reference; resolution rule 7 permits missing canonical_path when integration_mode
+    # is native-reimplementation and no runtime install is performed in this iteration.
+    content_identity: blueprints
+    dependency_edges:
+      - bundle_id: studio-quality-skill
+        domain: studio-layer
+        version_constraint: ">=0.1.0-experimental"
+      - bundle_id: platform-core-contracts
+        domain: platform-core
+        version_constraint: ">=0.1.0-experimental"
+    provenance:
+      fingerprint: "sha256:PLACEHOLDER-VALIDATED-BY-TEST"
+      observed_at: "2026-09-14"
+      observer: "creatio-os-installer"
+    dependency_resolution_policy: strict
+    local_override_policy: none
+    integration_mode: native-reimplementation
+    enabled: true
