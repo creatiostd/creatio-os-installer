@@ -116,6 +116,7 @@ manifest:
         - platform-metrics-analysis.md
         - competitive-evidence-discipline.md
         - claim-verification-discipline.md
+        - client-input-discipline.md
 
     templates:
       description: >
@@ -137,6 +138,7 @@ manifest:
         - competitive-brief.template.md
         - claim-ledger.template.md
         - benchmark-register.template.md
+        - client-input-register.template.md
 
     qa:
       description: >
