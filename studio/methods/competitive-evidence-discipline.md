@@ -71,7 +71,7 @@ Cada fonte do corpus é um item com os campos:
   url: "<URL ou caminho de acesso>"
   captured_at: "<ISO8601>"
   origin: public                 # public | client-supplied
-  access_note: "<como foi acessada; barreiras encontradas>"
+  access_note: "<operação e consulta, se houver (ex.: search \"<consulta>\" → extract); barreiras encontradas>"
   captured_by: "tool:<tool_id>"  # tool:<tool_id> | manual
   excerpt: >
     <trecho curto e relevante — nunca a página inteira>
@@ -97,9 +97,9 @@ Vale para qualquer ferramenta `class: research`. A tabela usa as operações do 
 
 | Operação | Uso permitido |
 |---|---|
-| `search` | Apenas localizar URLs dentro do escopo. Snippets e respostas geradas pela busca nunca são evidência. |
+| `search` | Apenas localizar URLs dentro do escopo, com a consulta restrita ao domínio listado quando a superfície é do próprio concorrente. Snippets e respostas geradas pela busca nunca são evidência. |
 | `extract` | `extract` é a única operação que gera item do corpus: trecho curto do conteúdo extraído, `captured_by: tool:<tool_id>`, `captured_at` igual ao momento da recuperação. |
-| `map` / `crawl` | Apenas no domínio listado do concorrente e nas superfícies do escopo, dentro do limite de volume; nunca seguir links para fora desse domínio. |
+| `map` / `crawl` | Apenas listar URLs candidatas no domínio listado do concorrente e nas superfícies do escopo; nunca seguir links para fora desse domínio. O conteúdo das páginas percorridas nunca é evidência: cada URL candidata só vira item via `extract`. |
 | `research` | Proibido: sintetiza e interpreta, e pode trazer concorrentes não listados. |
 
 - `access_note` registra a operação usada e, para URLs localizadas por busca, a consulta.
@@ -107,6 +107,8 @@ Vale para qualquer ferramenta `class: research`. A tabela usa as operações do 
 - Concorrentes que aparecem nos resultados sem estar na lista do operador vão para "Concorrentes sugeridos, não incluídos".
 - Páginas públicas de terceiros (imprensa, avaliações) só entram quando sua superfície está no escopo, via `extract`.
 - No máximo `max_sources_per_competitor` fontes por concorrente (padrão 10); as excedentes vão para "Fontes não capturadas" com o motivo `limite de volume`.
+- A seleção distribui as fontes entre as superfícies do escopo, na ordem em que o escopo as lista. Fontes que falham não contam para o limite.
+- O excedente é registrado em uma única linha por concorrente, com a contagem e as superfícies afetadas, não uma linha por URL.
 
 ## 6. O que a análise não pode inferir
 

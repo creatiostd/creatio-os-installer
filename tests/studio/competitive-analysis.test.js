@@ -273,6 +273,10 @@ test('[11] live capture binds tavily under the Method §5.1 discipline', async (
   assert.match(method, /`extract` é a única operação que gera item do corpus/, 'extract-only rule missing');
   assert.match(method, /Proibido: sintetiza e interpreta/, 'research prohibition missing');
   assert.match(method, /nunca tentar de novo por cache, arquivo da web, espelho ou proxy/, 'no-bypass rule missing');
+  assert.match(method, /nunca seguir links para fora desse domínio/, 'off-domain crawl rule missing');
+  assert.match(method, /cada URL candidata só vira item via `extract`/, 'crawl content must not be evidence');
+  assert.match(method, /Concorrentes que aparecem nos resultados sem estar na lista do operador vão para "Concorrentes sugeridos, não incluídos"/, 'unlisted competitor routing missing');
+  assert.match(method, /uma única linha por concorrente, com a contagem e as superfícies afetadas/, 'volume overflow aggregation missing');
 
   const corpus = await readText(CORPUS_TEMPLATE_PATH);
   const cfm = frontmatter(corpus);

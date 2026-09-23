@@ -49,13 +49,14 @@ dentro e fora do escopo.>
 ## 2. Fontes
 
 <Um item por fonte, no formato da seção 4 do Method: `source_id`,
-`competitor`, `url`, `captured_at`, `origin`, `access_note`,
+`competitor`, `url`, `captured_at`, `origin`, `access_note` (operação e consulta),
 `captured_by` (ou `supplied_by`/`supplied_at`) e `excerpt` curto.>
 
 ## 3. Fontes não capturadas
 
-<Uma linha por fonte que falhou ou ficou de fora: concorrente, URL, motivo
-(`SOURCE_CAPTURE_FAILED`: erro, paywall, login, bloqueio geográfico; ou `limite de volume`).>
+<Uma linha por fonte que falhou: concorrente, URL, motivo
+(`SOURCE_CAPTURE_FAILED`: erro, paywall, login, bloqueio geográfico).
+Excedente do limite: uma linha por concorrente com o motivo `limite de volume`, a contagem e as superfícies afetadas.>
 
 ## 4. Concorrentes sugeridos, não incluídos
 

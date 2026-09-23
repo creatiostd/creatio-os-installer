@@ -86,7 +86,7 @@ humano. A disciplina de evidência está em
 | Código | Bloqueia | Ação do operador |
 |---|---|---|
 | `COMPETITOR_SET_MISSING` | captura inteira | informar os concorrentes |
-| `RESEARCH_CAPABILITY_UNAVAILABLE` | captura ao vivo | autorizar uma ferramenta de pesquisa ou anexar capturas manuais |
+| `RESEARCH_CAPABILITY_UNAVAILABLE` | captura ao vivo | habilitar o plugin `tavily` e configurar `TAVILY_API_KEY` no ambiente (ou vincular outra ferramenta `class: research`), ou anexar capturas manuais |
 | `SOURCE_CAPTURE_FAILED` | apenas a fonte | nenhuma; a falha fica registrada |
 
 ## 4. O que esta Skill não faz

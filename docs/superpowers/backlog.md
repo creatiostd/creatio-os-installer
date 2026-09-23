@@ -4,7 +4,7 @@ Registered: 2026-09-23. Order agreed with the operator: finish competitive-brief
 
 | # | Candidate | What it brings | Fit with Creatio | Source |
 |---|---|---|---|---|
-| 1 | Tavily (knowledge-work-plugins catalog) | Web search, extract, crawl and research APIs | Candidate provider for the `class: research` tool declared by `competitive-source-capture`; turns manual capture into live capture | plugin `tavily` |
+| 1 | Tavily (knowledge-work-plugins catalog) | Web search, extract, crawl and research APIs | Bound as the `class: research` tool of `competitive-source-capture` (done); turns manual capture into live capture | plugin `tavily` |
 | 2 | digital-marketing-pro | Marketing "operating system": strategy, SEO, AEO/GEO, paid media, CRM, analytics; brand context, human approval, verifiable outputs | Closest philosophy to the Studio standards; run a gap analysis like the knowledge-work-plugins one | https://github.com/indranilbanerjee/digital-marketing-pro |
 | 3 | searchfit-seo (catalog) | SEO audit, keyword clustering, AI visibility (GEO), schema markup | Next capability after competitive-brief (SEO/GEO) | plugin `searchfit-seo` |
 | 4 | brand-voice (catalog, Tribe AI) | Voice discovery from documents and conversations; voice enforcement on generated content | Could strengthen `quality-reviewer` and `brand-strategy-formulation` | plugin `brand-voice` |
