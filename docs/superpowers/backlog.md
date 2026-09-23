@@ -13,3 +13,5 @@ Registered: 2026-09-23. Order agreed with the operator: finish competitive-brief
 | 7 | MLflow / DeepEval | Agent evaluation with golden datasets; LLM-judge calibration from human labels | Missing piece of the agency-eval layer (golden tasks + human review): calibrate automated judges against human review records. Idea only — importing must respect `platform-core` boundaries | https://mlflow.org/top-5-agent-evaluation-frameworks/ · https://deepeval.com/blog/top-5-llm-evaluation-frameworks |
 
 Proposed order: 1 → 2 → 3, then 4–7 as the gap analyses dictate.
+
+Item 2 status (2026-09-23): claim verification implemented on `feat/claim-verification` (spec `docs/superpowers/specs/2026-09-23-claim-verification-design.md`, command `creatio-os claims check`). Stone-vs-Opinion intake + Two-Views is pending its own spec.
