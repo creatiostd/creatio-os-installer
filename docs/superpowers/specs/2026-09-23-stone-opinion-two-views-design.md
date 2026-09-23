@@ -56,7 +56,7 @@ Matrix per divergence. This spec adapts that discipline to the Studio.
 | Template `client-input-register` | The shape of the register: classified inputs, research questions, Two-Views matrix |
 | Skill `brand-strategy-formulation` | Classifies client inputs, formulates v1, runs validation mode to produce v2 + matrix |
 | Skill `content-strategy-formulation` | Same, applied only to the period briefing |
-| Method `strategic-brand-development` | Evidence row now points at stones/directives from the register |
+| Method `strategic-brand-development` | Evidence row now points at stones from the register; directives are constraints |
 
 `claim-verification` is unchanged: it still checks the proposals' claims. The register does not verify
 a stone's source on the web.
@@ -167,8 +167,9 @@ the **period briefing** brought by the client.
 
 ### 5.5 `studio/methods/strategic-brand-development.md` (0.1.0 → 0.2.0-experimental)
 
-- §2 Evidence row: "explicit operator/Work input" becomes "a stone or diretriz from the
-  `client-input-register`".
+- §2 Evidence row: "explicit operator/Work input" becomes "a `stone` from the `client-input-register`".
+  A line under the table states that a client `diretriz` is a binding constraint, not evidence, and a
+  client `opinion` is never evidence.
 - §6: one line pointing at `client-input-discipline`.
 - Changelog entry (added to the frontmatter).
 
