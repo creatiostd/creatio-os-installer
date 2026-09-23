@@ -1,10 +1,19 @@
 ---
 id: competitive-evidence-discipline
-version: "0.1.0-experimental"
+version: "0.2.0-experimental"
 scope: studio-method
 applies_to_skills: [competitive-source-capture, competitive-brief]
 applies_to_agents: [competitive-researcher]
 enforced_by_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
+changelog:
+  - version: "0.2.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Adiciona a §5.1 (captura com ferramenta ao vivo): search só localiza
+      URLs, extract é a única operação que gera item do corpus, map/crawl
+      ficam no domínio listado, research é proibido, e falhas nunca são
+      contornadas por cache, arquivo da web, espelho ou proxy.
+    issue: "tavily research binding design spec (docs/superpowers/specs/2026-09-23-tavily-research-binding-design.md)"
 # A Studio Method is the discipline that justifies a Skill's steps. This
 # one governs evidence about third parties (competitors): where it may
 # come from, how it is frozen before analysis, and how far each claim
@@ -81,6 +90,23 @@ Itens `client-supplied` trocam `captured_by` por `supplied_by` e
   captura manual pelo operador.
 - A captura nunca descobre concorrentes por conta própria. Concorrentes
   notados de passagem vão para "Concorrentes sugeridos, não incluídos".
+
+### 5.1 Captura com ferramenta ao vivo
+
+Vale para qualquer ferramenta `class: research`. A tabela usa as operações do plugin `tavily`, a ferramenta declarada pela Skill `competitive-source-capture`.
+
+| Operação | Uso permitido |
+|---|---|
+| `search` | Apenas localizar URLs dentro do escopo. Snippets e respostas geradas pela busca nunca são evidência. |
+| `extract` | `extract` é a única operação que gera item do corpus: trecho curto do conteúdo extraído, `captured_by: tool:<tool_id>`, `captured_at` igual ao momento da recuperação. |
+| `map` / `crawl` | Apenas no domínio listado do concorrente e nas superfícies do escopo, dentro do limite de volume; nunca seguir links para fora desse domínio. |
+| `research` | Proibido: sintetiza e interpreta, e pode trazer concorrentes não listados. |
+
+- `access_note` registra a operação usada e, para URLs localizadas por busca, a consulta.
+- Extração vazia ou bloqueada é `SOURCE_CAPTURE_FAILED`; nunca tentar de novo por cache, arquivo da web, espelho ou proxy para alcançar o que a origem bloqueia.
+- Concorrentes que aparecem nos resultados sem estar na lista do operador vão para "Concorrentes sugeridos, não incluídos".
+- Páginas públicas de terceiros (imprensa, avaliações) só entram quando sua superfície está no escopo, via `extract`.
+- No máximo `max_sources_per_competitor` fontes por concorrente (padrão 10); as excedentes vão para "Fontes não capturadas" com o motivo `limite de volume`.
 
 ## 6. O que a análise não pode inferir
 
