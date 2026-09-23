@@ -21,7 +21,7 @@ changelog:
 # case: no bound vendor adapter resolves a best-practice for the requested
 # channel_id/format_id, or the requested content type falls outside any
 # adapter's declared coverage entirely. See section 1 for the precedence
-# rule against resources/creatio-core/adapters/<vendor>/.
+# rule against a vendor adapter bound under resources/creatio-core.
 ---
 
 # Princípios de Adaptação por Canal — referência de fallback
@@ -30,7 +30,7 @@ changelog:
 
 Este documento é uma referência **Studio-owned e vendor-agnostic**. Ele
 não substitui nem duplica o best-practice de um adapter de vendor vinculado
-(ex.: `resources/creatio-core/adapters/opensquad/`, que resolve
+(ex.: o adapter `opensquad` do Creatio Core, que resolve
 `channel_id`/`format_id` para arquivos de best-practice específicos e
 testados por canal). Quando um adapter vinculado cobre o par
 canal/formato solicitado, **o adapter tem precedência** — esta referência
@@ -203,7 +203,7 @@ landing page) — não a posts efêmeros de rede social:
 
 ## 9. Relação com o adapter Creatio Core (OpenSquad)
 
-O adapter em `resources/creatio-core/adapters/opensquad/` cobre, na
+O adapter `opensquad` do Creatio Core cobre, na
 versão testada `0.1.15`, 12 canais e 20 mapeamentos de formato (feed,
 reels e stories de Instagram; post e artigo de LinkedIn; post e thread de
 Twitter; vídeo longo e shorts de YouTube; blog post; newsletter de
