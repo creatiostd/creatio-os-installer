@@ -18,7 +18,7 @@
 id: brand-strategy-formulation
 realizes_capability: brand-strategy-formulation
 applies_to_method: strategic-brand-development
-version: "0.1.0-experimental"
+version: "0.2.0-experimental"
 purpose: >
   Formular estratégia de marca durável — diagnóstico estratégico, prioridade
   de audiência, diferenciação, proposta de valor, proposta de posicionamento
@@ -30,6 +30,17 @@ purpose: >
 applies_to_agents: [brand-strategist]
 enforced_by_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
 source: "studio:skills/brand-strategy-formulation"
+changelog:
+  - version: "0.2.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Passa a ler, de forma opcional e não bloqueante, o competitive-brief
+      aprovado mais recente como evidência de posicionamento e
+      diferenciação, preservando seus níveis de incerteza. Define o
+      formato de citação `brief:{reference_date}#{section}` e exige
+      Contexto aprovado junto de qualquer diferenciação sustentada apenas
+      por item `INDICATES` do brief.
+    issue: "competitive-brief design spec (docs/superpowers/specs/2026-09-23-competitive-brief-design.md)"
 # Concrete Vertical binding (state-machine reference, write location,
 # output artifact, contract) is OWNED by the consuming Vertical — see W6
 # bindings layer. Studio does not encode any specific Vertical's state
@@ -72,6 +83,11 @@ channel pieces) — those are served by `content-strategy-formulation`,
   Quando presente, é lido como evidência de apoio adicional (o que o
   sujeito torna público). Sua ausência nunca bloqueia esta formulação;
   este skill nunca exige `public-brand-audit` como pré-requisito.
+- **competitive-brief aprovado** — **opcional**: o `competitive-brief` mais recente com `state: approved`.
+  Produzido pelo skill `competitive-brief`. Lido como
+  evidência de posicionamento e diferenciação relativos aos concorrentes.
+  Briefs em `draft` são ignorados; sua ausência nunca bloqueia esta
+  formulação.
 - **Inputs estratégicos explícitos** fornecidos pelo operador (briefing,
   decisões de negócio já tomadas, restrições declaradas) — tratados como
   evidência de origem `WORK`/`CALLER`, nunca inferidos.
@@ -87,11 +103,14 @@ ausentes.
    explicitamente qual dos cinco documentos de `brand/` está presente e
    aprovado, e qual está ausente — a ausência é um gap declarado, nunca
    um convite a inventar.
-2. **Ler o brand-audit-report aprovado, se existir.** Tratá-lo como
-   evidência de apoio (upstream, opcional), preservando suas categorias
-   originais de observação/interpretação e o grau de incerteza atribuído
-   pela auditoria — este skill não reclassifica uma interpretação da
-   auditoria como fato.
+2. **Ler o brand-audit-report aprovado e o competitive-brief aprovado,
+   se existirem.** Tratá-los como evidência de apoio (upstream,
+   opcional), preservando suas categorias de observação/interpretação e
+   o nível de incerteza atribuído — este skill não reclassifica uma
+   interpretação como fato nem sobe o nível de um item do brief. Um item
+   do brief é citado como `brief:{reference_date}#{section}`.
+   Uma diferenciação sustentada apenas por item `INDICATES` do brief precisa citar
+   também um documento de Contexto aprovado.
 3. **Separar o que é evidência do que é interpretação.** Toda leitura
    direta de uma fonte (Contexto aprovado, brand-audit-report aprovado,
    input explícito do operador) é **evidência**/**observação**. Qualquer
@@ -177,3 +196,7 @@ read as optional upstream evidence, never a requirement) and
 strategy to recurring content operations. It does not invoke those
 skills; it only optionally consumes what `brand-assessment` produces,
 and produces an artifact a later Work may consume.
+
+It is also **downstream** of `competitive-analysis`: an approved
+`competitive-brief` MAY be read as optional evidence for differentiation
+and positioning, never as a requirement.
