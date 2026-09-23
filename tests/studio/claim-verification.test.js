@@ -120,3 +120,84 @@ test('[5] templates: fields and draft state', async () => {
   }
   assert.match(register, /Mudar só\s+a data é proibido/);
 });
+
+test('[4] Skill frontmatter, command and blocking codes', async () => {
+  const text = await readText(SKILL_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.id, 'claim-verification');
+  assert.equal(fm.realizes_capability, 'claim-verification');
+  assert.equal(fm.applies_to_method, 'claim-verification-discipline');
+  assert.equal(fm.version, '0.1.0-experimental');
+  assert.deepEqual(fm.applies_to_agents, ['quality-reviewer']);
+  assert.deepEqual(fm.enforced_by_standards, UNIVERSAL_STANDARDS);
+  assert.equal(fm.deliverable_kind, 'claim-ledger');
+  assert.equal(fm.deliverable_template, LEDGER_TEMPLATE_PATH);
+  assert.equal(fm.input_kind, 'studio-deliverable');
+  assert.equal(fm.source, 'studio:skills/claim-verification');
+  assert.equal(fm.tool_capabilities, undefined, 'the Skill binds no tool');
+  assert.ok(await exists(join(repoRoot, fm.deliverable_template)));
+  assert.match(text, /^\s*creatio-os claims check <deliverable\.md>/m);
+  for (const code of Object.values(CLAIM_BLOCKING_CODES)) {
+    assert.match(text, new RegExp('^\\|\\s*`' + code + '`', 'm'), `blocking code row "${code}" missing`);
+  }
+});
+
+test('[6] evidence standard 0.5.0: benchmark row and claim-ledger rule', async () => {
+  const text = await readText(EVIDENCE_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.5.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.5.0-experimental');
+  assert.match(
+    text,
+    /^\|[^\n]*benchmark de mercado[^\n]*`bench:<benchmark_id>`[^\n]*120 dias[^\n]*claim-verification-discipline[^\n]*\|$/m,
+  );
+  assert.match(text, /registro de afirmações em `state: proposed` cujo `deliverable_sha256`/);
+});
+
+test('[7] quality-review 0.3.0 invokes claim-verification; the agent lists it', async () => {
+  const text = await readText(QUALITY_REVIEW_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.3.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.3.0-experimental');
+  assert.match(text, /invocar a Skill `claim-verification` por peça/);
+  assert.ok(text.includes('## Cobertura semântica de generalizações'), 'semantic table stays as judgment reference');
+
+  const { agent } = yaml.load(await readText(AGENT_PATH));
+  assert.deepEqual(agent.invokes_skills, ['quality-review', 'claim-verification']);
+});
+
+const EXPECTED_MANIFEST_ENTRIES = {
+  skills: ['claim-verification/SKILL.md'],
+  methods: ['claim-verification-discipline.md'],
+  templates: ['claim-ledger.template.md', 'benchmark-register.template.md'],
+};
+
+test('[8] studio MANIFEST registers the claim-verification files, and they exist', async () => {
+  const { manifest } = yaml.load(await readText('studio/MANIFEST.yaml'));
+  for (const [family, files] of Object.entries(EXPECTED_MANIFEST_ENTRIES)) {
+    const entry = manifest.capability_families[family];
+    assert.ok(entry, `capability family "${family}" missing`);
+    for (const file of files) {
+      assert.ok(entry.files.includes(file), `${family}.files must list ${file}`);
+      assert.ok(await exists(join(repoRoot, entry.source, file)), `${entry.source}${file} must exist`);
+    }
+  }
+});
+
+test('[9] PO3 capability registry exposes claim-verification as a Studio capability', async () => {
+  const registry = await buildCapabilityRegistry({ instanceRoot: repoRoot });
+  assert.equal(registry.ok, true, 'capability registry must build');
+  const entry = getCapabilityEntry(registry, 'claim-verification');
+  assert.ok(entry, 'claim-verification must be a registered capability');
+  assert.equal(entry.declaredByStudio, true);
+});
+
+test('[10] new Studio files carry no banned tokens', async () => {
+  for (const rel of [METHOD_PATH, SKILL_PATH, LEDGER_TEMPLATE_PATH, REGISTER_TEMPLATE_PATH]) {
+    const text = await readText(rel);
+    for (const token of ['adapters/', 'clients/', '/.claude/', 'write_location', 'output_artifact', 'contract_ref', 'state_machine_ref']) {
+      assert.ok(!text.includes(token), `${rel} must not contain "${token}"`);
+    }
+    assert.doesNotMatch(text, /state:\s*approved/, `${rel} must not contain an approved state literal`);
+  }
+});

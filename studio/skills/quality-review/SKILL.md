@@ -1,6 +1,6 @@
 ---
 id: quality-review
-version: "0.2.0-experimental"
+version: "0.3.0-experimental"
 purpose: >
   Auditar temas, brief criativo e peças produzidas do período contra os standards
   universais do Core antes da aprovação final humana — nunca deixar passar lacuna
@@ -16,6 +16,15 @@ transitions_emitted:
   - "piece: proposed -> draft (qa_verdict: blocked + rework_reason + blocking_findings)"
   - "brief: proposed -> draft (only when piece reprove truly invalidates brief premises)"
 changelog:
+  - version: "0.3.0-experimental"
+    date: "2026-09-23"
+    change: >
+      O passo 3 passa a invocar a Skill `claim-verification` por peça
+      (comando `creatio-os claims check` mais julgamento por linha) em vez
+      de repetir o critério textual de `evidence-before-assertion`. A
+      tabela de cobertura semântica continua como referência do
+      julgamento.
+    issue: "claim-verification design spec (docs/superpowers/specs/2026-09-23-claim-verification-design.md)"
   - version: "0.2.0-experimental"
     date: "2026-08-28"
     change: >
@@ -64,9 +73,10 @@ changelog:
      última defesa em `delivery-approval.promote`, mas isso não
      isenta o QA de fazer a checagem.
 3. Verificar contra os 3 standards: `evidence-before-assertion`
-   (toda afirmação de dado/tendência tem fonte, E o tipo de afirmação é
-   sustentável pelo contexto — ver seção "Cobertura semântica de
-   generalizações" abaixo), `context-grounded` (toda decisão é
+   (invocar a Skill `claim-verification` por peça: `creatio-os claims
+   check` encontra e confere as afirmações, e o julgamento de cada linha
+   do registro usa a seção "Cobertura semântica de generalizações"
+   abaixo; um registro com bloqueio reprova a peça), `context-grounded` (toda decisão é
    rastreável a um documento de contexto aprovado ou sinaliza lacuna
    explicitamente), `human-checkpoint-always` (nenhuma peça foi
    publicada sem aprovação — nesta instância, nenhuma tool de publish

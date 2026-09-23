@@ -96,6 +96,7 @@ manifest:
         - performance-analysis/SKILL.md
         - competitive-source-capture/SKILL.md
         - competitive-analysis/SKILL.md
+        - claim-verification/SKILL.md
 
     methods:
       description: >
@@ -114,6 +115,7 @@ manifest:
         - strategic-brand-development.md
         - platform-metrics-analysis.md
         - competitive-evidence-discipline.md
+        - claim-verification-discipline.md
 
     templates:
       description: >
@@ -133,6 +135,8 @@ manifest:
         - performance-insights.template.md
         - competitive-corpus.template.md
         - competitive-brief.template.md
+        - claim-ledger.template.md
+        - benchmark-register.template.md
 
     qa:
       description: >
