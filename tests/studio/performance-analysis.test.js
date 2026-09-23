@@ -124,3 +124,26 @@ test('[2] agent performance-analyst invokes performance-analysis under the unive
   assert.ok(agent.context_capabilities.can_read.includes('analytics'), 'agent must read analytics');
   assert.ok(agent.context_capabilities.can_write.includes('analytics'), 'agent must write analytics');
 });
+
+const QA_CHECK_IDS = [
+  'required-sections-present',
+  'frontmatter-valid',
+  'metric-provenance-present',
+  'window-integrity',
+  'no-imputed-values',
+  'blocked-channels-declared',
+  'attribution-via-ledger',
+  'insight-confidence-matches-rule',
+  'insights-derivation-resolves',
+];
+
+test('[5b] QA criteria declare the closed check surface for performance-report', async () => {
+  const text = await readText(QA_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.scope, 'qa');
+  assert.equal(fm.applies_to_deliverable_type, 'performance-report');
+  assert.equal(fm.applies_to_skill, 'platform-performance-report');
+  for (const id of QA_CHECK_IDS) {
+    assert.match(text, new RegExp('^\\|\\s*`' + id + '`', 'm'), `QA check "${id}" missing from the summary table`);
+  }
+});
