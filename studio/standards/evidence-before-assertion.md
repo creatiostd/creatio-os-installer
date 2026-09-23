@@ -1,9 +1,18 @@
 ---
 id: evidence-before-assertion
-version: "0.2.0-experimental"
+version: "0.3.0-experimental"
 scope: universal
-enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer]
+enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer, performance-analyst]
 changelog:
+  - version: "0.3.0-experimental"
+    date: "2026-09-22"
+    change: >
+      Adiciona `performance-analyst` a `enforced_by` (novo agente Studio
+      dono da capability `performance-analysis`) e uma linha à tabela
+      semântica: número de performance de plataforma só é evidência com
+      proveniência `tool_id` + `pulled_at` + janela, conforme
+      `studio/methods/platform-metrics-analysis.md`.
+    issue: "performance-report design spec (docs/superpowers/specs/2026-09-22-performance-report-design.md)"
   - version: "0.2.0-experimental"
     date: "2026-08-28"
     change: >
@@ -57,6 +66,7 @@ que elas implicitamente afirmam:
 | "tende a", "costuma" | tendência (>50% dos casos) | trecho que sustente a tendência |
 | "resultado previsível é X", "consequência natural é Y" | causalidade determinística | trecho que sustente a relação causal |
 | "o público", "os leitores" (sem qualificador) | comportamento único do público | o público é definido em `brand/audience.md`; se o trecho não cita esse doc, é generalização |
+| número de performance de plataforma (alcance, impressões, cliques, taxa de engajamento etc.) | medição real da plataforma na janela declarada | proveniência `tool_id` + `pulled_at` + janela, conforme `studio/methods/platform-metrics-analysis.md`; sem ela o número é suposição |
 
 **Regra:** se uma dessas construções aparece em uma peça e o trecho
 apontado da peça não cita o documento de contexto que sustentaria o

@@ -147,3 +147,26 @@ test('[5b] QA criteria declare the closed check surface for performance-report',
     assert.match(text, new RegExp('^\\|\\s*`' + id + '`', 'm'), `QA check "${id}" missing from the summary table`);
   }
 });
+
+test('[8] universal standards enforce performance-analyst; evidence standard requires metric provenance', async () => {
+  const expectedVersions = {
+    'evidence-before-assertion': '0.3.0-experimental',
+    'context-grounded': '0.2.0-experimental',
+    'human-checkpoint-always': '0.2.0-experimental',
+  };
+  for (const [id, version] of Object.entries(expectedVersions)) {
+    const fm = frontmatter(await readText(`studio/standards/${id}.md`));
+    assert.equal(fm.version, version, `${id} version`);
+    assert.ok(fm.enforced_by.includes('performance-analyst'), `${id} enforced_by must list performance-analyst`);
+    assert.ok(
+      Array.isArray(fm.changelog) && fm.changelog.some((entry) => entry.version === version),
+      `${id} changelog must record ${version}`,
+    );
+  }
+  const evidence = await readText('studio/standards/evidence-before-assertion.md');
+  assert.match(
+    evidence,
+    /^\|[^\n]*performance de plataforma[^\n]*pulled_at[^\n]*\|$/m,
+    'semantic table must require tool_id + pulled_at + window for platform metrics',
+  );
+});

@@ -1,8 +1,16 @@
 ---
 id: human-checkpoint-always
-version: "0.1.0-experimental"
+version: "0.2.0-experimental"
 scope: universal
-enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer]
+enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer, performance-analyst]
+changelog:
+  - version: "0.2.0-experimental"
+    date: "2026-09-22"
+    change: >
+      Adiciona `performance-analyst` a `enforced_by` (novo agente Studio
+      dono da capability `performance-analysis`). Nenhuma regra ou
+      critério de checagem muda.
+    issue: "performance-report design spec (docs/superpowers/specs/2026-09-22-performance-report-design.md)"
 ---
 
 ## Regra
