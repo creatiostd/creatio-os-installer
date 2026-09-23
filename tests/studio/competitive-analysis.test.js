@@ -232,8 +232,7 @@ test('[9] PO3 capability registry exposes both competitive capabilities as Studi
 test('[10a] brand-strategy-formulation optionally consumes only an approved competitive-brief', async () => {
   const text = await readText('studio/skills/brand-strategy-formulation/SKILL.md');
   const fm = frontmatter(text);
-  assert.equal(fm.version, '0.2.0-experimental');
-  assert.equal(fm.changelog[0].version, '0.2.0-experimental');
+  assert.ok(fm.changelog.some((entry) => entry.version === '0.2.0-experimental'), 'changelog must record 0.2.0-experimental');
   assert.match(text, /competitive-brief[^\n]*`state: approved`/, 'must require an approved brief');
   assert.ok(text.includes('brief:{reference_date}#{section}'), 'brief citation format missing');
   assert.match(text, /apenas por item `INDICATES`/, 'INDICATES-only differentiation guard missing');

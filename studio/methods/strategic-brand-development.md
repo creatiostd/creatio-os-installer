@@ -1,10 +1,19 @@
 ---
 id: strategic-brand-development
-version: "0.1.0-experimental"
+version: "0.2.0-experimental"
 scope: studio-method
 applies_to_skills: [brand-strategy-formulation]
 applies_to_agents: [brand-strategist]
 status: methodology
+changelog:
+  - version: "0.2.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Evidence from the client is now a `stone` recorded in the
+      `client-input-register` (Method `client-input-discipline`) instead
+      of any operator-supplied input. Client directives are binding
+      constraints and client opinions are never evidence.
+    issue: "stone-opinion two-views design spec (docs/superpowers/specs/2026-09-23-stone-opinion-two-views-design.md)"
 # A Studio method is a methodology document — broader than a Skill.
 # A Skill is a procedural framework an agent invokes.
 # A Method is the conceptual model that justifies a Skill's steps,
@@ -44,11 +53,13 @@ keep them strictly separate in the proposal:
 
 | Category | Definition | Example form |
 |---|---|---|
-| **Evidence / Observation** | A direct reading from approved Context, an approved `brand-audit-report`, or explicit operator/Work input. | "OBSERVED: `brand/positioning.md` (approved) states X." |
+| **Evidence / Observation** | A direct reading from approved Context, an approved `brand-audit-report`, or a `stone` from the `client-input-register`. | "OBSERVED: `brand/positioning.md` (approved) states X." |
 | **Interpretation** | An inference drawn from one or more evidence items. Marked as such. | "INTERPRETATION: the combination of X and Y SUGGESTS a tension between..." |
 | **Assumption** | A premise the formulation needs but that is not supported by available evidence. | "ASSUMPTION: absent audience research, the formulation assumes segment Z remains the priority audience." |
 | **Strategic decision (proposed)** | The direction the formulation is proposing — value proposition, positioning, audience priority, differentiation. Not final. | "PROPOSED: position around X." |
 | **Human decision (final)** | The explicit human checkpoint outcome. | *Not produced by this method. The formulation proposes; the human decides.* |
+
+A client `diretriz` is a binding constraint, not evidence; a client `opinion` is never evidence.
 
 The formulation must not produce `Human decision` records. It may *raise*
 unresolved decisions; it does not resolve them without an explicit human
@@ -113,6 +124,8 @@ or an explicitly marked assumption:
 - An approved `brand-audit-report`, when used, is cited as an upstream,
   **optional** source — never as a precondition for the formulation to
   proceed.
+- Client inputs are classified per `client-input-discipline.md` before
+  they are used: only a `stone` is cited as evidence.
 
 ## 7. Output discipline
 

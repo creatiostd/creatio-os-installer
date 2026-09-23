@@ -139,3 +139,31 @@ test('[14] MANIFEST registers the Method and the template', async () => {
   assert.ok(await exists(METHOD_PATH));
   assert.ok(await exists(TEMPLATE_PATH));
 });
+
+test('[11] brand-strategy-formulation 0.3.0 adopts the client input discipline', async () => {
+  const text = await readText(BRAND_SKILL_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.3.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.3.0-experimental');
+  assert.equal(fm.changelog[0].issue, ISSUE);
+  assert.ok(!text.includes('evidência de origem `WORK`/`CALLER`'), 'client inputs must no longer be evidence by origin');
+  assert.ok(text.includes('studio/methods/client-input-discipline.md'), 'must reference the Method');
+  assert.match(text, /^0\. \*\*Classificar os inputs do cliente\.\*\*/m, 'step 0 missing');
+  assert.ok(text.includes('stone do registro (`in-NN`)'), 'step 3 must cite register stones');
+  assert.match(text, /com `state: draft` e `view: v1`/, 'step 10 must write view: v1');
+  assert.match(text, /^11\. \*\*Modo validação\*\*/m, 'validation mode step missing');
+  assert.ok(text.includes('`view: v2`'), 'validation mode must write view: v2');
+  assert.ok(text.includes('`validacao_cliente: nao-realizada`'), 'no-validation declaration missing');
+});
+
+test('[13] strategic-brand-development 0.2.0: evidence is a register stone', async () => {
+  const text = await readText(BRAND_METHOD_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.2.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.2.0-experimental');
+  assert.equal(fm.changelog[0].issue, ISSUE);
+  assert.ok(!text.includes('explicit operator/Work input'), 'old evidence wording must be gone');
+  assert.match(text, /^\| \*\*Evidence \/ Observation\*\* \|.*a `stone` from the `client-input-register`/m);
+  assert.match(text, /A client `diretriz` is a binding constraint, not evidence; a client `opinion` is never evidence\./);
+  assert.ok(text.includes('`client-input-discipline.md`'), '§6 must point at the Method');
+});
