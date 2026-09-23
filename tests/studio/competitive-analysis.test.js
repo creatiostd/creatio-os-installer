@@ -141,3 +141,14 @@ test('[4] skill competitive-brief realizes competitive-analysis with no tools an
   assert.equal(fm.tool_capabilities, undefined, 'analysis never declares tools');
   assert.ok(text.includes('CORPUS_NOT_APPROVED'), 'blocking code CORPUS_NOT_APPROVED missing');
 });
+
+test('[5] agent competitive-researcher invokes both capabilities under the universal standards', async () => {
+  const { agent } = yaml.load(await readText(AGENT_PATH));
+  assert.equal(agent.id, 'competitive-researcher');
+  assert.deepEqual(agent.invokes_skills, ['competitive-source-capture', 'competitive-analysis']);
+  for (const standard of UNIVERSAL_STANDARDS) {
+    assert.ok(agent.satisfies_standards.includes(standard), `agent must satisfy ${standard}`);
+  }
+  assert.deepEqual(agent.context_capabilities.can_read, ['brand', 'strategy', 'project-period']);
+  assert.deepEqual(agent.context_capabilities.can_write, ['project-period']);
+});
