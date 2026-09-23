@@ -55,3 +55,37 @@ test('[4b] method platform-metrics-analysis declares the confidence rule and the
     assert.match(text, new RegExp(`^\\s*-?\\s*${field}:`, 'm'), `ledger field "${field}" missing`);
   }
 });
+
+const REPORT_SECTIONS = [
+  'Resumo executivo',
+  'Escopo e janela',
+  'Cobertura',
+  'Resultados por canal',
+  'Resultados por pilar/tema',
+  'Posts não atribuídos',
+  'Comparação com período anterior e com objetivos',
+  'Observações e hipóteses',
+  'Limitações',
+];
+
+test('[5] performance templates ship as draft; insights declare derivation and coverage', async () => {
+  const report = await readText(REPORT_TEMPLATE_PATH);
+  const insights = await readText(INSIGHTS_TEMPLATE_PATH);
+  for (const [name, text] of [['report', report], ['insights', insights]]) {
+    assert.doesNotMatch(text, /state:\s*approved/, `${name} template must not ship pre-approved`);
+    assert.match(text, /^\s*state:\s*draft\b/m, `${name} template must declare state: draft`);
+  }
+
+  const rfm = frontmatter(report);
+  assert.equal(rfm.artifact_family, 'deliverable');
+  assert.equal(rfm.deliverable_type, 'performance-report');
+  assert.equal(rfm.output_skill, 'platform-performance-report');
+  REPORT_SECTIONS.forEach((heading, i) => {
+    assert.ok(report.includes(`## ${i + 1}. ${heading}`), `report section "${i + 1}. ${heading}" missing`);
+  });
+
+  const ifm = frontmatter(insights);
+  assert.equal(ifm.artifact_family, 'analytics-insight');
+  assert.match(insights, /^\s*derived_from_report:/m, 'insights must declare derived_from_report');
+  assert.match(insights, /^\s*coverage:/m, 'insights must declare coverage');
+});
