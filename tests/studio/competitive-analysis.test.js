@@ -152,3 +152,26 @@ test('[5] agent competitive-researcher invokes both capabilities under the unive
   assert.deepEqual(agent.context_capabilities.can_read, ['brand', 'strategy', 'project-period']);
   assert.deepEqual(agent.context_capabilities.can_write, ['project-period']);
 });
+
+const QA_CHECK_IDS = [
+  'required-sections-present',
+  'frontmatter-valid',
+  'corpus-ref-approved',
+  'source-ids-resolve',
+  'uncertainty-tag-present',
+  'client-supplied-ceiling',
+  'tensions-declared',
+  'uncaptured-sources-declared',
+  'no-recommendations',
+];
+
+test('[6] QA criteria declare the closed check surface for competitive-brief', async () => {
+  const text = await readText(QA_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.scope, 'qa');
+  assert.equal(fm.applies_to_deliverable_type, 'competitive-brief');
+  assert.equal(fm.applies_to_skill, 'competitive-brief');
+  for (const id of QA_CHECK_IDS) {
+    assert.match(text, new RegExp('^\\|\\s*`' + id + '`', 'm'), `QA check "${id}" missing from the summary table`);
+  }
+});
