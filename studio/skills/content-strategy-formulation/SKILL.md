@@ -48,8 +48,7 @@ changelog:
    recente não for do período imediatamente anterior, declarar isso em "Suposições e
    lacunas assumidas".
    Ler também a seção 5 (Lacunas de conteúdo) do `competitive-brief` mais recente com `state: approved`,
-   se existir; briefs em `draft` são ignorados e a ausência é declarada em "Suposições e lacunas
-   assumidas".
+   se existir; briefs em `draft` são ignorados e a ausência ou a defasagem (data de referência do brief anterior ao período) são declaradas em "Suposições e lacunas assumidas".
 3. A partir dos pilares editoriais duráveis (`strategy/content-pillars.md`, aprovado),
    selecionar quais se aplicam neste período específico e traduzir cada um em 1-3 temas
    ou pautas concretas do período — o tema é sempre uma instância temporária de um

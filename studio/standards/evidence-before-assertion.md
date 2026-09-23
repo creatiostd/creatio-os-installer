@@ -77,7 +77,7 @@ que elas implicitamente afirmam:
 | "resultado previsível é X", "consequência natural é Y" | causalidade determinística | trecho que sustente a relação causal |
 | "o público", "os leitores" (sem qualificador) | comportamento único do público | o público é definido em `brand/audience.md`; se o trecho não cita esse doc, é generalização |
 | número de performance de plataforma (alcance, impressões, cliques, taxa de engajamento etc.) | medição real da plataforma na janela declarada | proveniência `tool_id` + `pulled_at` + janela, conforme `studio/methods/platform-metrics-analysis.md`; sem ela o número é suposição |
-| afirmação sobre concorrente (posicionamento, oferta, conteúdo, preço) | observação real do concorrente | `source_id` de um `competitive-corpus` aprovado, com nível de incerteza; origem `client-supplied` isolada nunca acima de `INDICATES`, conforme `studio/methods/competitive-evidence-discipline.md` |
+| afirmação sobre concorrente (posicionamento, oferta, conteúdo, preço) | observação real do concorrente | `source_id` de um `competitive-corpus` aprovado, com nível de incerteza; origem `client-supplied` isolada nunca acima de `INDICATES`, conforme `studio/methods/competitive-evidence-discipline.md`; uma citação `brief:` de um `competitive-brief` aprovado também conta como evidência, preservando o nível do item do brief |
 
 **Regra:** se uma dessas construções aparece em uma peça e o trecho
 apontado da peça não cita o documento de contexto que sustentaria o

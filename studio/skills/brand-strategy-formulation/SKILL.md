@@ -113,7 +113,7 @@ ausentes.
    também um documento de Contexto aprovado.
 3. **Separar o que é evidência do que é interpretação.** Toda leitura
    direta de uma fonte (Contexto aprovado, brand-audit-report aprovado,
-   input explícito do operador) é **evidência**/**observação**. Qualquer
+   competitive-brief aprovado, input explícito do operador) é **evidência**/**observação**. Qualquer
    inferência sobre o que essa evidência sugere é **interpretação**,
    e deve ser marcada como tal — nunca apresentada como fato.
 4. **Registrar suposições explicitamente.** Quando a formulação precisar
