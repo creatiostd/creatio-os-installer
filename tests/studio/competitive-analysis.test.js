@@ -195,3 +195,33 @@ test('[7] universal standards enforce competitive-researcher; evidence standard 
     'semantic table must gate competitor claims on an approved competitive-corpus',
   );
 });
+
+const EXPECTED_MANIFEST_ENTRIES = {
+  agents: ['competitive-researcher.agent.yaml'],
+  skills: ['competitive-source-capture/SKILL.md', 'competitive-analysis/SKILL.md'],
+  methods: ['competitive-evidence-discipline.md'],
+  templates: ['competitive-corpus.template.md', 'competitive-brief.template.md'],
+  qa: ['competitive-brief-qa-criteria.md'],
+};
+
+test('[8] studio MANIFEST registers the competitive files, and they exist', async () => {
+  const { manifest } = yaml.load(await readText('studio/MANIFEST.yaml'));
+  for (const [family, files] of Object.entries(EXPECTED_MANIFEST_ENTRIES)) {
+    const entry = manifest.capability_families[family];
+    assert.ok(entry, `capability family "${family}" missing`);
+    for (const file of files) {
+      assert.ok(entry.files.includes(file), `${family}.files must list ${file}`);
+      assert.ok(await exists(join(repoRoot, entry.source, file)), `${entry.source}${file} must exist`);
+    }
+  }
+});
+
+test('[9] PO3 capability registry exposes both competitive capabilities as Studio capabilities', async () => {
+  const registry = await buildCapabilityRegistry({ instanceRoot: repoRoot });
+  assert.equal(registry.ok, true, 'capability registry must build');
+  for (const id of ['competitive-source-capture', 'competitive-analysis']) {
+    const entry = getCapabilityEntry(registry, id);
+    assert.ok(entry, `${id} must be a registered capability`);
+    assert.equal(entry.declaredByStudio, true);
+  }
+});
