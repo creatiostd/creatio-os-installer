@@ -51,6 +51,7 @@ manifest:
         - multichannel-producer.agent.yaml
         - quality-reviewer.agent.yaml
         - brand-strategist.agent.yaml
+        - performance-analyst.agent.yaml
 
     standards:
       description: >
@@ -91,6 +92,7 @@ manifest:
         - quality-review/SKILL.md
         - brand-assessment/SKILL.md
         - brand-strategy-formulation/SKILL.md
+        - performance-analysis/SKILL.md
 
     methods:
       description: >
@@ -107,6 +109,7 @@ manifest:
       files:
         - public-source-brand-assessment.md
         - strategic-brand-development.md
+        - platform-metrics-analysis.md
 
     templates:
       description: >
@@ -122,6 +125,8 @@ manifest:
       source: studio/templates/
       files:
         - brand-audit-report.template.md
+        - performance-report.template.md
+        - performance-insights.template.md
 
     qa:
       description: >
@@ -133,6 +138,7 @@ manifest:
       source: studio/qa/
       files:
         - brand-audit-qa-criteria.md
+        - performance-report-qa-criteria.md
 
     references:
       description: >

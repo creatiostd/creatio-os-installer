@@ -170,3 +170,31 @@ test('[8] universal standards enforce performance-analyst; evidence standard req
     'semantic table must require tool_id + pulled_at + window for platform metrics',
   );
 });
+
+const EXPECTED_MANIFEST_ENTRIES = {
+  agents: ['performance-analyst.agent.yaml'],
+  skills: ['performance-analysis/SKILL.md'],
+  methods: ['platform-metrics-analysis.md'],
+  templates: ['performance-report.template.md', 'performance-insights.template.md'],
+  qa: ['performance-report-qa-criteria.md'],
+};
+
+test('[1] studio MANIFEST registers the performance-analysis files, and they exist', async () => {
+  const { manifest } = yaml.load(await readText('studio/MANIFEST.yaml'));
+  for (const [family, files] of Object.entries(EXPECTED_MANIFEST_ENTRIES)) {
+    const entry = manifest.capability_families[family];
+    assert.ok(entry, `capability family "${family}" missing`);
+    for (const file of files) {
+      assert.ok(entry.files.includes(file), `${family}.files must list ${file}`);
+      assert.ok(await exists(join(repoRoot, entry.source, file)), `${entry.source}${file} must exist`);
+    }
+  }
+});
+
+test('[7] PO3 capability registry exposes performance-analysis as a Studio capability', async () => {
+  const registry = await buildCapabilityRegistry({ instanceRoot: repoRoot });
+  assert.equal(registry.ok, true, 'capability registry must build');
+  const entry = getCapabilityEntry(registry, 'performance-analysis');
+  assert.ok(entry, 'performance-analysis must be a registered capability');
+  assert.equal(entry.declaredByStudio, true);
+});
