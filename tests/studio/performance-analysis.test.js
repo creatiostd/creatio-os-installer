@@ -198,3 +198,17 @@ test('[7] PO3 capability registry exposes performance-analysis as a Studio capab
   assert.ok(entry, 'performance-analysis must be a registered capability');
   assert.equal(entry.declaredByStudio, true);
 });
+
+test('[6] content-strategy-formulation consumes only approved performance-insights', async () => {
+  const text = await readText('studio/skills/content-strategy-formulation/SKILL.md');
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.2.0-experimental');
+  assert.ok(
+    Array.isArray(fm.changelog) && fm.changelog.some((entry) => entry.version === '0.2.0-experimental'),
+    'changelog must record 0.2.0-experimental',
+  );
+  assert.match(text, /performance-insights[^\n]*state: approved/, 'step 2 must require approved insights');
+  assert.ok(text.includes('insight:{period}#{pillar_id}'), 'step 4 must define the insight citation format');
+  assert.match(text, /confiança `baixa` nunca é a única/, 'baixa insight is never sole evidence');
+  assert.ok(text.includes('sinal `revisar`'), 'pillar guard for revisar signals');
+});
