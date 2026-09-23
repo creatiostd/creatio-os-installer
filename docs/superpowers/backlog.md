@@ -14,4 +14,4 @@ Registered: 2026-09-23. Order agreed with the operator: finish competitive-brief
 
 Proposed order: 1 → 2 → 3, then 4–7 as the gap analyses dictate.
 
-Item 2 status (2026-09-23): claim verification implemented on `feat/claim-verification` (spec `docs/superpowers/specs/2026-09-23-claim-verification-design.md`, command `creatio-os claims check`). Stone-vs-Opinion intake + Two-Views is pending its own spec.
+Item 2 status (2026-09-23): claim verification implemented on `feat/claim-verification` (spec `docs/superpowers/specs/2026-09-23-claim-verification-design.md`, command `creatio-os claims check`). Stone-vs-Opinion intake + Two-Views implemented on `feat/stone-opinion-two-views` (spec `docs/superpowers/specs/2026-09-23-stone-opinion-two-views-design.md`, Method `client-input-discipline`); executable `intake check` gate deferred.

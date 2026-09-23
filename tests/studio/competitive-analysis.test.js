@@ -242,8 +242,7 @@ test('[10a] brand-strategy-formulation optionally consumes only an approved comp
 test('[10b] content-strategy-formulation reads approved brief gaps; content-strategist reads project-period', async () => {
   const text = await readText('studio/skills/content-strategy-formulation/SKILL.md');
   const fm = frontmatter(text);
-  assert.equal(fm.version, '0.3.0-experimental');
-  assert.equal(fm.changelog[0].version, '0.3.0-experimental');
+  assert.ok(fm.changelog.some((entry) => entry.version === '0.3.0-experimental'), 'changelog must record 0.3.0-experimental');
   assert.match(text, /competitive-brief[^\n]*`state: approved`/, 'step 2 must require an approved brief');
   assert.ok(text.includes('brief:{reference_date}#gap-{n}'), 'gap citation format missing');
   assert.ok(text.includes('Lacunas competitivas nunca criam nem removem pilares'), 'gap pillar guard missing');

@@ -1,12 +1,23 @@
 ---
 id: content-strategy-formulation
-version: "0.3.0-experimental"
+version: "0.4.0-experimental"
 purpose: >
   Traduzir estratégia de marca/marketing/comunicação já aprovada em temas e pautas
   para um período específico (mês, ou escopo de campanha), sem redefinir pilares
   editoriais duráveis nem a estratégia de marca, marketing ou comunicação.
 applies_to_agents: [content-strategist]
 changelog:
+  - version: "0.4.0-experimental"
+    date: "2026-09-23"
+    change: >
+      O briefing do período trazido pelo cliente passa a ser classificado
+      em stone / opinion / diretriz conforme `client-input-discipline` e
+      registrado no `client-input-register` (passo 2). Somente uma stone
+      do registro pode ser citada como evidência de tema (passo 4). O
+      `themes.md` passa a ser escrito como `view: v1` (passo 6), e o novo
+      passo 7 (modo validação) escreve a `view: v2` e a Matriz Two-Views.
+      O contexto aprovado não muda.
+    issue: "stone-opinion two-views design spec (docs/superpowers/specs/2026-09-23-stone-opinion-two-views-design.md)"
   - version: "0.3.0-experimental"
     date: "2026-09-23"
     change: >
@@ -49,6 +60,9 @@ changelog:
    lacunas assumidas".
    Ler também a seção 5 (Lacunas de conteúdo) do `competitive-brief` mais recente com `state: approved`,
    se existir; briefs em `draft` são ignorados e a ausência ou a defasagem (data de referência do brief anterior ao período) são declaradas em "Suposições e lacunas assumidas".
+   Se o cliente trouxer um briefing do período, classificar cada afirmação em `stone` / `opinion` / `diretriz`
+   conforme `studio/methods/client-input-discipline.md` e escrevê-las no `client-input-register` com
+   `state: draft`. O contexto aprovado do passo 1 não é reclassificado.
 3. A partir dos pilares editoriais duráveis (`strategy/content-pillars.md`, aprovado),
    selecionar quais se aplicam neste período específico e traduzir cada um em 1-3 temas
    ou pautas concretas do período — o tema é sempre uma instância temporária de um
@@ -65,12 +79,20 @@ changelog:
    de um tema: precisa vir acompanhado de um documento de contexto aprovado.
    Uma lacuna do brief aprovado pode ser citada como evidência no formato
    `brief:{reference_date}#gap-{n}`, preservando o nível de incerteza atribuído no brief.
+   Somente uma `stone` do registro pode ser citada como evidência, no formato `in-NN`;
+   uma `opinion` nunca é evidência de tema e vai para "Suposições e lacunas assumidas";
+   uma `diretriz` restringe a seleção de temas e canais.
 5. Selecionar quais canais (`target_channels`, parâmetro de instância) recebem qual
    tema, dimensionando ao que o histórico de `channels/*` (se existir) sugerir como
    volume sustentável.
 6. Escrever o resultado em `themes.md` (o path concreto é definido pelo Vertical que
-   consome este skill) com `state: draft` — este artefato é o insumo do checkpoint de
+   consome este skill) com `state: draft` e `view: v1` — este artefato é o insumo do checkpoint de
    aprovação de conteúdo antes de qualquer trabalho criativo começar.
+7. **Modo validação** — somente quando existe feedback do cliente sobre a v1. Classificar o
+   feedback como novos `in-NN` no registro, escrever o `themes.md` validado com `state: draft` e
+   `view: v2`, marcar `validacao_cliente: realizada` e preencher a seção 3 do registro (Matriz
+   Two-Views) seguindo as regras da matriz do template. Sem validação, o registro declara
+   `validacao_cliente: nao-realizada` e a v1 vai sozinha para o checkpoint.
 
 ## Estrutura mínima de `themes.md`
 
@@ -85,6 +107,7 @@ run_ref: "run::{period}::{run_id}"          # concrete run identity comes from t
 instance_ref: "instance::{vertical}::period::{period}"   # vertical slug comes from the binding
 build_ref: "build::sha256:{build_ref}"
 period: "{period}"
+view: v1                                     # v1 | v2 (client-input-discipline Two-Views)
 approved_at: null
 approved_by: null
 content_approval_ref: null
@@ -99,7 +122,7 @@ supersedes: null
 ## Tema 1
 - Pilar durável: <referência a strategy/content-pillars.md>
 - Objetivo: <referência a strategy/objectives.md>
-- Evidência/racional: <fonte citável: documento de contexto, insight:{period}#{pillar_id} ou brief:{reference_date}#gap-{n}>
+- Evidência/racional: <fonte citável: documento de contexto, insight:{period}#{pillar_id}, brief:{reference_date}#gap-{n} ou in-NN (somente stone)>
 - Canais: <subconjunto de target_channels>
 
 ## Suposições e lacunas assumidas

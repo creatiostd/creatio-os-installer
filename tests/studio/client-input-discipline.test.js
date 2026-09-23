@@ -167,3 +167,19 @@ test('[13] strategic-brand-development 0.2.0: evidence is a register stone', asy
   assert.match(text, /A client `diretriz` is a binding constraint, not evidence; a client `opinion` is never evidence\./);
   assert.ok(text.includes('`client-input-discipline.md`'), '§6 must point at the Method');
 });
+
+test('[12] content-strategy-formulation 0.4.0 classifies the period briefing', async () => {
+  const text = await readText(CONTENT_SKILL_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.4.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.4.0-experimental');
+  assert.equal(fm.changelog[0].issue, ISSUE);
+  assert.ok(text.includes('studio/methods/client-input-discipline.md'), 'must reference the Method');
+  assert.match(text, /Somente uma `stone` do registro pode ser citada como evidência, no formato `in-NN`/);
+  assert.match(text, /uma `opinion` nunca é evidência de tema/);
+  assert.match(text, /com `state: draft` e `view: v1`/, 'step 6 must write view: v1');
+  assert.match(text, /^7\. \*\*Modo validação\*\*/m, 'validation mode step missing');
+  assert.ok(text.includes('`view: v2`'));
+  assert.ok(text.includes('`validacao_cliente: nao-realizada`'));
+  assert.match(text, /^view: v1 {2,}# v1 \| v2/m, 'themes.md frontmatter must carry view');
+});
