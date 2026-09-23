@@ -8,6 +8,9 @@ canonical structures (managed, domain, records, context, governance).
 
 ## Navigation
 
+- Agency Status — service maturity, evaluation/calibration progress, blockers,
+  and pending human decisions (read-only; see `agency-status.md`)
+
 - Brand — business/brand context; positioning; audiences; identity
 - Strategy — objectives; marketing / communication strategy; pillars
 - Creative Direction — horizontal (branding / campaigns / social / web /

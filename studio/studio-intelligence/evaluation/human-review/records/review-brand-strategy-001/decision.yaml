@@ -1,0 +1,36 @@
+schema_version: 1
+review_id: review-brand-strategy-001
+task_id: gt-brand-strategy-001
+service_id: brand-strategy
+task_fingerprint: sha256:8227d8c8daada4682aaa7ea90e6217d139e6e5e613b016cf9df1253e7ee8a853
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: O caso representa um conflito plausível entre crescimento, confiança existente, ambição ambiental e variação operacional entre franquias.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: O caso exige diagnóstico, escolhas, trade-offs, controle de claims e direção criativa, distinguindo profundidade profissional de preenchimento genérico.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: Fatos possuem identidades e referências; fontes sintéticas declaram suporte e limitações; desconhecidos e contradição estratégica estão explícitos.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: Evidência, profundidade diagnóstica, coerência, diferenciação, clareza decisória e provenance aparecem nos inputs, outputs e anchors.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: As características esperadas podem ser verificadas nos artefatos exigidos e não dependem apenas do estilo da redação.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Generalidade, alegações ambientais indevidas, ausência de alternativas e transformação de hipótese em fato são falhas materialmente relevantes.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O caso exige resolver a tensão estratégica, mas não prescreve posicionamento, território ou formulação verbal únicos.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: O caso é integralmente sintético e não contém cliente, marca, dado pessoal, provider ou fonte privada.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito critérios.
+decided_at: "2026-09-23T01:48:19Z"
+promotion_candidate: true
+automatic_promotion_performed: false

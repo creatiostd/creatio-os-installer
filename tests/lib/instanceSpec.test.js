@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // src/templates/.
 const templatesDir = join(__dirname, '..', '..', 'studio', 'context-templates');
 
-test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subtrees + 4 W10 governance roots', () => {
+test('W3 spec includes the canonical roots plus governance and Agency Evaluation runtime roots', () => {
   const dirs = CREATIO_INSTANCE_SPEC.filter((e) => !e.files).map((e) => e.dir);
   assert.deepEqual(
     dirs.sort(),
@@ -60,6 +60,12 @@ test('W3 spec defines 6 generic structural roots + 8 domain subroots + 9 W9 subt
       // source-of-truth records (per-Feedback schemaVersion=1).
       // Derived Learning is on-demand and is NOT persisted anywhere.
       'records/operational-feedback',
+      // Agency evaluation runtime records.
+      'records/evaluations/benchmarks',
+      'records/evaluations/calibrations',
+      'records/evaluations/golden-task-reviews',
+      'records/evaluations/profile-promotions',
+      'records/evaluations/runs',
     ].sort()
   );
 });
@@ -219,6 +225,25 @@ test('PO6: scaffoldInstance materializes records/operational-feedback/ (Operatio
     s.isDirectory(),
     'records/operational-feedback/ must exist after fresh init'
   );
+});
+
+test('Agency Evaluation: scaffoldInstance materializes all runtime record roots', async () => {
+  const target = await mkdtemp(join(tmpdir(), 'creatio-os-instance-'));
+  await scaffoldInstance(target, CREATIO_INSTANCE_SPEC, {
+    templatesDir,
+    skillReferencesDir: null,
+    vars: { client: { name: 'Test' } },
+  });
+  for (const sub of [
+    'records/evaluations/runs',
+    'records/evaluations/benchmarks',
+    'records/evaluations/golden-task-reviews',
+    'records/evaluations/calibrations',
+    'records/evaluations/profile-promotions',
+  ]) {
+    const s = await stat(join(target, ...sub.split('/')));
+    assert.ok(s.isDirectory(), `${sub}/ must exist after fresh init`);
+  }
 });
 
 test('PO6: spec does NOT create a derived/learning/ root (Learning is on-demand in V1)', () => {

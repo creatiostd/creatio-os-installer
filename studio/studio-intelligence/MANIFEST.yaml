@@ -38,13 +38,22 @@ required_references:
   - registry/agency-role-registry.yaml
   - contracts/agency-service-composition.contract.md
   - registry/agency-service-composition.yaml
+  - contracts/agency-service-workflow.contract.md
+  - registry/agency-service-workflow-registry.yaml
   - contracts/agency-evaluation.contract.md
   - registry/agency-evaluation-registry.yaml
   - contracts/agency-golden-task.contract.md
   - registry/agency-golden-task-registry.yaml
+  - contracts/agency-golden-task-review.contract.md
+  - registry/agency-golden-task-review-registry.yaml
+  - contracts/agency-golden-task-promotion.contract.md
   - contracts/agency-evaluation-result.contract.md
   - contracts/agency-evaluation-run.contract.md
+  - contracts/agency-grader-execution.contract.md
+  - contracts/agency-evaluation-coordinator.contract.md
+  - contracts/agency-benchmark-campaign.contract.md
   - contracts/agency-calibration.contract.md
+  - contracts/agency-profile-promotion.contract.md
   - registry/agency-benchmark-registry.yaml
 not_contained:
   - platform-core (see platform-core/)

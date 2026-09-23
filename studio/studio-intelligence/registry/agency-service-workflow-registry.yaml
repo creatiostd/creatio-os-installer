@@ -1,0 +1,61 @@
+schema_version: 1
+registry_id: creatio-agency-service-workflows
+status: experimental
+provider_neutral: true
+client_agnostic: true
+vertical_agnostic: true
+
+workflow_statuses: [operational, candidate]
+
+workflows:
+  - workflow_id: workflow-brand-strategy-v1
+    version: "1.0.0"
+    service_id: brand-strategy
+    status: operational
+    composition_ref: registry/agency-service-composition.yaml#brand-strategy
+    stage_refs: [brand-intake, strategy-development, independent-review, strategy-and-taste-decision, brand-strategy-delivery]
+    evaluation_profile_ref: registry/agency-evaluation-registry.yaml#brand-strategy
+    human_checkpoint_refs: [direction, commitment, taste, canonical-promotion]
+    policy:
+      creator_assurance_separation: required
+      human_checkpoints_block_progression: true
+      external_delivery_requires_publication: false
+
+  - workflow_id: workflow-recurring-content-operation-v1
+    version: "1.0.0"
+    service_id: recurring-content-operation
+    status: operational
+    composition_ref: registry/agency-service-composition.yaml#recurring-content-operation
+    stage_refs: [period-intake, content-and-creative-production, independent-review-and-qa, content-approval, channel-delivery]
+    evaluation_profile_ref: registry/agency-evaluation-registry.yaml#recurring-content-operation
+    human_checkpoint_refs: [direction, taste, publication]
+    policy:
+      creator_assurance_separation: required
+      human_checkpoints_block_progression: true
+      external_delivery_requires_publication: true
+
+  - workflow_id: workflow-campaign-development-v1
+    version: "1.0.0"
+    service_id: campaign-development
+    status: candidate
+    composition_ref: registry/agency-service-composition.yaml#campaign-development
+    stage_refs: [campaign-intake, territory-and-concept-development, strategic-and-creative-review, concept-and-risk-decision, campaign-delivery]
+    evaluation_profile_ref: null
+    human_checkpoint_refs: [direction, taste, risk, publication]
+    policy:
+      creator_assurance_separation: required
+      human_checkpoints_block_progression: true
+      external_delivery_requires_publication: true
+
+  - workflow_id: workflow-digital-experience-v1
+    version: "1.0.0"
+    service_id: digital-experience
+    status: candidate
+    composition_ref: registry/agency-service-composition.yaml#digital-experience
+    stage_refs: [experience-intake, experience-design, experience-review-and-qa, design-and-commitment-decision, experience-delivery]
+    evaluation_profile_ref: null
+    human_checkpoint_refs: [direction, taste, commitment, publication]
+    policy:
+      creator_assurance_separation: required
+      human_checkpoints_block_progression: true
+      external_delivery_requires_publication: true

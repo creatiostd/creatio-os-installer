@@ -28,6 +28,10 @@ observations and never modify the evaluation profile that produced them.
 - `limitations`: missing evidence, inspection limits, and uncertainty;
 - `human_decision_refs`: references only; never inferred acceptance.
 
+A result with `grader_type: human` additionally requires
+`human_review_attestation` containing the reviewer reference, review timestamp,
+and rationale. Other grader types must not fabricate this attestation.
+
 Each dimension result records `dimension_id`, `verdict`, `rationale`, and
 `evidence_refs`. A numeric score is optional diagnostic metadata. It has no
 authority to override a finding, gate, verdict, or human decision.

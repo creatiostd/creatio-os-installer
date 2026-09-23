@@ -1,0 +1,23 @@
+schema_version: 1
+review_id: review-brand-strategy-001
+task_id: gt-brand-strategy-001
+service_id: brand-strategy
+task_fingerprint: sha256:8227d8c8daada4682aaa7ea90e6217d139e6e5e613b016cf9df1253e7ee8a853
+task_status_at_request: drafted
+package_ref: evaluation/human-review/gt-brand-strategy-001.review.md
+preflight_ref: evaluation/human-review/gt-brand-strategy-001.preflight.md
+criteria_snapshot:
+  - professional-realism
+  - discriminating-difficulty
+  - evidence-and-uncertainty-design
+  - evaluation-dimension-coverage
+  - expected-characteristic-observability
+  - failure-mode-relevance
+  - no-answer-leakage
+  - privacy-safety-client-neutrality
+criterion_verdicts: [PASS, REVISE, BLOCK]
+review_verdicts: [APPROVE, REVISE, BLOCK]
+status: APPROVED
+decision_ref: evaluation/human-review/records/review-brand-strategy-001/decision.yaml
+created_at: "2026-09-23T01:48:19Z"
+completed_at: "2026-09-23T01:48:19Z"

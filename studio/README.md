@@ -17,6 +17,10 @@ Ele está organizado por responsabilidade, não por fornecedor, modelo ou client
 | `operator-surface/` | navegação e apresentação para o operador humano | `index.yaml` |
 | `studio-intelligence/` | contratos, registros, raciocínio e avaliação | `MANIFEST.yaml` |
 
+Dentro de `studio-intelligence/`, workflows de serviço apenas compõem
+referências explícitas para as etapas, papéis, avaliação e checkpoints
+definidos nas autoridades correspondentes; não duplicam essas definições.
+
 ## Fluxo de operação
 
 ```text
@@ -38,4 +42,3 @@ a partir da simples existência de uma pasta ou Agent.
   uma segunda autoridade;
 - novos serviços só são operacionais quando capacidades, papéis, avaliação e
   checkpoints humanos estiverem coerentes nos registros.
-

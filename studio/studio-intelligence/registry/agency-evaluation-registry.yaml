@@ -36,7 +36,7 @@ profiles:
     human_acceptance: [direction, commitment, taste, canonical-promotion]
     benchmark_suite:
       suite_ref: benchmark-brand-strategy-v1
-      status: drafted
+      status: review-ready
       golden_task_refs: [gt-brand-strategy-001]
       calibration_record_ref: null
 

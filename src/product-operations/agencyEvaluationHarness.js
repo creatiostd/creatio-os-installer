@@ -103,6 +103,17 @@ export function validateEvaluationResult(result, definition) {
   if (result.grader_type === 'specialist-critic' && result.creator_identity_ref === result.grader_identity_ref) {
     errors.push('specialist critic identity must differ from creator identity');
   }
+  if (result.grader_type === 'human') {
+    const attestation = result.human_review_attestation;
+    if (!attestation || typeof attestation !== 'object') errors.push('human_review_attestation is required for human grader');
+    else {
+      if (typeof attestation.reviewer_ref !== 'string' || attestation.reviewer_ref.length === 0) errors.push('human reviewer_ref is required');
+      if (typeof attestation.reviewed_at !== 'string' || attestation.reviewed_at.length === 0) errors.push('human reviewed_at is required');
+      if (typeof attestation.rationale !== 'string' || attestation.rationale.length === 0) errors.push('human rationale is required');
+    }
+  } else if (result.human_review_attestation != null) {
+    errors.push('non-human grader cannot provide human_review_attestation');
+  }
   if (definition) {
     if (result.task_id !== definition.task.task_id) errors.push('task_id does not match definition');
     if (result.service_id !== definition.profile.service_id) errors.push('service_id does not match definition');

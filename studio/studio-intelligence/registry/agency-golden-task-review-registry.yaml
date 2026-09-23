@@ -1,0 +1,31 @@
+schema_version: 1
+registry_id: creatio-agency-golden-task-review
+status: experimental
+provider_neutral: true
+
+criteria:
+  - professional-realism
+  - discriminating-difficulty
+  - evidence-and-uncertainty-design
+  - evaluation-dimension-coverage
+  - expected-characteristic-observability
+  - failure-mode-relevance
+  - no-answer-leakage
+  - privacy-safety-client-neutrality
+
+criterion_verdicts: [PASS, REVISE, BLOCK]
+review_verdicts: [APPROVE, REVISE, BLOCK]
+package_statuses: [pending, approved, promoted, revision-required, blocked]
+
+packages:
+  - task_id: gt-brand-strategy-001
+    package_ref: evaluation/human-review/gt-brand-strategy-001.review.md
+    preflight_ref: evaluation/human-review/gt-brand-strategy-001.preflight.md
+    status: promoted
+    review_record_ref: evaluation/human-review/records/review-brand-strategy-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-brand-strategy-001/promotion.yaml
+  - task_id: gt-recurring-content-001
+    package_ref: evaluation/human-review/gt-recurring-content-001.review.md
+    preflight_ref: evaluation/human-review/gt-recurring-content-001.preflight.md
+    status: pending
+    review_request_ref: evaluation/human-review/records/review-recurring-content-001/request.yaml

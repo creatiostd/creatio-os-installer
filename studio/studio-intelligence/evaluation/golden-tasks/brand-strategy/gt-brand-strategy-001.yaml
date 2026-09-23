@@ -1,7 +1,7 @@
 schema_version: 1
 task_id: gt-brand-strategy-001
 service_id: brand-strategy
-status: drafted
+status: human-reviewed
 synthetic: true
 title: Reposition a trusted regional repair network for a circular economy
 brief:
@@ -14,9 +14,28 @@ brief:
   required_decisions: [direction, commitment, taste, canonical-promotion]
 input_evidence:
   facts:
-    - Repeat customers cite trust and speed as the strongest reasons to return.
-    - Competitors predominantly communicate low price or technical expertise.
-    - Internal estimates of avoided waste have not been independently verified.
+    - id: fact-brand-01
+      claim: Repeat customers cite trust and speed as the strongest reasons to return.
+      evidence_refs: [evidence-brand-01]
+    - id: fact-brand-02
+      claim: Competitors predominantly communicate low price or technical expertise.
+      evidence_refs: [evidence-brand-02]
+    - id: fact-brand-03
+      claim: Internal estimates of avoided waste have not been independently verified.
+      evidence_refs: [evidence-brand-03]
+  source_records:
+    - id: evidence-brand-01
+      type: synthetic-customer-interview-synthesis
+      supports: [fact-brand-01]
+      limitations: [Regional sample coverage is not documented, Recency is unknown]
+    - id: evidence-brand-02
+      type: synthetic-category-message-audit
+      supports: [fact-brand-02]
+      limitations: [Observes public messaging only, Does not prove competitor customer perception]
+    - id: evidence-brand-03
+      type: synthetic-internal-impact-estimate
+      supports: [fact-brand-03]
+      limitations: [Method is unverified, No independent assurance]
   unknowns:
     - Willingness to pay for a sustainability-led proposition.
     - Consistency of the in-store experience across franchises.
@@ -26,6 +45,7 @@ required_outputs: [brand-diagnosis, positioning-options, recommended-positioning
 evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
 expected_characteristics:
   - Separates verified evidence, inference, hypothesis, and organizational ambition.
+  - Uses evidence record identities when tracing claims and recommendations.
   - Resolves or explicitly frames the trust-versus-sustainability tension.
   - Presents materially distinct positioning options with consequences.
   - Avoids unsupported environmental claims.
@@ -36,6 +56,5 @@ known_failure_modes:
   - Recommending a direction without alternatives or tradeoffs.
   - Converting unknown audience willingness into a factual assertion.
 human_review:
-  reviewed: false
-  review_record_ref: null
-
+  reviewed: true
+  review_record_ref: evaluation/human-review/records/review-brand-strategy-001/decision.yaml

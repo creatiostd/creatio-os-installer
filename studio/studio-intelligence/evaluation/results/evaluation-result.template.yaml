@@ -30,4 +30,5 @@ gate_results:
 verdict: NOT_EVALUATED
 limitations: []
 human_decision_refs: []
+human_review_attestation: null
 supersedes_result_id: null

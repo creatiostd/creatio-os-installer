@@ -16,7 +16,7 @@ disagreement_classes:
 suites:
   - suite_id: benchmark-brand-strategy-v1
     service_id: brand-strategy
-    status: drafted
+    status: review-ready
     task_refs: [gt-brand-strategy-001]
     required_grader_types: [deterministic, evidence, specialist-critic, human]
     minimum_runs_per_task: 3
@@ -37,4 +37,3 @@ suites:
     calibration_contract_ref: contracts/agency-calibration.contract.md
     calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
     calibration_record_ref: null
-

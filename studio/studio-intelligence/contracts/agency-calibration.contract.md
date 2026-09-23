@@ -50,9 +50,42 @@ human-reviewed Golden Tasks and valid repeated results. It may move to
 No universal agreement percentage is imposed in V1. Thresholds must be
 empirically justified per profile and cannot erase critical errors.
 
+## Read-only preflight
+
+The calibration preflight is an operational gate, not a promotion mechanism.
+It checks suite status, human-reviewed Golden Tasks, complete repeated-run
+coverage, required grader representation, exposes disagreement candidates for
+human calibration, and checks the presence of an approved calibration record.
+Its closed states are:
+
+- `BLOCKED`: preparation evidence is incomplete or unresolved;
+- `READY_TO_CALIBRATE`: repeated evidence is sufficient to draft and review a
+  calibration record, but human calibration approval is still absent;
+- `READY_TO_PROMOTE`: the calibration record is complete and human-approved;
+  a separate promotion operation may still be required.
+
+The preflight never writes records and never changes profile or suite status.
+
+## Durable lifecycle
+
+Runtime calibration evidence is append-only under
+`records/evaluations/calibrations/<calibration-id>/`:
+
+- `draft.json` binds the exact analyzed campaign and its evidence fingerprint;
+- `decision.json` records one explicit human `APPROVE`, `REVISE`, or `REJECT`
+  decision.
+
+An approval requires documented failure-mode detection, explicit limitations,
+classified and adjudicated disagreements, human-review evidence, and zero
+unresolved critical false passes. Changed campaign evidence makes the draft
+stale. Approval creates only a profile-promotion candidate; it never edits a
+profile or suite automatically.
+
+A revised calibration is a new append-only calibration identity. Existing
+drafts and decisions are never overwritten.
+
 ## Recalibration
 
 Material changes to profile dimensions, gates, Golden Tasks, grader behavior,
 or artifact contracts invalidate prior calibration unless the calibration
 record explicitly proves compatibility.
-

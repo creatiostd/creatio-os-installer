@@ -131,6 +131,13 @@ export const CREATIO_INSTANCE_SPEC = [
   // (no derived/learning/ root, no snapshot identity, no algorithm
   // version, no freshness state).
   { dir: 'records/operational-feedback',   kind: 'empty' },
+  // Agency evaluation runtime. These are client-instance records; Studio
+  // keeps only reusable definitions, contracts, and registries.
+  { dir: 'records/evaluations/runs',                kind: 'empty' },
+  { dir: 'records/evaluations/benchmarks',          kind: 'empty' },
+  { dir: 'records/evaluations/golden-task-reviews', kind: 'empty' },
+  { dir: 'records/evaluations/calibrations',        kind: 'empty' },
+  { dir: 'records/evaluations/profile-promotions',  kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each

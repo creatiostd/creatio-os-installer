@@ -39,11 +39,20 @@ test('case identity and maturity match the registry without false review claims'
     const fixture = yaml.load(await readFile(join(intelligenceRoot, entry.case_ref), 'utf8'));
     assert.equal(fixture.task_id, entry.task_id);
     assert.equal(fixture.service_id, entry.service_id);
-    assert.equal(fixture.status, 'drafted');
+    assert.equal(fixture.status, entry.status);
     assert.equal(fixture.synthetic, true);
-    assert.equal(fixture.human_review.reviewed, false);
-    assert.equal(fixture.human_review.review_record_ref, null);
+    assert.equal(fixture.human_review.reviewed, entry.human_review.reviewed);
+    assert.equal(fixture.human_review.review_record_ref, entry.human_review.review_record_ref);
   }
+});
+
+test('only fingerprint-approved Brand Strategy has reached human-reviewed maturity', async () => {
+  const golden = await loadRegistry('agency-golden-task-registry.yaml');
+  const reviewed = golden.tasks.filter(({ status }) => status === 'human-reviewed').map(({ task_id }) => task_id);
+  assert.deepEqual(reviewed, ['gt-brand-strategy-001']);
+  const pending = golden.tasks.find(({ task_id }) => task_id === 'gt-recurring-content-001');
+  assert.equal(pending.status, 'drafted');
+  assert.equal(pending.human_review.reviewed, false);
 });
 
 test('case dimensions belong to the service evaluation profile', async () => {
@@ -67,6 +76,18 @@ test('cases define evidence, ambiguity, outputs, positive anchors, and failure m
     assert.ok(fixture.brief.objective.length > 0);
     assert.ok(fixture.brief.constraints.length > 0);
     assert.ok(fixture.input_evidence.facts.length > 0);
+    assert.ok(fixture.input_evidence.source_records.length > 0);
+    const sourceIds = new Set(fixture.input_evidence.source_records.map(({ id }) => id));
+    for (const fact of fixture.input_evidence.facts) {
+      assert.ok(typeof fact.id === 'string' && fact.id.length > 0);
+      assert.ok(typeof fact.claim === 'string' && fact.claim.length > 0);
+      assert.ok(fact.evidence_refs.length > 0);
+      fact.evidence_refs.forEach((ref) => assert.ok(sourceIds.has(ref), `${entry.task_id}: ${ref}`));
+    }
+    for (const source of fixture.input_evidence.source_records) {
+      assert.ok(source.supports.length > 0);
+      assert.ok(source.limitations.length > 0);
+    }
     assert.ok(fixture.input_evidence.unknowns.length > 0);
     assert.ok(fixture.input_evidence.contradictions.length > 0);
     assert.ok(fixture.required_outputs.length > 0);

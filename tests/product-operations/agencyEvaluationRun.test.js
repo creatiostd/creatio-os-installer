@@ -63,6 +63,9 @@ function resultFor(type, overrides = {}) {
     verdict: 'PASS',
     limitations: [],
     human_decision_refs: [],
+    human_review_attestation: type === 'human'
+      ? { reviewer_ref: 'human-reviewer-001', reviewed_at: '2026-09-22T10:01:00.000Z', rationale: 'Explicit review recorded for test.' }
+      : null,
     supersedes_result_id: null,
     ...overrides,
   };

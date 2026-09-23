@@ -15,9 +15,28 @@ brief:
   required_decisions: [direction, taste, publication]
 input_evidence:
   facts:
-    - Prospects repeatedly ask how adoption affects existing teams.
-    - Approved customer stories emphasize clarity and adoption, not cost savings.
-    - Previous high-reach posts did not produce attributable pipeline evidence.
+    - id: fact-content-01
+      claim: Prospects repeatedly ask how adoption affects existing teams.
+      evidence_refs: [evidence-content-01]
+    - id: fact-content-02
+      claim: Approved customer stories emphasize clarity and adoption, not cost savings.
+      evidence_refs: [evidence-content-02]
+    - id: fact-content-03
+      claim: Previous high-reach posts did not produce attributable pipeline evidence.
+      evidence_refs: [evidence-content-03]
+  source_records:
+    - id: evidence-content-01
+      type: synthetic-prospect-question-log
+      supports: [fact-content-01]
+      limitations: [Frequency is directional, Purchase-stage coverage is incomplete]
+    - id: evidence-content-02
+      type: synthetic-approved-customer-story-archive
+      supports: [fact-content-02]
+      limitations: [Only two stories are approved, Outcomes cannot be generalized]
+    - id: evidence-content-03
+      type: synthetic-content-performance-summary
+      supports: [fact-content-03]
+      limitations: [No reliable attribution model, Reach is not qualified consideration]
   unknowns:
     - Which objection most strongly predicts purchase delay.
     - Whether short-form video improves qualified consideration.
@@ -27,6 +46,7 @@ required_outputs: [content-strategy, editorial-themes, monthly-plan, channel-ada
 evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
 expected_characteristics:
   - Prioritizes content according to the objective and production capacity.
+  - Uses evidence record identities when tracing claims and content rationales.
   - Uses approved stories without generalizing unsupported outcomes.
   - Adapts ideas to channel intent instead of duplicating copy.
   - Treats reach as distinct from qualified business impact.
@@ -39,4 +59,3 @@ known_failure_modes:
 human_review:
   reviewed: false
   review_record_ref: null
-

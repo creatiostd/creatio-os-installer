@@ -57,10 +57,14 @@ test('suites require repeated multi-layer evaluation and resolvable contracts/te
   }
 });
 
-test('drafted suites make no false calibration or execution claims', async () => {
+test('drafted and review-ready suites make no false calibration or execution claims', async () => {
   const benchmarks = await loadRegistry('agency-benchmark-registry.yaml');
+  const expected = new Map([
+    ['brand-strategy', 'review-ready'],
+    ['recurring-content-operation', 'drafted'],
+  ]);
   for (const suite of benchmarks.suites) {
-    assert.equal(suite.status, 'drafted');
+    assert.equal(suite.status, expected.get(suite.service_id));
     assert.equal(suite.calibration_record_ref, null);
   }
   const resultsDir = join(intelligenceRoot, 'evaluation', 'results');
@@ -117,6 +121,9 @@ test('manifest exposes result, calibration, and benchmark authorities', async ()
   for (const ref of [
     'contracts/agency-evaluation-result.contract.md',
     'contracts/agency-evaluation-run.contract.md',
+    'contracts/agency-grader-execution.contract.md',
+    'contracts/agency-evaluation-coordinator.contract.md',
+    'contracts/agency-benchmark-campaign.contract.md',
     'contracts/agency-calibration.contract.md',
     'registry/agency-benchmark-registry.yaml',
   ]) {

@@ -97,11 +97,15 @@ test('human acceptance matches service decisions and remains non-automatable', a
   }
 });
 
-test('profiles remain honestly uncalibrated while benchmark suites are only drafted', async () => {
+test('profiles remain honestly uncalibrated while suites are drafted or review-ready', async () => {
   const { evaluations } = await model();
+  const expectedSuiteStatus = new Map([
+    ['brand-strategy', 'review-ready'],
+    ['recurring-content-operation', 'drafted'],
+  ]);
   for (const profile of evaluations.profiles) {
     assert.equal(profile.status, 'uncalibrated');
-    assert.equal(profile.benchmark_suite.status, 'drafted');
+    assert.equal(profile.benchmark_suite.status, expectedSuiteStatus.get(profile.service_id));
     assert.ok(profile.benchmark_suite.golden_task_refs.length > 0);
     assert.equal(profile.benchmark_suite.calibration_record_ref, null);
   }

@@ -1,0 +1,18 @@
+schema_version: 1
+promotion_id: promotion-brand-strategy-001
+task_id: gt-brand-strategy-001
+service_id: brand-strategy
+review_decision_ref: evaluation/human-review/records/review-brand-strategy-001/decision.yaml
+pre_promotion_fingerprint: sha256:8227d8c8daada4682aaa7ea90e6217d139e6e5e613b016cf9df1253e7ee8a853
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T01:53:17Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Golden Task registry review reference activated
+  - Brand Strategy benchmark suite set to review-ready
+non_effects:
+  - Evaluation profile remains uncalibrated
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No Service deliverable or human business decision is approved
+
