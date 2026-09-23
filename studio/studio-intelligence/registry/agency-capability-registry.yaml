@@ -26,9 +26,9 @@ capabilities:
   - id: evidence-research
     family: research-intelligence
     definition: Gather, qualify, synthesize, and reference evidence for strategic and creative work.
-    maturity: declared
+    maturity: realized
     method_refs: []
-    skill_refs: []
+    skill_refs: [evidence-research]
     evaluation_dimensions: [source-quality, coverage, groundedness, provenance]
     human_decisions: []
 
@@ -62,18 +62,18 @@ capabilities:
   - id: insight-development
     family: creative-strategy
     definition: Transform evidence into defensible human, cultural, category, or behavioral tensions.
-    maturity: declared
+    maturity: realized
     method_refs: []
-    skill_refs: []
+    skill_refs: [insight-development]
     evaluation_dimensions: [truth, tension, relevance, generative-potential]
     human_decisions: [direction]
 
   - id: campaign-concept-development
     family: creative-strategy
     definition: Develop distinct campaign territories and extensible organizing ideas from an approved strategy.
-    maturity: declared
+    maturity: realized
     method_refs: []
-    skill_refs: []
+    skill_refs: [campaign-concept-development]
     evaluation_dimensions: [strategic-fit, originality, emotional-force, extensibility, feasibility]
     human_decisions: [direction, taste, risk]
 
@@ -107,9 +107,9 @@ capabilities:
   - id: digital-experience-design
     family: experience
     definition: Design usable and brand-coherent digital journeys, interfaces, and experiences.
-    maturity: declared
+    maturity: realized
     method_refs: []
-    skill_refs: []
+    skill_refs: [digital-experience-design]
     evaluation_dimensions: [usability, accessibility, brand-coherence, task-success]
     human_decisions: [direction, taste, commitment, publication]
 
@@ -155,4 +155,3 @@ services:
     required_capabilities: [brand-strategy-formulation, creative-direction, digital-experience-design, quality-review]
     optional_capabilities: [evidence-research, performance-learning]
     human_decisions: [direction, taste, commitment, publication]
-

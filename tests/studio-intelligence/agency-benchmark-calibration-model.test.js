@@ -57,21 +57,29 @@ test('suites require repeated multi-layer evaluation and resolvable contracts/te
   }
 });
 
-test('drafted and review-ready suites make no false calibration or execution claims', async () => {
+test('calibrated suites resolve records while Phase 3 suites remain drafted', async () => {
   const benchmarks = await loadRegistry('agency-benchmark-registry.yaml');
   const expected = new Map([
-    ['brand-strategy', 'review-ready'],
-    ['recurring-content-operation', 'drafted'],
+    ['brand-strategy', { status: 'calibrated', calibration: true }],
+    ['recurring-content-operation', { status: 'calibrated', calibration: true }],
+    ['campaign-development', { status: 'drafted', calibration: false }],
+    ['digital-experience', { status: 'drafted', calibration: false }],
   ]);
   for (const suite of benchmarks.suites) {
-    assert.equal(suite.status, expected.get(suite.service_id));
-    assert.equal(suite.calibration_record_ref, null);
+    const state = expected.get(suite.service_id);
+    assert.equal(suite.status, state.status);
+    if (state.calibration) assert.equal(await existsAsFile(suite.calibration_record_ref), true);
+    else assert.equal(suite.calibration_record_ref, null);
   }
   const resultsDir = join(intelligenceRoot, 'evaluation', 'results');
   const calibrationDir = join(intelligenceRoot, 'evaluation', 'calibration');
   const { readdir } = await import('node:fs/promises');
   assert.deepEqual((await readdir(resultsDir)).sort(), ['README.md', 'evaluation-result.template.yaml']);
-  assert.deepEqual((await readdir(calibrationDir)).sort(), ['README.md', 'calibration-record.template.yaml']);
+  assert.deepEqual((await readdir(calibrationDir)).sort(), ['README.md', 'calibration-record.template.yaml', 'records']);
+  assert.deepEqual((await readdir(join(calibrationDir, 'records'))).sort(), [
+    'calibration-brand-strategy-001.yaml',
+    'calibration-recurring-content-001.yaml',
+  ]);
 });
 
 test('result template preserves identity, evidence, findings, gates, and human boundary', async () => {

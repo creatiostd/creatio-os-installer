@@ -39,11 +39,11 @@ manifest:
   capability_families:
     agents:
       description: >
-        Studio-owned role definitions. Each agent names a role
-        (creative-direction, content-strategy, multichannel-production,
-        quality-review) and what it is responsible for in client-agnostic
-        terms. Studio agents MUST NOT hardcode one client, one period,
-        or one runtime instance — that coupling belongs to a vertical.
+        Studio-owned role definitions. Each agent names one bounded
+        professional responsibility across research, strategy, creation,
+        production, engagement, or independent assurance. Studio agents MUST
+        NOT hardcode one client, one period, or one runtime instance — that
+        coupling belongs to a vertical.
       source: studio/agents/
       files:
         - creative-director.agent.yaml
@@ -53,6 +53,12 @@ manifest:
         - brand-strategist.agent.yaml
         - performance-analyst.agent.yaml
         - competitive-researcher.agent.yaml
+        - engagement-lead.agent.yaml
+        - insight-strategist.agent.yaml
+        - campaign-concept-creator.agent.yaml
+        - strategic-critic.agent.yaml
+        - creative-critic.agent.yaml
+        - digital-experience-designer.agent.yaml
 
     standards:
       description: >
@@ -96,6 +102,10 @@ manifest:
         - performance-analysis/SKILL.md
         - competitive-source-capture/SKILL.md
         - competitive-analysis/SKILL.md
+        - evidence-research/SKILL.md
+        - insight-development/SKILL.md
+        - campaign-concept-development/SKILL.md
+        - digital-experience-design/SKILL.md
 
     methods:
       description: >

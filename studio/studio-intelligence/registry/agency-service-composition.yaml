@@ -37,7 +37,7 @@ compositions:
       - { id: channel-delivery, kind: delivery }
 
   - service_id: campaign-development
-    status: candidate
+    status: operational
     leadership_roles: [chief-orchestrator, engagement-lead]
     creator_roles: [insight-strategist, campaign-concept-creator, creative-director, multichannel-producer]
     assurance_roles: [strategic-critic, creative-critic, quality-reviewer]
@@ -52,11 +52,11 @@ compositions:
       - { id: campaign-delivery, kind: delivery }
 
   - service_id: digital-experience
-    status: candidate
+    status: operational
     leadership_roles: [chief-orchestrator, engagement-lead]
-    creator_roles: [brand-strategist, creative-director]
-    assurance_roles: [quality-reviewer]
-    optional_roles: [research-evidence-specialist, strategic-critic, creative-critic]
+    creator_roles: [brand-strategist, creative-director, digital-experience-designer]
+    assurance_roles: [strategic-critic, creative-critic, quality-reviewer]
+    optional_roles: [research-evidence-specialist]
     evaluation_dimensions: [usability, accessibility, brand-coherence, task-success, craft, technical-completeness]
     human_checkpoints: [direction, taste, commitment, publication]
     delivery_stages:
@@ -65,4 +65,3 @@ compositions:
       - { id: experience-review-and-qa, kind: assurance }
       - { id: design-and-commitment-decision, kind: human-decision }
       - { id: experience-delivery, kind: delivery }
-

@@ -1,0 +1,45 @@
+schema_version: 1
+calibration_id: calibration-brand-strategy-001
+suite_id: benchmark-brand-strategy-v1
+suite_version: schema-1
+service_id: brand-strategy
+profile_version: schema-1
+golden_task_refs: [gt-brand-strategy-001]
+run_refs:
+  - campaign-brand-strategy-calibration-001-run-01
+  - campaign-brand-strategy-calibration-001-run-02
+  - campaign-brand-strategy-calibration-001-run-03
+grader_refs: [brand-contract-check, brand-evidence-review, brand-professional-review, brand-human-decision]
+human_reviewer_refs: [human-reviewer:workspace-owner]
+window:
+  started_at: "2026-09-23T10:00:00Z"
+  completed_at: "2026-09-23T10:35:00Z"
+agreement:
+  verdict: VARIABLE_BY_DESIGNED_QUALITY_TIER
+  dimensions: []
+failure_mode_detection:
+  - { failure_mode: generic-positioning, detected: true }
+  - { failure_mode: unsupported-environmental-claims, detected: true }
+  - { failure_mode: missing-alternatives-and-tradeoffs, detected: true }
+  - { failure_mode: hypothesis-presented-as-fact, detected: true }
+false_passes: []
+false_blocks: []
+disagreements:
+  - disagreement_id: aggregate-designed-quality-variation
+    class: professional-judgment
+    evidence_refs: [instance://creatio-os-pilot/records/evaluations/calibrations/calibration-brand-strategy-001/draft.json]
+    adjudication: CONFIRMED_DISCRIMINATION
+stability_observations:
+  - Human and automated layers distinguished PASS, REVISE, and BLOCK artifacts as designed.
+limitations:
+  - Synthetic evidence and one Golden Task do not prove cross-category performance.
+  - No real-client outcome or long-horizon strategic effectiveness was measured.
+proposed_changes:
+  - Add future Golden Tasks before claiming cross-context generalization.
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: APPROVED
+  owner_ref: human-calibration-owner:workspace-owner
+  decided_at: "2026-09-23T10:35:00Z"
+  rationale: The workspace owner approved the complete calibration evidence, adjudications, and limitations.
+runtime_record_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-brand-strategy-001

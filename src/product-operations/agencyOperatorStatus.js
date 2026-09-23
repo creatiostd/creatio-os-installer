@@ -7,6 +7,7 @@ import { getEffectiveProfileStatus } from './agencyProfilePromotion.js';
 export const AGENCY_OPERATOR_PHASES = Object.freeze([
   'PHASE_2_CALIBRATION_PENDING',
   'PHASE_2_CLOSED',
+  'PHASE_3_EXPANSION_ACTIVE',
 ]);
 
 function safePath(root, ...parts) {
@@ -34,7 +35,7 @@ async function recordFiles(root, relativeDir, fileName) {
     throw cause;
   }
   const records = [];
-  for (const entry of entries.filter(({ isDirectory }) => isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
     try {
       records.push(JSON.parse(await readFile(safePath(dir, entry.name, fileName), 'utf8')));
     } catch (cause) {
@@ -74,6 +75,7 @@ export async function getAgencyOperatorStatus({ instanceRoot, intelligenceRoot, 
       : null;
     const tasks = (suite?.task_refs || []).map((taskId) => goldenRegistry.tasks?.find(({ task_id }) => task_id === taskId)).filter(Boolean);
     const serviceCampaigns = campaigns.filter(({ serviceId }) => serviceId === workflow.service_id);
+    const latestCampaign = serviceCampaigns.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).at(-1) || null;
     const serviceCalibrations = calibrationDrafts.filter(({ serviceId }) => serviceId === workflow.service_id);
     const approvedCalibrationIds = new Set(calibrationDecisions.filter(({ verdict }) => verdict === 'APPROVE').map(({ calibrationId }) => calibrationId));
     const effective = profile
@@ -81,7 +83,7 @@ export async function getAgencyOperatorStatus({ instanceRoot, intelligenceRoot, 
       : null;
     const blockers = [];
     if (workflow.status === 'candidate') {
-      blockers.push('phase-2-closure-required', 'evaluation-profile-missing');
+      blockers.push('evaluation-profile-missing');
     } else {
       for (const task of tasks.filter(({ status }) => !['human-reviewed', 'calibration-approved'].includes(status))) {
         blockers.push(`golden-task-human-review-pending:${task.task_id}`);
@@ -95,12 +97,13 @@ export async function getAgencyOperatorStatus({ instanceRoot, intelligenceRoot, 
       if (!suite || !['review-ready', 'calibrating', 'calibrated'].includes(suite.status)) blockers.push(`benchmark-suite-not-ready:${suite?.status || 'missing'}`);
       if (!serviceCampaigns.some(({ status }) => status === 'ANALYZED')) {
         blockers.push('analyzed-benchmark-campaign-missing');
-        if (suite?.status === 'review-ready') pendingHumanActions.push({
-          action: 'SCHEDULE_BENCHMARK_CAMPAIGN',
-          serviceId: workflow.service_id,
-          subjectRef: suite.suite_id,
-          blocking: true,
-        });
+        if (latestCampaign?.status === 'AWAITING_HUMAN_REVIEW') {
+          pendingHumanActions.push({ action: 'REVIEW_BENCHMARK_RUNS', serviceId: workflow.service_id, subjectRef: latestCampaign.campaignId, blocking: true });
+        } else if (latestCampaign?.status === 'READY_FOR_ANALYSIS') {
+          pendingHumanActions.push({ action: 'ANALYZE_BENCHMARK_CAMPAIGN', serviceId: workflow.service_id, subjectRef: latestCampaign.campaignId, blocking: true });
+        } else if (suite?.status === 'review-ready') {
+          pendingHumanActions.push({ action: 'SCHEDULE_BENCHMARK_CAMPAIGN', serviceId: workflow.service_id, subjectRef: suite.suite_id, blocking: true });
+        }
       }
       const approvedCalibration = serviceCalibrations.find(({ calibrationId }) => approvedCalibrationIds.has(calibrationId));
       if (!approvedCalibration) blockers.push('approved-calibration-missing');
@@ -111,7 +114,6 @@ export async function getAgencyOperatorStatus({ instanceRoot, intelligenceRoot, 
       }
       if (effective?.effectiveStatus !== 'calibrated') blockers.push(`profile-not-calibrated:${effective?.effectiveStatus || 'missing'}`);
     }
-    const latestCampaign = serviceCampaigns.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).at(-1) || null;
     const latestCalibration = serviceCalibrations.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).at(-1) || null;
     services.push({
       serviceId: workflow.service_id,
@@ -139,20 +141,30 @@ export async function getAgencyOperatorStatus({ instanceRoot, intelligenceRoot, 
       ready: blockers.length === 0,
     });
   }
-  const operationalServices = services.filter(({ workflowStatus }) => workflowStatus === 'operational');
-  const phase = operationalServices.length > 0 && operationalServices.every(({ evaluation }) => evaluation?.effectiveProfileStatus === 'calibrated')
-    ? 'PHASE_2_CLOSED'
-    : 'PHASE_2_CALIBRATION_PENDING';
+  const phase2ServiceIds = new Set(workflowRegistry.phase_2_closure_service_ids || []);
+  const phase2Services = services.filter(({ serviceId }) => phase2ServiceIds.has(serviceId));
+  const phase2Closed = phase2Services.length > 0 && phase2Services.every(({ ready }) => ready);
+  const expansionServices = services.filter(({ serviceId, workflowStatus }) => workflowStatus === 'operational' && !phase2ServiceIds.has(serviceId));
+  const phase = !phase2Closed
+    ? 'PHASE_2_CALIBRATION_PENDING'
+    : expansionServices.some(({ ready }) => !ready)
+      ? 'PHASE_3_EXPANSION_ACTIVE'
+      : 'PHASE_2_CLOSED';
+  if (!phase2Closed) {
+    for (const service of services.filter(({ workflowStatus }) => workflowStatus === 'candidate')) {
+      service.blockers.unshift('phase-2-closure-required');
+    }
+  }
   return {
     schemaVersion: 1,
     phase,
-    phase2Closed: phase === 'PHASE_2_CLOSED',
+    phase2Closed,
     services,
     pendingHumanActions,
     limitations: [
       'Structural operational status does not certify professional quality.',
       'Evaluation evidence cannot replace direction, taste, commitment, risk, publication, or canonical-promotion decisions.',
-      'Campaign Development and Digital Experience remain candidates until Phase 2 closes and their missing capabilities are implemented.',
+      'Campaign Development and Digital Experience are structurally operational but remain uncalibrated until their governed review and benchmark evidence is complete.',
     ],
     generatedAt: now(),
   };

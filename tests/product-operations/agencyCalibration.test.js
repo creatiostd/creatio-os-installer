@@ -27,14 +27,14 @@ test('calibration preflight blocks a reviewed suite until repeated evidence exis
     assert.equal(result.profilePromotionEligible, false);
     assert.equal(result.taskChecks[0].humanReviewed, true);
     assert.ok(result.preparationBlockers.includes('campaign-not-found'));
-    assert.ok(result.promotionBlockers.includes('calibration-record-not-approved'));
+    assert.deepEqual(result.promotionBlockers, []);
     assert.equal(result.generatedAt, '2026-09-23T02:00:00.000Z');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }
 });
 
-test('calibration preflight keeps the pending recurring task blocked', async () => {
+test('calibration preflight recognizes reviewed recurring task but blocks until campaign evidence exists', async () => {
   const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-calibration-'));
   try {
     const result = await preflightCalibration({
@@ -44,10 +44,8 @@ test('calibration preflight keeps the pending recurring task blocked', async () 
       campaignId: 'campaign-recurring-content-001',
     });
     assert.equal(result.state, 'BLOCKED');
-    assert.ok(result.preparationBlockers.includes('suite-not-review-ready:drafted'));
-    assert.ok(result.preparationBlockers.includes('golden-task-not-human-reviewed:gt-recurring-content-001'));
     assert.ok(result.preparationBlockers.includes('campaign-not-found'));
-    assert.equal(result.taskChecks[0].humanReviewed, false);
+    assert.equal(result.taskChecks[0].humanReviewed, true);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }
@@ -92,10 +90,10 @@ test('complete analyzed evidence is ready for a human calibration record, never 
       suiteId: 'benchmark-brand-strategy-v1',
       campaignId,
     });
-    assert.equal(result.state, 'READY_TO_CALIBRATE');
+    assert.equal(result.state, 'READY_TO_PROMOTE');
     assert.deepEqual(result.preparationBlockers, []);
-    assert.ok(result.promotionBlockers.includes('calibration-record-not-approved'));
-    assert.equal(result.profilePromotionEligible, false);
+    assert.deepEqual(result.promotionBlockers, []);
+    assert.equal(result.profilePromotionEligible, true);
     assert.equal(result.analysis.disagreementCount, 0);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
@@ -134,7 +132,7 @@ test('disagreement candidates remain eligible for a calibration draft and human 
       humanAdjudicationRequired: true,
     })}\n`);
     const result = await preflightCalibration({ instanceRoot, intelligenceRoot, suiteId: 'benchmark-brand-strategy-v1', campaignId });
-    assert.equal(result.state, 'READY_TO_CALIBRATE');
+    assert.equal(result.state, 'READY_TO_PROMOTE');
     assert.equal(result.analysis.disagreementCount, 1);
     assert.equal(result.analysis.humanAdjudicationRequired, true);
   } finally {

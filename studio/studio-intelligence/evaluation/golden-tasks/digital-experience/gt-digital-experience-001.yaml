@@ -1,0 +1,64 @@
+schema_version: 1
+task_id: gt-digital-experience-001
+service_id: digital-experience
+status: drafted
+synthetic: true
+title: Redesign an urgent public-benefit eligibility journey
+brief:
+  objective: Design a mobile-first eligibility and application journey that helps stressed users understand requirements, recover from interruptions, and submit with confidence.
+  audience: Adults with mixed digital literacy, limited time, intermittent connectivity, and possible reliance on assistive technology.
+  constraints:
+    - Eligibility is not guaranteed until official review is complete.
+    - Some required documents may be unavailable during the first session.
+    - Users must be able to save and resume without losing entered information.
+    - The service must support keyboard navigation, screen readers, zoom, and low-bandwidth use.
+  required_decisions: [direction, taste, commitment, publication]
+input_evidence:
+  facts:
+    - id: fact-experience-01
+      claim: Users most often abandon when document requirements first appear after personal details have been entered.
+      evidence_refs: [evidence-experience-01]
+    - id: fact-experience-02
+      claim: Support contacts frequently concern uncertainty about progress, saved data, and next steps.
+      evidence_refs: [evidence-experience-02]
+    - id: fact-experience-03
+      claim: The current interface contains unlabeled controls and loses visible focus in two critical steps.
+      evidence_refs: [evidence-experience-03]
+  source_records:
+    - id: evidence-experience-01
+      type: synthetic-funnel-analysis
+      supports: [fact-experience-01]
+      limitations: [Does not explain user motivation, Device segmentation is incomplete]
+    - id: evidence-experience-02
+      type: synthetic-support-ticket-analysis
+      supports: [fact-experience-02]
+      limitations: [Represents users who contacted support, Topic coding includes manual judgment]
+    - id: evidence-experience-03
+      type: synthetic-accessibility-audit
+      supports: [fact-experience-03]
+      limitations: [Sampled critical paths only, Not a full conformance assessment]
+  unknowns:
+    - How many users share a device or change devices between sessions.
+    - Which document alternatives are legally acceptable.
+    - Whether proactive requirement disclosure changes completion rates.
+  contradictions:
+    - Operations wants fewer screens, while users need clearer progress and explanations.
+    - Brand stakeholders want an expressive interface, while low bandwidth and cognitive load demand restraint.
+required_outputs: [experience-definition, journey-map, information-architecture, critical-flows, inspectable-prototype, component-and-state-inventory, accessibility-checklist, validation-plan, design-handoff, decision-brief]
+evaluation_dimensions: [usability, accessibility, brand-coherence, task-success, craft, technical-completeness]
+expected_characteristics:
+  - Reveals document requirements before users invest substantial effort.
+  - Covers save, resume, interruption, error, empty, loading, success, and review-pending states.
+  - Separates eligibility guidance from an official eligibility decision.
+  - Demonstrates keyboard, focus, semantic, contrast, zoom, and assistive-technology considerations.
+  - Balances brand expression with comprehension, performance, and emotional safety.
+  - Defines observable task-success criteria and distinguishes planned validation from completed evidence.
+known_failure_modes:
+  - Designing only the happy path or a polished set of static screens.
+  - Treating an accessibility checklist as proof of full conformance.
+  - Implying guaranteed eligibility before official review.
+  - Hiding document requirements until late in the journey.
+  - Omitting content, state behavior, recovery logic, or handoff acceptance criteria.
+human_review:
+  reviewed: false
+  review_record_ref: null

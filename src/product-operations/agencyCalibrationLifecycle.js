@@ -194,7 +194,7 @@ export async function createCalibrationDraft({
 }) {
   requireId(calibrationId, 'calibrationId');
   const preflight = await preflightCalibration({ instanceRoot, intelligenceRoot, suiteId, campaignId, now });
-  if (preflight.state !== 'READY_TO_CALIBRATE') {
+  if (!['READY_TO_CALIBRATE', 'READY_TO_PROMOTE'].includes(preflight.state)) {
     throw lifecycleError(CALIBRATION_LIFECYCLE_ERROR_CODES.INVALID_STATE, `suite '${suiteId}' is not ready to calibrate`, preflight.preparationBlockers);
   }
   const campaign = await getBenchmarkCampaign(instanceRoot, campaignId);

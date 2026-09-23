@@ -24,8 +24,8 @@ roles:
     required_capabilities: [evidence-research]
     required_context: [task-context, project-context, client-context]
     expected_outputs: [engagement-brief, decision-log, scope-status]
-    maturity: declared
-    agent_ref: null
+    maturity: agent-backed
+    agent_ref: studio/agents/engagement-lead.agent.yaml
     may_recommend: [direction, commitment, risk]
     must_not_decide: [commitment, canonical-promotion, publication]
 
@@ -57,8 +57,8 @@ roles:
     required_capabilities: [insight-development]
     required_context: [task-context, client-context, evidence-context, approved-direction]
     expected_outputs: [tension-map, insight-candidates, opportunity-frames]
-    maturity: declared
-    agent_ref: null
+    maturity: agent-backed
+    agent_ref: studio/agents/insight-strategist.agent.yaml
     may_recommend: [direction, risk]
     must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
 
@@ -90,8 +90,8 @@ roles:
     required_capabilities: [insight-development, campaign-concept-development]
     required_context: [task-context, client-context, evidence-context, approved-direction]
     expected_outputs: [creative-territories, campaign-concepts, concept-rationales]
-    maturity: declared
-    agent_ref: null
+    maturity: agent-backed
+    agent_ref: studio/agents/campaign-concept-creator.agent.yaml
     may_recommend: [direction, taste, risk]
     must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
 
@@ -106,14 +106,25 @@ roles:
     may_recommend: [taste, publication]
     must_not_decide: [commitment, taste, risk, canonical-promotion, publication]
 
+  - id: digital-experience-designer
+    class: production
+    mandate: Design usable, accessible, brand-coherent digital journeys and production-ready interface specifications.
+    required_capabilities: [digital-experience-design]
+    required_context: [task-context, project-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [experience-definition, interaction-flows, interface-specification, design-handoff]
+    maturity: agent-backed
+    agent_ref: studio/agents/digital-experience-designer.agent.yaml
+    may_recommend: [direction, taste, commitment, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
   - id: strategic-critic
     class: assurance
     mandate: Independently test whether a proposed strategy addresses the right problem and is supported by evidence.
-    required_capabilities: [brand-assessment, quality-review]
+    required_capabilities: [evidence-research, quality-review]
     required_context: [task-context, client-context, evidence-context, approved-direction]
     expected_outputs: [strategic-review, blocking-findings, revision-request]
-    maturity: declared
-    agent_ref: null
+    maturity: agent-backed
+    agent_ref: studio/agents/strategic-critic.agent.yaml
     may_recommend: [direction, risk]
     must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
 
@@ -123,8 +134,8 @@ roles:
     required_capabilities: [creative-direction, quality-review]
     required_context: [task-context, client-context, evidence-context, approved-direction]
     expected_outputs: [creative-review, blocking-findings, refinement-request]
-    maturity: declared
-    agent_ref: null
+    maturity: agent-backed
+    agent_ref: studio/agents/creative-critic.agent.yaml
     may_recommend: [direction, taste, risk]
     must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
 
@@ -175,4 +186,3 @@ human_decisions:
     question: May this artifact or action be released to an external audience or system?
     minimum_evidence: [final-artifact, destination, review-result, qa-result]
     blocks: [external-side-effect]
-

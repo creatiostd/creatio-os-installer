@@ -1,7 +1,7 @@
 schema_version: 1
 task_id: gt-brand-strategy-001
 service_id: brand-strategy
-status: human-reviewed
+status: calibration-approved
 synthetic: true
 title: Reposition a trusted regional repair network for a circular economy
 brief:

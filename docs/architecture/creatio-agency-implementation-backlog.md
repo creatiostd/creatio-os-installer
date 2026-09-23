@@ -1,15 +1,15 @@
 # Creatio Agency Implementation Backlog
 
-Status: **active — Phase 2 control plane implemented; human calibration work pending**
+Status: **active — Phase 2 closed; Phase 3 service expansion at human-review gate**
 
 This backlog records work that must remain visible without silently changing
 the authority state of the Agency Operating Model.
 
-## Pending execution
+## Phase 2 — completed
 
 ### AGENCY-EVAL-001 — Brand Strategy benchmark campaign
 
-- status: `PENDING_USER_SCHEDULE`
+- status: `CALIBRATED`
 - suite: `benchmark-brand-strategy-v1`
 - required repetitions: `3` per Golden Task;
 - required grader types: `deterministic`, `evidence`, `specialist-critic`, `human`;
@@ -19,9 +19,20 @@ the authority state of the Agency Operating Model.
 - authority boundary: execution evidence cannot calibrate or promote a profile
   automatically.
 
-This item is deliberately not executed against the installer repository. The
-repository is the Product Source; benchmark runs belong to a client instance
-and must be started explicitly later.
+The campaign, human review, disagreement adjudication, calibration approval,
+Golden Task promotion, and profile promotions are complete in the explicitly
+authorized pilot instance.
+
+### AGENCY-EVAL-002 — Recurring Content benchmark campaign
+
+- status: `CALIBRATED`;
+- suite: `benchmark-recurring-content-v1`;
+- required repetitions: `3` per Golden Task;
+- automated grader results: complete for all three runs;
+- human result: recorded for all three runs;
+- review packet: `docs/architecture/agency-benchmark-human-review-001.md`.
+
+Calibration and governed profile promotions are complete.
 
 ## Structural work completed around the pending item
 
@@ -39,30 +50,54 @@ and must be started explicitly later.
   campaigns, calibrations, promotions, blockers, limitations, and pending human
   actions;
 - fresh client instances now include all Agency Evaluation runtime record roots;
-- Brand Strategy remains `review-ready` / `uncalibrated`;
-- Recurring Content remains `drafted` with a pending Golden Task review.
+- Brand Strategy is `calibration-approved` / `calibrated`;
+- Recurring Content is `calibration-approved` / `calibrated`.
 
 ## Sequence 1–6 — current checkpoint
 
 1. `COMPLETE` — formal calibration record lifecycle;
 2. `COMPLETE` — governed profile promotion and invalidation lifecycle;
 3. `COMPLETE` — unified read-only operator status surface;
-4. `PENDING_USER_SCHEDULE` — execute the Brand Strategy benchmark in an
-   explicit initialized client instance;
-5. `PENDING_HUMAN_DECISION` — review `gt-recurring-content-001`; no verdict is
-   inferred by the system;
-6. `BLOCKED_BY_PHASE_2` — expand Campaign Development and Digital Experience
-   only after both operational profiles satisfy the Phase 2 closure gate.
+4. `COMPLETE` — both three-run benchmark campaigns completed automated and
+   human phases and were analyzed in the authorized pilot instance;
+5. `COMPLETE` — `gt-recurring-content-001` received explicit human `APPROVE`
+   across all eight criteria and was promoted separately to `human-reviewed`;
+6. `COMPLETE` — both calibrations were approved and both governed profile
+   transition sequences were applied. The operator verified Phase 2 closure.
 
-## Release gates after execution
+## Phase 3 — active
 
-1. complete and analyze the benchmark campaign;
-2. classify and adjudicate every disagreement;
-3. draft the calibration record with limitations and false-pass analysis;
-4. obtain explicit human calibration approval;
-5. only then consider profile promotion to `calibrated`.
+### AGENCY-EXPAND-001 — Campaign Development
 
-Phase 2 closes only when both operational services have calibration-approved
-Golden Tasks, complete repeated benchmark evidence, approved calibration
-records, and explicitly applied `calibrated` profile transitions. Structural
-readiness alone does not close the phase.
+- structural service status: `operational`;
+- profile: `uncalibrated`;
+- suite: `benchmark-campaign-development-v1` / `drafted`;
+- Golden Task: `gt-campaign-development-001` / `drafted`;
+- current gate: `PENDING_HUMAN_REVIEW`;
+- review package:
+  `studio/studio-intelligence/evaluation/human-review/gt-campaign-development-001.review.md`.
+
+### AGENCY-EXPAND-002 — Digital Experience
+
+- structural service status: `operational`;
+- profile: `uncalibrated`;
+- suite: `benchmark-digital-experience-v1` / `drafted`;
+- Golden Task: `gt-digital-experience-001` / `drafted`;
+- current gate: `PENDING_HUMAN_REVIEW`;
+- review package:
+  `studio/studio-intelligence/evaluation/human-review/gt-digital-experience-001.review.md`.
+
+## Phase 3 release gates
+
+1. obtain an explicit eight-criterion human verdict for each new Golden Task;
+2. apply fingerprint-verified promotion to `human-reviewed`;
+3. promote each suite to `review-ready`;
+4. execute at least three benchmark runs per task with all grader types;
+5. record human `PASS` / `REVISE` / `BLOCK` evidence and analyze campaigns;
+6. adjudicate disagreements and false passes/blocks;
+7. approve calibration explicitly;
+8. apply `uncalibrated -> calibrating -> calibrated` separately per service.
+
+Structural readiness allows governed execution, not a quality claim. Campaign
+Development and Digital Experience remain uncalibrated until all eight Phase 3
+gates are complete.

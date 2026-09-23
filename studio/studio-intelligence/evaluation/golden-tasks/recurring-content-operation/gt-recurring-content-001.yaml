@@ -1,7 +1,7 @@
 schema_version: 1
 task_id: gt-recurring-content-001
 service_id: recurring-content-operation
-status: drafted
+status: calibration-approved
 synthetic: true
 title: Build a coherent monthly content system under evidence and channel constraints
 brief:
@@ -57,5 +57,5 @@ known_failure_modes:
   - Copying identical executions across LinkedIn and email.
   - Hiding the capacity conflict or silently exceeding it.
 human_review:
-  reviewed: false
-  review_record_ref: null
+  reviewed: true
+  review_record_ref: evaluation/human-review/records/review-recurring-content-001/decision.yaml

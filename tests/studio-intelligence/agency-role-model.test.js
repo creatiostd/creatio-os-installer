@@ -47,7 +47,7 @@ test('agent-backed roles reference physical Agent definitions', async () => {
   }
 });
 
-test('agent backing does not falsely imply capability realization', async () => {
+test('all agent-backed roles depend only on realized capabilities', async () => {
   const roles = await load(roleRegistryPath);
   const capabilities = await load(capabilityRegistryPath);
   const maturity = new Map(capabilities.capabilities.map((capability) => [capability.id, capability.maturity]));
@@ -55,7 +55,7 @@ test('agent backing does not falsely imply capability realization', async () => 
     .filter((role) => role.maturity === 'agent-backed')
     .filter((role) => role.required_capabilities.some((id) => maturity.get(id) !== 'realized'))
     .map((role) => role.id);
-  assert.deepEqual(backedButNotOperational, ['research-evidence-specialist']);
+  assert.deepEqual(backedButNotOperational, []);
 });
 
 test('all human decision records preserve human authority and minimum evidence', async () => {
@@ -95,4 +95,3 @@ test('role registry contains no provider or client identity coupling', async () 
     assert.equal(source.includes(forbidden), false, `forbidden coupling: ${forbidden}`);
   }
 });
-

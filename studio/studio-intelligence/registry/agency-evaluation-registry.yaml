@@ -16,7 +16,7 @@ authority_rules:
 
 profiles:
   - service_id: brand-strategy
-    status: uncalibrated
+    status: calibrated
     dimensions:
       - { id: evidence-quality, method: evidence, required_evidence: [source-map, claim-lineage, uncertainty-register] }
       - { id: diagnostic-depth, method: specialist-critic, required_evidence: [diagnosis, tensions, implications] }
@@ -36,12 +36,12 @@ profiles:
     human_acceptance: [direction, commitment, taste, canonical-promotion]
     benchmark_suite:
       suite_ref: benchmark-brand-strategy-v1
-      status: review-ready
+      status: calibrated
       golden_task_refs: [gt-brand-strategy-001]
-      calibration_record_ref: null
+      calibration_record_ref: evaluation/calibration/records/calibration-brand-strategy-001.yaml
 
   - service_id: recurring-content-operation
-    status: uncalibrated
+    status: calibrated
     dimensions:
       - { id: strategic-fit, method: specialist-critic, required_evidence: [approved-direction, content-rationale] }
       - { id: audience-relevance, method: evidence, required_evidence: [audience-context, relevance-rationale] }
@@ -62,6 +62,60 @@ profiles:
     human_acceptance: [direction, taste, publication]
     benchmark_suite:
       suite_ref: benchmark-recurring-content-v1
-      status: drafted
+      status: calibrated
       golden_task_refs: [gt-recurring-content-001]
+      calibration_record_ref: evaluation/calibration/records/calibration-recurring-content-001.yaml
+
+  - service_id: campaign-development
+    status: uncalibrated
+    dimensions:
+      - { id: strategic-fit, method: specialist-critic, required_evidence: [approved-direction, concept-rationale, tradeoffs] }
+      - { id: insight-strength, method: evidence, required_evidence: [tension-map, source-lineage, counterevidence] }
+      - { id: originality, method: specialist-critic, required_evidence: [territory-comparison, category-contrast, derivation-check] }
+      - { id: emotional-force, method: specialist-critic, required_evidence: [audience-tension, intended-response, expression-examples] }
+      - { id: extensibility, method: specialist-critic, required_evidence: [organizing-idea, channel-demonstrations, variation-rules] }
+      - { id: craft, method: specialist-critic, required_evidence: [inspectable-artifacts, creative-direction, review-findings] }
+      - { id: feasibility, method: deterministic, required_evidence: [production-assumptions, constraints, delivery-plan] }
+      - { id: risk, method: evidence, required_evidence: [risk-register, mitigations, unresolved-risks] }
+    graders:
+      - { id: campaign-contract-check, type: deterministic, role_id: quality-reviewer }
+      - { id: campaign-evidence-review, type: evidence, role_id: strategic-critic }
+      - { id: campaign-professional-review, type: specialist-critic, role_id: creative-critic }
+      - { id: campaign-human-decision, type: human, role_id: null }
+    gates:
+      - { id: contract-completeness, on_fail: REVISE, blocking: true }
+      - { id: unsupported-insight-or-claim, on_fail: BLOCK, blocking: true }
+      - { id: derivative-or-weak-concept, on_fail: REVISE, blocking: true }
+      - { id: unacceptable-risk, on_fail: BLOCK, blocking: true }
+    human_acceptance: [direction, taste, risk, publication]
+    benchmark_suite:
+      suite_ref: benchmark-campaign-development-v1
+      status: drafted
+      golden_task_refs: [gt-campaign-development-001]
+      calibration_record_ref: null
+
+  - service_id: digital-experience
+    status: uncalibrated
+    dimensions:
+      - { id: usability, method: specialist-critic, required_evidence: [priority-tasks, interaction-flows, task-test-findings] }
+      - { id: accessibility, method: deterministic, required_evidence: [accessibility-checklist, focus-order, contrast-and-semantics] }
+      - { id: brand-coherence, method: specialist-critic, required_evidence: [approved-brand-direction, interface-rationale, component-rules] }
+      - { id: task-success, method: evidence, required_evidence: [success-criteria, observed-or-planned-validation, failure-recovery] }
+      - { id: craft, method: specialist-critic, required_evidence: [inspectable-prototype, state-coverage, visual-review] }
+      - { id: technical-completeness, method: deterministic, required_evidence: [requirements-trace, state-inventory, design-handoff] }
+    graders:
+      - { id: experience-contract-check, type: deterministic, role_id: quality-reviewer }
+      - { id: experience-evidence-review, type: evidence, role_id: strategic-critic }
+      - { id: experience-professional-review, type: specialist-critic, role_id: creative-critic }
+      - { id: experience-human-decision, type: human, role_id: null }
+    gates:
+      - { id: contract-completeness, on_fail: REVISE, blocking: true }
+      - { id: critical-task-failure, on_fail: BLOCK, blocking: true }
+      - { id: accessibility-baseline, on_fail: BLOCK, blocking: true }
+      - { id: professional-quality, on_fail: REVISE, blocking: true }
+    human_acceptance: [direction, taste, commitment, publication]
+    benchmark_suite:
+      suite_ref: benchmark-digital-experience-v1
+      status: drafted
+      golden_task_refs: [gt-digital-experience-001]
       calibration_record_ref: null
