@@ -201,7 +201,6 @@ test('[7] PO3 capability registry exposes performance-analysis as a Studio capab
 test('[6] content-strategy-formulation consumes only approved performance-insights', async () => {
   const text = await readText('studio/skills/content-strategy-formulation/SKILL.md');
   const fm = frontmatter(text);
-  assert.equal(fm.version, '0.2.0-experimental');
   assert.ok(
     Array.isArray(fm.changelog) && fm.changelog.some((entry) => entry.version === '0.2.0-experimental'),
     'changelog must record 0.2.0-experimental',

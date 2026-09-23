@@ -12,5 +12,5 @@ agent:
   invokes_skills: [content-strategy-formulation]
   satisfies_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
   context_capabilities:
-    can_read: [brand, strategy, design-system, analytics, channel-history]
+    can_read: [brand, strategy, design-system, analytics, channel-history, project-period]
     can_write: [project-period]

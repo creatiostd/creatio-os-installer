@@ -235,3 +235,15 @@ test('[10a] brand-strategy-formulation optionally consumes only an approved comp
   assert.ok(text.includes('brief:{reference_date}#{section}'), 'brief citation format missing');
   assert.match(text, /apenas por item `INDICATES`/, 'INDICATES-only differentiation guard missing');
 });
+
+test('[10b] content-strategy-formulation reads approved brief gaps; content-strategist reads project-period', async () => {
+  const text = await readText('studio/skills/content-strategy-formulation/SKILL.md');
+  const fm = frontmatter(text);
+  assert.equal(fm.version, '0.3.0-experimental');
+  assert.equal(fm.changelog[0].version, '0.3.0-experimental');
+  assert.match(text, /competitive-brief[^\n]*`state: approved`/, 'step 2 must require an approved brief');
+  assert.ok(text.includes('brief:{reference_date}#gap-{n}'), 'gap citation format missing');
+  assert.ok(text.includes('Lacunas competitivas nunca criam nem removem pilares'), 'gap pillar guard missing');
+  const { agent } = yaml.load(await readText('studio/agents/content-strategist.agent.yaml'));
+  assert.ok(agent.context_capabilities.can_read.includes('project-period'), 'content-strategist must read project-period');
+});
