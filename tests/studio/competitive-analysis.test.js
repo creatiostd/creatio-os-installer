@@ -107,3 +107,22 @@ test('[2] competitive templates ship as draft with their sections in order', asy
     });
   }
 });
+
+test('[3] skill competitive-source-capture declares research-only tools and its blocking codes', async () => {
+  const text = await readText(CAPTURE_SKILL_PATH);
+  const fm = frontmatter(text);
+  assert.equal(fm.id, 'competitive-source-capture');
+  assert.equal(fm.realizes_capability, basename(dirname(CAPTURE_SKILL_PATH)));
+  assert.equal(fm.source, 'studio:skills/competitive-source-capture');
+  assert.equal(fm.applies_to_method, 'competitive-evidence-discipline');
+  assert.deepEqual(fm.applies_to_agents, ['competitive-researcher']);
+  assert.deepEqual(fm.enforced_by_standards, UNIVERSAL_STANDARDS);
+  assert.equal(fm.deliverable_template, CORPUS_TEMPLATE_PATH);
+  assert.ok(await exists(join(repoRoot, fm.deliverable_template)), 'deliverable_template must resolve');
+  const classes = fm.tool_capabilities.map((t) => t.class);
+  assert.ok(classes.length > 0, 'at least one tool');
+  assert.ok(classes.every((c) => c === 'research'), 'capture declares only class: research tools');
+  for (const code of ['COMPETITOR_SET_MISSING', 'RESEARCH_CAPABILITY_UNAVAILABLE', 'SOURCE_CAPTURE_FAILED']) {
+    assert.ok(text.includes(code), `blocking code ${code} missing`);
+  }
+});
