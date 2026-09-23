@@ -273,3 +273,299 @@ export function extractClaims(markdown) {
   }
   return claims;
 }
+
+// ---------------------------------------------------------------------------
+// Mechanical verification
+// ---------------------------------------------------------------------------
+
+const V = CLAIM_VERDICTS;
+const VERDICT_PRECEDENCE = [
+  V.SOURCE_UNKNOWN,
+  V.BENCHMARK_UNAPPROVED,
+  V.BENCHMARK_STALE,
+  V.UNSUPPORTED,
+  V.BENCHMARK_AGING,
+  V.BENCHMARK_FRESH,
+  V.ASSUMPTION_DECLARED,
+  V.CITED,
+];
+const BLOCKING_VERDICT_CODES = {
+  [V.UNSUPPORTED]: CLAIM_BLOCKING_CODES.UNSUPPORTED,
+  [V.SOURCE_UNKNOWN]: CLAIM_BLOCKING_CODES.SOURCE_UNKNOWN,
+  [V.BENCHMARK_UNAPPROVED]: CLAIM_BLOCKING_CODES.BENCHMARK_UNAPPROVED,
+  [V.BENCHMARK_STALE]: CLAIM_BLOCKING_CODES.BENCHMARK_STALE,
+};
+const WARNING_VERDICTS = new Set([V.BENCHMARK_AGING]);
+const DAY_MS = 86_400_000;
+
+export function toIsoDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  if (typeof value !== 'string') return null;
+  const candidate = value.trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) return null;
+  const parsed = new Date(`${candidate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== candidate) return null;
+  return candidate;
+}
+
+function ageInDays(asOf, dataDate) {
+  return Math.floor((Date.parse(`${asOf}T00:00:00Z`) - Date.parse(`${dataDate}T00:00:00Z`)) / DAY_MS);
+}
+
+export function verifyClaims(claims, { corpusIds = null, register = null, asOf } = {}) {
+  const asOfDate = toIsoDate(asOf);
+  if (!asOfDate) throw new Error(`invalid asOf date: ${asOf}`);
+  const benchmarks = Array.isArray(register?.benchmarks) ? register.benchmarks : [];
+
+  return claims.map((claim) => {
+    const applicable = new Set();
+    const notes = [];
+    if (claim.assumption) applicable.add(V.ASSUMPTION_DECLARED);
+    if (claim.citations.length) applicable.add(V.CITED);
+    if (!claim.citations.length && !claim.assumption) applicable.add(V.UNSUPPORTED);
+
+    for (const citation of claim.citations) {
+      if (citation.type === 'src') {
+        if (!corpusIds) {
+          if (!notes.includes('unresolved: no corpus')) notes.push('unresolved: no corpus');
+        } else if (!corpusIds.has(citation.ref)) {
+          applicable.add(V.SOURCE_UNKNOWN);
+          notes.push(`unknown: ${citation.ref}`);
+        }
+      }
+      if (citation.type === 'bench') {
+        if (!register) {
+          if (!notes.includes('unresolved: no register')) notes.push('unresolved: no register');
+          continue;
+        }
+        const id = citation.ref.slice('bench:'.length);
+        const entry = benchmarks.find((b) => b && b.benchmark_id === id);
+        const dataDate = entry ? toIsoDate(entry.as_of) : null;
+        if (!dataDate) {
+          applicable.add(V.SOURCE_UNKNOWN);
+          notes.push(`unknown: ${citation.ref}`);
+          continue;
+        }
+        if (register.state !== 'approved') applicable.add(V.BENCHMARK_UNAPPROVED);
+        const age = ageInDays(asOfDate, dataDate);
+        if (age >= BENCHMARK_AGE_DAYS.stale) applicable.add(V.BENCHMARK_STALE);
+        else if (age >= BENCHMARK_AGE_DAYS.aging) applicable.add(V.BENCHMARK_AGING);
+        else applicable.add(V.BENCHMARK_FRESH);
+        notes.push(`${citation.ref} age=${age}d`);
+      }
+    }
+
+    const ordered = VERDICT_PRECEDENCE.filter((v) => applicable.has(v));
+    return { ...claim, verdict: ordered[0], others: ordered.slice(1), note: notes.join('; ') };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Judgments, status and summary
+// ---------------------------------------------------------------------------
+
+const JUDGMENT_VALUES = new Set(Object.values(CLAIM_JUDGMENTS));
+
+export function normalizeClaimText(text) {
+  return String(text).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+export function sha256(text) {
+  return createHash('sha256').update(String(text), 'utf8').digest('hex');
+}
+
+export function claimKey(text) {
+  return sha256(normalizeClaimText(text)).slice(0, 16);
+}
+
+// A judgment is valid only when it is one of the three values, and a
+// not_a_claim only with a written reason.
+function validJudgment(judgment, reason) {
+  if (!JUDGMENT_VALUES.has(judgment)) return false;
+  if (judgment === CLAIM_JUDGMENTS.NOT_A_CLAIM && !String(reason ?? '').trim()) return false;
+  return true;
+}
+
+export function mergeJudgments(claims, previousLedgerClaims = []) {
+  const carried = new Map();
+  for (const prev of previousLedgerClaims) {
+    if (prev?.key && validJudgment(prev.judgment, prev.reason)) {
+      carried.set(prev.key, { judgment: prev.judgment, reason: String(prev.reason ?? '').trim() });
+    }
+  }
+  return claims.map((claim) => {
+    const hit = carried.get(claimKey(claim.text));
+    return { ...claim, judgment: hit ? hit.judgment : null, reason: hit ? hit.reason : '' };
+  });
+}
+
+// 'not_a_claim' | 'blocking' | 'warning' | 'ok', plus the blocking code.
+export function claimStatus(claim) {
+  if (claim.judgment === CLAIM_JUDGMENTS.NOT_A_CLAIM) return { status: 'not_a_claim', code: null };
+  if (claim.judgment === CLAIM_JUDGMENTS.INSUFFICIENT) {
+    return { status: 'blocking', code: CLAIM_BLOCKING_CODES.JUDGMENT_INSUFFICIENT };
+  }
+  if (BLOCKING_VERDICT_CODES[claim.verdict]) return { status: 'blocking', code: BLOCKING_VERDICT_CODES[claim.verdict] };
+  if (WARNING_VERDICTS.has(claim.verdict)) return { status: 'warning', code: claim.verdict };
+  return { status: 'ok', code: null };
+}
+
+export function summarize(claims) {
+  const summary = { claims: claims.length, blocking: 0, warnings: 0, not_a_claim: 0 };
+  for (const claim of claims) {
+    const { status } = claimStatus(claim);
+    if (status === 'blocking') summary.blocking += 1;
+    else if (status === 'warning') summary.warnings += 1;
+    else if (status === 'not_a_claim') summary.not_a_claim += 1;
+  }
+  return summary;
+}
+
+// ---------------------------------------------------------------------------
+// Ledger render / parse
+// ---------------------------------------------------------------------------
+
+const EXCERPT_MAX = 200;
+const LEDGER_COLUMNS = ['id', 'trecho', 'tipos', 'citação', 'veredito', 'julgamento', 'nota'];
+
+function excerpt(text) {
+  const flat = String(text).replace(/\s+/g, ' ').trim();
+  return flat.length > EXCERPT_MAX ? `${flat.slice(0, EXCERPT_MAX - 1)}…` : flat;
+}
+
+function cell(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+}
+
+function yamlScalar(value) {
+  return value === null || value === undefined ? 'null' : JSON.stringify(String(value));
+}
+
+function judgmentCell(claim) {
+  if (!claim.judgment) return '';
+  return claim.reason ? `${claim.judgment} — ${claim.reason}` : claim.judgment;
+}
+
+function noteCell(claim) {
+  const parts = [];
+  if (claim.others?.length) parts.push(`também: ${claim.others.join(', ')}`);
+  if (claim.note) parts.push(claim.note);
+  return parts.join('; ');
+}
+
+export function renderLedger(claims, meta) {
+  const summary = summarize(claims);
+  const out = [];
+  out.push('---');
+  out.push('state: draft');
+  out.push(`deliverable_ref: ${yamlScalar(meta.deliverable_ref)}`);
+  out.push(`deliverable_sha256: ${yamlScalar(meta.deliverable_sha256)}`);
+  out.push(`as_of: ${yamlScalar(meta.as_of)}`);
+  out.push(`benchmarks_ref: ${yamlScalar(meta.benchmarks_ref ?? null)}`);
+  out.push(`corpus_ref: ${yamlScalar(meta.corpus_ref ?? null)}`);
+  out.push('generated_by: "creatio-os claims check"');
+  out.push(
+    `summary: { claims: ${summary.claims}, blocking: ${summary.blocking}, warnings: ${summary.warnings}, not_a_claim: ${summary.not_a_claim} }`,
+  );
+  if (claims.length) {
+    out.push('claim_keys:');
+    for (const claim of claims) out.push(`  ${claim.id}: "${claimKey(claim.text)}"`);
+  } else {
+    out.push('claim_keys: {}');
+  }
+  out.push('---', '', `# Registro de afirmações — ${meta.deliverable_ref}`, '');
+
+  const withStatus = claims.map((claim) => ({ claim, ...claimStatus(claim) }));
+  const listOrNone = (items) => (items.length ? items : ['Nenhum.']);
+
+  out.push('## Bloqueios', '');
+  out.push(
+    ...listOrNone(
+      withStatus
+        .filter((c) => c.status === 'blocking')
+        .map((c) => `- \`${c.claim.id}\` ${c.code} — ${excerpt(c.claim.text)}`),
+    ),
+  );
+  out.push('', '## Avisos', '');
+  out.push(
+    ...listOrNone(
+      withStatus
+        .filter((c) => c.status === 'warning')
+        .map((c) => `- \`${c.claim.id}\` ${c.code} — ${c.claim.note}`),
+    ),
+  );
+  out.push('', '## Afirmações', '');
+  out.push(`| ${LEDGER_COLUMNS.join(' | ')} |`);
+  out.push(`|${LEDGER_COLUMNS.map(() => '---').join('|')}|`);
+  for (const claim of claims) {
+    const row = [
+      claim.id,
+      excerpt(claim.text),
+      claim.kinds.join(', '),
+      claim.citations.map((c) => c.ref).join(', '),
+      claim.verdict,
+      judgmentCell(claim),
+      noteCell(claim),
+    ];
+    out.push(`| ${row.map(cell).join(' | ')} |`);
+  }
+  out.push('', '## Descartadas como not_a_claim', '');
+  out.push(
+    ...listOrNone(
+      withStatus
+        .filter((c) => c.status === 'not_a_claim')
+        .map((c) => `- \`${c.claim.id}\` — ${c.claim.reason}`),
+    ),
+  );
+  out.push('');
+  return out.join('\n');
+}
+
+function ledgerError(message) {
+  const err = new Error(message);
+  err.code = 'CLAIM_LEDGER_UNPARSABLE';
+  return err;
+}
+
+export function parseLedger(markdown) {
+  const text = String(markdown).replace(/\r\n/g, '\n');
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!fm) throw ledgerError('ledger has no frontmatter');
+  let meta;
+  try {
+    meta = yaml.load(fm[1]);
+  } catch (err) {
+    throw ledgerError(`ledger frontmatter is not valid YAML: ${err.message}`);
+  }
+  if (!meta || typeof meta !== 'object') throw ledgerError('ledger frontmatter is empty');
+  const keys = meta.claim_keys && typeof meta.claim_keys === 'object' ? meta.claim_keys : {};
+
+  const lines = text.slice(fm[0].length).split('\n');
+  const start = lines.findIndex((l) => /^##\s+Afirmações\s*$/.test(l));
+  if (start < 0) throw ledgerError('ledger has no "## Afirmações" section');
+
+  const claims = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^##\s/.test(line)) break;
+    if (!/^\s*\|/.test(line) || isTableSeparator(line)) continue;
+    const cells = splitCells(line);
+    if (cells[0] === 'id') continue;
+    const [id, trecho, tipos, citacao, veredito, julgamento = '', nota = ''] = cells;
+    const sep = julgamento.indexOf(' — ');
+    const judgment = (sep >= 0 ? julgamento.slice(0, sep) : julgamento).trim() || null;
+    const reason = sep >= 0 ? julgamento.slice(sep + 3).trim() : '';
+    claims.push({
+      id,
+      excerpt: trecho,
+      kinds: tipos ? tipos.split(',').map((k) => k.trim()).filter(Boolean) : [],
+      citations: citacao,
+      verdict: veredito,
+      judgment,
+      reason,
+      note: nota,
+      key: keys[id] ?? null,
+    });
+  }
+  return { meta, claims };
+}
