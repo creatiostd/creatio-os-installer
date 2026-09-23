@@ -175,3 +175,23 @@ test('[6] QA criteria declare the closed check surface for competitive-brief', a
     assert.match(text, new RegExp('^\\|\\s*`' + id + '`', 'm'), `QA check "${id}" missing from the summary table`);
   }
 });
+
+test('[7] universal standards enforce competitive-researcher; evidence standard gates competitor claims', async () => {
+  const expectedVersions = {
+    'evidence-before-assertion': '0.4.0-experimental',
+    'context-grounded': '0.3.0-experimental',
+    'human-checkpoint-always': '0.3.0-experimental',
+  };
+  for (const [id, version] of Object.entries(expectedVersions)) {
+    const fm = frontmatter(await readText(`studio/standards/${id}.md`));
+    assert.equal(fm.version, version, `${id} version`);
+    assert.ok(fm.enforced_by.includes('competitive-researcher'), `${id} enforced_by must list competitive-researcher`);
+    assert.equal(fm.changelog[0].version, version, `${id} newest changelog entry must be ${version}`);
+  }
+  const evidence = await readText('studio/standards/evidence-before-assertion.md');
+  assert.match(
+    evidence,
+    /^\|[^\n]*concorrente[^\n]*competitive-corpus[^\n]*INDICATES[^\n]*\|$/m,
+    'semantic table must gate competitor claims on an approved competitive-corpus',
+  );
+});

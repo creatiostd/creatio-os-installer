@@ -149,14 +149,13 @@ test('[5b] QA criteria declare the closed check surface for performance-report',
 });
 
 test('[8] universal standards enforce performance-analyst; evidence standard requires metric provenance', async () => {
-  const expectedVersions = {
+  const performanceVersions = {
     'evidence-before-assertion': '0.3.0-experimental',
     'context-grounded': '0.2.0-experimental',
     'human-checkpoint-always': '0.2.0-experimental',
   };
-  for (const [id, version] of Object.entries(expectedVersions)) {
+  for (const [id, version] of Object.entries(performanceVersions)) {
     const fm = frontmatter(await readText(`studio/standards/${id}.md`));
-    assert.equal(fm.version, version, `${id} version`);
     assert.ok(fm.enforced_by.includes('performance-analyst'), `${id} enforced_by must list performance-analyst`);
     assert.ok(
       Array.isArray(fm.changelog) && fm.changelog.some((entry) => entry.version === version),
