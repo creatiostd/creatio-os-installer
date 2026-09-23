@@ -63,6 +63,8 @@ changelog:
    Se o cliente trouxer um briefing do período, classificar cada afirmação em `stone` / `opinion` / `diretriz`
    conforme `studio/methods/client-input-discipline.md` e escrevê-las no `client-input-register` com
    `state: draft`. O contexto aprovado do passo 1 não é reclassificado.
+   O registro nasce com `validacao_cliente: pendente`; se não houver briefing mas houver
+   validação (passo 7), o registro é criado no passo 7.
 3. A partir dos pilares editoriais duráveis (`strategy/content-pillars.md`, aprovado),
    selecionar quais se aplicam neste período específico e traduzir cada um em 1-3 temas
    ou pautas concretas do período — o tema é sempre uma instância temporária de um
@@ -86,11 +88,13 @@ changelog:
    tema, dimensionando ao que o histórico de `channels/*` (se existir) sugerir como
    volume sustentável.
 6. Escrever o resultado em `themes.md` (o path concreto é definido pelo Vertical que
-   consome este skill) com `state: draft` e `view: v1` — este artefato é o insumo do checkpoint de
-   aprovação de conteúdo antes de qualquer trabalho criativo começar.
+   consome este skill) com `state: draft` e `view: v1`, preencher `proposal_v1` no registro —
+   este artefato é o insumo do checkpoint de aprovação de conteúdo antes de qualquer trabalho
+   criativo começar.
 7. **Modo validação** — somente quando existe feedback do cliente sobre a v1. Classificar o
    feedback como novos `in-NN` no registro, escrever o `themes.md` validado com `state: draft` e
-   `view: v2`, marcar `validacao_cliente: realizada` e preencher a seção 3 do registro (Matriz
+   `view: v2` como artefato separado (a v1 nunca é sobrescrita), preencher `proposal_v2` no
+   registro, marcar `validacao_cliente: realizada` e preencher a seção 3 do registro (Matriz
    Two-Views) seguindo as regras da matriz do template. Sem validação, o registro declara
    `validacao_cliente: nao-realizada` e a v1 vai sozinha para o checkpoint.
 
@@ -133,4 +137,4 @@ supersedes: null
 
 - `evidence-before-assertion`
 - `context-grounded`
-- `human-checkpoint-always`
+- `human-checkpoint-always` — nenhum `themes.md` é promovido com linha da Matriz Two-Views sem decisão humana.

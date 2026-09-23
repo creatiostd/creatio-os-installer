@@ -43,8 +43,8 @@ Os destinos no registro são `evidencia` (stone), `suposicao` ou
 
 ## 4. Two-Views
 
-- A **v1** sempre existe: é formulada somente com stones, diretrizes e evidência aprovada ou pública, antes de considerar qualquer opinion. A proposta leva `view: v1` no frontmatter.
-- A **v2** e a matriz só existem quando há validação com o cliente. O feedback da validação é classificado como novos `in-NN`, a proposta validada leva `view: v2` e cada divergência entre v1 e v2 entra na seção 3 do registro (Matriz Two-Views).
+- A **v1** sempre existe: é formulada somente com stones, diretrizes e evidência aprovada ou pública; opinions entram na v1 somente como suposições ou perguntas de pesquisa, nunca como evidência nem como base de uma decisão proposta. A proposta leva `view: v1` no frontmatter.
+- A **v2** e a matriz só existem quando há validação com o cliente. O feedback da validação é classificado como novos `in-NN`, a proposta validada leva `view: v2` e cada divergência entre v1 e v2 entra na seção 3 do registro (Matriz Two-Views). A v2 é um artefato separado: a v1 nunca é sobrescrita nem editada depois que a v2 existe; o registro aponta as duas em `proposal_v1` e `proposal_v2`.
 - Sem validação, o registro declara `validacao_cliente: nao-realizada` e a v1 vai sozinha para o checkpoint.
 - As regras da matriz (o que o agente pode sugerir e quando uma proposta pode ser promovida) estão no template `client-input-register`.
 

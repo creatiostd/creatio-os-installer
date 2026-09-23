@@ -14,6 +14,7 @@ const TEMPLATE_PATH = 'studio/templates/client-input-register.template.md';
 const BRAND_SKILL_PATH = 'studio/skills/brand-strategy-formulation/SKILL.md';
 const CONTENT_SKILL_PATH = 'studio/skills/content-strategy-formulation/SKILL.md';
 const BRAND_METHOD_PATH = 'studio/methods/strategic-brand-development.md';
+const CONTRACT_PATH = 'verticals/branding/contracts/brand-strategy-proposal.contract.md';
 const ISSUE = 'stone-opinion two-views design spec (docs/superpowers/specs/2026-09-23-stone-opinion-two-views-design.md)';
 const BANNED = ['adapters/', 'clients/', '/.claude/', 'write_location', 'output_artifact', 'contract_ref', 'state_machine_ref'];
 
@@ -182,4 +183,25 @@ test('[12] content-strategy-formulation 0.4.0 classifies the period briefing', a
   assert.ok(text.includes('`view: v2`'));
   assert.ok(text.includes('`validacao_cliente: nao-realizada`'));
   assert.match(text, /^view: v1 {2,}# v1 \| v2/m, 'themes.md frontmatter must carry view');
+});
+
+test('[15] final-review wording', async () => {
+  const contractText = await readText(CONTRACT_PATH);
+  assert.ok(!contractText.includes('input explícito de Work'), 'contract must no longer contain the old Work-input phrase');
+  assert.ok(!contractText.includes('explicit Work input'), 'contract must no longer contain the old Work-input phrase');
+  assert.ok(contractText.includes('stone do client-input-register (in-NN)'), 'contract must cite the register stone');
+
+  const methodText = await readText(METHOD_PATH);
+  assert.ok(methodText.includes('a v1 nunca é sobrescrita'), 'Method must state v1 is never overwritten');
+  assert.ok(!methodText.includes('antes de considerar qualquer opinion'), 'Method must no longer contain the old opinion phrase');
+
+  const brandSkillText = await readText(BRAND_SKILL_PATH);
+  assert.ok(brandSkillText.includes('a v1 nunca é sobrescrita'), 'brand Skill must state v1 is never overwritten');
+  assert.ok(!brandSkillText.includes('antes de considerar qualquer opinion'), 'brand Skill must no longer contain the old opinion phrase');
+  assert.ok(!brandSkillText.includes('explicit Work input'), 'brand SKILL.md must no longer contain explicit Work input');
+  assert.ok(!brandSkillText.includes('input explícito do'), 'brand SKILL.md must no longer contain input explícito do');
+
+  const contentSkillText = await readText(CONTENT_SKILL_PATH);
+  assert.ok(contentSkillText.includes('a v1 nunca é sobrescrita'), 'content Skill must state v1 is never overwritten');
+  assert.ok(contentSkillText.includes('validacao_cliente: pendente'), 'content SKILL.md must contain validacao_cliente: pendente');
 });

@@ -106,9 +106,9 @@ channel pieces) — those are served by `content-strategy-formulation`,
   opinions nunca são evidência. Nunca inferidos.
 
 Este skill nunca lê nem depende de dados específicos de um cliente que
-não tenham sido fornecidos como Contexto aprovado ou input explícito do
-Work. Nunca fabrica fatos de negócio, dados de mercado ou pesquisa
-ausentes.
+não tenham sido fornecidos como Contexto aprovado ou como input do
+cliente classificado no `client-input-register`. Nunca fabrica fatos de
+negócio, dados de mercado ou pesquisa ausentes.
 
 ## 3. Framework operacional
 
@@ -160,18 +160,21 @@ ausentes.
    em que a formulação identificou mais de um caminho estratégico
    plausível e não há evidência suficiente para escolher entre eles sem
    uma decisão humana explícita.
-10. **Escrever a proposta candidata** (`brand-strategy-proposal`) com `state: draft` e `view: v1`.
+10. **Escrever a proposta candidata** (`brand-strategy-proposal`) com `state: draft` e `view: v1`, preencher `proposal_v1` no registro.
     A v1 é formulada somente com stones, diretrizes e evidência aprovada
-    ou pública, antes de considerar qualquer opinion. O path concreto de
-    escrita é definido pelo Vertical que consome este skill (W6 bindings
-    layer); este skill não o encodifica.
+    ou pública; opinions entram na v1 somente como suposições ou perguntas
+    de pesquisa, nunca como evidência nem como base de uma decisão
+    proposta. O path concreto de escrita é definido pelo Vertical que
+    consome este skill (W6 bindings layer); este skill não o encodifica.
 11. **Modo validação** — somente quando existe feedback do cliente sobre a
     v1. Classificar o feedback como novos `in-NN` no registro, escrever a
-    proposta validada com `state: draft` e `view: v2`, marcar
-    `validacao_cliente: realizada` e preencher a seção 3 do registro
-    (Matriz Two-Views) seguindo as regras da matriz do template. Sem
-    validação, o registro declara `validacao_cliente: nao-realizada` e a
-    v1 vai sozinha para o checkpoint.
+    proposta validada com `state: draft` e `view: v2` como artefato
+    separado (a v1 nunca é sobrescrita), preencher `proposal_v2` no
+    registro, marcar `validacao_cliente: realizada` e preencher a seção 3
+    do registro (Matriz Two-Views) seguindo as regras da matriz do
+    template. Sem validação, o registro declara
+    `validacao_cliente: nao-realizada` e a v1 vai sozinha para o
+    checkpoint.
 
 ## 4. Output
 
@@ -215,7 +218,9 @@ proposta.
   pieces — those remain the responsibility of the existing Studio
   skills that already serve them.
 - It does not fabricate client facts, market data, or research findings
-  that were not provided as approved Context or explicit Work input.
+  that were not provided as approved Context or as a classified client
+  input in the `client-input-register` (only a `stone` counts as
+  evidence).
 - It does not replace Research, Review, QA, or Context Governance.
 
 ## 7. Composition with other Skills
