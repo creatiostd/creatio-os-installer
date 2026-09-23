@@ -52,6 +52,7 @@ manifest:
         - quality-reviewer.agent.yaml
         - brand-strategist.agent.yaml
         - performance-analyst.agent.yaml
+        - competitive-researcher.agent.yaml
 
     standards:
       description: >
@@ -93,6 +94,8 @@ manifest:
         - brand-assessment/SKILL.md
         - brand-strategy-formulation/SKILL.md
         - performance-analysis/SKILL.md
+        - competitive-source-capture/SKILL.md
+        - competitive-analysis/SKILL.md
 
     methods:
       description: >
@@ -110,6 +113,7 @@ manifest:
         - public-source-brand-assessment.md
         - strategic-brand-development.md
         - platform-metrics-analysis.md
+        - competitive-evidence-discipline.md
 
     templates:
       description: >
@@ -127,6 +131,8 @@ manifest:
         - brand-audit-report.template.md
         - performance-report.template.md
         - performance-insights.template.md
+        - competitive-corpus.template.md
+        - competitive-brief.template.md
 
     qa:
       description: >
@@ -139,6 +145,7 @@ manifest:
       files:
         - brand-audit-qa-criteria.md
         - performance-report-qa-criteria.md
+        - competitive-brief-qa-criteria.md
 
     references:
       description: >

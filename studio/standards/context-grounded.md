@@ -1,9 +1,16 @@
 ---
 id: context-grounded
-version: "0.2.0-experimental"
+version: "0.3.0-experimental"
 scope: universal
-enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer, performance-analyst]
+enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer, performance-analyst, competitive-researcher]
 changelog:
+  - version: "0.3.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Adiciona `competitive-researcher` a `enforced_by` (novo agente Studio
+      dono das capabilities `competitive-source-capture` e
+      `competitive-analysis`). Nenhuma regra ou critério de checagem muda.
+    issue: "competitive-brief design spec (docs/superpowers/specs/2026-09-23-competitive-brief-design.md)"
   - version: "0.2.0-experimental"
     date: "2026-09-22"
     change: >
