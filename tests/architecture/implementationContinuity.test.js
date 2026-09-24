@@ -20,8 +20,9 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.provider_switch_policy.same_inflight_mutation_may_be_retried_automatically, false);
   assert.equal(control.execution_surfaces.codex_desktop.provider_policy, 'native-only');
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
-  assert.equal(control.current_checkpoint.phase, 4);
-  assert.equal(control.current_checkpoint.status, 'phase4-closure-handoff-proposed');
+  assert.equal(control.current_checkpoint.phase, 5);
+  assert.equal(control.current_checkpoint.owner, 'claude-code');
+  assert.equal(control.current_checkpoint.status, 'phase5-entry-accepted');
   assert.equal(control.next_safe_action.automatic_execution_allowed, false);
 });
 

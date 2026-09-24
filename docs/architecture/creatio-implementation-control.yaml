@@ -101,43 +101,39 @@ implementation_sequence:
     responsibility: production readiness, independent validation, and pilot
 
 current_checkpoint:
-  phase: 4
-  name: adaptive-intelligence-closure
-  checkpoint: C3
-  status: phase4-closure-handoff-proposed
+  phase: 5
+  owner: claude-code
+  name: production-execution-plane-entry
+  checkpoint: C0
+  status: phase5-entry-accepted
+  entry:
+    handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
+    source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
+    accepted_at: "2026-09-24"
+    accepted_by: workspace-owner (direct request in Claude Desktop, native)
+    connector_decision: docs/architecture/agency-phase5-entry-pl-connector-decision-001.md
+    worktree: .worktrees/claude-phase5
+    branch: claude/phase-05-production-execution
   completed:
-    - adaptive loop structure and bindings
-    - Golden Task eight-criterion human approvals
-    - Golden Task promotion to human-reviewed
-    - three controlled repetitions per loop
-    - deterministic, evidence, specialist-critic, and human results
-    - PASS, REVISE, and BLOCK discrimination
-    - analyzed campaigns with zero false passes and zero false blocks
-    - calibration drafts ready for approval
-    - Competitive Intelligence calibration APPROVE (calibration-decision-c32947db-2fec-4bc4-9c56-51d91063d6d3, 2026-09-24)
-    - Performance Learning calibration APPROVE under connector limitation (calibration-decision-46394ac4-168f-40fe-b26e-c19ec7034d3f, 2026-09-24)
-    - Golden Tasks gt-competitive-intelligence-001 and gt-performance-learning-001 promoted to calibration-approved (2026-09-24)
-    - adaptive benchmark suites calibrated with central calibration records
-    - instance adaptive profiles human-reviewed -> calibrating -> calibrated for both loops (creatio-os-pilot, 2026-09-24)
-    - Phase 5 entry decision accepting the unbound Performance Learning connector (agency-phase5-entry-pl-connector-decision-001)
-    - Phase 4 to Phase 5 handoff proposed (HANDOFF-4-TO-5-001)
+    - Phase 4 closed (adaptive loops calibrated; see HANDOFF-4-TO-5-001)
+    - Phase 5 entry gate satisfied per protocol section 6.1, with the Performance Learning connector limitation accepted
   pending:
-    - commit the Phase 4 tree to obtain the handoff source commit
-    - explicit human acceptance of HANDOFF-4-TO-5-001
-    - repository regression failures recorded in HANDOFF-4-TO-5-001 resolved or explicitly accepted
-    - dedicated Claude Phase 5 worktree created from the accepted source commit
+    - protocol section 6.2 required reading, in order
+    - P5-WU1 production orchestration inventory and contract freeze
   limitation: >-
-    Performance Learning has no bound real measurement connector. Synthetic
-    evaluator calibration must not be represented as live analytics readiness.
-    Phase 5 accepts this limitation and must fail closed on live metric
-    collection; the first real binding is deferred to Phase 7 (P7-WU4).
+    Performance Learning has no bound real measurement connector. Phase 5 must
+    fail closed on live metric collection, accept only operator-supplied or
+    frozen datasets labeled live_measurement false, and never represent live
+    analytics readiness. The first real binding is deferred to Phase 7 (P7-WU4).
+    po8RealUseReadiness A1 fails until integration into main.
 
 next_safe_action:
-  type: human-gate
+  type: implementation
+  owner: claude-code
   description: >-
-    Owner decides whether to commit the Phase 4 tree (explicit paths) so
-    HANDOFF-4-TO-5-001 can reference a source commit, then accepts or rejects
-    the handoff. Only after acceptance does ownership pass to claude-code for
-    Phase 5 C0 in a dedicated worktree. See
-    docs/architecture/handoffs/HANDOFF-4-TO-5-001.md.
+    In .worktrees/claude-phase5, read the protocol section 6.2 documents in
+    order, then begin P5-WU1 (trace one real request from Product Operations
+    through Execution Control to executeAdmittedRequest and freeze the minimum
+    admitted-request and runtime-result contracts). Deliver architecture
+    evidence before production edits if authority would change.
   automatic_execution_allowed: false

@@ -1,6 +1,6 @@
 # HANDOFF-4-TO-5-001 — Adaptive Intelligence closure to Production Execution Plane
 
-Status: **PROPOSED — AWAITING SOURCE COMMIT AND HUMAN ACCEPTANCE**
+Status: **ACCEPTED — 2026-09-24**
 
 ```yaml
 handoff_id: HANDOFF-4-TO-5-001
@@ -8,8 +8,8 @@ from_owner: codex
 to_owner: claude-code
 source_phase: 4
 target_phase: 5
-source_commit: PENDING  # base 4eb532fd0508903086f9c7ec9c7aebce9cad2d64; Phase 3 closure and Phase 4 work are uncommitted
-worktree_status: documented-dirty
+source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
+worktree_status: documented-dirty  # only the never-stage scratch files remain untracked
 prepared_by: claude-desktop:native:on-direct-owner-request
 completed_scope:
   - competitive-intelligence-loop-v1 and performance-learning-loop-v1 structure, roles, capabilities, and bindings
@@ -52,7 +52,7 @@ open_limitations:
   - Performance Learning measurement connector UNBOUND; calibration certifies evaluator behavior only (see agency-phase5-entry-pl-connector-decision-001)
   - Competitive Intelligence bound only via manual capture; live source completeness and market truth not certified
   - adaptive profile calibrated status is effective only in creatio-os-pilot instance records; central declared status alone does not calibrate a client instance
-  - source_commit pending; the tree also carries uncommitted Phase 3 closure work
+  - source commit also carries the Phase 3 calibration closure (committed together)
 deferred_items:
   - first real measurement binding -> Phase 7 P7-WU4 item 1 (with P7-WU1 contract and P7-WU2 credential references)
   - live research connector for Competitive Intelligence -> Phase 7 P7-WU4 item 2
@@ -64,9 +64,7 @@ test_results:
   - "W5 resolved 2026-09-24 by owner decision: adaptive benchmark evidence manifests converted from JSON to YAML (content verified deep-equal); adaptive C2 runners read manifests with yaml.load (JSON still accepted)"
   - "targeted: agency-phase4-adaptive-intelligence, agencyAdaptiveProfilePromotion, agencyCalibrationLifecycle 15/15 pass"
 human_decisions_required:
-  - commit the Phase 4 tree (explicit paths) and record its full sha as source_commit
   - A1 branch precondition remains an environment failure until integration into main (owner's integration decision)
-  - accept this handoff, including agency-phase5-entry-pl-connector-decision-001
 ```
 
 ## Exact files changed
@@ -179,8 +177,16 @@ node --test tests/studio-intelligence/agency-phase4-adaptive-intelligence.test.j
 
 ## Human decision accepting the handoff
 
-Not yet given. Acceptance must name `HANDOFF-4-TO-5-001` and the committed
-`source_commit`. After acceptance, Claude creates a dedicated Phase 5 worktree
-from that commit and begins P5-WU1, reading in the order given by protocol §6.2.
+On 2026-09-24 the workspace owner stated directly to Claude Desktop (native):
+"1 - Pode comitar / W5 - Pode converter / Aceito o Handoff 4 TO 5 001".
+
+- The Phase 4 tree was committed with explicit paths as `e1d7886cc3e7e6e93beb94631560c4101c0ac726`.
+- W5 was resolved by converting the evidence manifests to YAML.
+- `HANDOFF-4-TO-5-001` is accepted together with
+  `agency-phase5-entry-pl-connector-decision-001`.
+
+Ownership passes to `claude-code` for Phase 5, checkpoint C0. The Phase 5
+worktree is created from the acceptance commit. That commit is a docs-only
+child of `e1d7886cc3e7e6e93beb94631560c4101c0ac726` that records this acceptance and the control transition.
 
 Supersedes the open items of `HANDOFF-CLAUDE-TO-CODEX-001`.
