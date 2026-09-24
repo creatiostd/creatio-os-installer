@@ -22,7 +22,7 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
   assert.equal(control.current_checkpoint.phase, 5);
   assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.equal(control.current_checkpoint.status, 'phase5-entry-accepted');
+  assert.equal(control.current_checkpoint.status, 'p5-wu1-c1-proposed');
   assert.equal(control.next_safe_action.automatic_execution_allowed, false);
 });
 
