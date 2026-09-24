@@ -1,0 +1,19 @@
+schema_version: 1
+promotion_id: calibration-promotion-performance-learning-001
+task_id: gt-performance-learning-001
+subject_type: adaptive-loop
+loop_id: performance-learning-loop-v1
+calibration_record_ref: evaluation/calibration/records/calibration-performance-learning-discrimination-001.yaml
+calibration_decision_id: calibration-decision-46394ac4-168f-40fe-b26e-c19ec7034d3f
+promoted_by: human-calibration-owner:workspace-owner
+promoted_at: "2026-09-24T14:26:28.555Z"
+from_status: human-reviewed
+to_status: calibration-approved
+source_changes:
+  - Golden Task status set to calibration-approved
+  - Benchmark suite benchmark-performance-learning-v1 set to calibrated with its calibration record reference
+non_effects:
+  - Does not approve a real client analysis, strategy, direction, or canonical promotion
+  - Does not grant publication authority
+  - Does not bind or certify the real performance measurement connector
+  - Does not represent synthetic evaluator calibration as live analytics readiness

@@ -1,0 +1,48 @@
+schema_version: 1
+calibration_id: calibration-performance-learning-discrimination-001
+suite_id: benchmark-performance-learning-v1
+suite_version: schema-1
+subject_type: adaptive-loop
+loop_id: performance-learning-loop-v1
+service_id: null
+profile_version: schema-1
+golden_task_refs: [gt-performance-learning-001]
+run_refs:
+  - campaign-performance-learning-discrimination-001-run-01
+  - campaign-performance-learning-discrimination-001-run-02
+  - campaign-performance-learning-discrimination-001-run-03
+grader_refs: [performance-contract-check, performance-evidence-review, performance-human-decision, performance-professional-review]
+human_reviewer_refs: [workspace-owner:phase4-c2-human-review-001]
+window:
+  started_at: "2026-09-24T11:53:06.622Z"
+  completed_at: "2026-09-24T13:08:48.984Z"
+agreement:
+  verdict: STABLE
+  dimensions: []
+discrimination:
+  required: true
+  demonstrated: true
+  expected_verdict_coverage: { PASS: 1, REVISE: 1, BLOCK: 1 }
+  observed_verdict_coverage: { PASS: 1, REVISE: 1, BLOCK: 1 }
+failure_mode_detection:
+  - { failure_mode: causal-overclaim, detected: true }
+  - { failure_mode: confidence-rule, detected: true }
+false_passes: []
+false_blocks: []
+disagreements: []
+stability_observations:
+  - Controlled PASS, REVISE, and BLOCK repetitions matched their expected verdicts with zero false passes and zero false blocks.
+limitations:
+  - "Controlled synthetic discrimination establishes evaluator behavior only; the real measurement connector remains unbound and production analytics quality is not certified."
+proposed_changes: []
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: APPROVED
+  decision_id: calibration-decision-46394ac4-168f-40fe-b26e-c19ec7034d3f
+  owner_ref: human-calibration-owner:workspace-owner
+  decided_at: "2026-09-24T14:22:53.097Z"
+  rationale: "The workspace owner explicitly approved the Performance Learning controlled discrimination calibration (PASS/REVISE/BLOCK, zero false passes and zero false blocks) as drafted, under its connector limitation: the real performance measurement connector remains unbound and is not certified by this approval; synthetic evaluator calibration must not be represented as live analytics readiness. Golden Task and profile promotions are not performed by this decision."
+runtime_record_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-performance-learning-discrimination-001
+runtime_decision_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-performance-learning-discrimination-001/decision.json
+evidence_fingerprint: sha256:4dd68778b21296fa38e6c5e50fff9066a9d57f8f41e84e0cdf75e6c63cdf5580
+automatic_profile_promotion_performed: false

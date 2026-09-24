@@ -51,6 +51,28 @@ roles:
     may_recommend: [direction, commitment, canonical-promotion]
     must_not_decide: [commitment, canonical-promotion, publication]
 
+  - id: competitive-researcher
+    class: strategy
+    mandate: Capture a provenance-preserving competitive corpus and produce bounded analysis only from its approved evidence.
+    required_capabilities: [competitive-source-capture, competitive-analysis]
+    required_context: [task-context, client-context, evidence-context]
+    expected_outputs: [competitive-corpus, competitive-brief, uncertainty-register]
+    maturity: agent-backed
+    agent_ref: studio/agents/competitive-researcher.agent.yaml
+    may_recommend: [direction, canonical-promotion]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: performance-analyst
+    class: strategy
+    mandate: Measure observed outcomes with metric provenance and produce bounded learning candidates for a later strategy cycle.
+    required_capabilities: [performance-analysis]
+    required_context: [task-context, project-context, client-context, evidence-context, approved-direction]
+    expected_outputs: [performance-report, performance-insights, measurement-limitations]
+    maturity: agent-backed
+    agent_ref: studio/agents/performance-analyst.agent.yaml
+    may_recommend: [direction, canonical-promotion]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
   - id: insight-strategist
     class: strategy
     mandate: Develop defensible tensions and insights that connect evidence to strategic and creative opportunity.

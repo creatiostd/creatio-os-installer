@@ -11,7 +11,7 @@ compositions:
     leadership_roles: [chief-orchestrator]
     creator_roles: [brand-strategist, creative-director]
     assurance_roles: [quality-reviewer]
-    optional_roles: [research-evidence-specialist, insight-strategist, strategic-critic, creative-critic]
+    optional_roles: [research-evidence-specialist, competitive-researcher, insight-strategist, strategic-critic, creative-critic]
     evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
     human_checkpoints: [direction, commitment, taste, canonical-promotion]
     delivery_stages:
@@ -26,7 +26,7 @@ compositions:
     leadership_roles: [chief-orchestrator]
     creator_roles: [content-strategist, creative-director, multichannel-producer]
     assurance_roles: [quality-reviewer]
-    optional_roles: [research-evidence-specialist, creative-critic]
+    optional_roles: [research-evidence-specialist, competitive-researcher, performance-analyst, creative-critic]
     evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
     human_checkpoints: [direction, taste, publication]
     delivery_stages:
@@ -41,7 +41,7 @@ compositions:
     leadership_roles: [chief-orchestrator, engagement-lead]
     creator_roles: [insight-strategist, campaign-concept-creator, creative-director, multichannel-producer]
     assurance_roles: [strategic-critic, creative-critic, quality-reviewer]
-    optional_roles: [research-evidence-specialist]
+    optional_roles: [research-evidence-specialist, competitive-researcher, performance-analyst]
     evaluation_dimensions: [strategic-fit, insight-strength, originality, emotional-force, extensibility, craft, feasibility, risk]
     human_checkpoints: [direction, taste, risk, publication]
     delivery_stages:
@@ -56,7 +56,7 @@ compositions:
     leadership_roles: [chief-orchestrator, engagement-lead]
     creator_roles: [brand-strategist, creative-director, digital-experience-designer]
     assurance_roles: [strategic-critic, creative-critic, quality-reviewer]
-    optional_roles: [research-evidence-specialist]
+    optional_roles: [research-evidence-specialist, competitive-researcher, performance-analyst]
     evaluation_dimensions: [usability, accessibility, brand-coherence, task-success, craft, technical-completeness]
     human_checkpoints: [direction, taste, commitment, publication]
     delivery_stages:

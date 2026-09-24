@@ -121,3 +121,23 @@ test('task edit after request invalidates the pending review by fingerprint', as
   }
 });
 
+test('adaptive-loop Golden Task uses the same fingerprint-bound review authority', async () => {
+  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-adaptive-golden-review-'));
+  try {
+    const request = await createGoldenTaskReviewRequest({
+      instanceRoot,
+      intelligenceRoot,
+      taskId: 'gt-competitive-intelligence-001',
+      reviewId: 'review-adaptive-competitive-001',
+      now: () => '2026-09-23T15:00:00.000Z',
+    });
+    assert.equal(request.subjectType, 'adaptive-loop');
+    assert.equal(request.serviceId, null);
+    assert.equal(request.loopId, 'competitive-intelligence-loop-v1');
+    assert.equal(request.status, 'PENDING');
+    assert.match(request.taskFingerprint, /^sha256:[a-f0-9]{64}$/);
+    assert.equal(request.criteriaSnapshot.length, 8);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});

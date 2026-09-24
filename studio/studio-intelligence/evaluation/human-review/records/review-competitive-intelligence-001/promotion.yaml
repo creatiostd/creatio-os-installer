@@ -1,0 +1,19 @@
+schema_version: 1
+promotion_id: promotion-competitive-intelligence-001
+task_id: gt-competitive-intelligence-001
+subject_type: adaptive-loop
+loop_id: competitive-intelligence-loop-v1
+review_decision_ref: evaluation/human-review/records/review-competitive-intelligence-001/decision.yaml
+pre_promotion_fingerprint: sha256:6f92f9f8f6fd9b235bf6d7957ad2aebdaf693570fde49e43c1fbb153ac8b25f5
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T16:23:10Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Adaptive Golden Task registry review reference activated
+  - Competitive Intelligence evaluation profile set to human-reviewed
+  - Competitive Intelligence benchmark suite set to review-ready
+non_effects:
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No competitive conclusion, strategy, direction, or canonical promotion is approved
+  - No automated research connector is certified

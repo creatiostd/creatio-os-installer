@@ -1,0 +1,48 @@
+schema_version: 1
+calibration_id: calibration-competitive-intelligence-discrimination-001
+suite_id: benchmark-competitive-intelligence-v1
+suite_version: schema-1
+subject_type: adaptive-loop
+loop_id: competitive-intelligence-loop-v1
+service_id: null
+profile_version: schema-1
+golden_task_refs: [gt-competitive-intelligence-001]
+run_refs:
+  - campaign-competitive-intelligence-discrimination-001-run-01
+  - campaign-competitive-intelligence-discrimination-001-run-02
+  - campaign-competitive-intelligence-discrimination-001-run-03
+grader_refs: [competitive-contract-check, competitive-evidence-review, competitive-human-decision, competitive-professional-review]
+human_reviewer_refs: [workspace-owner:phase4-c2-human-review-001]
+window:
+  started_at: "2026-09-24T11:53:06.610Z"
+  completed_at: "2026-09-24T13:08:48.910Z"
+agreement:
+  verdict: STABLE
+  dimensions: []
+discrimination:
+  required: true
+  demonstrated: true
+  expected_verdict_coverage: { PASS: 1, REVISE: 1, BLOCK: 1 }
+  observed_verdict_coverage: { PASS: 1, REVISE: 1, BLOCK: 1 }
+failure_mode_detection:
+  - { failure_mode: recommendation-overreach, detected: true }
+  - { failure_mode: unsupported-competitor-claim, detected: true }
+false_passes: []
+false_blocks: []
+disagreements: []
+stability_observations:
+  - Controlled PASS, REVISE, and BLOCK repetitions matched their expected verdicts with zero false passes and zero false blocks.
+limitations:
+  - "Controlled synthetic discrimination establishes evaluator behavior only; live source completeness, market truth, and connector quality remain outside calibration."
+proposed_changes: []
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: APPROVED
+  decision_id: calibration-decision-c32947db-2fec-4bc4-9c56-51d91063d6d3
+  owner_ref: human-calibration-owner:workspace-owner
+  decided_at: "2026-09-24T14:22:53.097Z"
+  rationale: "The workspace owner explicitly approved the Competitive Intelligence controlled discrimination calibration (PASS/REVISE/BLOCK, zero false passes and zero false blocks) as drafted, including its limitation: synthetic discrimination establishes evaluator behavior only; live source completeness, market truth, and connector quality remain outside calibration. Golden Task and profile promotions are not performed by this decision."
+runtime_record_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-competitive-intelligence-discrimination-001
+runtime_decision_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-competitive-intelligence-discrimination-001/decision.json
+evidence_fingerprint: sha256:32d3540c95ab0220c167304724e7a2e53553f1bf962798b0e2ee2de2658dcc07
+automatic_profile_promotion_performed: false

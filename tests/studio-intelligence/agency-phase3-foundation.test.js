@@ -55,14 +55,17 @@ test('Phase 3 role agents invoke every capability assigned to them', async () =>
   }
 });
 
-test('Phase 3 Golden Task review requests bind the current task fingerprints', async () => {
-  const { createHash } = await import('node:crypto');
+test('Phase 3 Golden Task decisions and promotions preserve request fingerprints', async () => {
   for (const service of ['campaign-development', 'digital-experience']) {
-    const taskId = `gt-${service}-001`;
-    const taskSource = await readFile(join(root, 'studio/studio-intelligence/evaluation/golden-tasks', service, `${taskId}.yaml`), 'utf8');
-    const request = yaml.load(await readFile(join(root, 'studio/studio-intelligence/evaluation/human-review/records', `review-${service}-001`, 'request.yaml'), 'utf8'));
-    assert.equal(request.task_fingerprint, `sha256:${createHash('sha256').update(taskSource).digest('hex')}`);
-    assert.equal(request.status, 'PENDING');
+    const recordRoot = join(root, 'studio/studio-intelligence/evaluation/human-review/records', `review-${service}-001`);
+    const request = yaml.load(await readFile(join(recordRoot, 'request.yaml'), 'utf8'));
+    const decision = yaml.load(await readFile(join(recordRoot, 'decision.yaml'), 'utf8'));
+    const promotion = yaml.load(await readFile(join(recordRoot, 'promotion.yaml'), 'utf8'));
+    assert.equal(request.task_fingerprint, decision.task_fingerprint);
+    assert.equal(request.task_fingerprint, promotion.pre_promotion_fingerprint);
+    assert.equal(request.status, 'APPROVED');
     assert.equal(request.task_status_at_request, 'drafted');
+    assert.equal(decision.verdict, 'APPROVE');
+    assert.ok(decision.criteria.every(({ verdict }) => verdict === 'PASS'));
   }
 });

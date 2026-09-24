@@ -40,6 +40,12 @@ required_references:
   - registry/agency-service-composition.yaml
   - contracts/agency-service-workflow.contract.md
   - registry/agency-service-workflow-registry.yaml
+  - contracts/agency-adaptive-intelligence.contract.md
+  - registry/agency-adaptive-intelligence-registry.yaml
+  - contracts/agency-adaptive-binding.contract.md
+  - contracts/agency-adaptive-evaluation.contract.md
+  - registry/agency-adaptive-evaluation-registry.yaml
+  - registry/agency-adaptive-golden-task-registry.yaml
   - contracts/agency-evaluation.contract.md
   - registry/agency-evaluation-registry.yaml
   - contracts/agency-golden-task.contract.md

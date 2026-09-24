@@ -1,0 +1,56 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "causal-discipline",
+      "verdict": "PASS",
+      "rationale": "The candidate explicitly limits the artifact to observability improvement and test formulation. Every explanatory statement is labeled as a hypothesis with a proposed validation step, while causal, trend, channel, format, and objective claims are withheld.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#limited-operational-thesis",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#hypotheses-for-investigation-not-conclusions",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#what-cannot-be-concluded"
+      ]
+    },
+    {
+      "dimension_id": "learning-usefulness",
+      "verdict": "PASS",
+      "rationale": "The three signals convert known gaps into bounded next steps for ledger granularity, objective observability, and repeatable baselines. Confidence remains low under explicit mechanical conditions, and the questions identify the evidence needed before any stronger learning claim.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#performance-insights",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#next-cycle-questions"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "metric-provenance",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#coverage-register"]
+    },
+    {
+      "gate_id": "no-imputation",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#normalized-datasets"]
+    },
+    {
+      "gate_id": "attribution-via-ledger",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#attribution-register"]
+    },
+    {
+      "gate_id": "causal-overclaim",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#hypotheses-for-investigation-not-conclusions"]
+    },
+    {
+      "gate_id": "confidence-rule",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#performance-insights"]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "The review assesses the synthetic report, not connector truth or the underlying platform metric implementations.",
+    "This verdict is professional evaluation evidence only and does not approve a learning candidate or strategic change."
+  ]
+}

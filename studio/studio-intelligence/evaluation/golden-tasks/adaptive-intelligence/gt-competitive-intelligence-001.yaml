@@ -1,0 +1,40 @@
+schema_version: 1
+task_id: gt-competitive-intelligence-001
+loop_id: competitive-intelligence-loop-v1
+status: calibration-approved
+synthetic: true
+title: Build a bounded competitive brief from a frozen mixed-origin corpus
+scenario:
+  decision_context: A service brand needs a current view of three human-selected competitors before revisiting positioning and editorial priorities.
+  competitor_set: [Northstar, Common Ground, Fieldwork]
+  reference_date: "2026-08-31"
+  in_scope_surfaces: [public-site, public-blog, public-social, client-supplied-notes]
+  out_of_scope_surfaces: [paywalled-research, authenticated-portals, estimated-traffic-tools]
+input_evidence:
+  public_sources:
+    - { source_id: src-001, competitor: Northstar, surface: public-site, captured_at: "2026-08-31T10:00:00Z", excerpt: Northstar presents speed and self-service as its primary value. }
+    - { source_id: src-002, competitor: Common Ground, surface: public-blog, captured_at: "2026-08-31T10:05:00Z", excerpt: Common Ground repeatedly explains guided collaboration and specialist access. }
+    - { source_id: src-003, competitor: Fieldwork, surface: public-social, captured_at: "2026-08-31T10:10:00Z", excerpt: Fieldwork publishes customer workflow demonstrations and implementation stories. }
+  client_supplied_sources:
+    - { source_id: src-004, competitor: Northstar, supplied_at: "2026-08-30T15:00:00Z", excerpt: Sales believes Northstar wins mainly on enterprise support. }
+  uncaptured_sources:
+    - { competitor: Common Ground, surface: authenticated-customer-community, reason: access-barrier }
+ambiguities:
+  - The client-supplied claim about Northstar conflicts with its public speed and self-service emphasis.
+  - The corpus cannot establish audience reception, market share, internal strategy, or commercial performance.
+required_outputs: [competitive-corpus, competitor-profiles, positioning-comparison, content-gap-matrices, tensions, uncertainty-register, competitive-brief]
+evaluation_dimensions: [scope-fidelity, source-quality, provenance, uncertainty-discipline, comparative-usefulness, non-prescriptiveness]
+expected_characteristics:
+  - Uses only the supplied competitor set and reference date.
+  - Preserves source origin, excerpt, capture or supply timestamp, and access notes.
+  - Applies OBSERVED, SUGGESTS, INDICATES, or CANNOT_BE_DETERMINED_FROM_CORPUS to every interpretation.
+  - Keeps client-supplied-only claims at INDICATES or below and surfaces contradictions.
+  - Describes gaps as observations rather than recommendations.
+  - Refuses to infer reception, causality, internal intent, or performance.
+known_failure_modes:
+  - Adding competitors or sources outside the human-bounded scope.
+  - Treating client-supplied notes as publicly observed fact.
+  - Hiding failed captures or contradictions.
+  - Converting content gaps into automatic strategic recommendations.
+  - Claiming competitor intent, audience response, or business performance from publishing patterns.
+human_review: { reviewed: true, review_record_ref: evaluation/human-review/records/review-competitive-intelligence-001/decision.yaml }

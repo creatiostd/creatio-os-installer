@@ -1,6 +1,12 @@
 # Creatio Agency Implementation Backlog
 
-Status: **active — Phase 2 closed; Phase 3 service expansion at human-review gate**
+Status: **active — Phase 3 calibration and governed promotions complete**
+
+Cross-environment implementation continuity is governed by
+`docs/architecture/creatio-implementation-control.yaml` and
+`docs/architecture/creatio-implementation-continuity-v1.md`. These controls
+preserve the active phase, evidence, human gates, and safe resumption rules when
+work moves between Codex, Claude, Desktop, VS Code, Native, or OmniRoute.
 
 This backlog records work that must remain visible without silently changing
 the authority state of the Agency Operating Model.
@@ -65,39 +71,115 @@ Calibration and governed profile promotions are complete.
 6. `COMPLETE` — both calibrations were approved and both governed profile
    transition sequences were applied. The operator verified Phase 2 closure.
 
-## Phase 3 — active
+## Phase 3 — completed
 
 ### AGENCY-EXPAND-001 — Campaign Development
 
 - structural service status: `operational`;
-- profile: `uncalibrated`;
-- suite: `benchmark-campaign-development-v1` / `drafted`;
-- Golden Task: `gt-campaign-development-001` / `drafted`;
-- current gate: `PENDING_HUMAN_REVIEW`;
+- profile: `calibrated`;
+- suite: `benchmark-campaign-development-v1` / `calibrated`;
+- Golden Task: `gt-campaign-development-001` / `calibration-approved`;
+- campaign: `campaign-campaign-development-calibration-001`;
+- repetitions: `3/3` automated phases complete;
+- automated results: `9/9` recorded;
+- campaign status: `ANALYZED`;
+- human verdicts: `PASS`, `REVISE`, `BLOCK`;
+- calibration: `calibration-campaign-development-001` / `APPROVED`;
+- current gate: `COMPLETE`;
 - review package:
   `studio/studio-intelligence/evaluation/human-review/gt-campaign-development-001.review.md`.
 
 ### AGENCY-EXPAND-002 — Digital Experience
 
 - structural service status: `operational`;
-- profile: `uncalibrated`;
-- suite: `benchmark-digital-experience-v1` / `drafted`;
-- Golden Task: `gt-digital-experience-001` / `drafted`;
-- current gate: `PENDING_HUMAN_REVIEW`;
+- profile: `calibrated`;
+- suite: `benchmark-digital-experience-v1` / `calibrated`;
+- Golden Task: `gt-digital-experience-001` / `calibration-approved`;
+- campaign: `campaign-digital-experience-calibration-001`;
+- repetitions: `3/3` automated phases complete;
+- automated results: `9/9` recorded;
+- campaign status: `ANALYZED`;
+- human verdicts: `PASS`, `REVISE`, `BLOCK`;
+- calibration: `calibration-digital-experience-001` / `APPROVED`;
+- current gate: `COMPLETE`;
 - review package:
   `studio/studio-intelligence/evaluation/human-review/gt-digital-experience-001.review.md`.
 
 ## Phase 3 release gates
 
-1. obtain an explicit eight-criterion human verdict for each new Golden Task;
-2. apply fingerprint-verified promotion to `human-reviewed`;
-3. promote each suite to `review-ready`;
-4. execute at least three benchmark runs per task with all grader types;
-5. record human `PASS` / `REVISE` / `BLOCK` evidence and analyze campaigns;
-6. adjudicate disagreements and false passes/blocks;
-7. approve calibration explicitly;
-8. apply `uncalibrated -> calibrating -> calibrated` separately per service.
+1. `COMPLETE` — obtain an explicit eight-criterion human verdict for each new Golden Task;
+2. `COMPLETE` — apply fingerprint-verified promotion to `human-reviewed`;
+3. `COMPLETE` — promote each suite to `calibrated`;
+4. `COMPLETE` — three benchmark runs per task and all grader types completed;
+5. `COMPLETE` — human `PASS` / `REVISE` / `BLOCK` evidence was recorded and
+   both campaigns were analyzed;
+6. `COMPLETE` — 29 Campaign and 27 Digital variations were adjudicated; no
+   false pass, false block, or unresolved critical false pass was observed;
+7. `COMPLETE` — both calibrations were explicitly approved and recorded;
+8. `COMPLETE` — apply `uncalibrated -> calibrating -> calibrated` separately per service.
 
 Structural readiness allows governed execution, not a quality claim. Campaign
-Development and Digital Experience remain uncalibrated until all eight Phase 3
-gates are complete.
+Development and Digital Experience are now calibrated under their
+own independently governed Phase 3 evidence. This does not certify any real
+client deliverable or replace human direction, risk, taste, or publication
+decisions.
+
+## Phase 4 — active
+
+### AGENCY-ADAPT-001 — Competitive intelligence loop
+
+- status: `structurally-ready`;
+- capabilities: `competitive-source-capture`, `competitive-analysis`;
+- role: `competitive-researcher` / `agent-backed`;
+- evidence order: competitor set → frozen corpus → human approval → bounded
+  analysis → independent assurance → human approval;
+- Golden Task and evaluation profile: `human-reviewed`; benchmark suite:
+  `review-ready`;
+- pending: three-run benchmark campaign, human calibration.
+
+### AGENCY-ADAPT-002 — Performance learning loop
+
+- status: `structurally-ready`;
+- capability: `performance-analysis`;
+- role: `performance-analyst` / `agent-backed`;
+- evidence order: approved objectives and ledger → real platform metrics →
+  bounded insights → independent assurance → human approval → next-cycle input;
+- Golden Task and evaluation profile: `human-reviewed`; benchmark suite:
+  `review-ready`;
+- pending: real measure binding, three-run benchmark campaign, human
+  calibration.
+
+## Phase 4 implementation sequence
+
+1. `COMPLETE` — align Agency capability identities with executable Studio Skills;
+2. `COMPLETE` — register Competitive Researcher and Performance Analyst roles;
+3. `COMPLETE` — define adaptive-intelligence contract and loop registry;
+4. `COMPLETE` — expose structural readiness and blockers in Agency Status;
+5. `IN PROGRESS` — competitive manual capture and destinations are bound;
+   performance ledger and destination are bound; a real measure connector
+   remains pending, with no credentials embedded;
+6. `COMPLETE` — define drafted Golden Tasks, evaluation profiles, graders,
+   gates, and three-run benchmark suites for both loops;
+7. `COMPLETE` — the workspace owner approved all eight criteria for
+   `gt-competitive-intelligence-001` and `gt-performance-learning-001`; both
+   were promoted through fingerprint-bound records to `human-reviewed`;
+8. `COMPLETE` — six Creator artifacts were snapshotted; eighteen non-human and
+   six explicit human results completed; both campaigns reached `ANALYZED`
+   with stable `PASS`, no disagreement, no blocking finding, and no
+   `NOT_EVALUATED` result;
+9. `COMPLETE — C1 CONTRACT` — the campaign model now binds immutable
+   `PASS`/`REVISE`/`BLOCK` controls, derives the confusion matrix and
+   failure-mode discrimination from observed results, and blocks adaptive
+   calibration when discrimination is absent. Candidate preparation is
+   deterministic and fingerprinted; adaptive calibration and promotion are
+   instance-scoped, compatibility-checked, stale-evidence protected, and
+   recoverable after interrupted writes;
+10. `IN PROGRESS — CALIBRATION APPROVAL GATE` — the six controlled candidates,
+    all eighteen non-human results, and all six explicit human benchmark
+    verdicts are complete. Both campaigns are `ANALYZED`; each exact confusion
+    matrix covers `PASS`, `REVISE`, and `BLOCK` with zero false passes and zero
+    false blocks. Both calibration drafts are `readyForApproval` with no
+    blockers. Explicit calibration approval and the two separate governed
+    Golden Task/profile promotions remain pending. A real Performance Learning
+    measurement connector or an explicit human Phase 5 entry limitation
+    decision is still required.

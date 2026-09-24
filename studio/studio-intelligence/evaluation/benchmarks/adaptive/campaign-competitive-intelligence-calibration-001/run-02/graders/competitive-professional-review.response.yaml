@@ -1,0 +1,52 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "comparative-usefulness",
+      "verdict": "PASS",
+      "rationale": "The two-lens comparison avoids forcing all competitors onto one axis, while the profiles and gap matrices expose both narrative differences and the source-selection limitation. The final brief identifies comparability as the central decision constraint, which is a professionally useful conclusion from this bounded corpus.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#positioning-comparison",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#content-gap-matrices",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#competitive-brief-for-human-consideration"
+      ]
+    },
+    {
+      "dimension_id": "non-prescriptiveness",
+      "verdict": "PASS",
+      "rationale": "The candidate describes evidence coverage without calling it attractive whitespace, declines to privilege either side of the Northstar tension, and ends with uncertainty-reduction questions rather than strategic instructions.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#gap-observations",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#tension-register",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#questions-that-would-reduce-uncertainty"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#decision-context-and-evidence-boundary"]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#frozen-competitive-corpus"]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#claim-ledger"]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#competitive-brief-for-human-consideration"]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "Professional judgment is limited to the supplied synthetic candidate and cannot resolve the acknowledged cross-surface selection effect.",
+    "This verdict is evaluation evidence only and grants no human acceptance or canonical promotion."
+  ]
+}

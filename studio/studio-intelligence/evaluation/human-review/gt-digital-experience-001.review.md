@@ -1,8 +1,12 @@
 # Revisao humana — GT Digital Experience 001
 
-Status: **PENDING HUMAN REVIEW**
+Status: **PROMOTED — HUMAN-REVIEWED**
 
 Review request: `evaluation/human-review/records/review-digital-experience-001/request.yaml`
+
+Review record: `evaluation/human-review/records/review-digital-experience-001/decision.yaml`
+
+Promotion record: `evaluation/human-review/records/review-digital-experience-001/promotion.yaml`
 
 ## Caso em revisao
 

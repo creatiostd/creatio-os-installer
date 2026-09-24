@@ -132,8 +132,28 @@ export async function preflightCalibration({ instanceRoot, intelligenceRoot, sui
     throw calibrationError(CALIBRATION_PREFLIGHT_ERROR_CODES.INVALID, 'instanceRoot is required');
   }
 
-  const registry = await loadYaml(safePath(intelligenceRoot, 'registry', 'agency-benchmark-registry.yaml'), 'benchmark registry');
-  const suite = registry.suites?.find(({ suite_id }) => suite_id === suiteId);
+  const [registry, adaptiveRegistry] = await Promise.all([
+    loadYaml(safePath(intelligenceRoot, 'registry', 'agency-benchmark-registry.yaml'), 'benchmark registry'),
+    loadYaml(safePath(intelligenceRoot, 'registry', 'agency-adaptive-evaluation-registry.yaml'), 'adaptive evaluation registry'),
+  ]);
+  const serviceSuites = registry.suites?.filter(({ suite_id }) => suite_id === suiteId) || [];
+  const adaptiveProfiles = adaptiveRegistry.profiles?.filter(({ benchmark_suite }) => benchmark_suite?.suite_id === suiteId) || [];
+  if (serviceSuites.length + adaptiveProfiles.length > 1) {
+    throw calibrationError(CALIBRATION_PREFLIGHT_ERROR_CODES.CORRUPT, `benchmark suite identity '${suiteId}' is not unique`);
+  }
+  const adaptiveProfile = adaptiveProfiles[0] || null;
+  const suite = serviceSuites[0]
+    ? { ...serviceSuites[0], subject_type: 'service', subject_id: serviceSuites[0].service_id }
+    : adaptiveProfile
+      ? {
+          ...adaptiveProfile.benchmark_suite,
+          task_refs: [...adaptiveProfile.benchmark_suite.golden_task_refs],
+          subject_type: 'adaptive-loop',
+          subject_id: adaptiveProfile.loop_id,
+          service_id: null,
+          loop_id: adaptiveProfile.loop_id,
+        }
+      : null;
   if (!suite) throw calibrationError(CALIBRATION_PREFLIGHT_ERROR_CODES.NOT_FOUND, `benchmark suite '${suiteId}' not found`);
 
   const preparationBlockers = [];
@@ -166,6 +186,9 @@ export async function preflightCalibration({ instanceRoot, intelligenceRoot, sui
   }
   if (campaign) {
     if (campaign.suiteId !== suiteId) addBlocker(preparationBlockers, 'campaign-suite-mismatch');
+    if ((campaign.subjectType || 'service') !== suite.subject_type || (campaign.subjectId || campaign.serviceId) !== suite.subject_id) {
+      addBlocker(preparationBlockers, 'campaign-subject-mismatch');
+    }
     if (campaign.status !== 'ANALYZED') addBlocker(preparationBlockers, `campaign-not-analyzed:${campaign.status}`);
     if (campaign.status === 'ANALYZED') {
       try {
@@ -176,6 +199,13 @@ export async function preflightCalibration({ instanceRoot, intelligenceRoot, sui
       }
       if (analysis) {
         if (analysis.coverage?.complete !== true) addBlocker(preparationBlockers, 'campaign-coverage-incomplete');
+        if (suite.subject_type === 'adaptive-loop') {
+          if (analysis.discrimination?.required !== true) {
+            addBlocker(preparationBlockers, 'adaptive-negative-controls-missing');
+          } else if (analysis.discrimination?.demonstrated !== true) {
+            addBlocker(preparationBlockers, 'adaptive-verdict-discrimination-not-demonstrated');
+          }
+        }
         // Disagreement candidates are inputs to human calibration, not a reason
         // to prevent the calibration draft from being created. The durable
         // lifecycle blocks APPROVE until every candidate is classified and
@@ -210,7 +240,10 @@ export async function preflightCalibration({ instanceRoot, intelligenceRoot, sui
   return {
     schemaVersion: 1,
     suiteId,
+    subjectType: suite.subject_type,
+    subjectId: suite.subject_id,
     serviceId: suite.service_id,
+    loopId: suite.loop_id || null,
     campaignId,
     state,
     profilePromotionEligible: state === 'READY_TO_PROMOTE',
@@ -228,6 +261,7 @@ export async function preflightCalibration({ instanceRoot, intelligenceRoot, sui
       coverage: analysis.coverage,
       disagreementCount: (analysis.disagreementCandidates || []).length,
       humanAdjudicationRequired: analysis.humanAdjudicationRequired === true,
+      discrimination: analysis.discrimination || null,
     } : null,
     calibrationRecord: calibrationRecord ? {
       ref: suite.calibration_record_ref,

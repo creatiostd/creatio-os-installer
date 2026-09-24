@@ -1,0 +1,38 @@
+schema_version: 1
+review_id: review-competitive-intelligence-001
+task_id: gt-competitive-intelligence-001
+subject_type: adaptive-loop
+service_id: null
+loop_id: competitive-intelligence-loop-v1
+task_fingerprint: sha256:6f92f9f8f6fd9b235bf6d7957ad2aebdaf693570fde49e43c1fbb153ac8b25f5
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: Combina escopo competitivo, fontes publicas, notas do cliente, barreira de acesso e decisao posterior.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: Exige captura, proveniencia, niveis de certeza, contradicoes, comparacao e disciplina nao prescritiva.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: Origens e tetos de certeza sao explicitos; recepcao, share, intencao e performance permanecem desconhecidos.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: As seis dimensoes aparecem nos outputs, anchors e falhas conhecidas.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: Corpus, timestamps, niveis, tensoes, gaps e recusas de inferencia sao inspecionaveis.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Scope creep, proveniencia perdida, contradicao oculta e prescricao automatica sao falhas profissionais reais.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O caso define disciplina e evidencia, mas nao fixa leitura competitiva ou decisao estrategica.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: Caso sintetico, sem cliente real, pessoa identificavel, credencial ou provider obrigatorio.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito criterios.
+decided_at: "2026-09-23T16:23:10Z"
+promotion_candidate: true
+automatic_promotion_performed: false

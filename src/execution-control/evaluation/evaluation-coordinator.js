@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { loadEvaluationDefinition } from '../../product-operations/agencyEvaluationHarness.js';
+import { loadEvaluationDefinition, snapshotEvaluationArtifacts } from '../../product-operations/agencyEvaluationHarness.js';
 import {
   finalizeEvaluationRun,
   getEvaluationRun,
@@ -69,6 +69,12 @@ export async function coordinateAutomatedEvaluation({
     throw coordinatorError(EVALUATION_COORDINATOR_ERROR_CODES.INVALID, `run '${runId}' is not coordinatable from ${run.status}`);
   }
   const definition = await loadEvaluationDefinition(intelligenceRoot, run.taskId);
+  const artifactSnapshot = await snapshotEvaluationArtifacts({ instanceRoot, runId, artifactRefs, artifactReader, now });
+  const artifactsByRef = new Map(artifactSnapshot.artifacts.map(({ ref, content }) => [ref, content]));
+  const snapshotReader = async (ref) => {
+    if (!artifactsByRef.has(ref)) throw coordinatorError(EVALUATION_COORDINATOR_ERROR_CODES.INVALID, `artifact '${ref}' is outside the run snapshot`);
+    return artifactsByRef.get(ref);
+  };
   const pendingAutomated = run.expectedGraders.filter(({ status, graderType }) => status === 'PENDING' && graderType !== 'human');
   const missingExecutors = pendingAutomated.filter((assignment) => !executorFor(assignment, executors));
   if (missingExecutors.length > 0) {
@@ -89,7 +95,7 @@ export async function coordinateAutomatedEvaluation({
       resultId: resultIdFactory(runId, assignment.graderId),
       graderIdentityRef: graderIdentityFactory(runId, assignment.graderId),
       artifactRefs,
-      artifactReader,
+      artifactReader: snapshotReader,
       executor: executorFor(assignment, executors),
       timeoutMs,
       now,
@@ -168,4 +174,3 @@ export async function continueWithHumanReview({
   const aggregation = await finalizeEvaluationRun({ instanceRoot, runId, now });
   return { outcome: 'COMPLETE', run: await getEvaluationRun(instanceRoot, runId), aggregation, humanResultId: result.result_id };
 }
-

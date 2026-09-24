@@ -1,6 +1,6 @@
 # Creatio Agency Operating Model V1
 
-Status: **PHASE 2 CLOSED — PHASE 3 SERVICE EXPANSION ACTIVE**
+Status: **PHASE 3 CALIBRATED — PHASE 4 ADAPTIVE INTELLIGENCE ACTIVE**
 
 ## 1. Purpose
 
@@ -43,9 +43,9 @@ No link may be inferred from a provider, model, tool, or role title.
 The V1 operating model contains:
 
 - 9 capability families;
-- 12 professional capabilities;
+- 13 professional capabilities;
 - 4 client-facing services;
-- 13 professional roles;
+- 15 professional roles;
 - 5 role classes;
 - 6 human-decision classes;
 - 4 service compositions;
@@ -182,11 +182,11 @@ Roles, Agent definitions, assurance separation, workflows, evaluation
 dimensions, and human checkpoints exist.
 
 This status does not imply equal proof. Brand Strategy and Recurring Content
-Operation are calibrated. Campaign Development and Digital Experience remain
-`uncalibrated`, with drafted benchmark suites and Golden Tasks pending human
-review. They may be exercised as governed architectures, but must not be
-presented as benchmark-proven services until their own calibration cycles
-finish.
+Operation are calibrated. Campaign Development and Digital Experience are also
+`calibrated`, with benchmark suites `calibrated` and Golden Tasks promoted to
+`calibration-approved` through separate governed applications. This is bounded
+by the synthetic benchmark evidence and does not certify professional quality
+or any real-client outcome.
 
 ## 8. Human authority
 
@@ -211,8 +211,8 @@ and explicit human checkpoints. It does not certify professional quality.
 
 Quality proof is tracked separately through Golden Task maturity, repeated
 benchmark evidence, human verdicts, calibration records, and effective profile
-status. A structurally operational service may therefore remain
-`uncalibrated` without contradiction.
+status. A calibrated service still requires human direction, taste, risk,
+commitment, and publication decisions.
 
 ## 10. Phase 2 closure
 
@@ -258,12 +258,63 @@ suites, and one synthetic Golden Task each.
 Their current maturity is intentionally bounded:
 
 - workflow/composition: `operational`;
-- evaluation profile: `uncalibrated`;
-- benchmark suite: `drafted`;
-- Golden Task: `drafted`;
-- human review: `PENDING`.
+- evaluation profile: `calibrated`;
+- benchmark suite: `calibrated`;
+- Golden Task: `calibration-approved`;
+- human review: `APPROVED` and separately promoted.
 
-The next gate is human review of both Golden Tasks. Only after approved,
-fingerprint-bound promotion may the suites become `review-ready`, execute their
-three-run campaigns, collect human verdicts, analyze disagreements, and enter
-calibration. No Phase 2 evidence is inherited as proof for these new services.
+The Golden Task and benchmark human-review gates are complete. Both three-run
+campaigns reached `ANALYZED` with a human distribution of one `PASS`, one
+`REVISE`, and one `BLOCK`. Campaign Development produced 29 and Digital
+Experience 27 adjudicated variations; no false pass, false block, or unresolved
+critical false pass was observed. Both calibrations were explicitly approved
+with zero validation blockers. Their governed promotion records now document
+the full transition to calibrated status. No Phase 2 evidence is inherited as
+proof for these new services.
+
+## 12. Phase 4 adaptive intelligence
+
+Phase 4 closes the operating loop between market evidence, delivery, measured
+outcomes, and the next strategic cycle. It adds three exact executable
+capabilities to the Agency Model:
+
+- competitive source capture;
+- competitive analysis;
+- performance analysis.
+
+The Competitive Researcher and Performance Analyst are now Agent-backed
+professional roles available as optional specialists in the four calibrated
+services. Their work is governed by two explicit loops:
+
+- `competitive-intelligence-loop-v1`;
+- `performance-learning-loop-v1`.
+
+The loop definitions remain `structurally-ready`, not `calibrated`. In the
+authorized pilot, competitive intelligence is effectively `bound`, while
+performance learning remains `structurally-ready` until a real measurement
+connector is available. Positive-path repeated benchmark runs and human
+benchmark verdicts are complete. The controlled `PASS`, `REVISE`, and `BLOCK`
+candidates are materialized, all eighteen non-human discrimination graders and
+all six explicit human benchmark verdicts are complete, and both campaigns are
+`ANALYZED`. Each confusion matrix matches `PASS`, `REVISE`, and `BLOCK` exactly,
+with zero false passes and zero false blocks. Both new calibration drafts are
+ready for approval, but their decisions and governed promotions remain separate
+and pending. Learning artifacts cannot rewrite approved strategy, become
+canonical context, or make the next-cycle decision automatically.
+
+In the authorized pilot instance, competitive intelligence is `bound` through
+a verified manual-capture fallback and local destinations. Performance
+learning has a verified publication ledger and destination but remains
+`unbound` until a real measurement connector is available. Binding records
+store opaque references only and never store authentication material.
+
+Each loop now has one synthetic Golden Task, a four-layer evaluation profile,
+blocking gates, and a three-run benchmark suite. The workspace owner approved
+all eight Golden Task review criteria for both loops. Their Golden Tasks and
+evaluation profiles are `human-reviewed`, and both benchmark suites are
+`review-ready`. The first three-run campaigns produced stable `PASS` evidence;
+that evidence does not prove failure-mode discrimination. The contract now
+requires fingerprinted `PASS`, `REVISE`, and `BLOCK` controls and derives the
+confusion matrix from observed results. No adaptive calibration,
+connector-quality claim, canonical promotion, or autonomous learning authority
+has been granted.

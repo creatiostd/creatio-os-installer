@@ -1,0 +1,36 @@
+schema_version: 1
+review_id: review-digital-experience-001
+task_id: gt-digital-experience-001
+service_id: digital-experience
+task_fingerprint: sha256:e82648c043e2985f6ae8399a3fe6f9ff9072cd70922c7aa59e9ce5b75be89c43
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: A jornada publica urgente combina abandono, documentos, suporte, acessibilidade, conectividade e handoff de forma profissionalmente realista.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: Exige jornada, fluxos, estados, conteudo, acessibilidade, validacao e criterios tecnicos, distinguindo experiencia completa de telas polidas.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: Funil, suporte e auditoria sustentam fatos limitados, enquanto uso compartilhado e alternativas documentais continuam desconhecidos.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: Usabilidade, acessibilidade, coerencia de marca, sucesso de tarefa, craft e completude tecnica sao exercitados pelo caso.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: Requisitos antecipados, estados, foco, semantica, prototipo e criterios de aceite podem ser inspecionados.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Happy path isolado, falsa conformidade, promessa de elegibilidade e handoff incompleto sao falhas criticas e detectaveis.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O problema e as restricoes sao claros sem ditar arquitetura visual, componentes ou fluxo unicos.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: O caso e sintetico e nao contem identidade, dado pessoal real, cliente ou provider.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito criterios.
+decided_at: "2026-09-23T12:00:21Z"
+promotion_candidate: true
+automatic_promotion_performed: false

@@ -40,7 +40,7 @@ suites:
 
   - suite_id: benchmark-campaign-development-v1
     service_id: campaign-development
-    status: drafted
+    status: calibrated
     task_refs: [gt-campaign-development-001]
     required_grader_types: [deterministic, evidence, specialist-critic, human]
     minimum_runs_per_task: 3
@@ -48,11 +48,11 @@ suites:
     result_template_ref: evaluation/results/evaluation-result.template.yaml
     calibration_contract_ref: contracts/agency-calibration.contract.md
     calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
-    calibration_record_ref: null
+    calibration_record_ref: evaluation/calibration/records/calibration-campaign-development-001.yaml
 
   - suite_id: benchmark-digital-experience-v1
     service_id: digital-experience
-    status: drafted
+    status: calibrated
     task_refs: [gt-digital-experience-001]
     required_grader_types: [deterministic, evidence, specialist-critic, human]
     minimum_runs_per_task: 3
@@ -60,4 +60,4 @@ suites:
     result_template_ref: evaluation/results/evaluation-result.template.yaml
     calibration_contract_ref: contracts/agency-calibration.contract.md
     calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
-    calibration_record_ref: null
+    calibration_record_ref: evaluation/calibration/records/calibration-digital-experience-001.yaml

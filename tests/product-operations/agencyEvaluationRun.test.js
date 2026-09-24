@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { startEvaluationDryRun } from '../../src/product-operations/agencyEvaluationHarness.js';
+import { appendEvaluationResult, loadEvaluationDefinition, startEvaluationDryRun } from '../../src/product-operations/agencyEvaluationHarness.js';
 import {
   EVALUATION_RUN_ERROR_CODES,
   finalizeEvaluationRun,
@@ -48,7 +48,9 @@ function resultFor(type, overrides = {}) {
     result_id: `result-${type.replaceAll('-', '')}-001`,
     run_id: 'run-lifecycle-001',
     task_id: 'gt-brand-strategy-001',
+    subject_type: 'service',
     service_id: 'brand-strategy',
+    loop_id: null,
     profile_version: 'schema-1',
     grader_id: variant.grader_id,
     grader_type: type,
@@ -116,6 +118,22 @@ test('result submission is controlled by the run assignment and only one result 
   }
 });
 
+test('result submission reconciles durable evidence left before manifest update', async () => {
+  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-eval-run-reconcile-result-'));
+  try {
+    await prepareRun(instanceRoot);
+    const result = resultFor('deterministic');
+    const definition = await loadEvaluationDefinition(intelligenceRoot, result.task_id);
+    await appendEvaluationResult(instanceRoot, result, definition);
+    const submission = await submitEvaluationResult({ instanceRoot, intelligenceRoot, result, now: () => '2026-09-22T10:02:00.000Z' });
+    assert.equal(submission.reconciled, true);
+    assert.equal(submission.manifest.resultCount, 1);
+    assert.equal(submission.manifest.expectedGraders[0].resultId, result.result_id);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});
+
 test('incomplete runs fail closed and expose the missing grader assignments', async () => {
   const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-eval-run-'));
   try {
@@ -164,6 +182,25 @@ test('complete run aggregates conservatively without granting human acceptance',
     assert.equal(aggregation.resultRefs.length, 4);
     assert.equal((await getEvaluationRun(instanceRoot, 'run-lifecycle-001')).status, 'COMPLETE');
     assert.deepEqual(await finalizeEvaluationRun({ instanceRoot, runId: 'run-lifecycle-001' }), aggregation);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});
+
+test('finalization reconciles aggregation left before COMPLETE manifest update', async () => {
+  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-eval-run-reconcile-aggregation-'));
+  try {
+    await prepareRun(instanceRoot);
+    for (const type of ['deterministic', 'evidence', 'specialist-critic', 'human']) {
+      await submitEvaluationResult({ instanceRoot, intelligenceRoot, result: resultFor(type) });
+    }
+    const manifestPath = join(instanceRoot, 'records/evaluations/runs/run-lifecycle-001/run.json');
+    const collecting = JSON.parse(await readFile(manifestPath, 'utf8'));
+    const aggregation = await finalizeEvaluationRun({ instanceRoot, runId: 'run-lifecycle-001', now: () => '2026-09-22T10:10:00.000Z' });
+    await writeFile(manifestPath, `${JSON.stringify(collecting, null, 2)}\n`, 'utf8');
+    assert.equal((await getEvaluationRun(instanceRoot, 'run-lifecycle-001')).status, 'COLLECTING');
+    assert.deepEqual(await finalizeEvaluationRun({ instanceRoot, runId: 'run-lifecycle-001' }), aggregation);
+    assert.equal((await getEvaluationRun(instanceRoot, 'run-lifecycle-001')).status, 'COMPLETE');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }

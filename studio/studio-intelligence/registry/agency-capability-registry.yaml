@@ -32,14 +32,23 @@ capabilities:
     evaluation_dimensions: [source-quality, coverage, groundedness, provenance]
     human_decisions: []
 
-  - id: market-intelligence
+  - id: competitive-source-capture
     family: research-intelligence
-    definition: Produce decision-relevant category, competitor, audience, and cultural intelligence.
-    maturity: declared
-    method_refs: []
-    skill_refs: []
-    evaluation_dimensions: [relevance, differentiation, evidence-quality, uncertainty-discipline]
+    definition: Capture a frozen, provenance-preserving corpus for a human-specified competitor set without interpreting or bypassing access barriers.
+    maturity: realized
+    method_refs: [competitive-evidence-discipline]
+    skill_refs: [competitive-source-capture]
+    evaluation_dimensions: [scope-fidelity, source-quality, provenance, access-discipline]
     human_decisions: [direction]
+
+  - id: competitive-analysis
+    family: research-intelligence
+    definition: Produce bounded competitive observations, comparisons, tensions, and gaps from an approved frozen corpus.
+    maturity: realized
+    method_refs: [competitive-evidence-discipline]
+    skill_refs: [competitive-analysis]
+    evaluation_dimensions: [relevance, differentiation, evidence-quality, uncertainty-discipline]
+    human_decisions: [direction, canonical-promotion]
 
   - id: brand-assessment
     family: brand-strategy
@@ -122,12 +131,12 @@ capabilities:
     evaluation_dimensions: [correctness, strategic-fit, creative-quality, completeness, provenance]
     human_decisions: [risk, publication]
 
-  - id: performance-learning
+  - id: performance-analysis
     family: measurement-learning
     definition: Interpret observed performance and produce bounded learning candidates with provenance.
-    maturity: declared
-    method_refs: []
-    skill_refs: []
+    maturity: realized
+    method_refs: [platform-metrics-analysis]
+    skill_refs: [performance-analysis]
     evaluation_dimensions: [measurement-validity, causal-discipline, usefulness, scope-control]
     human_decisions: [direction, canonical-promotion]
 
@@ -135,23 +144,23 @@ services:
   - id: brand-strategy
     outcome: Evidence-grounded diagnosis, positioning, brand platform, and creative direction.
     required_capabilities: [brand-assessment, brand-strategy-formulation, creative-direction, quality-review]
-    optional_capabilities: [evidence-research, market-intelligence, insight-development]
+    optional_capabilities: [evidence-research, competitive-source-capture, competitive-analysis, insight-development]
     human_decisions: [direction, commitment, taste, canonical-promotion]
 
   - id: campaign-development
     outcome: Strategy-led campaign platform with concepts, direction, and channel-ready executions.
     required_capabilities: [insight-development, campaign-concept-development, creative-direction, multichannel-adaptation, quality-review]
-    optional_capabilities: [market-intelligence, performance-learning]
+    optional_capabilities: [competitive-source-capture, competitive-analysis, performance-analysis]
     human_decisions: [direction, taste, risk, publication]
 
   - id: recurring-content-operation
     outcome: Governed recurring content strategy, production, review, and channel adaptation.
     required_capabilities: [content-strategy-formulation, creative-direction, multichannel-adaptation, quality-review]
-    optional_capabilities: [performance-learning, market-intelligence]
+    optional_capabilities: [performance-analysis, competitive-source-capture, competitive-analysis]
     human_decisions: [direction, taste, publication]
 
   - id: digital-experience
     outcome: Brand-coherent digital experience from strategic definition through production-ready design.
     required_capabilities: [brand-strategy-formulation, creative-direction, digital-experience-design, quality-review]
-    optional_capabilities: [evidence-research, performance-learning]
+    optional_capabilities: [evidence-research, competitive-source-capture, competitive-analysis, performance-analysis]
     human_decisions: [direction, taste, commitment, publication]

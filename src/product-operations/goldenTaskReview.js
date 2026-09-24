@@ -70,7 +70,32 @@ async function replaceJson(path, value) {
 }
 
 async function loadReviewAuthority(intelligenceRoot, taskId) {
-  const definition = await loadEvaluationDefinition(intelligenceRoot, taskId);
+  let definition;
+  let subjectType = 'service';
+  try {
+    definition = await loadEvaluationDefinition(intelligenceRoot, taskId);
+    subjectType = definition.subjectType || (definition.task.loop_id ? 'adaptive-loop' : 'service');
+  } catch (cause) {
+    if (cause?.code !== 'CREATIO_OS_EVALUATION_NOT_FOUND') throw cause;
+    const registryRoot = safePath(intelligenceRoot, 'registry');
+    const [golden, evaluations] = await Promise.all([
+      readFile(safePath(registryRoot, 'agency-adaptive-golden-task-registry.yaml'), 'utf8').then((source) => yaml.load(source)),
+      readFile(safePath(registryRoot, 'agency-adaptive-evaluation-registry.yaml'), 'utf8').then((source) => yaml.load(source)),
+    ]);
+    const taskRegistration = golden.tasks?.find(({ task_id }) => task_id === taskId);
+    if (!taskRegistration) throw reviewError(GOLDEN_TASK_REVIEW_ERROR_CODES.NOT_FOUND, `Golden Task '${taskId}' not found`);
+    const profile = evaluations.profiles?.find(({ loop_id }) => loop_id === taskRegistration.loop_id);
+    const suite = profile?.benchmark_suite;
+    if (!profile || !suite?.golden_task_refs?.includes(taskId)) {
+      throw reviewError(GOLDEN_TASK_REVIEW_ERROR_CODES.CORRUPT, `Adaptive evaluation definition for '${taskId}' is inconsistent`);
+    }
+    const task = yaml.load(await readFile(safePath(intelligenceRoot, taskRegistration.case_ref), 'utf8'));
+    if (task.task_id !== taskId || task.loop_id !== profile.loop_id) {
+      throw reviewError(GOLDEN_TASK_REVIEW_ERROR_CODES.CORRUPT, `Adaptive Golden Task '${taskId}' identity is inconsistent`);
+    }
+    definition = { taskRegistration, task, profile, suite };
+    subjectType = 'adaptive-loop';
+  }
   const registry = yaml.load(await readFile(safePath(intelligenceRoot, 'registry', 'agency-golden-task-review-registry.yaml'), 'utf8'));
   const packageRegistration = registry.packages?.find(({ task_id }) => task_id === taskId);
   if (!packageRegistration) throw reviewError(GOLDEN_TASK_REVIEW_ERROR_CODES.NOT_FOUND, `review package for '${taskId}' not found`);
@@ -78,7 +103,7 @@ async function loadReviewAuthority(intelligenceRoot, taskId) {
   const taskSource = await readFile(taskPath, 'utf8');
   const packagePath = safePath(intelligenceRoot, packageRegistration.package_ref);
   await readFile(packagePath, 'utf8');
-  return { definition, registry, packageRegistration, taskSource, taskFingerprint: fingerprint(taskSource) };
+  return { definition, registry, packageRegistration, subjectType, taskSource, taskFingerprint: fingerprint(taskSource) };
 }
 
 export async function getGoldenTaskReview(instanceRoot, reviewId) {
@@ -92,7 +117,9 @@ export async function createGoldenTaskReviewRequest({ instanceRoot, intelligence
     schemaVersion: 1,
     reviewId,
     taskId,
-    serviceId: authority.definition.task.service_id,
+    subjectType: authority.subjectType,
+    serviceId: authority.definition.task.service_id || null,
+    loopId: authority.definition.task.loop_id || null,
     taskFingerprint: authority.taskFingerprint,
     taskStatusAtRequest: authority.definition.task.status,
     packageRef: authority.packageRegistration.package_ref,
@@ -154,7 +181,9 @@ export async function recordGoldenTaskReviewDecision({ instanceRoot, intelligenc
     schemaVersion: 1,
     reviewId,
     taskId: request.taskId,
+    subjectType: request.subjectType,
     serviceId: request.serviceId,
+    loopId: request.loopId,
     taskFingerprint: request.taskFingerprint,
     reviewerRef: decision.reviewerRef,
     verdict: decision.verdict,
@@ -179,4 +208,3 @@ export async function recordGoldenTaskReviewDecision({ instanceRoot, intelligenc
   });
   return record;
 }
-

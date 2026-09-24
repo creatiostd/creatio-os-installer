@@ -1,0 +1,38 @@
+schema_version: 1
+review_id: review-performance-learning-001
+task_id: gt-performance-learning-001
+subject_type: adaptive-loop
+service_id: null
+loop_id: performance-learning-loop-v1
+task_fingerprint: sha256:185934d8d82c4c4b588998bd419619d7aa3a20fd45ce2687db4239313872bc2d
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: Reune objetivo aprovado, tres canais, cobertura parcial, metrica ausente, ledger e posts nao atribuidos.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: Exige integridade de janela, definicao, proveniencia, atribuicao, causalidade, cobertura e confianca.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: Incomparabilidade, parcialidade, ausencia e limite causal sao explicitos.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: As seis dimensoes aparecem nos outputs, anchors e falhas conhecidas.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: Janelas, datasets, ledger, cobertura, hipoteses e sinais sao inspecionaveis.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Imputacao, comparacao invalida, atribuicao heuristica e causalidade indevida sao falhas profissionais reais.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O caso fixa dados e disciplina, mas nao dita conclusao, prioridade ou mudanca de estrategia.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: Caso sintetico, sem conta real, credencial, cliente, pessoa ou provider obrigatorio.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito criterios.
+decided_at: "2026-09-23T16:23:10Z"
+promotion_candidate: true
+automatic_promotion_performed: false

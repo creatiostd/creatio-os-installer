@@ -66,6 +66,7 @@ test('W3 spec includes the canonical roots plus governance and Agency Evaluation
       'records/evaluations/golden-task-reviews',
       'records/evaluations/profile-promotions',
       'records/evaluations/runs',
+      'records/agency/adaptive-bindings',
     ].sort()
   );
 });
@@ -240,6 +241,7 @@ test('Agency Evaluation: scaffoldInstance materializes all runtime record roots'
     'records/evaluations/golden-task-reviews',
     'records/evaluations/calibrations',
     'records/evaluations/profile-promotions',
+    'records/agency/adaptive-bindings',
   ]) {
     const s = await stat(join(target, ...sub.split('/')));
     assert.ok(s.isDirectory(), `${sub}/ must exist after fresh init`);
