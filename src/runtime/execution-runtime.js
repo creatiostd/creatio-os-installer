@@ -9,6 +9,27 @@ import { materializeResolution, openSession, recordFailure } from './materialize
 import { runtimeKeyFromBuildRef } from './build-reference.js';
 import { emitLegacyCompatibilityArtifact } from '../../adapters/opensquad/opensquad.js';
 
+function publicFailureDetail(error, { instanceRoot, buildRef }) {
+  const detail = error?.message || String(error);
+  let fsKey = null;
+  try {
+    fsKey = runtimeKeyFromBuildRef(buildRef);
+  } catch {
+    // Invalid build identity is handled elsewhere; do not let sanitization
+    // introduce another failure while shaping operational provenance.
+  }
+  const exposesRuntimePath = (
+    (instanceRoot && detail.includes(instanceRoot))
+    || detail.includes('/runtime/')
+    || detail.includes('\\runtime\\')
+    || (fsKey && detail.includes(fsKey))
+  );
+  if (exposesRuntimePath) {
+    return 'Runtime materialization failed; inspect Runtime failure records for operational detail.';
+  }
+  return detail;
+}
+
 export async function executeAdmittedRequest(request, options = {}) {
   // Structural validation of ADMITTED_EXECUTION_REQUEST_V1
   if (!request || typeof request !== 'object') {
@@ -189,11 +210,12 @@ export async function executeAdmittedRequest(request, options = {}) {
     result.status = 'failed';
     result.materialization_status = 'not_materialized';
     result.provenance.failure_stage = 'materialize';
+    const internalFailureDetail = err.message || String(err);
     // Structured operational failure semantics — never business decision / governance
     result.failure = {
       failure_code: err.code || 'CREATIO_RUNTIME_EXECUTION_FAILURE',
       stage: 'materialize',
-      detail: err.message || String(err),
+      detail: publicFailureDetail(err, { instanceRoot, buildRef }),
       execution_id: executionId,
     };
     // Failure provenance: operational only; session only when explicitly required
@@ -210,7 +232,7 @@ export async function executeAdmittedRequest(request, options = {}) {
           buildRef,
           failureCode: result.failure.failure_code,
           stage: result.failure.stage,
-          detail: result.failure.detail,
+          detail: internalFailureDetail,
           now: new Date().toISOString(),
         });
         result.session_id = session.session_id;
@@ -232,7 +254,7 @@ export async function executeAdmittedRequest(request, options = {}) {
           buildRef,
           failureCode: result.failure.failure_code,
           stage: result.failure.stage,
-          detail: result.failure.detail,
+          detail: internalFailureDetail,
           now: new Date().toISOString(),
         });
       } catch (failErr) {

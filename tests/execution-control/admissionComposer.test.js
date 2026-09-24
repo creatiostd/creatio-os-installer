@@ -7,14 +7,21 @@
 // tmpdir instance — no mocks of certified modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { admitAndExecute, ADMISSION_ERROR_CODES } from '../../src/execution-control/admission/admission-composer.js';
 import { createWork } from '../../src/product-operations/workModel.js';
 import { buildClientIdentity, writeClientIdentity } from '../../src/lib/clientIdentity.js';
 import { listDeliverables } from '../../src/product-operations/deliverableModel.js';
+import { resolveResolution } from '../../src/resolution/coordinator.js';
+import { runtimeKeyFromBuildRef } from '../../src/runtime/build-reference.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO = join(__dirname, '..', '..');
+const CANONICAL_INTELLIGENCE_ROOT = join(REPO, 'studio', 'studio-intelligence');
 
 async function freshInstance() {
   const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-p5wu2-'));
@@ -49,7 +56,18 @@ test('P5-WU2 [happy path] admits and executes end-to-end, registers a RUNTIME_BU
     const out = await admitAndExecute(baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision }));
 
     assert.equal(out.result.status, 'completed');
+    assert.equal(out.result.materialization_status, 'materialized');
     assert.equal(out.result.executor_bound, 'CLAUDE_CODE');
+    assert.ok(
+      out.result.allowed_output_references.some(
+        (ref) => ref.kind === 'runtime-materialized-build' && ref.build_ref === out.result.build_ref,
+      ),
+    );
+    assert.equal(out.result.provenance.admission_marker, 'EXECUTION_CONTROL_ADMITTED_V1');
+    const resultJson = JSON.stringify(out.result);
+    assert.equal(resultJson.includes('"fs_key"'), false, 'Runtime facade must not expose fs_key');
+    assert.equal(resultJson.includes(instanceRoot), false, 'Runtime facade must not expose instance physical paths');
+    assert.equal(resultJson.includes('/runtime/materialized/'), false, 'Runtime facade must not expose materialized physical paths');
     assert.ok(out.execution_id.startsWith('exec-'));
     assert.ok(out.correlation_key.startsWith('adm-'));
     assert.notEqual(out.execution_id, out.correlation_key);
@@ -120,27 +138,13 @@ test('P5-WU2 [wrong-client] refuses when clientSlug does not match client-identi
 
 test('P5-WU2 [missing-binding] an UNBOUND adaptive loop fails closed before Runtime is invoked', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
-  const intelligenceRoot = await mkdtemp(join(tmpdir(), 'creatio-p5wu2-intel-'));
   try {
     const work = await createWork(instanceRoot, { title: 'PL live metrics' });
-    const loopId = 'loop-pl-001';
-    // loadLoop (agencyAdaptiveBinding.js) reads a YAML registry at
-    // <intelligenceRoot>/registry/agency-adaptive-intelligence-registry.yaml
-    // with a `loops: [{loop_id, binding_requirements}]` shape. A loop with a
-    // declared requirement and zero AVAILABLE bindings is UNBOUND by
-    // construction — no binding fixture needs to be created for this test.
-    const registryDir = join(intelligenceRoot, 'registry');
-    await import('node:fs/promises').then(({ mkdir, writeFile: wf }) =>
-      mkdir(registryDir, { recursive: true }).then(() =>
-        wf(
-          join(registryDir, 'agency-adaptive-intelligence-registry.yaml'),
-          `loops:\n  - loop_id: ${loopId}\n    binding_requirements:\n      - performance-learning:live-metrics\n`,
-        ),
-      ),
-    );
-
     const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
-    args.adaptiveLoop = { loopId, intelligenceRoot };
+    args.adaptiveLoop = {
+      loopId: 'performance-learning-loop-v1',
+      intelligenceRoot: CANONICAL_INTELLIGENCE_ROOT,
+    };
     await assert.rejects(
       () => admitAndExecute(args),
       (err) => err.code === ADMISSION_ERROR_CODES.BINDING_UNBOUND,
@@ -150,7 +154,24 @@ test('P5-WU2 [missing-binding] an UNBOUND adaptive loop fails closed before Runt
     assert.equal(deliverables.length, 0, 'Runtime is never invoked when the binding is UNBOUND');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
-    await rm(intelligenceRoot, { recursive: true, force: true });
+  }
+});
+
+test('P5-WU2 [executor-binding] refuses an executor that contradicts the canonical routing selection', async () => {
+  const { instanceRoot, clientSlug } = await freshInstance();
+  try {
+    const work = await createWork(instanceRoot, { title: 'Wrong executor binding' });
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    args.executor = 'HTML_CSS';
+    await assert.rejects(
+      () => admitAndExecute(args),
+      (err) => err.code === ADMISSION_ERROR_CODES.EXECUTOR_BINDING_MISMATCH,
+    );
+
+    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    assert.equal(deliverables.length, 0);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
   }
 });
 
@@ -174,7 +195,7 @@ test('P5-WU2 [duplicate-execution] refuses a second admission for a build the Wo
   }
 });
 
-test('P5-WU2 [adapter-failure] a non-ok resolution is refused at admission time, before Runtime, no Deliverable', async () => {
+test('P5-WU2 [resolution-failure] a non-ok resolution is refused at admission time, before Runtime, no Deliverable', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Unresolvable target' });
@@ -194,6 +215,37 @@ test('P5-WU2 [adapter-failure] a non-ok resolution is refused at admission time,
         return true;
       },
     );
+
+    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    assert.equal(deliverables.length, 0);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});
+
+test('P5-WU2 [adapter-failure] operational adapter failure is shaped by Runtime and creates no Deliverable', async () => {
+  const { instanceRoot, clientSlug } = await freshInstance();
+  try {
+    const work = await createWork(instanceRoot, { title: 'OpenSquad operational failure' });
+    const resolution = await resolveResolution(instanceRoot, emptyResolverRequest);
+    assert.equal(resolution.status, 'ok');
+    const fsKey = runtimeKeyFromBuildRef(resolution.build_ref);
+    const materializedRoot = join(instanceRoot, 'runtime', 'materialized', fsKey);
+    await mkdir(materializedRoot, { recursive: true });
+    await writeFile(join(materializedRoot, 'opensquad'), 'blocking-file', 'utf-8');
+
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    args.adapter = 'opensquad';
+    const out = await admitAndExecute(args);
+
+    assert.equal(out.result.status, 'failed');
+    assert.equal(out.result.materialization_status, 'not_materialized');
+    assert.equal(out.result.adapter_bound, 'opensquad');
+    assert.equal(out.result.failure.stage, 'materialize');
+    assert.equal(out.result.provenance.failure_stage, 'materialize');
+    assert.equal(out.deliverable, null);
+    assert.equal(JSON.stringify(out.result).includes('"fs_key"'), false);
+    assert.equal(JSON.stringify(out.result).includes(instanceRoot), false);
 
     const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
     assert.equal(deliverables.length, 0);

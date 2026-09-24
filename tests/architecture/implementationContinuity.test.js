@@ -22,8 +22,17 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
   assert.equal(control.current_checkpoint.phase, 5);
   assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.equal(control.current_checkpoint.status, 'p5-wu1-c1-frozen');
-  assert.equal(control.next_safe_action.automatic_execution_allowed, false);
+  assert.match(control.current_checkpoint.status, /^p5-wu\d+-(?:c\d+-frozen|in-progress|complete)$/);
+
+  // Automatic execution is allowed only while a tracked, already-approved
+  // implementation work unit is explicitly in progress. Design/human gates
+  // remain non-automatic, including the P5-WU3 boundary after P5-WU2 closes.
+  if (control.next_safe_action.automatic_execution_allowed) {
+    assert.equal(control.next_safe_action.type, 'implementation');
+    assert.match(control.current_checkpoint.status, /-in-progress$/);
+  } else {
+    assert.notEqual(control.next_safe_action.type, 'implementation');
+  }
 });
 
 test('Codex and Claude adapters point to the same canonical control', async () => {

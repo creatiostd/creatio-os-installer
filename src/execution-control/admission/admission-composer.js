@@ -14,12 +14,12 @@
 //   D4 — every admission_path flag must be true or the request is refused.
 //   D5 — execution_id = exec-<uuid>, correlation_key = adm-<uuid>, distinct.
 //
-// Authorization (P5-WU3 boundary, approved 2026-09-24): the composer never
+// Authorization (P5-WU3 boundary, not yet decomposed): the composer never
 // derives a decision itself. The caller supplies `authorizationProvider`,
 // an async function that returns evidence or null/undefined. A missing
 // provider, a missing result, a non-human decider, or a stale work
 // revision are all refused. The canonical mapping from reviewModel
-// evidence to this shape is P5-WU3's job, not this module's.
+// evidence to this shape remains P5-WU3's job, not this module's.
 //
 // This module is non-persistent except for the one write P5-WU2 owns: on
 // a completed execution, it registers the result as a Deliverable with

@@ -192,9 +192,17 @@ test('P5-WU1 [result] certified facade result shape is characterized (baseline f
     assert.deepEqual(Object.keys(rest).sort(), [...FACADE_RESULT_KEYS]);
     assert.deepEqual(Object.keys(failure).sort(), [...FACADE_FAILURE_KEYS]);
     assert.equal(failure.stage, 'materialize');
+    assert.equal(result.materialization_status, 'not_materialized');
+    assert.ok(Array.isArray(result.allowed_output_references));
+    assert.equal(result.provenance.admission_marker, 'EXECUTION_CONTROL_ADMITTED_V1');
+    assert.equal(result.provenance.failure_stage, 'materialize');
     assert.equal(result.session_id, null, 'no session manufactured when session_needed is false');
     assert.equal('fs_key' in result, false);
-    assert.equal(JSON.stringify(result).includes('b'.repeat(64) + '/'), false, 'no physical path in result');
+    const serialized = JSON.stringify(result);
+    assert.equal(serialized.includes('"fs_key"'), false, 'no fs_key in nested result fields');
+    assert.equal(serialized.includes(instanceRoot), false, 'no instance physical path in result');
+    assert.equal(serialized.includes('/runtime/materialized/'), false, 'no materialized physical path in result');
+    assert.equal(serialized.includes('b'.repeat(64) + '/'), false, 'no physical path in result');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }
