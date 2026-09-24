@@ -130,6 +130,17 @@ export async function executeAdmittedRequest(request, options = {}) {
     session_id: null,
     executor_bound: executor,
     adapter_bound: adapter || null,
+    materialization_status: 'not_materialized',
+    allowed_output_references: [],
+    provenance: {
+      execution_id: executionId,
+      admission_marker: request.admission_proof.admission_marker,
+      materialization_input_verified: true,
+      resolution_status: request.materialization_input.resolver_result_ref?.status || null,
+      materializer_status: null,
+      session_disposition: request.session_requirement.session_needed ? 'requested' : 'not_requested',
+      failure_stage: null,
+    },
     failure: null,
   };
 
@@ -154,13 +165,30 @@ export async function executeAdmittedRequest(request, options = {}) {
 
     result.status = matResult.ok ? 'completed' : 'failed';
     result.build_ref = matResult.build_ref || buildRef;
+    result.materialization_status = matResult.ok ? 'materialized' : 'not_materialized';
+    result.provenance.materializer_status = matResult.status || null;
+    if (matResult.ok) {
+      result.allowed_output_references.push({
+        kind: 'runtime-materialized-build',
+        build_ref: result.build_ref,
+      });
+    }
     // fs_key kept fully internal — must NOT be exposed as result identity
     // Session owned by Runtime when requested
     if (matResult.session) {
       result.session_id = matResult.session.session_id;
+      result.provenance.session_disposition = 'created';
+      result.allowed_output_references.push({
+        kind: 'runtime-session',
+        session_id: result.session_id,
+      });
+    } else if (request.session_requirement.session_needed) {
+      result.provenance.session_disposition = 'not_created';
     }
   } catch (err) {
     result.status = 'failed';
+    result.materialization_status = 'not_materialized';
+    result.provenance.failure_stage = 'materialize';
     // Structured operational failure semantics — never business decision / governance
     result.failure = {
       failure_code: err.code || 'CREATIO_RUNTIME_EXECUTION_FAILURE',
@@ -186,8 +214,14 @@ export async function executeAdmittedRequest(request, options = {}) {
           now: new Date().toISOString(),
         });
         result.session_id = session.session_id;
+        result.provenance.session_disposition = 'created_after_failure';
+        result.allowed_output_references.push({
+          kind: 'runtime-session',
+          session_id: result.session_id,
+        });
       } catch (sessionErr) {
         // Best-effort provenance; do not manufacture session solely for failure storage
+        result.provenance.session_disposition = 'not_created';
       }
     } else {
       // Session not required; do not manufacture session solely for failure recording
@@ -218,6 +252,9 @@ export async function executeAdmittedRequest(request, options = {}) {
     session_id: result.session_id,
     executor_bound: result.executor_bound,
     adapter_bound: result.adapter_bound,
+    materialization_status: result.materialization_status,
+    allowed_output_references: result.allowed_output_references,
+    provenance: result.provenance,
   };
   if (result.status === 'failed' && result.failure) {
     out.failure = result.failure;

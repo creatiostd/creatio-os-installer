@@ -59,14 +59,21 @@ const FROZEN_REQUEST_BLOCKS = Object.freeze([
   'provenance_constraints',
 ]);
 
-// Certified facade result keys (baseline, pre-P5-WU2). The contract §10 names
-// are mapped in the P5-WU1 document; this test detects silent drift.
+// Certified facade result keys. The contract §10 names are mapped in the
+// P5-WU1 document; this test detects silent drift. P5-WU2 D2 additively
+// added materialization_status, allowed_output_references and provenance
+// to the pre-WU2 baseline (adapter_bound, build_ref, execution_id,
+// executor_bound, interface_version, session_id, status) — the facade
+// itself carries this addition, not the WU2 composer.
 const FACADE_RESULT_KEYS = Object.freeze([
   'adapter_bound',
+  'allowed_output_references',
   'build_ref',
   'execution_id',
   'executor_bound',
   'interface_version',
+  'materialization_status',
+  'provenance',
   'session_id',
   'status',
 ]);
