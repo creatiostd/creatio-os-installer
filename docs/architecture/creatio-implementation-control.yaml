@@ -105,7 +105,7 @@ current_checkpoint:
   owner: claude-code
   name: production-execution-plane-entry
   checkpoint: C1
-  status: p5-wu1-c1-proposed
+  status: p5-wu1-c1-frozen
   entry:
     handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
     source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
@@ -118,9 +118,10 @@ current_checkpoint:
     - Phase 4 closed (adaptive loops calibrated; see HANDOFF-4-TO-5-001)
     - Phase 5 entry gate satisfied per protocol section 6.1, with the Performance Learning connector limitation accepted
     - P5-WU1 C0 baseline trace and C1 contract-freeze proposal (docs/architecture/phase5-p5-wu1-orchestration-inventory-and-contract-freeze-001.md; tests/architecture/phase5ExecutionContractFreeze.test.js; no production code changed)
+    - C1 contract freeze approved (rulings D1-D5, workspace owner, 2026-09-24)
   pending:
-    - human decision on P5-WU1 rulings D1-D5 (C1 human gate)
-    - P5-WU2 Execution Control admission composer, only after the C1 decision
+    - P5-WU2 design approval (authorization-evidence input must not pre-empt P5-WU3)
+    - P5-WU2 Execution Control admission composer implementation
   limitation: >-
     Performance Learning has no bound real measurement connector. Phase 5 must
     fail closed on live metric collection, accept only operator-supplied or
@@ -132,8 +133,8 @@ next_safe_action:
   type: human-decision
   owner: workspace-owner
   description: >-
-    Review docs/architecture/phase5-p5-wu1-orchestration-inventory-and-contract-freeze-001.md
-    and decide rulings D1-D5. After approval, record the C1 freeze here and
-    begin P5-WU2 (Execution Control admission composer with the missing-binding
-    fail-closed test). No production edits before that decision.
+    Approve the P5-WU2 design (Execution Control admission composer) presented
+    in Claude Desktop, in particular how protected-action authorization
+    evidence is consumed before P5-WU3 defines the canonical authorization
+    projection. Implementation follows only after that approval.
   automatic_execution_allowed: false

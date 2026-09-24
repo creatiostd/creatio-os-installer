@@ -1,11 +1,11 @@
 # P5-WU1 — Production orchestration inventory and contract freeze (001)
 
-Status: **C1 PROPOSED — awaiting human decision on D1–D5**
+Status: **C1 FROZEN — D1–D5 approved 2026-09-24 by the workspace owner ("Aprovado", Claude Desktop, native)**
 
 ```yaml
 work_unit: P5-WU1
 phase: 5
-checkpoint: C0 baseline -> C1 contract freeze (proposed)
+checkpoint: C0 baseline -> C1 contract freeze (frozen 2026-09-24)
 owner: claude-code
 worktree: .worktrees/claude-phase5
 branch: claude/phase-05-production-execution
@@ -139,7 +139,7 @@ The certified facade is not rebuilt. Instead:
   existing keys: `materialization_status`, `allowed_output_references` and
   `provenance`.
 
-## 7. Rulings required at C1 (human gate)
+## 7. Rulings at C1 (human gate — approved 2026-09-24)
 
 | ID | Proposed ruling | Rationale | Cost if wrong |
 |---|---|---|---|
@@ -172,7 +172,8 @@ Validation on 2026-09-24: `node --test tests/architecture/*.test.js tests/runtim
 
 ## 9. Next safe action
 
-A human decision on D1–D5. After approval, the C1 freeze is recorded in the
-control YAML and P5-WU2 begins. P5-WU2 is the Execution Control admission
-composer, including the missing-binding fail-closed test required by the PL
-connector decision. Nothing in production changes before that decision.
+D1–D5 were approved on 2026-09-24 and the C1 freeze is recorded in the control
+YAML. Next is P5-WU2, the Execution Control admission composer, including the
+missing-binding fail-closed test required by the PL connector decision. Its
+design is presented to the workspace owner before production code is written,
+because the authorization-evidence input touches the P5-WU3 boundary.
