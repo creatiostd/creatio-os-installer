@@ -138,6 +138,10 @@ export const CREATIO_INSTANCE_SPEC = [
   { dir: 'records/evaluations/golden-task-reviews', kind: 'empty' },
   { dir: 'records/evaluations/calibrations',        kind: 'empty' },
   { dir: 'records/evaluations/profile-promotions',  kind: 'empty' },
+  // Agency adaptive-intelligence bindings. Records hold only opaque tool,
+  // adapter, connector, destination, and health-evidence references. Secret
+  // material remains owned by the connector or host credential store.
+  { dir: 'records/agency/adaptive-bindings',         kind: 'empty' },
 ];
 
 // The 15 canonical context templates, grouped by source folder. Each

@@ -9,6 +9,27 @@ import { materializeResolution, openSession, recordFailure } from './materialize
 import { runtimeKeyFromBuildRef } from './build-reference.js';
 import { emitLegacyCompatibilityArtifact } from '../../adapters/opensquad/opensquad.js';
 
+function publicFailureDetail(error, { instanceRoot, buildRef }) {
+  const detail = error?.message || String(error);
+  let fsKey = null;
+  try {
+    fsKey = runtimeKeyFromBuildRef(buildRef);
+  } catch {
+    // Invalid build identity is handled elsewhere; do not let sanitization
+    // introduce another failure while shaping operational provenance.
+  }
+  const exposesRuntimePath = (
+    (instanceRoot && detail.includes(instanceRoot))
+    || detail.includes('/runtime/')
+    || detail.includes('\\runtime\\')
+    || (fsKey && detail.includes(fsKey))
+  );
+  if (exposesRuntimePath) {
+    return 'Runtime materialization failed; inspect Runtime failure records for operational detail.';
+  }
+  return detail;
+}
+
 export async function executeAdmittedRequest(request, options = {}) {
   // Structural validation of ADMITTED_EXECUTION_REQUEST_V1
   if (!request || typeof request !== 'object') {
@@ -130,6 +151,17 @@ export async function executeAdmittedRequest(request, options = {}) {
     session_id: null,
     executor_bound: executor,
     adapter_bound: adapter || null,
+    materialization_status: 'not_materialized',
+    allowed_output_references: [],
+    provenance: {
+      execution_id: executionId,
+      admission_marker: request.admission_proof.admission_marker,
+      materialization_input_verified: true,
+      resolution_status: request.materialization_input.resolver_result_ref?.status || null,
+      materializer_status: null,
+      session_disposition: request.session_requirement.session_needed ? 'requested' : 'not_requested',
+      failure_stage: null,
+    },
     failure: null,
   };
 
@@ -154,18 +186,36 @@ export async function executeAdmittedRequest(request, options = {}) {
 
     result.status = matResult.ok ? 'completed' : 'failed';
     result.build_ref = matResult.build_ref || buildRef;
+    result.materialization_status = matResult.ok ? 'materialized' : 'not_materialized';
+    result.provenance.materializer_status = matResult.status || null;
+    if (matResult.ok) {
+      result.allowed_output_references.push({
+        kind: 'runtime-materialized-build',
+        build_ref: result.build_ref,
+      });
+    }
     // fs_key kept fully internal — must NOT be exposed as result identity
     // Session owned by Runtime when requested
     if (matResult.session) {
       result.session_id = matResult.session.session_id;
+      result.provenance.session_disposition = 'created';
+      result.allowed_output_references.push({
+        kind: 'runtime-session',
+        session_id: result.session_id,
+      });
+    } else if (request.session_requirement.session_needed) {
+      result.provenance.session_disposition = 'not_created';
     }
   } catch (err) {
     result.status = 'failed';
+    result.materialization_status = 'not_materialized';
+    result.provenance.failure_stage = 'materialize';
+    const internalFailureDetail = err.message || String(err);
     // Structured operational failure semantics — never business decision / governance
     result.failure = {
       failure_code: err.code || 'CREATIO_RUNTIME_EXECUTION_FAILURE',
       stage: 'materialize',
-      detail: err.message || String(err),
+      detail: publicFailureDetail(err, { instanceRoot, buildRef }),
       execution_id: executionId,
     };
     // Failure provenance: operational only; session only when explicitly required
@@ -182,12 +232,18 @@ export async function executeAdmittedRequest(request, options = {}) {
           buildRef,
           failureCode: result.failure.failure_code,
           stage: result.failure.stage,
-          detail: result.failure.detail,
+          detail: internalFailureDetail,
           now: new Date().toISOString(),
         });
         result.session_id = session.session_id;
+        result.provenance.session_disposition = 'created_after_failure';
+        result.allowed_output_references.push({
+          kind: 'runtime-session',
+          session_id: result.session_id,
+        });
       } catch (sessionErr) {
         // Best-effort provenance; do not manufacture session solely for failure storage
+        result.provenance.session_disposition = 'not_created';
       }
     } else {
       // Session not required; do not manufacture session solely for failure recording
@@ -198,7 +254,7 @@ export async function executeAdmittedRequest(request, options = {}) {
           buildRef,
           failureCode: result.failure.failure_code,
           stage: result.failure.stage,
-          detail: result.failure.detail,
+          detail: internalFailureDetail,
           now: new Date().toISOString(),
         });
       } catch (failErr) {
@@ -218,6 +274,9 @@ export async function executeAdmittedRequest(request, options = {}) {
     session_id: result.session_id,
     executor_bound: result.executor_bound,
     adapter_bound: result.adapter_bound,
+    materialization_status: result.materialization_status,
+    allowed_output_references: result.allowed_output_references,
+    provenance: result.provenance,
   };
   if (result.status === 'failed' && result.failure) {
     out.failure = result.failure;

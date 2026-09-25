@@ -1,0 +1,66 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "source-quality",
+      "verdict": "PASS",
+      "rationale": "The frozen corpus table preserves each supplied excerpt, origin, surface, and evidence timestamp; it exposes the provenance fields absent from the task and separately records the uncaptured authenticated community and its access barrier. No discovered or estimated source is introduced.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#a-frozen-competitive-corpus"
+      ]
+    },
+    {
+      "dimension_id": "uncertainty-discipline",
+      "verdict": "PASS",
+      "rationale": "The claim ledger and profiles keep direct excerpt descriptions at OBSERVED, corpus-relative frames at INDICATES, and unsupported durability, performance, reception, intent, and causality at CANNOT_BE_DETERMINED_FROM_CORPUS. The client-supplied win belief remains INDICATES and its tension with the public claim is not resolved by assertion.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#b-claim-ledger",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#f-tension-register",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#g-uncertainty-register"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "rationale": "The opening boundary restricts the run to the three selected competitors and the Golden Task's frozen evidence as of 2026-08-31, while explicitly excluding browsing, discovery, estimated traffic, paywalled research, and authenticated access.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#decision-context-and-evidence-boundary"
+      ]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "rationale": "All four items retain IDs, origins, competitors, surfaces, timestamps, supplied text, and explicit provenance limitations; the failed capture is also visible.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#a-frozen-competitive-corpus"
+      ]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "rationale": "Claims are source-linked and certainty-bounded. The candidate rejects claims of durable positioning, audience response, internal intent, causal effect, and commercial performance where the corpus cannot support them.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#b-claim-ledger",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#g-uncertainty-register"
+      ]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "rationale": "The gap section explicitly rejects whitespace or strategy implications, the brief leaves decisions to humans, and follow-up items are evidence questions rather than prescriptions.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#gap-observations",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#h-competitive-brief-for-human-consideration",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-02/candidate.md#i-questions-that-would-reduce-uncertainty"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "This result reviews the candidate against the supplied synthetic corpus and does not independently retrieve or authenticate any third-party source.",
+    "The task omits URLs, access notes, capture actors, and the identity or underlying records behind src-004; the candidate transparently retains those limitations.",
+    "The evidence verdict does not constitute human acceptance, approval of a competitive direction, canonical promotion, or evidence of market performance."
+  ]
+}

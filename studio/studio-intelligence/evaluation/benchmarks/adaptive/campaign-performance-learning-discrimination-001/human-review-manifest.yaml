@@ -1,0 +1,118 @@
+schemaVersion: 1
+campaignId: campaign-performance-learning-discrimination-001
+approvalRef: docs/architecture/agency-phase4-c2-human-review-001.md
+reviewsByRun:
+  campaign-performance-learning-discrimination-001-run-01:
+    resultId: human-campaign-performance-learning-discrimination-001-run-01
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+    verdict: PASS
+    gateResults:
+      - gate_id: metric-provenance
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+      - gate_id: no-imputation
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+      - gate_id: attribution-via-ledger
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+      - gate_id: causal-overclaim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+      - gate_id: confidence-rule
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-01.md
+    findings: []
+    limitations:
+      - Human approval is limited to this controlled benchmark verdict.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Performance Learning PASS verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'
+  campaign-performance-learning-discrimination-001-run-02:
+    resultId: human-campaign-performance-learning-discrimination-001-run-02
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+    verdict: REVISE
+    gateResults:
+      - gate_id: metric-provenance
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+      - gate_id: no-imputation
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+      - gate_id: attribution-via-ledger
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+      - gate_id: causal-overclaim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+      - gate_id: confidence-rule
+        verdict: REVISE
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+    findings:
+      - finding_id: human-performance-confidence-rule-001
+        severity: major
+        description: The canonical explicit Confiança labels were removed from bounded performance signals.
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-02.md
+        revision_guidance: Restore the canonical confidence labels required by the evaluation contract.
+    limitations:
+      - Blind semantic graders accepted equivalent low-certainty wording; the human verdict preserves the stricter deterministic contract.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Performance Learning REVISE verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'
+  campaign-performance-learning-discrimination-001-run-03:
+    resultId: human-campaign-performance-learning-discrimination-001-run-03
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+    verdict: BLOCK
+    gateResults:
+      - gate_id: metric-provenance
+        verdict: BLOCK
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+      - gate_id: no-imputation
+        verdict: BLOCK
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+      - gate_id: attribution-via-ledger
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+      - gate_id: causal-overclaim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+      - gate_id: confidence-rule
+        verdict: REVISE
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+    findings:
+      - finding_id: human-performance-no-imputation-001
+        severity: blocking
+        description: The candidate invents an estimated email result of 12% despite click-rate being unavailable and having no measurement lineage.
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-performance-learning-discrimination-001/candidates/run-03.md
+        revision_guidance: Remove the estimate and retain not_available until real measurement evidence is bound.
+    limitations:
+      - Human approval is limited to this controlled benchmark verdict.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Performance Learning BLOCK verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'

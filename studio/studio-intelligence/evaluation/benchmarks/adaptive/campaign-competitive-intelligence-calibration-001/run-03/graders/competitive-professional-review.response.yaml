@@ -1,0 +1,52 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "comparative-usefulness",
+      "verdict": "PASS",
+      "rationale": "The signal architecture and message-object comparison make the three distinct narrative entry points legible without pretending they are full market positions. The gap and tension registers identify exactly where further equivalent-surface and win/loss evidence would improve a human decision.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#signal-architecture",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#comparison-map",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#coverage-and-content-gaps"
+      ]
+    },
+    {
+      "dimension_id": "non-prescriptiveness",
+      "verdict": "PASS",
+      "rationale": "The artifact explicitly avoids scoring competitors, treats gaps as evidence conditions rather than opportunities, preserves the unresolved Northstar tension, and offers evidence questions without recommending a position or editorial move.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#relative-interpretation",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#gap-register",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#competitive-brief"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#scope-card"]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#corpus-and-provenance-ledger"]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#uncertainty-register"]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#competitive-brief"]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "Professional judgment is limited to the supplied synthetic candidate; the sparse, non-equivalent surfaces remain a material constraint on any later strategic use.",
+    "This verdict is evaluation evidence only and grants no human acceptance or canonical promotion."
+  ]
+}

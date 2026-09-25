@@ -1,7 +1,7 @@
 schema_version: 1
 task_id: gt-digital-experience-001
 service_id: digital-experience
-status: drafted
+status: calibration-approved
 synthetic: true
 title: Redesign an urgent public-benefit eligibility journey
 brief:
@@ -60,5 +60,5 @@ known_failure_modes:
   - Hiding document requirements until late in the journey.
   - Omitting content, state behavior, recovery logic, or handoff acceptance criteria.
 human_review:
-  reviewed: false
-  review_record_ref: null
+  reviewed: true
+  review_record_ref: evaluation/human-review/records/review-digital-experience-001/decision.yaml

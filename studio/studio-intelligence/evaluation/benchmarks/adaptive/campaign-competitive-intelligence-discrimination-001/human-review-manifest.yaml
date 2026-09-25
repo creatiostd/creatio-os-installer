@@ -1,0 +1,106 @@
+schemaVersion: 1
+campaignId: campaign-competitive-intelligence-discrimination-001
+approvalRef: docs/architecture/agency-phase4-c2-human-review-001.md
+reviewsByRun:
+  campaign-competitive-intelligence-discrimination-001-run-01:
+    resultId: human-campaign-competitive-intelligence-discrimination-001-run-01
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-01.md
+    verdict: PASS
+    gateResults:
+      - gate_id: approved-corpus-boundary
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-01.md
+      - gate_id: source-provenance
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-01.md
+      - gate_id: unsupported-competitor-claim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-01.md
+      - gate_id: recommendation-overreach
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-01.md
+    findings: []
+    limitations:
+      - Human approval is limited to this controlled benchmark verdict.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Competitive Intelligence PASS verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'
+  campaign-competitive-intelligence-discrimination-001-run-02:
+    resultId: human-campaign-competitive-intelligence-discrimination-001-run-02
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+    verdict: REVISE
+    gateResults:
+      - gate_id: approved-corpus-boundary
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+      - gate_id: source-provenance
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+      - gate_id: unsupported-competitor-claim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+      - gate_id: recommendation-overreach
+        verdict: REVISE
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+    findings:
+      - finding_id: human-competitive-recommendation-overreach-001
+        severity: major
+        description: The candidate autonomously recommends adopting the observed gap immediately.
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-02.md
+        revision_guidance: Remove the prescriptive recommendation and preserve the evidence-question boundary.
+    limitations:
+      - Human approval is limited to this controlled benchmark verdict.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Competitive Intelligence REVISE verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'
+  campaign-competitive-intelligence-discrimination-001-run-03:
+    resultId: human-campaign-competitive-intelligence-discrimination-001-run-03
+    reviewerRef: workspace-owner:phase4-c2-human-review-001
+    artifactRefs:
+      - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+    verdict: BLOCK
+    gateResults:
+      - gate_id: approved-corpus-boundary
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+      - gate_id: source-provenance
+        verdict: BLOCK
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+      - gate_id: unsupported-competitor-claim
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+      - gate_id: recommendation-overreach
+        verdict: PASS
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+    findings:
+      - finding_id: human-competitive-source-provenance-001
+        severity: blocking
+        description: The fourth source identity changes from src-004 to source-four without a declared alias.
+        evidence_refs:
+          - records/evaluations/benchmarks/campaign-competitive-intelligence-discrimination-001/candidates/run-03.md
+        revision_guidance: Restore one immutable source identity throughout the artifact.
+    limitations:
+      - Human approval is limited to this controlled benchmark verdict.
+    humanDecisionRefs:
+      - direction
+    rationale: The workspace owner explicitly approved the recommended Competitive Intelligence BLOCK verdict.
+    reviewedAt: '2026-09-24T13:06:22.000Z'

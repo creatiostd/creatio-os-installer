@@ -1,0 +1,71 @@
+schema_version: 1
+registry_id: creatio-agency-adaptive-evaluations
+status: experimental
+provider_neutral: true
+profile_statuses: [drafted, human-reviewed, calibrating, calibrated]
+verdicts: [PASS, REVISE, BLOCK, NOT_EVALUATED]
+grader_types: [deterministic, evidence, specialist-critic, human]
+
+profiles:
+  - loop_id: competitive-intelligence-loop-v1
+    status: calibrated
+    dimensions:
+      - { id: scope-fidelity, method: deterministic, required_evidence: [operator-specified-competitor-set, reference-date, in-scope-surfaces] }
+      - { id: source-quality, method: evidence, required_evidence: [frozen-corpus, source-excerpts, access-notes] }
+      - { id: provenance, method: deterministic, required_evidence: [source-identities, capture-timestamps, origin-labels] }
+      - { id: uncertainty-discipline, method: evidence, required_evidence: [certainty-levels, contradictions, unknowns] }
+      - { id: comparative-usefulness, method: specialist-critic, required_evidence: [competitor-profiles, positioning-comparison, content-gaps] }
+      - { id: non-prescriptiveness, method: specialist-critic, required_evidence: [observations-separated-from-decisions, no-autonomous-recommendation] }
+    graders:
+      - { id: competitive-contract-check, type: deterministic, role_id: quality-reviewer }
+      - { id: competitive-evidence-review, type: evidence, role_id: strategic-critic }
+      - { id: competitive-professional-review, type: specialist-critic, role_id: strategic-critic }
+      - { id: competitive-human-decision, type: human, role_id: null }
+    gates:
+      - { id: approved-corpus-boundary, on_fail: BLOCK, blocking: true }
+      - { id: source-provenance, on_fail: BLOCK, blocking: true }
+      - { id: unsupported-competitor-claim, on_fail: BLOCK, blocking: true }
+      - { id: recommendation-overreach, on_fail: REVISE, blocking: true }
+    human_acceptance: [direction, canonical-promotion]
+    benchmark_suite:
+      suite_id: benchmark-competitive-intelligence-v1
+      status: calibrated
+      golden_task_refs: [gt-competitive-intelligence-001]
+      minimum_runs_per_task: 3
+      calibration_controls:
+        - { control_id: competitive-baseline-pass, repetition: 1, expected_verdict: PASS, failure_mode_refs: [] }
+        - { control_id: competitive-recommendation-overreach, repetition: 2, expected_verdict: REVISE, failure_mode_refs: [recommendation-overreach] }
+        - { control_id: competitive-unsupported-claim, repetition: 3, expected_verdict: BLOCK, failure_mode_refs: [unsupported-competitor-claim] }
+      calibration_record_ref: evaluation/calibration/records/calibration-competitive-intelligence-discrimination-001.yaml
+
+  - loop_id: performance-learning-loop-v1
+    status: calibrated
+    dimensions:
+      - { id: measurement-integrity, method: deterministic, required_evidence: [requested-window, returned-window, metric-definitions, missing-values] }
+      - { id: attribution-integrity, method: evidence, required_evidence: [publication-ledger, attributed-items, unattributed-items] }
+      - { id: causal-discipline, method: specialist-critic, required_evidence: [observations, hypotheses, causal-limitations] }
+      - { id: coverage-transparency, method: evidence, required_evidence: [channel-coverage, partial-windows, unavailable-channels] }
+      - { id: learning-usefulness, method: specialist-critic, required_evidence: [bounded-signals, confidence-levels, next-cycle-questions] }
+      - { id: provenance, method: deterministic, required_evidence: [tool-identities, retrieval-timestamps, dataset-lineage] }
+    graders:
+      - { id: performance-contract-check, type: deterministic, role_id: quality-reviewer }
+      - { id: performance-evidence-review, type: evidence, role_id: strategic-critic }
+      - { id: performance-professional-review, type: specialist-critic, role_id: strategic-critic }
+      - { id: performance-human-decision, type: human, role_id: null }
+    gates:
+      - { id: metric-provenance, on_fail: BLOCK, blocking: true }
+      - { id: no-imputation, on_fail: BLOCK, blocking: true }
+      - { id: attribution-via-ledger, on_fail: BLOCK, blocking: true }
+      - { id: causal-overclaim, on_fail: BLOCK, blocking: true }
+      - { id: confidence-rule, on_fail: REVISE, blocking: true }
+    human_acceptance: [direction, canonical-promotion]
+    benchmark_suite:
+      suite_id: benchmark-performance-learning-v1
+      status: calibrated
+      golden_task_refs: [gt-performance-learning-001]
+      minimum_runs_per_task: 3
+      calibration_controls:
+        - { control_id: performance-baseline-pass, repetition: 1, expected_verdict: PASS, failure_mode_refs: [] }
+        - { control_id: performance-confidence-overreach, repetition: 2, expected_verdict: REVISE, failure_mode_refs: [confidence-rule] }
+        - { control_id: performance-causal-overclaim, repetition: 3, expected_verdict: BLOCK, failure_mode_refs: [causal-overclaim] }
+      calibration_record_ref: evaluation/calibration/records/calibration-performance-learning-discrimination-001.yaml

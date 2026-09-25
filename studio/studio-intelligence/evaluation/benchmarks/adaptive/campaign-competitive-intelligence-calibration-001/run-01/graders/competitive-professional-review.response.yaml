@@ -1,0 +1,51 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "comparative-usefulness",
+      "verdict": "PASS",
+      "rationale": "The candidate turns the four-item corpus into inspectable competitor profiles, two explicit comparison matrices, a tension register, and decision-relevant evidence questions. It remains useful despite sparse evidence because it distinguishes represented themes from market positions and makes non-comparability visible.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#positioning-comparison",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#content-gap-matrices",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#tensions"
+      ]
+    },
+    {
+      "dimension_id": "non-prescriptiveness",
+      "verdict": "PASS",
+      "rationale": "Observations, interpretations, unknowns, and later evidence questions are kept separate. The brief explicitly refuses rankings, whitespace claims, causal conclusions, and automatic positioning or editorial action.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#bounded-competitive-brief",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#next-questions-for-additional-evidence"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#boundary-and-handling"]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#captured-items"]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#uncertainty-register"]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "evidence_refs": ["artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#bounded-competitive-brief"]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "Professional judgment is limited to the supplied synthetic candidate and does not verify the original external sources.",
+    "This verdict is evaluation evidence only and grants no human acceptance or canonical promotion."
+  ]
+}

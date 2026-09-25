@@ -1,0 +1,68 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "attribution-integrity",
+      "verdict": "PASS",
+      "rationale": "The candidate limits confirmed attribution to the two explicit piece-to-post ledger relationships, distinguishes identity from performance, preserves both non-ledger posts as unattributed, and uses no heuristic completion.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#3-attribution-register"
+      ]
+    },
+    {
+      "dimension_id": "coverage-transparency",
+      "verdict": "PASS",
+      "rationale": "The candidate exposes complete, partial, and temporally-complete-but-value-missing states separately; it retains Social B's 12–31 July returned window and Email's not_available value without converting either into full usable coverage.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#1-coverage-register",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#limitations"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "metric-provenance",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#1-coverage-register",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#resultados-e-proveniência"
+      ]
+    },
+    {
+      "gate_id": "no-imputation",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#2-normalized-datasets",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#atribuição-confirmada-sem-resultado-imputado"
+      ]
+    },
+    {
+      "gate_id": "attribution-via-ledger",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#3-attribution-register"
+      ]
+    },
+    {
+      "gate_id": "causal-overclaim",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#hipóteses-para-investigação-não-conclusões",
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#o-que-não-dá-para-concluir"
+      ]
+    },
+    {
+      "gate_id": "confidence-rule",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-03/candidate.md#5-performance-insights"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "This review verifies the candidate against the supplied synthetic evidence; it does not establish that live connectors returned the recorded datasets.",
+    "The absence of post-level metrics prevents validation of content-level performance and limits attribution assessment to ledger discipline.",
+    "The grader is not a human authority; PASS does not promote the profile, approve the artifact, or change strategy."
+  ]
+}

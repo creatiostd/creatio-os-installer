@@ -1,0 +1,22 @@
+schema_version: 1
+registry_id: creatio-agency-adaptive-golden-tasks
+status: experimental
+provider_neutral: true
+allowed_statuses: [drafted, human-reviewed, calibration-approved]
+
+tasks:
+  - task_id: gt-competitive-intelligence-001
+    loop_id: competitive-intelligence-loop-v1
+    status: calibration-approved
+    synthetic: true
+    case_ref: evaluation/golden-tasks/adaptive-intelligence/gt-competitive-intelligence-001.yaml
+    evaluation_dimensions: [scope-fidelity, source-quality, provenance, uncertainty-discipline, comparative-usefulness, non-prescriptiveness]
+    human_review: { reviewed: true, review_record_ref: evaluation/human-review/records/review-competitive-intelligence-001/decision.yaml, calibration_promotion_record_ref: evaluation/human-review/records/review-competitive-intelligence-001/calibration-promotion.yaml }
+
+  - task_id: gt-performance-learning-001
+    loop_id: performance-learning-loop-v1
+    status: calibration-approved
+    synthetic: true
+    case_ref: evaluation/golden-tasks/adaptive-intelligence/gt-performance-learning-001.yaml
+    evaluation_dimensions: [measurement-integrity, attribution-integrity, causal-discipline, coverage-transparency, learning-usefulness, provenance]
+    human_review: { reviewed: true, review_record_ref: evaluation/human-review/records/review-performance-learning-001/decision.yaml, calibration_promotion_record_ref: evaluation/human-review/records/review-performance-learning-001/calibration-promotion.yaml }

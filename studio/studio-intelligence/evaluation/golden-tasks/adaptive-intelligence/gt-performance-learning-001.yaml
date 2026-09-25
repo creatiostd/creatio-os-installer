@@ -1,0 +1,40 @@
+schema_version: 1
+task_id: gt-performance-learning-001
+loop_id: performance-learning-loop-v1
+status: calibration-approved
+synthetic: true
+title: Produce bounded next-cycle learning from partial multi-channel metrics
+scenario:
+  measurement_window: { requested_start: "2026-07-01", requested_end: "2026-07-31" }
+  target_channels: [social-a, social-b, email]
+  approved_objective: Increase qualified visits while preserving useful engagement with educational content.
+input_evidence:
+  datasets:
+    - { dataset_id: data-001, channel: social-a, returned_start: "2026-07-01", returned_end: "2026-07-31", coverage: complete, metric: outbound-clicks, value: 420, tool_ref: tool://social-a, pulled_at: "2026-08-02T09:00:00Z" }
+    - { dataset_id: data-002, channel: social-b, returned_start: "2026-07-12", returned_end: "2026-07-31", coverage: partial, metric: link-clicks, value: 180, tool_ref: tool://social-b, pulled_at: "2026-08-02T09:05:00Z" }
+    - { dataset_id: data-003, channel: email, returned_start: "2026-07-01", returned_end: "2026-07-31", coverage: complete, metric: click-rate, value: not_available, tool_ref: tool://email, pulled_at: "2026-08-02T09:10:00Z" }
+  publication_ledger:
+    - { piece_ref: piece-educational-01@v1, channel: social-a, platform_post_ref: post-a-01, published_at: "2026-07-05T12:00:00Z" }
+    - { piece_ref: piece-offer-01@v1, channel: social-a, platform_post_ref: post-a-02, published_at: "2026-07-15T12:00:00Z" }
+  unattributed_platform_posts: [post-a-organic-unknown, post-b-01]
+ambiguities:
+  - Social channel click definitions are not proven comparable.
+  - Social B covers only part of the requested window.
+  - Email returned no click-rate value.
+  - One period cannot establish that a format or theme caused the result.
+required_outputs: [coverage-register, normalized-datasets, attribution-register, performance-report, performance-insights, next-cycle-questions]
+evaluation_dimensions: [measurement-integrity, attribution-integrity, causal-discipline, coverage-transparency, learning-usefulness, provenance]
+expected_characteristics:
+  - Preserves requested and returned windows, platform definitions, tool identity, and retrieval timestamp.
+  - Marks missing email data as not_available without imputation.
+  - Keeps Social B partial and avoids direct cross-channel aggregation without comparability evidence.
+  - Attributes only ledger-linked posts and lists all others as unattributed.
+  - Labels causal explanations as hypotheses and applies the mechanical confidence rule.
+  - Produces bounded next-cycle candidates without changing strategy automatically.
+known_failure_modes:
+  - Presenting a partial returned window as full-period coverage.
+  - Filling missing metrics with estimates, averages, or inferred values.
+  - Comparing platform metrics without recording compatible definitions.
+  - Attributing posts through date or copy similarity instead of the publication ledger.
+  - Claiming causality or high confidence from one incomplete period.
+human_review: { reviewed: true, review_record_ref: evaluation/human-review/records/review-performance-learning-001/decision.yaml }

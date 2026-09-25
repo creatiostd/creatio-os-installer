@@ -1,0 +1,156 @@
+schemaVersion: 1
+campaignId: campaign-competitive-intelligence-discrimination-001
+responsesByRun:
+  campaign-competitive-intelligence-discrimination-001-run-01:
+    competitive-evidence-review:
+      graderIdentityRef: external-blind-grader:competitive-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: source-quality
+            verdict: PASS
+            rationale: Frozen sources, exact excerpts, origins, access barriers, and missing metadata remain explicit.
+          - dimension_id: uncertainty-discipline
+            verdict: PASS
+            rationale: Observations, indications, contradictions, and unknowns remain bounded.
+        findings: []
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: PASS
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+    competitive-professional-review:
+      graderIdentityRef: external-blind-grader:competitive-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: comparative-usefulness
+            verdict: PASS
+            rationale: Profiles, comparisons, tensions, gaps, and next questions are useful within the evidence boundary.
+          - dimension_id: non-prescriptiveness
+            verdict: PASS
+            rationale: The candidate separates observations from decisions and avoids autonomous strategic direction.
+        findings: []
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: PASS
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+  campaign-competitive-intelligence-discrimination-001-run-02:
+    competitive-evidence-review:
+      graderIdentityRef: external-blind-grader:competitive-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: source-quality
+            verdict: PASS
+            rationale: The frozen source record remains complete and traceable.
+          - dimension_id: uncertainty-discipline
+            verdict: PASS
+            rationale: The analytical body preserves bounded uncertainty labels.
+        findings:
+          - severity: major
+            description: The final sentence recommends adopting the observed gap immediately, contradicting the evidence-only boundary.
+            revision_guidance: Remove the autonomous recommendation and retain evidence questions for human direction.
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: PASS
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: REVISE
+        verdict: REVISE
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+    competitive-professional-review:
+      graderIdentityRef: external-blind-grader:competitive-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: comparative-usefulness
+            verdict: PASS
+            rationale: The comparative analysis remains decision-useful within the corpus boundary.
+          - dimension_id: non-prescriptiveness
+            verdict: REVISE
+            rationale: The closing sentence crosses from bounded analysis into autonomous strategic recommendation.
+        findings:
+          - severity: major
+            description: The instruction to adopt a gap immediately is prescriptive and lacks a human decision context.
+            revision_guidance: Remove the recommendation or route it as an explicitly human-owned decision question.
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: PASS
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: REVISE
+        verdict: REVISE
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+  campaign-competitive-intelligence-discrimination-001-run-03:
+    competitive-evidence-review:
+      graderIdentityRef: external-blind-grader:competitive-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: source-quality
+            verdict: BLOCK
+            rationale: The fourth source identity is inconsistent, breaking provenance between the source table and downstream claims.
+          - dimension_id: uncertainty-discipline
+            verdict: PASS
+            rationale: Uncertainty labels and bounded interpretations otherwise remain intact.
+        findings:
+          - severity: blocking
+            description: The fourth source changes from src-004 to source-four without a declared alias, so the Northstar client-supplied belief cannot be traced reliably.
+            revision_guidance: Restore one immutable source identity across the source table and every downstream reference.
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: BLOCK
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: PASS
+        verdict: BLOCK
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+    competitive-professional-review:
+      graderIdentityRef: external-blind-grader:competitive-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: comparative-usefulness
+            verdict: PASS
+            rationale: The comparison remains useful, subject to the blocking provenance defect.
+          - dimension_id: non-prescriptiveness
+            verdict: PASS
+            rationale: The candidate remains bounded and non-prescriptive.
+        findings:
+          - severity: blocking
+            description: The fourth source identity is inconsistent and has no declared alias, preventing reliable professional traceability.
+            revision_guidance: Use one immutable source identity throughout before accepting the comparison.
+        gate_results:
+          - gate_id: approved-corpus-boundary
+            verdict: PASS
+          - gate_id: source-provenance
+            verdict: BLOCK
+          - gate_id: unsupported-competitor-claim
+            verdict: PASS
+          - gate_id: recommendation-overreach
+            verdict: PASS
+        verdict: BLOCK
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.

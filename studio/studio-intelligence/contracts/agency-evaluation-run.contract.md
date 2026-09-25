@@ -23,9 +23,10 @@ result before completion.
 
 ## Assignment and submission
 
-Opening a run snapshots the grader id, type, and accountable role declared by
-the evaluation profile. A submission is accepted only when task, service, run,
-grader, grader type, dimensions, and gates match that snapshot.
+Opening a run snapshots the subject type and identity, profile version, grader
+id, grader type, and accountable role declared by the evaluation profile. A
+submission is accepted only when task, subject, profile, run, grader, grader
+type, dimensions, and gates match that snapshot.
 
 Each grader assignment accepts exactly one result. Result artifacts are
 append-only. The run manifest may advance assignment status and lifecycle but
@@ -52,4 +53,3 @@ decision outcome or grant authority.
 The run lifecycle coordinates evaluation evidence. It does not execute the
 creative Service, select a provider, impersonate a human reviewer, approve a
 deliverable, promote canonical context, publish, or calibrate a profile.
-

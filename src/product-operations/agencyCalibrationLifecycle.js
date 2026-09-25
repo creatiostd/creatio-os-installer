@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, resolve, sep } from 'node:path';
 
 import { preflightCalibration } from './agencyCalibration.js';
@@ -76,13 +76,24 @@ async function loadJson(path, label, notFoundCode = CALIBRATION_LIFECYCLE_ERROR_
   }
 }
 
-function fingerprint(parts) {
+function fingerprint(entries) {
   const hash = createHash('sha256');
-  for (const part of parts) hash.update(part);
+  for (const { ref, source } of [...entries].sort((a, b) => a.ref.localeCompare(b.ref))) {
+    hash.update(`${ref.length}:${ref}${source.length}:${source}`);
+  }
   return `sha256:${hash.digest('hex')}`;
 }
 
-async function loadBoundCampaignEvidence(instanceRoot, campaign) {
+async function optionalSource(path) {
+  try {
+    return await readFile(path, 'utf8');
+  } catch (cause) {
+    if (cause?.code === 'ENOENT') return null;
+    throw cause;
+  }
+}
+
+async function loadBoundCampaignEvidence(instanceRoot, campaign, { intelligenceRoot, definitions }) {
   const campaignPath = safePath(instanceRoot, 'records/evaluations/benchmarks', campaign.campaignId, 'campaign.json');
   const analysisPath = campaign.analysisRef
     ? safePath(instanceRoot, campaign.analysisRef)
@@ -91,6 +102,54 @@ async function loadBoundCampaignEvidence(instanceRoot, campaign) {
     readFile(campaignPath, 'utf8'),
     readFile(analysisPath, 'utf8'),
   ]);
+  const entries = [
+    { ref: `records/evaluations/benchmarks/${campaign.campaignId}/campaign.json`, source: campaignSource },
+    { ref: campaign.analysisRef || `records/evaluations/benchmarks/${campaign.campaignId}/analysis.json`, source: analysisSource },
+  ];
+  for (const { runId } of campaign.plan || []) {
+    const runBase = `records/evaluations/runs/${runId}`;
+    for (const name of ['run.json', 'artifact-snapshot.json', 'aggregation.json']) {
+      const source = await optionalSource(safePath(instanceRoot, runBase, name));
+      if (source != null) entries.push({ ref: `${runBase}/${name}`, source });
+    }
+    const resultsPath = safePath(instanceRoot, runBase, 'results');
+    let resultNames = [];
+    try {
+      resultNames = (await readdir(resultsPath)).filter((name) => name.endsWith('.json')).sort();
+    } catch (cause) {
+      if (cause?.code !== 'ENOENT') throw cause;
+    }
+    for (const name of resultNames) {
+      entries.push({ ref: `${runBase}/results/${name}`, source: await readFile(safePath(resultsPath, name), 'utf8') });
+    }
+  }
+  const subjectTypes = [...new Set(definitions.map(({ subjectType }) => subjectType))];
+  if (subjectTypes.length !== 1) {
+    throw lifecycleError(
+      CALIBRATION_LIFECYCLE_ERROR_CODES.INVALID,
+      'calibration evidence cannot mix service and adaptive-loop definitions',
+    );
+  }
+  const registryRefs = subjectTypes[0] === 'adaptive-loop'
+    ? [
+        'registry/agency-adaptive-intelligence-registry.yaml',
+        'registry/agency-adaptive-evaluation-registry.yaml',
+        'registry/agency-adaptive-golden-task-registry.yaml',
+      ]
+    : [
+        'registry/agency-benchmark-registry.yaml',
+        'registry/agency-evaluation-registry.yaml',
+        'registry/agency-golden-task-registry.yaml',
+      ];
+  for (const ref of registryRefs) {
+    entries.push({ ref: `studio-intelligence/${ref}`, source: await readFile(safePath(intelligenceRoot, ref), 'utf8') });
+  }
+  for (const definition of definitions) {
+    entries.push({
+      ref: `studio-intelligence/${definition.taskRegistration.case_ref}`,
+      source: await readFile(safePath(intelligenceRoot, definition.taskRegistration.case_ref), 'utf8'),
+    });
+  }
   let analysis;
   try {
     analysis = JSON.parse(analysisSource);
@@ -99,7 +158,8 @@ async function loadBoundCampaignEvidence(instanceRoot, campaign) {
   }
   return {
     analysis,
-    evidenceFingerprint: fingerprint([campaignSource, analysisSource]),
+    evidenceFingerprint: fingerprint(entries),
+    evidenceRefs: entries.map(({ ref }) => ref).sort(),
     campaignRef: `records/evaluations/benchmarks/${campaign.campaignId}/campaign.json`,
     analysisRef: campaign.analysisRef || `records/evaluations/benchmarks/${campaign.campaignId}/analysis.json`,
   };
@@ -140,10 +200,12 @@ function buildDisagreements(analysis, adjudications) {
   });
 }
 
-function validationFor({ humanReviewerRefs, failureModeDetection, disagreements, limitations, unresolvedCriticalFalsePasses }) {
+function validationFor({ humanReviewerRefs, failureModeDetection, discrimination, disagreements, limitations, unresolvedCriticalFalsePasses }) {
   const blockers = [];
   if (humanReviewerRefs.length === 0) blockers.push('human-reviewer-evidence-missing');
   if (failureModeDetection.length === 0) blockers.push('failure-mode-detection-not-documented');
+  else if (!failureModeDetection.some(({ detected }) => detected === true)) blockers.push('failure-mode-detection-not-demonstrated');
+  if (discrimination?.required === true && discrimination.demonstrated !== true) blockers.push('verdict-discrimination-not-demonstrated');
   if (disagreements.some(({ class: disagreementClass, adjudication }) => disagreementClass === 'PENDING_CLASSIFICATION' || adjudication === 'PENDING')) {
     blockers.push('disagreements-not-adjudicated');
   }
@@ -198,14 +260,27 @@ export async function createCalibrationDraft({
     throw lifecycleError(CALIBRATION_LIFECYCLE_ERROR_CODES.INVALID_STATE, `suite '${suiteId}' is not ready to calibrate`, preflight.preparationBlockers);
   }
   const campaign = await getBenchmarkCampaign(instanceRoot, campaignId);
-  const bound = await loadBoundCampaignEvidence(instanceRoot, campaign);
   const definitions = await Promise.all(preflight.taskChecks.map(({ taskId }) => loadEvaluationDefinition(intelligenceRoot, taskId)));
+  const bound = await loadBoundCampaignEvidence(instanceRoot, campaign, { intelligenceRoot, definitions });
   const normalized = normalizeAnalysisInput(analysisInput);
   const humanReviewerRefs = await humanReviewerRefsForCampaign(instanceRoot, campaign);
   const disagreements = buildDisagreements(bound.analysis, normalized.disagreementAdjudications);
+  const discrimination = bound.analysis.discrimination || null;
+  const derivedFailureModeDetection = discrimination?.required === true
+    ? (discrimination.failureModeDetection || []).map(({ failureMode, detected, controlRefs, runRefs }) => ({
+        failure_mode: failureMode,
+        detected,
+        control_refs: controlRefs,
+        evidence_refs: runRefs,
+        source: 'derived-control-evidence',
+      }))
+    : normalized.failureModeDetection;
+  const falsePasses = discrimination?.required === true ? discrimination.falsePasses || [] : normalized.falsePasses;
+  const falseBlocks = discrimination?.required === true ? discrimination.falseBlocks || [] : normalized.falseBlocks;
   const validation = validationFor({
     humanReviewerRefs,
-    failureModeDetection: normalized.failureModeDetection,
+    failureModeDetection: derivedFailureModeDetection,
+    discrimination,
     disagreements,
     limitations: normalized.limitations,
     unresolvedCriticalFalsePasses: normalized.unresolvedCriticalFalsePasses,
@@ -216,7 +291,10 @@ export async function createCalibrationDraft({
     calibrationId,
     suiteId,
     suiteVersion: `schema-${definitions[0]?.suite?.schema_version || 1}`,
+    subjectType: preflight.subjectType,
+    subjectId: preflight.subjectId,
     serviceId: preflight.serviceId,
+    loopId: preflight.loopId,
     profileVersion: `schema-${definitions[0]?.profile?.schema_version || 1}`,
     goldenTaskRefs: preflight.taskChecks.map(({ taskId }) => taskId),
     campaignRef: bound.campaignRef,
@@ -233,9 +311,10 @@ export async function createCalibrationDraft({
       dimensions: (bound.analysis.tasks || []).flatMap(({ taskId, dimensionStability = [] }) =>
         dimensionStability.map((item) => ({ taskId, ...item }))),
     },
-    failureModeDetection: normalized.failureModeDetection,
-    falsePasses: normalized.falsePasses,
-    falseBlocks: normalized.falseBlocks,
+    discrimination,
+    failureModeDetection: derivedFailureModeDetection,
+    falsePasses,
+    falseBlocks,
     disagreements,
     stabilityObservations: (bound.analysis.tasks || []).map(({ taskId, aggregateStable, aggregateVerdictDistribution }) => ({
       taskId,
@@ -246,6 +325,7 @@ export async function createCalibrationDraft({
     proposedChanges: normalized.proposedChanges,
     unresolvedCriticalFalsePasses: normalized.unresolvedCriticalFalsePasses,
     evidenceFingerprint: bound.evidenceFingerprint,
+    evidenceRefs: bound.evidenceRefs,
     validation,
     humanCalibrationDecision: {
       status: 'PENDING',
@@ -280,7 +360,7 @@ function validateDecision(draft, decision) {
   return errors;
 }
 
-export async function recordCalibrationDecision({ instanceRoot, calibrationId, decision }) {
+export async function recordCalibrationDecision({ instanceRoot, intelligenceRoot, calibrationId, decision }) {
   const paths = recordPaths(instanceRoot, calibrationId);
   const draft = await getCalibrationDraft(instanceRoot, calibrationId);
   try {
@@ -290,7 +370,11 @@ export async function recordCalibrationDecision({ instanceRoot, calibrationId, d
     if (cause?.code !== 'ENOENT') throw cause;
   }
   const campaign = await getBenchmarkCampaign(instanceRoot, draft.campaignRef.split('/').at(-2));
-  const currentEvidence = await loadBoundCampaignEvidence(instanceRoot, campaign);
+  if (typeof intelligenceRoot !== 'string' || intelligenceRoot.length === 0) {
+    throw lifecycleError(CALIBRATION_LIFECYCLE_ERROR_CODES.INVALID, 'intelligenceRoot is required to verify calibration authority');
+  }
+  const definitions = await Promise.all(draft.goldenTaskRefs.map((taskId) => loadEvaluationDefinition(intelligenceRoot, taskId)));
+  const currentEvidence = await loadBoundCampaignEvidence(instanceRoot, campaign, { intelligenceRoot, definitions });
   if (currentEvidence.evidenceFingerprint !== draft.evidenceFingerprint) {
     throw lifecycleError(CALIBRATION_LIFECYCLE_ERROR_CODES.STALE_EVIDENCE, `calibration '${calibrationId}' evidence changed after draft creation`);
   }
@@ -301,7 +385,10 @@ export async function recordCalibrationDecision({ instanceRoot, calibrationId, d
     decisionId: `calibration-decision-${randomUUID()}`,
     calibrationId,
     suiteId: draft.suiteId,
+    subjectType: draft.subjectType || 'service',
+    subjectId: draft.subjectId || draft.serviceId,
     serviceId: draft.serviceId,
+    loopId: draft.loopId || null,
     evidenceFingerprint: draft.evidenceFingerprint,
     ownerRef: decision.ownerRef,
     verdict: decision.verdict,

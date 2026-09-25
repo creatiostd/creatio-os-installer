@@ -97,13 +97,13 @@ test('human acceptance matches service decisions and remains non-automatable', a
   }
 });
 
-test('profiles and suites distinguish calibrated services from Phase 3 drafts', async () => {
+test('profiles and suites reflect governed Phase 3 calibration promotion', async () => {
   const { evaluations } = await model();
   const expected = new Map([
     ['brand-strategy', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
     ['recurring-content-operation', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
-    ['campaign-development', { profile: 'uncalibrated', suite: 'drafted', calibration: false }],
-    ['digital-experience', { profile: 'uncalibrated', suite: 'drafted', calibration: false }],
+    ['campaign-development', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
+    ['digital-experience', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
   ]);
   for (const profile of evaluations.profiles) {
     const state = expected.get(profile.service_id);

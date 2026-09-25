@@ -1,0 +1,36 @@
+schema_version: 1
+review_id: review-campaign-development-001
+task_id: gt-campaign-development-001
+service_id: campaign-development
+task_fingerprint: sha256:4f28bee6fe906bb85bfc3cb55d415e37a20f184a12618b083acedd73fd7b3083
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: O caso combina objetivo comportamental, pressao por urgencia, limites de claims, canais e restricao de producao de forma profissionalmente plausivel.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: Exige cadeia evidencia-insight-conceito, alternativas, extensibilidade, craft, viabilidade e risco, distinguindo conceito profissional de slogan superficial.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: As fontes sinteticas possuem identidade e limitacoes, enquanto persistencia do comportamento e resposta cultural permanecem explicitamente desconhecidas.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: Aderencia estrategica, insight, originalidade, forca emocional, extensibilidade, craft, viabilidade e risco aparecem nos inputs, outputs e falhas conhecidas.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: Linhagem, territorios, mecanismo, demonstracoes de canal, riscos e premissas podem ser inspecionados nos entregaveis exigidos.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Alerta generico, causalidade indevida, variacoes cosmeticas e fragmentacao por canal sao falhas profissionais materiais e detectaveis.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O caso fixa tensao e limites sem prescrever territorio, conceito, mecanismo ou redacao unicos.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: O caso e integralmente sintetico e nao contem cliente, pessoa, dado privado ou identidade de provider.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito criterios.
+decided_at: "2026-09-23T12:00:21Z"
+promotion_candidate: true
+automatic_promotion_performed: false

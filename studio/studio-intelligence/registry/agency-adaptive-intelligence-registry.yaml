@@ -1,0 +1,63 @@
+schema_version: 1
+registry_id: creatio-agency-adaptive-intelligence
+status: experimental
+provider_neutral: true
+client_agnostic: true
+vertical_agnostic: true
+
+loop_statuses: [structurally-ready, bound, calibrated]
+
+loops:
+  - loop_id: competitive-intelligence-loop-v1
+    version: "1.0.0"
+    status: structurally-ready
+    applies_to_services: [brand-strategy, campaign-development, recurring-content-operation, digital-experience]
+    capability_refs: [competitive-source-capture, competitive-analysis]
+    method_refs: [competitive-evidence-discipline]
+    skill_refs: [competitive-source-capture, competitive-analysis]
+    creator_role_refs: [competitive-researcher]
+    assurance_role_refs: [strategic-critic, quality-reviewer]
+    human_checkpoint_refs: [direction, canonical-promotion]
+    input_kinds: [competitor-set, reference-date, research-scope, optional-client-research]
+    output_kinds: [competitive-corpus, competitive-brief]
+    stages:
+      - { id: bound-competitive-question, accountable_role_ref: competitive-researcher, human_checkpoint_ref: direction }
+      - { id: capture-frozen-corpus, accountable_role_ref: competitive-researcher, human_checkpoint_ref: canonical-promotion }
+      - { id: analyze-approved-corpus, accountable_role_ref: competitive-researcher, human_checkpoint_ref: null }
+      - { id: independent-intelligence-review, accountable_role_ref: strategic-critic, human_checkpoint_ref: null }
+      - { id: approve-bounded-brief, accountable_role_ref: quality-reviewer, human_checkpoint_ref: canonical-promotion }
+    binding_requirements: [research-tool-binding-or-manual-capture-path, client-instance-write-destination]
+    calibration_requirements: [golden-task, repeated-benchmark-runs, human-verdicts, approved-calibration]
+    non_effects:
+      - Does not choose competitors or strategic direction
+      - Does not convert competitive observations into recommendations automatically
+      - Does not promote a brief into canonical context automatically
+    evaluation_profile_ref: registry/agency-adaptive-evaluation-registry.yaml#competitive-intelligence-loop-v1
+    golden_task_refs: [gt-competitive-intelligence-001]
+
+  - loop_id: performance-learning-loop-v1
+    version: "1.0.0"
+    status: structurally-ready
+    applies_to_services: [campaign-development, recurring-content-operation, digital-experience]
+    capability_refs: [performance-analysis]
+    method_refs: [platform-metrics-analysis]
+    skill_refs: [performance-analysis]
+    creator_role_refs: [performance-analyst]
+    assurance_role_refs: [strategic-critic, quality-reviewer]
+    human_checkpoint_refs: [direction, canonical-promotion]
+    input_kinds: [measurement-window, approved-objectives, approved-strategy, publication-ledger, platform-metrics]
+    output_kinds: [performance-report, performance-insights]
+    stages:
+      - { id: bind-measurement-question, accountable_role_ref: performance-analyst, human_checkpoint_ref: direction }
+      - { id: collect-provenanced-metrics, accountable_role_ref: performance-analyst, human_checkpoint_ref: null }
+      - { id: produce-bounded-learning, accountable_role_ref: performance-analyst, human_checkpoint_ref: null }
+      - { id: independent-learning-review, accountable_role_ref: strategic-critic, human_checkpoint_ref: null }
+      - { id: approve-next-cycle-input, accountable_role_ref: quality-reviewer, human_checkpoint_ref: canonical-promotion }
+    binding_requirements: [measure-tool-binding, publication-ledger, client-instance-write-destination]
+    calibration_requirements: [golden-task, repeated-benchmark-runs, human-verdicts, approved-calibration]
+    non_effects:
+      - Does not infer missing metrics or causal effects
+      - Does not alter an approved strategy or deliverable
+      - Does not decide the next strategy cycle automatically
+    evaluation_profile_ref: registry/agency-adaptive-evaluation-registry.yaml#performance-learning-loop-v1
+    golden_task_refs: [gt-performance-learning-001]

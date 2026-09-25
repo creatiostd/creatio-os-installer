@@ -34,8 +34,10 @@ function baseResult({ definition, run, assignment, resultId, graderIdentityRef, 
     result_id: resultId,
     run_id: run.runId,
     task_id: run.taskId,
+    subject_type: run.subjectType,
     service_id: run.serviceId,
-    profile_version: `schema-${definition.profile.schema_version || 1}`,
+    loop_id: run.loopId,
+    profile_version: definition.profileVersion,
     grader_id: assignment.graderId,
     grader_type: assignment.graderType,
     creator_identity_ref: run.creatorIdentityRef,
@@ -131,7 +133,10 @@ export async function executeAssignedGrader({
     contractVersion: 1,
     runId: run.runId,
     taskId: run.taskId,
+    subjectType: run.subjectType,
+    subjectId: run.subjectId,
     serviceId: run.serviceId,
+    loopId: run.loopId,
     suiteId: run.suiteId,
     grader: { id: assignment.graderId, type: assignment.graderType, roleId: assignment.roleId },
     assignedDimensions: definition.profile.dimensions.filter(({ method }) => method === assignment.graderType),
@@ -207,4 +212,3 @@ export function recordHumanReview({
   };
   return assertResult(result, definition);
 }
-

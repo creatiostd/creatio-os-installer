@@ -67,7 +67,7 @@ profiles:
       calibration_record_ref: evaluation/calibration/records/calibration-recurring-content-001.yaml
 
   - service_id: campaign-development
-    status: uncalibrated
+    status: calibrated
     dimensions:
       - { id: strategic-fit, method: specialist-critic, required_evidence: [approved-direction, concept-rationale, tradeoffs] }
       - { id: insight-strength, method: evidence, required_evidence: [tension-map, source-lineage, counterevidence] }
@@ -90,12 +90,12 @@ profiles:
     human_acceptance: [direction, taste, risk, publication]
     benchmark_suite:
       suite_ref: benchmark-campaign-development-v1
-      status: drafted
+      status: calibrated
       golden_task_refs: [gt-campaign-development-001]
-      calibration_record_ref: null
+      calibration_record_ref: evaluation/calibration/records/calibration-campaign-development-001.yaml
 
   - service_id: digital-experience
-    status: uncalibrated
+    status: calibrated
     dimensions:
       - { id: usability, method: specialist-critic, required_evidence: [priority-tasks, interaction-flows, task-test-findings] }
       - { id: accessibility, method: deterministic, required_evidence: [accessibility-checklist, focus-order, contrast-and-semantics] }
@@ -116,6 +116,6 @@ profiles:
     human_acceptance: [direction, taste, commitment, publication]
     benchmark_suite:
       suite_ref: benchmark-digital-experience-v1
-      status: drafted
+      status: calibrated
       golden_task_refs: [gt-digital-experience-001]
-      calibration_record_ref: null
+      calibration_record_ref: evaluation/calibration/records/calibration-digital-experience-001.yaml

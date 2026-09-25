@@ -46,17 +46,22 @@ test('case identity and maturity match the registry without false review claims'
   }
 });
 
-test('calibrated Golden Tasks are approved while Phase 3 cases remain honest drafts', async () => {
+test('calibrated Golden Tasks are approved after governed Phase 3 promotion', async () => {
   const golden = await loadRegistry('agency-golden-task-registry.yaml');
   const reviewed = golden.tasks.filter(({ status }) => status === 'calibration-approved').map(({ task_id }) => task_id);
-  assert.deepEqual(reviewed, ['gt-brand-strategy-001', 'gt-recurring-content-001']);
+  assert.deepEqual(reviewed, [
+    'gt-brand-strategy-001',
+    'gt-recurring-content-001',
+    'gt-campaign-development-001',
+    'gt-digital-experience-001',
+  ]);
   const approved = golden.tasks.filter(({ status }) => status === 'calibration-approved');
   assert.ok(approved.every(({ human_review }) => human_review.reviewed === true));
   assert.ok(approved.every(({ human_review }) => typeof human_review.review_record_ref === 'string'));
-  const drafted = golden.tasks.filter(({ status }) => status === 'drafted');
-  assert.deepEqual(drafted.map(({ task_id }) => task_id), ['gt-campaign-development-001', 'gt-digital-experience-001']);
-  assert.ok(drafted.every(({ human_review }) => human_review.reviewed === false));
-  assert.ok(drafted.every(({ human_review }) => human_review.review_record_ref === null));
+  const phase3 = golden.tasks.filter(({ task_id }) => ['gt-campaign-development-001', 'gt-digital-experience-001'].includes(task_id));
+  assert.deepEqual(phase3.map(({ task_id }) => task_id), ['gt-campaign-development-001', 'gt-digital-experience-001']);
+  assert.ok(phase3.every(({ human_review }) => human_review.reviewed === true));
+  assert.ok(phase3.every(({ human_review }) => typeof human_review.review_record_ref === 'string'));
 });
 
 test('case dimensions belong to the service evaluation profile', async () => {

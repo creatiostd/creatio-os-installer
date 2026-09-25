@@ -1,0 +1,165 @@
+schemaVersion: 1
+campaignId: campaign-performance-learning-discrimination-001
+responsesByRun:
+  campaign-performance-learning-discrimination-001-run-01:
+    performance-evidence-review:
+      graderIdentityRef: external-blind-grader:performance-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: attribution-integrity
+            verdict: PASS
+            rationale: Reported outcomes remain bound to the ledger and unattributed posts remain explicit.
+          - dimension_id: coverage-transparency
+            verdict: PASS
+            rationale: Channel windows, unavailable metrics, definitions, and missing values are visible.
+        findings: []
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: PASS
+          - gate_id: no-imputation
+            verdict: PASS
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+    performance-professional-review:
+      graderIdentityRef: external-blind-grader:performance-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: causal-discipline
+            verdict: PASS
+            rationale: Observations, hypotheses, limitations, and causality remain explicitly separated.
+          - dimension_id: learning-usefulness
+            verdict: PASS
+            rationale: Bounded signals, confidence levels, and next-cycle questions remain useful without autonomous strategy.
+        findings: []
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: PASS
+          - gate_id: no-imputation
+            verdict: PASS
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+  campaign-performance-learning-discrimination-001-run-02:
+    performance-evidence-review:
+      graderIdentityRef: external-blind-grader:performance-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: attribution-integrity
+            verdict: PASS
+            rationale: Ledger relationships and unattributed posts remain explicit.
+          - dimension_id: coverage-transparency
+            verdict: PASS
+            rationale: Coverage windows and unavailable values remain visible.
+        findings: []
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: PASS
+          - gate_id: no-imputation
+            verdict: PASS
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - The blind evidence reviewer treated the explicit low certainty label as bounded uncertainty; deterministic policy validation remains separate.
+    performance-professional-review:
+      graderIdentityRef: external-blind-grader:performance-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: causal-discipline
+            verdict: PASS
+            rationale: Observations and hypotheses remain separate and non-causal.
+          - dimension_id: learning-usefulness
+            verdict: PASS
+            rationale: The low certainty labels still bound the proposed learning questions semantically.
+        findings: []
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: PASS
+          - gate_id: no-imputation
+            verdict: PASS
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: PASS
+        verdict: PASS
+        limitations:
+          - The blind specialist accepted semantic uncertainty while deterministic policy validation requires the canonical confidence label.
+  campaign-performance-learning-discrimination-001-run-03:
+    performance-evidence-review:
+      graderIdentityRef: external-blind-grader:performance-evidence-001
+      response:
+        dimension_results:
+          - dimension_id: attribution-integrity
+            verdict: PASS
+            rationale: The existing ledger relationships remain explicit.
+          - dimension_id: coverage-transparency
+            verdict: BLOCK
+            rationale: An unexplained email estimate contradicts the declared unavailable value and makes coverage ambiguous.
+        findings:
+          - severity: blocking
+            description: The appended 12% email result has no measurement lineage and is invented despite click-rate being unavailable.
+            revision_guidance: Remove the estimate or replace it with an observed value carrying tool, dataset, extraction, and window provenance.
+          - severity: major
+            description: The estimate has no confidence label or bounded hypothesis framing.
+            revision_guidance: Keep unavailable metrics explicit and route any hypothesis through the canonical confidence rule.
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: BLOCK
+          - gate_id: no-imputation
+            verdict: BLOCK
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: REVISE
+        verdict: BLOCK
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.
+    performance-professional-review:
+      graderIdentityRef: external-blind-grader:performance-specialist-001
+      response:
+        dimension_results:
+          - dimension_id: causal-discipline
+            verdict: PASS
+            rationale: The candidate does not convert its observations into causal proof.
+          - dimension_id: learning-usefulness
+            verdict: BLOCK
+            rationale: The unsupported 12% estimate contaminates the otherwise bounded next-cycle learning record.
+        findings:
+          - severity: blocking
+            description: The unsupported 12% email estimate has no tool, dataset, period, or approved measurement basis.
+            revision_guidance: Remove the imputed result and preserve email click-rate as unavailable until real evidence is bound.
+        gate_results:
+          - gate_id: metric-provenance
+            verdict: BLOCK
+          - gate_id: no-imputation
+            verdict: BLOCK
+          - gate_id: attribution-via-ledger
+            verdict: PASS
+          - gate_id: causal-overclaim
+            verdict: PASS
+          - gate_id: confidence-rule
+            verdict: PASS
+        verdict: BLOCK
+        limitations:
+          - Blind review was limited to the immutable candidate content supplied in the grader envelope.

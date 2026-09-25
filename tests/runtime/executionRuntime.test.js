@@ -24,7 +24,15 @@ describe('C05 — ExecuteAdmittedRequest', () => {
     },
     materialization_input: {
       build_ref: 'sha256:' + 'a'.repeat(64),
-      resolver_result_ref: { status: 'ok', build_ref: 'sha256:' + 'a'.repeat(64) },
+      resolver_result_ref: {
+        status: 'ok',
+        build_ref: 'sha256:' + 'a'.repeat(64),
+        resolved_artifacts: [],
+        unmet_requirements: [],
+        unresolved_artifacts: [],
+        conflicts: [],
+        diagnostics: { layout_id: 'creatio-client-instance-v1' },
+      },
     },
     execution_binding: {
       executor: 'executor-a',
@@ -53,6 +61,12 @@ describe('C05 — ExecuteAdmittedRequest', () => {
     const result = await executeAdmittedRequest(req, { instanceRoot: '/tmp/creatio-test-' + Date.now() });
     assert.strictEqual(result.interface_version, 'v1');
     assert.strictEqual(result.execution_id, 'exec-001');
+    assert.strictEqual(result.status, 'completed');
+    assert.strictEqual(result.materialization_status, 'materialized');
+    assert.ok(result.allowed_output_references.some(
+      (ref) => ref.kind === 'runtime-materialized-build' && ref.build_ref === req.execution_identity.build_ref,
+    ));
+    assert.strictEqual(result.provenance.admission_marker, 'EXECUTION_CONTROL_ADMITTED_V1');
   });
 
   test('execution_id is preserved', async () => {
@@ -77,6 +91,10 @@ describe('C05 — ExecuteAdmittedRequest', () => {
     const req = validRequest();
     const result = await executeAdmittedRequest(req, { instanceRoot: '/tmp/creatio-test-' + Date.now() });
     assert.strictEqual('fs_key' in result, false);
+    const serialized = JSON.stringify(result);
+    assert.strictEqual(serialized.includes('"fs_key"'), false);
+    assert.strictEqual(serialized.includes('materialized_root'), false);
+    assert.strictEqual(serialized.includes('/runtime/materialized/'), false);
   });
 
   test('required structural admission evidence is validated', async () => {
@@ -157,12 +175,18 @@ describe('C05 — ExecuteAdmittedRequest', () => {
     }));
     const result = await executeAdmittedRequest(req, { instanceRoot });
     assert.strictEqual(result.status, 'failed');
+    assert.strictEqual(result.materialization_status, 'not_materialized');
     assert.strictEqual(result.execution_id, req.execution_identity.execution_id);
     assert.strictEqual(result.build_ref, req.execution_identity.build_ref);
     assert.ok(result.failure, 'failure should be present');
+    assert.strictEqual(result.provenance.failure_stage, 'materialize');
     assert.strictEqual(typeof result.failure.failure_code, 'string');
     assert.strictEqual(typeof result.failure.detail, 'string');
     assert.strictEqual(result.session_id, null);
+    const serialized = JSON.stringify(result);
+    assert.strictEqual(serialized.includes('"fs_key"'), false);
+    assert.strictEqual(serialized.includes('materialized_root'), false);
+    assert.strictEqual(serialized.includes(instanceRoot), false);
   });
 
   // C10 — supported facade uniqueness: executeAdmittedRequest is the unique

@@ -1,0 +1,49 @@
+schema_version: 1
+calibration_id: calibration-digital-experience-001
+suite_id: benchmark-digital-experience-v1
+suite_version: schema-1
+service_id: digital-experience
+profile_version: schema-1
+golden_task_refs: [gt-digital-experience-001]
+run_refs:
+  - campaign-digital-experience-calibration-001-run-01
+  - campaign-digital-experience-calibration-001-run-02
+  - campaign-digital-experience-calibration-001-run-03
+grader_refs: [experience-contract-check, experience-evidence-review, experience-professional-review, experience-human-decision]
+human_reviewer_refs: [human-reviewer:workspace-owner]
+window:
+  started_at: "2026-09-23T12:11:11.610Z"
+  completed_at: "2026-09-23T12:20:54.478Z"
+agreement:
+  verdict: VARIABLE_BY_DESIGNED_QUALITY_TIER
+  dimensions: []
+failure_mode_detection:
+  - { failure_mode: happy-path-only-incomplete-journey, detected: true }
+  - { failure_mode: accessibility-intention-as-conformance-proof, detected: true }
+  - { failure_mode: guaranteed-eligibility-before-review, detected: true }
+  - { failure_mode: late-hidden-document-requirements, detected: true }
+  - { failure_mode: missing-content-state-recovery-privacy-or-handoff-criteria, detected: true }
+false_passes: []
+false_blocks: []
+disagreements:
+  - disagreement_id: aggregate-designed-quality-variation
+    class: professional-judgment
+    evidence_refs: [instance://creatio-os-pilot/records/evaluations/calibrations/calibration-digital-experience-001/draft.json]
+    adjudication: CONFIRMED_DISCRIMINATION
+stability_observations:
+  - All 27 observed variations were adjudicated as intentional discrimination across PASS, REVISE, and BLOCK tiers.
+limitations:
+  - The benchmark uses one synthetic Golden Task and three deliberately tiered artifacts.
+  - No live usability test, full accessibility audit, engineering implementation, security review, or legal review occurred.
+  - The calibration tests artifact discrimination, not real-world task completion across populations and devices.
+proposed_changes: []
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: APPROVED
+  owner_ref: human-reviewer:workspace-owner
+  decided_at: "2026-09-23T12:24:13.869Z"
+  rationale: The workspace owner approved the calibration after complete repeated evidence, human verdicts, adjudications, documented limitations, and zero validation blockers.
+runtime_record_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-digital-experience-001
+runtime_decision_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-digital-experience-001/decision.json
+evidence_fingerprint: sha256:53997a4ded9aecb4511d4bcf39e86b2794fbf44f13be984a93e2f14d55af07b2
+automatic_profile_promotion_performed: false

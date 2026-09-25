@@ -9,7 +9,7 @@ Define the human review required before a drafted Golden Task may become
 
 A request binds:
 
-- review, task, Service, and review-package identities;
+- review, task, Service or adaptive-loop, and review-package identities;
 - the exact task content fingerprint;
 - the closed review-criteria snapshot;
 - request timestamp and `PENDING` status.
@@ -49,4 +49,3 @@ An approved decision creates a promotion candidate. It does not automatically
 edit the Golden Task, registry, evaluation profile, benchmark suite, or
 calibration status. Promotion is a separate governed source change that must
 verify the same fingerprint.
-

@@ -57,13 +57,13 @@ test('suites require repeated multi-layer evaluation and resolvable contracts/te
   }
 });
 
-test('calibrated suites resolve records while Phase 3 suites remain drafted', async () => {
+test('approved calibration records resolve after governed Phase 3 suite promotion', async () => {
   const benchmarks = await loadRegistry('agency-benchmark-registry.yaml');
   const expected = new Map([
     ['brand-strategy', { status: 'calibrated', calibration: true }],
     ['recurring-content-operation', { status: 'calibrated', calibration: true }],
-    ['campaign-development', { status: 'drafted', calibration: false }],
-    ['digital-experience', { status: 'drafted', calibration: false }],
+    ['campaign-development', { status: 'calibrated', calibration: true }],
+    ['digital-experience', { status: 'calibrated', calibration: true }],
   ]);
   for (const suite of benchmarks.suites) {
     const state = expected.get(suite.service_id);
@@ -78,6 +78,10 @@ test('calibrated suites resolve records while Phase 3 suites remain drafted', as
   assert.deepEqual((await readdir(calibrationDir)).sort(), ['README.md', 'calibration-record.template.yaml', 'records']);
   assert.deepEqual((await readdir(join(calibrationDir, 'records'))).sort(), [
     'calibration-brand-strategy-001.yaml',
+    'calibration-campaign-development-001.yaml',
+    'calibration-competitive-intelligence-discrimination-001.yaml',
+    'calibration-digital-experience-001.yaml',
+    'calibration-performance-learning-discrimination-001.yaml',
     'calibration-recurring-content-001.yaml',
   ]);
 });

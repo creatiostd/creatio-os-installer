@@ -1,0 +1,142 @@
+schema_version: 1
+control_id: creatio-implementation-control-v1
+project: creatio-os-installer
+last_updated: "2026-09-24"
+
+objective:
+  statement: >-
+    Build a self-sufficient marketing and design agency operating system that
+    combines strategy, creative development, execution, assurance, learning,
+    and governed human decisions.
+  authority_rule: >-
+    Models and agents may prepare work, evidence, and recommendations, but may
+    not assume human authority for direction, commitment, taste, risk,
+    canonical promotion, publication, spending, legal, or reputational decisions.
+
+source_of_truth:
+  physical_truth: live repository files and current Git worktree
+  architectural_model: docs/architecture/creatio-agency-operating-model-v1.md
+  implementation_backlog: docs/architecture/creatio-agency-implementation-backlog.md
+  continuity_protocol: docs/architecture/creatio-implementation-continuity-v1.md
+  active_control: docs/architecture/creatio-implementation-control.yaml
+  runtime_state: .ai-loop/
+  runtime_state_authoritative: false
+  rule: >-
+    Ignored or local runtime state may support execution but may not override
+    tracked architecture, evidence, human decisions, or the live worktree.
+
+execution_surfaces:
+  codex_desktop:
+    provider_policy: native-only
+    repository_role: implementer-or-reviewer
+  claude_desktop:
+    provider_policy: native-only
+    repository_role: implementer-or-reviewer
+  codex_vscode:
+    provider_policy: native-or-omniroute-by-explicit-selector
+    repository_role: implementer-or-reviewer
+  claude_vscode:
+    provider_policy: native-or-omniroute-by-explicit-selector
+    repository_role: implementer-or-reviewer
+
+vscode_policy:
+  separate_profiles_required: false
+  current_selector_preserved: true
+  rationale: >-
+    The existing Native/OmniRoute selectors are operational and sufficiently
+    isolated. Additional VS Code profiles are not justified at this checkpoint.
+
+provider_switch_policy:
+  mode: explicit-manual
+  automatic_fallback_allowed: false
+  desktop_configuration_must_remain_unchanged: true
+  global_shell_provider_variables_allowed: false
+  same_inflight_mutation_may_be_retried_automatically: false
+  requirements:
+    - stop at a safe work-unit boundary
+    - persist a tracked handoff when work is incomplete
+    - record changed paths and Git status
+    - record tests and unresolved failures
+    - record human decisions and pending human gates
+    - validate the destination model capabilities before resuming
+    - resume from the next safe action, never from conversational memory alone
+
+agent_instruction_adapters:
+  codex: AGENTS.md
+  claude: CLAUDE.md
+  rule: >-
+    Adapter files point to canonical controls and must not become independent
+    copies of the architecture.
+
+required_resume_capabilities:
+  - repository-read
+  - instruction-file-compliance
+  - path-scope-enforcement
+  - test-evidence-consumption
+  - human-gate-preservation
+  - write-capability-when-the-work-unit-requires-mutation
+  - structured-output-when-the-work-unit-contract-requires-it
+
+implementation_sequence:
+  - phase: 4
+    owner: codex
+    responsibility: adaptive intelligence
+  - phase: 5
+    owner: claude-code
+    responsibility: production execution plane
+  - phase: 6
+    owner: codex
+    responsibility: institutional context and memory
+  - phase: 7
+    owner: claude-code
+    responsibility: tool and connector plane
+  - phase: 8
+    owner: codex
+    responsibility: agency operations control plane
+  - phase: 9
+    owner: claude-code
+    responsibility: governed autonomy
+  - phase: 10
+    owner: codex
+    responsibility: production readiness, independent validation, and pilot
+
+current_checkpoint:
+  phase: 5
+  owner: claude-code
+  name: production-execution-plane-entry
+  checkpoint: C1
+  status: p5-wu2-complete
+  entry:
+    handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
+    source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
+    accepted_at: "2026-09-24"
+    accepted_by: workspace-owner (direct request in Claude Desktop, native)
+    connector_decision: docs/architecture/agency-phase5-entry-pl-connector-decision-001.md
+    worktree: .worktrees/claude-phase5
+    branch: claude/phase-05-production-execution
+  completed:
+    - Phase 4 closed (adaptive loops calibrated; see HANDOFF-4-TO-5-001)
+    - Phase 5 entry gate satisfied per protocol section 6.1, with the Performance Learning connector limitation accepted
+    - P5-WU1 C0 baseline trace and C1 contract-freeze proposal (docs/architecture/phase5-p5-wu1-orchestration-inventory-and-contract-freeze-001.md; tests/architecture/phase5ExecutionContractFreeze.test.js; no production code changed)
+    - C1 contract freeze approved (rulings D1-D5, workspace owner, 2026-09-24)
+    - P5-WU2 design approved by workspace owner on 2026-09-24 (D1-D5 preserved; authorization evidence remains an input boundary and does not pre-empt P5-WU3)
+    - P5-WU2 Execution Control to Runtime production wiring complete (docs/architecture/phase5-p5-wu2-execution-control-runtime-wiring-001.md; targeted acceptance 40/40; continuity 2/2; full suite 2392/2393 with sole PO8 A1 branch-gate limitation)
+  pending:
+    - P5-WU3 authorization decomposition design and separate human architecture approval; no P5-WU3 production implementation is authorized
+  limitation: >-
+    Performance Learning has no bound real measurement connector. Phase 5 must
+    fail closed on live metric collection, accept only operator-supplied or
+    frozen datasets labeled live_measurement false, and never represent live
+    analytics readiness. The first real binding is deferred to Phase 7 (P7-WU4).
+    po8RealUseReadiness A1 fails until integration into main.
+
+next_safe_action:
+  type: human-decision
+  owner: workspace-owner
+  description: >-
+    Review the P5-WU3 authorization-decomposition design only: canonical
+    reviewModel decision evidence, read-only authorization projection, and
+    preserved Product Operations / Review / Governance authority boundaries.
+    Production implementation remains blocked until a separate human
+    architecture approval.
+  automatic_execution_allowed: false

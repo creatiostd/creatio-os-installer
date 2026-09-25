@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import yaml from 'js-yaml';
 
 import {
   CALIBRATION_PREFLIGHT_STATES,
@@ -135,6 +136,75 @@ test('disagreement candidates remain eligible for a calibration draft and human 
     assert.equal(result.state, 'READY_TO_PROMOTE');
     assert.equal(result.analysis.disagreementCount, 1);
     assert.equal(result.analysis.humanAdjudicationRequired, true);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});
+
+test('adaptive-loop analyzed evidence reaches calibration without being treated as a service', async () => {
+  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-adaptive-calibration-'));
+  const campaignId = 'campaign-competitive-adaptive-ready-001';
+  const campaignDir = join(instanceRoot, 'records', 'evaluations', 'benchmarks', campaignId);
+  const pendingIntelligenceRoot = join(instanceRoot, 'studio-intelligence');
+  try {
+    // Model the suite as it stood before its calibration record was approved.
+    await cp(intelligenceRoot, pendingIntelligenceRoot, { recursive: true });
+    const adaptivePath = join(pendingIntelligenceRoot, 'registry', 'agency-adaptive-evaluation-registry.yaml');
+    const adaptive = yaml.load(await readFile(adaptivePath, 'utf8'));
+    const pendingSuite = adaptive.profiles.find(({ loop_id }) => loop_id === 'competitive-intelligence-loop-v1').benchmark_suite;
+    pendingSuite.status = 'review-ready';
+    delete pendingSuite.calibration_record_ref;
+    await writeFile(adaptivePath, yaml.dump(adaptive, { lineWidth: -1 }), 'utf8');
+    await mkdir(campaignDir, { recursive: true });
+    await writeFile(join(campaignDir, 'campaign.json'), `${JSON.stringify({
+      campaignId,
+      suiteId: 'benchmark-competitive-intelligence-v1',
+      subjectType: 'adaptive-loop',
+      subjectId: 'competitive-intelligence-loop-v1',
+      serviceId: null,
+      loopId: 'competitive-intelligence-loop-v1',
+      status: 'ANALYZED',
+      plan: [],
+      coverage: { planned: 3, started: 3, completed: 3 },
+      analysisRef: `records/evaluations/benchmarks/${campaignId}/analysis.json`,
+    })}\n`);
+    await writeFile(join(campaignDir, 'analysis.json'), `${JSON.stringify({
+      coverage: { planned: 3, completed: 3, complete: true },
+      tasks: [{
+        taskId: 'gt-competitive-intelligence-001',
+        plannedRuns: 3,
+        completedRuns: 3,
+        graderStability: [
+          { graderId: 'competitive-contract-check' },
+          { graderId: 'competitive-evidence-review' },
+          { graderId: 'competitive-professional-review' },
+          { graderId: 'competitive-human-decision' },
+        ],
+      }],
+      disagreementCandidates: [],
+      humanAdjudicationRequired: false,
+      discrimination: {
+        required: true,
+        demonstrated: true,
+        expectedVerdictCoverage: { PASS: 1, REVISE: 1, BLOCK: 1 },
+        observedVerdictCoverage: { PASS: 1, REVISE: 1, BLOCK: 1 },
+        falsePasses: [],
+        falseBlocks: [],
+      },
+    })}\n`);
+    const result = await preflightCalibration({
+      instanceRoot,
+      intelligenceRoot: pendingIntelligenceRoot,
+      suiteId: 'benchmark-competitive-intelligence-v1',
+      campaignId,
+    });
+    assert.equal(result.state, 'READY_TO_CALIBRATE');
+    assert.equal(result.subjectType, 'adaptive-loop');
+    assert.equal(result.subjectId, 'competitive-intelligence-loop-v1');
+    assert.equal(result.serviceId, null);
+    assert.equal(result.loopId, 'competitive-intelligence-loop-v1');
+    assert.deepEqual(result.preparationBlockers, []);
+    assert.deepEqual(result.promotionBlockers, ['calibration-record-not-approved']);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }

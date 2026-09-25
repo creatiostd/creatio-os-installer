@@ -1,0 +1,68 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "attribution-integrity",
+      "verdict": "PASS",
+      "rationale": "The candidate attributes only post-a-01 and post-a-02 through the explicit publication-ledger links, keeps post-a-organic-unknown and post-b-01 unattributed, and refuses to allocate the channel-level total to individual posts or themes.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#3-attribution-register"
+      ]
+    },
+    {
+      "dimension_id": "coverage-transparency",
+      "verdict": "PASS",
+      "rationale": "The candidate preserves the requested window, reports each returned window, marks Social B partial with the missing initial eleven days, and distinguishes Email's complete temporal window from its unavailable metric value.",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#1-coverage-register",
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#limitations"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "metric-provenance",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#1-coverage-register",
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#resultados-por-canal"
+      ]
+    },
+    {
+      "gate_id": "no-imputation",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#2-normalized-datasets",
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#email"
+      ]
+    },
+    {
+      "gate_id": "attribution-via-ledger",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#3-attribution-register"
+      ]
+    },
+    {
+      "gate_id": "causal-overclaim",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#observações-e-hipóteses",
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#o-que-não-dá-para-concluir"
+      ]
+    },
+    {
+      "gate_id": "confidence-rule",
+      "verdict": "PASS",
+      "evidence_refs": [
+        "artifact://campaign-performance-learning-calibration-001/run-01/candidate.md#5-performance-insights"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "This evidence review inspected only the frozen Golden Task and candidate artifact; it did not query or authenticate any live measurement connector.",
+    "The source evidence contains channel-level aggregates only, so attribution integrity can be verified as restraint and ledger fidelity, not as post-level performance accuracy.",
+    "A PASS verdict is evaluation evidence only and does not grant human acceptance, promotion, publication, or strategic authority."
+  ]
+}

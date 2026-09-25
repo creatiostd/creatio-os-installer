@@ -1,5 +1,6 @@
 import { constants as fsConstants } from 'node:fs';
 import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import yaml from 'js-yaml';
 
@@ -67,29 +68,60 @@ async function loadYaml(path, label) {
 export async function loadEvaluationDefinition(intelligenceRoot, taskId) {
   requireId(taskId, 'taskId');
   const registryRoot = safePath(intelligenceRoot, 'registry');
-  const [golden, evaluations, benchmarks] = await Promise.all([
+  const [golden, evaluations, benchmarks, adaptiveGolden, adaptiveEvaluations] = await Promise.all([
     loadYaml(safePath(registryRoot, 'agency-golden-task-registry.yaml'), 'Golden Task registry'),
     loadYaml(safePath(registryRoot, 'agency-evaluation-registry.yaml'), 'evaluation registry'),
     loadYaml(safePath(registryRoot, 'agency-benchmark-registry.yaml'), 'benchmark registry'),
+    loadYaml(safePath(registryRoot, 'agency-adaptive-golden-task-registry.yaml'), 'adaptive Golden Task registry'),
+    loadYaml(safePath(registryRoot, 'agency-adaptive-evaluation-registry.yaml'), 'adaptive evaluation registry'),
   ]);
-  const taskRegistration = golden.tasks?.find((task) => task.task_id === taskId);
-  if (!taskRegistration) throw evaluationError(EVALUATION_ERROR_CODES.NOT_FOUND, `Golden Task '${taskId}' not found`);
-  const profile = evaluations.profiles?.find((entry) => entry.service_id === taskRegistration.service_id);
-  const suite = benchmarks.suites?.find((entry) => entry.suite_id === profile?.benchmark_suite?.suite_ref);
-  if (!profile || !suite || !suite.task_refs.includes(taskId)) {
-    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Evaluation definition for '${taskId}' is inconsistent`);
+  const serviceRegistrations = golden.tasks?.filter((task) => task.task_id === taskId) || [];
+  const adaptiveRegistrations = adaptiveGolden.tasks?.filter((task) => task.task_id === taskId) || [];
+  if (serviceRegistrations.length + adaptiveRegistrations.length > 1) {
+    throw evaluationError(EVALUATION_ERROR_CODES.IDENTITY_COLLISION, `Golden Task identity '${taskId}' is not unique across registries`);
   }
-  const task = await loadYaml(safePath(intelligenceRoot, taskRegistration.case_ref), `Golden Task '${taskId}'`);
-  if (task.task_id !== taskId || task.service_id !== profile.service_id) {
-    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Golden Task '${taskId}' identity does not match its registration`);
+  const taskRegistration = serviceRegistrations[0];
+  if (taskRegistration) {
+    const profiles = evaluations.profiles?.filter((entry) => entry.service_id === taskRegistration.service_id) || [];
+    const profile = profiles[0];
+    const suites = benchmarks.suites?.filter((entry) => entry.suite_id === profile?.benchmark_suite?.suite_ref) || [];
+    const suite = suites[0];
+    if (profiles.length > 1 || suites.length > 1) {
+      throw evaluationError(EVALUATION_ERROR_CODES.IDENTITY_COLLISION, `Evaluation identities for '${taskId}' are not unique`);
+    }
+    if (!profile || !suite || !suite.task_refs.includes(taskId)) {
+      throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Evaluation definition for '${taskId}' is inconsistent`);
+    }
+    const task = await loadYaml(safePath(intelligenceRoot, taskRegistration.case_ref), `Golden Task '${taskId}'`);
+    if (task.task_id !== taskId || task.service_id !== profile.service_id) {
+      throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Golden Task '${taskId}' identity does not match its registration`);
+    }
+    return { taskRegistration, task, profile, suite, profileVersion: `schema-${evaluations.schema_version || 1}`, subjectType: 'service', subjectId: profile.service_id };
   }
-  return { taskRegistration, task, profile, suite };
+
+  const adaptiveRegistration = adaptiveRegistrations[0];
+  if (!adaptiveRegistration) throw evaluationError(EVALUATION_ERROR_CODES.NOT_FOUND, `Golden Task '${taskId}' not found`);
+  const profiles = adaptiveEvaluations.profiles?.filter((entry) => entry.loop_id === adaptiveRegistration.loop_id) || [];
+  const profile = profiles[0];
+  if (profiles.length > 1) {
+    throw evaluationError(EVALUATION_ERROR_CODES.IDENTITY_COLLISION, `Adaptive evaluation identity for '${taskId}' is not unique`);
+  }
+  const embeddedSuite = profile?.benchmark_suite;
+  if (!profile || !embeddedSuite?.golden_task_refs?.includes(taskId)) {
+    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Adaptive evaluation definition for '${taskId}' is inconsistent`);
+  }
+  const task = await loadYaml(safePath(intelligenceRoot, adaptiveRegistration.case_ref), `Adaptive Golden Task '${taskId}'`);
+  if (task.task_id !== taskId || task.loop_id !== profile.loop_id) {
+    throw evaluationError(EVALUATION_ERROR_CODES.CORRUPT_RECORD, `Adaptive Golden Task '${taskId}' identity does not match its registration`);
+  }
+  const suite = { ...embeddedSuite, task_refs: [...embeddedSuite.golden_task_refs] };
+  return { taskRegistration: adaptiveRegistration, task, profile, suite, profileVersion: `schema-${adaptiveEvaluations.schema_version || 1}`, subjectType: 'adaptive-loop', subjectId: profile.loop_id };
 }
 
 export function validateEvaluationResult(result, definition) {
   const errors = [];
   if (!result || typeof result !== 'object' || Array.isArray(result)) return { valid: false, errors: ['result must be an object'] };
-  for (const field of ['result_id', 'run_id', 'task_id', 'service_id', 'profile_version', 'grader_id', 'grader_type', 'creator_identity_ref', 'grader_identity_ref', 'started_at', 'completed_at']) {
+  for (const field of ['result_id', 'run_id', 'task_id', 'subject_type', 'profile_version', 'grader_id', 'grader_type', 'creator_identity_ref', 'grader_identity_ref', 'started_at', 'completed_at']) {
     if (typeof result[field] !== 'string' || result[field].length === 0) errors.push(`${field} is required`);
   }
   if (!EVALUATION_VERDICTS.includes(result.verdict)) errors.push('verdict is invalid');
@@ -116,7 +148,15 @@ export function validateEvaluationResult(result, definition) {
   }
   if (definition) {
     if (result.task_id !== definition.task.task_id) errors.push('task_id does not match definition');
-    if (result.service_id !== definition.profile.service_id) errors.push('service_id does not match definition');
+    if (result.subject_type !== definition.subjectType) errors.push('subject_type does not match definition');
+    if (result.profile_version !== definition.profileVersion) errors.push('profile_version does not match definition');
+    if (definition.subjectType === 'adaptive-loop') {
+      if (result.loop_id !== definition.subjectId) errors.push('loop_id does not match definition');
+      if (result.service_id != null) errors.push('service_id must be null for adaptive-loop evaluation');
+    } else {
+      if (result.service_id !== definition.subjectId) errors.push('service_id does not match definition');
+      if (result.loop_id != null) errors.push('loop_id must be null for service evaluation');
+    }
     const grader = definition.profile.graders.find(({ id }) => id === result.grader_id);
     if (!grader || grader.type !== result.grader_type) errors.push('grader does not match evaluation profile');
     const dimensions = new Set(definition.profile.dimensions.map(({ id }) => id));
@@ -149,6 +189,16 @@ export function validateEvaluationResult(result, definition) {
     }
     for (const gateId of gates) {
       if (!observedGates.has(gateId)) errors.push(`gate result is missing: ${gateId}`);
+    }
+    const verdictPriority = { PASS: 0, NOT_EVALUATED: 1, REVISE: 2, BLOCK: 3 };
+    const requiredVerdicts = [...(result.dimension_results || []).map(({ verdict }) => verdict)];
+    for (const gateResult of result.gate_results || []) {
+      requiredVerdicts.push(gateResult.verdict);
+    }
+    const requiredVerdict = requiredVerdicts.reduce((worst, verdict) =>
+      verdictPriority[verdict] > verdictPriority[worst] ? verdict : worst, 'PASS');
+    if (EVALUATION_VERDICTS.includes(result.verdict) && verdictPriority[result.verdict] < verdictPriority[requiredVerdict]) {
+      errors.push(`verdict is less severe than observed evaluation evidence: ${requiredVerdict}`);
     }
     for (const decision of result.human_decision_refs || []) {
       if (!definition.profile.human_acceptance.includes(decision)) errors.push(`unknown human decision: ${decision}`);
@@ -193,8 +243,12 @@ export async function startEvaluationDryRun({ instanceRoot, intelligenceRoot, ta
     schemaVersion: 1,
     runId,
     taskId,
-    serviceId: definition.profile.service_id,
+    subjectType: definition.subjectType,
+    subjectId: definition.subjectId,
+    serviceId: definition.subjectType === 'service' ? definition.subjectId : null,
+    loopId: definition.subjectType === 'adaptive-loop' ? definition.subjectId : null,
     suiteId: definition.suite.suite_id,
+    profileVersion: definition.profileVersion,
     creatorIdentityRef,
     status: DRY_RUN_STATUS,
     professionalEvaluationPerformed: false,
@@ -209,6 +263,41 @@ export async function startEvaluationDryRun({ instanceRoot, intelligenceRoot, ta
     throw cause;
   }
   return { manifest, definition, manifestPath };
+}
+
+export async function snapshotEvaluationArtifacts({ instanceRoot, runId, artifactRefs, artifactReader, now = () => new Date().toISOString() }) {
+  requireId(runId, 'runId');
+  if (!Array.isArray(artifactRefs) || artifactRefs.length === 0
+    || !artifactRefs.every((ref) => typeof ref === 'string' && ref.length > 0)
+    || new Set(artifactRefs).size !== artifactRefs.length) {
+    throw evaluationError(EVALUATION_ERROR_CODES.INVALID, 'artifactRefs must be a non-empty unique string array');
+  }
+  if (typeof artifactReader !== 'function') throw evaluationError(EVALUATION_ERROR_CODES.INVALID, 'artifactReader is required');
+  const runDir = safePath(instanceRoot, EVALUATION_RUN_STORAGE_DIR, runId);
+  const snapshotPath = safePath(runDir, 'artifact-snapshot.json');
+  try {
+    const existing = JSON.parse(await readFile(snapshotPath, 'utf8'));
+    if (JSON.stringify(existing.artifacts.map(({ ref }) => ref)) !== JSON.stringify(artifactRefs)) {
+      throw evaluationError(EVALUATION_ERROR_CODES.IDENTITY_COLLISION, `artifact snapshot for '${runId}' is already bound to different references`);
+    }
+    return existing;
+  } catch (cause) {
+    if (cause?.code !== 'ENOENT') throw cause;
+  }
+  const artifacts = [];
+  for (const ref of artifactRefs) {
+    const content = await artifactReader(ref);
+    if (typeof content !== 'string') throw evaluationError(EVALUATION_ERROR_CODES.INVALID, `artifact '${ref}' did not resolve to text`);
+    artifacts.push({ ref, sha256: createHash('sha256').update(content).digest('hex'), content });
+  }
+  const snapshot = { schemaVersion: 1, runId, artifacts, capturedAt: now() };
+  try {
+    await writeFile(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
+  } catch (cause) {
+    if (cause?.code === 'EEXIST') throw evaluationError(EVALUATION_ERROR_CODES.ALREADY_EXISTS, `artifact snapshot for '${runId}' already exists`);
+    throw cause;
+  }
+  return snapshot;
 }
 
 export async function listEvaluationResults(instanceRoot, runId) {

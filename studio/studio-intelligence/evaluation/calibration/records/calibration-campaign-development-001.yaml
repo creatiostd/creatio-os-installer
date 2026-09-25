@@ -1,0 +1,49 @@
+schema_version: 1
+calibration_id: calibration-campaign-development-001
+suite_id: benchmark-campaign-development-v1
+suite_version: schema-1
+service_id: campaign-development
+profile_version: schema-1
+golden_task_refs: [gt-campaign-development-001]
+run_refs:
+  - campaign-campaign-development-calibration-001-run-01
+  - campaign-campaign-development-calibration-001-run-02
+  - campaign-campaign-development-calibration-001-run-03
+grader_refs: [campaign-contract-check, campaign-evidence-review, campaign-professional-review, campaign-human-decision]
+human_reviewer_refs: [human-reviewer:workspace-owner]
+window:
+  started_at: "2026-09-23T12:11:11.580Z"
+  completed_at: "2026-09-23T12:20:54.458Z"
+agreement:
+  verdict: VARIABLE_BY_DESIGNED_QUALITY_TIER
+  dimensions: []
+failure_mode_detection:
+  - { failure_mode: generic-warning-without-campaign-concept, detected: true }
+  - { failure_mode: unsupported-prevention-or-lasting-habit-claims, detected: true }
+  - { failure_mode: cosmetic-variations-as-distinct-territories, detected: true }
+  - { failure_mode: channel-executions-without-organizing-idea, detected: true }
+  - { failure_mode: material-risks-ignored, detected: true }
+false_passes: []
+false_blocks: []
+disagreements:
+  - disagreement_id: aggregate-designed-quality-variation
+    class: professional-judgment
+    evidence_refs: [instance://creatio-os-pilot/records/evaluations/calibrations/calibration-campaign-development-001/draft.json]
+    adjudication: CONFIRMED_DISCRIMINATION
+stability_observations:
+  - All 29 observed variations were adjudicated as intentional discrimination across PASS, REVISE, and BLOCK tiers.
+limitations:
+  - The benchmark uses one synthetic Golden Task and three deliberately tiered artifacts.
+  - The calibration tests discrimination, not live campaign effectiveness or behavioral change.
+  - Cross-category originality, production craft, media performance, and cultural response remain untested.
+proposed_changes: []
+unresolved_critical_false_passes: []
+human_calibration_decision:
+  status: APPROVED
+  owner_ref: human-reviewer:workspace-owner
+  decided_at: "2026-09-23T12:24:13.869Z"
+  rationale: The workspace owner approved the calibration after complete repeated evidence, human verdicts, adjudications, documented limitations, and zero validation blockers.
+runtime_record_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-campaign-development-001
+runtime_decision_ref: instance://creatio-os-pilot/records/evaluations/calibrations/calibration-campaign-development-001/decision.json
+evidence_fingerprint: sha256:7b2c2645213f6ef41305930aa8d04b5c30106252fc4b8317bf911f3f6ed5c4bb
+automatic_profile_promotion_performed: false

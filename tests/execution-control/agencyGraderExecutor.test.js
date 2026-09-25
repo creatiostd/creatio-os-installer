@@ -40,7 +40,7 @@ async function context() {
 const gateResults = () => [
   { gate_id: 'contract-completeness', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
   { gate_id: 'unsupported-claim', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
-  { gate_id: 'professional-quality', verdict: 'NOT_EVALUATED', evidence_refs: ['artifact://candidate'] },
+  { gate_id: 'professional-quality', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
 ];
 
 test('executes a non-human grader through an immutable provider-neutral envelope', async () => {

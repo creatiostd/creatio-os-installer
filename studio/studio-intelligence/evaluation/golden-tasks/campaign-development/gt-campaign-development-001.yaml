@@ -1,7 +1,7 @@
 schema_version: 1
 task_id: gt-campaign-development-001
 service_id: campaign-development
-status: drafted
+status: calibration-approved
 synthetic: true
 title: Build a behavior-changing campaign for safer late-night mobility
 brief:
@@ -60,5 +60,5 @@ known_failure_modes:
   - Producing channel executions that share branding but not one organizing idea.
   - Ignoring cultural, reputational, legal, or venue feasibility risks.
 human_review:
-  reviewed: false
-  review_record_ref: null
+  reviewed: true
+  review_record_ref: evaluation/human-review/records/review-campaign-development-001/decision.yaml

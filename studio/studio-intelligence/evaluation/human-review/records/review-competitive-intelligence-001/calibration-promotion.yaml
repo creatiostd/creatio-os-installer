@@ -1,0 +1,18 @@
+schema_version: 1
+promotion_id: calibration-promotion-competitive-intelligence-001
+task_id: gt-competitive-intelligence-001
+subject_type: adaptive-loop
+loop_id: competitive-intelligence-loop-v1
+calibration_record_ref: evaluation/calibration/records/calibration-competitive-intelligence-discrimination-001.yaml
+calibration_decision_id: calibration-decision-c32947db-2fec-4bc4-9c56-51d91063d6d3
+promoted_by: human-calibration-owner:workspace-owner
+promoted_at: "2026-09-24T14:26:28.555Z"
+from_status: human-reviewed
+to_status: calibration-approved
+source_changes:
+  - Golden Task status set to calibration-approved
+  - Benchmark suite benchmark-competitive-intelligence-v1 set to calibrated with its calibration record reference
+non_effects:
+  - Does not approve a real client analysis, strategy, direction, or canonical promotion
+  - Does not grant publication authority
+  - Does not certify any automated research connector, live source completeness, or market truth
