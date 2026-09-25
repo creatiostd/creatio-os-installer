@@ -13,6 +13,7 @@ export const RUNTIME_ROOTS = Object.freeze({
   WORKSPACES: 'runtime/workspaces',
   SESSIONS: 'runtime/sessions',
   FAILED: 'runtime/failed',
+  EXECUTIONS: 'runtime/executions',
 });
 
 export class BuildReferenceError extends Error {

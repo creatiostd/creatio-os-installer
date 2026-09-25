@@ -538,6 +538,9 @@ export async function materializeResolution(instanceRoot, resolution, options = 
   const { path: buildPath, record, status } = await writeBuildRecord({
     instanceRoot, fsKey, buildRef, resolution, now, materializerVersion, existing,
   });
+  if (typeof options.transitionHook === 'function') {
+    await options.transitionHook('build-record-persisted', { build_ref: buildRef, status });
+  }
 
   // 5. Manifest.
   const manifestResult = await writeManifest({
@@ -545,6 +548,9 @@ export async function materializeResolution(instanceRoot, resolution, options = 
   });
   const manifestPath = manifestResult.path;
   const manifest = manifestResult.manifest;
+  if (typeof options.transitionHook === 'function') {
+    await options.transitionHook('manifest-persisted', { build_ref: buildRef });
+  }
 
   // 6. Materialized tree.
   const { root: materializedRoot, tree } = await writeMaterializedTree({
@@ -553,6 +559,9 @@ export async function materializeResolution(instanceRoot, resolution, options = 
     adapterBinding: options.adapterBinding,
     derivedOutputEmitter: options.derivedOutputEmitter,
   });
+  if (typeof options.transitionHook === 'function') {
+    await options.transitionHook('materialized-tree-persisted', { build_ref: buildRef });
+  }
 
   const out = {
     ok: true,
@@ -569,8 +578,18 @@ export async function materializeResolution(instanceRoot, resolution, options = 
   };
 
   if (options.session) {
-    const session = await openSession({ instanceRoot, buildRef, fsKey, now, materializerVersion });
+    const session = await openSession({
+      instanceRoot,
+      buildRef,
+      fsKey,
+      now,
+      materializerVersion,
+      sessionId: options.sessionId,
+    });
     out.session = session;
+    if (typeof options.transitionHook === 'function') {
+      await options.transitionHook('session-persisted', { build_ref: buildRef, session_id: session.session_id });
+    }
   }
   return out;
 }
@@ -583,7 +602,7 @@ export async function materializeResolution(instanceRoot, resolution, options = 
 // tree; it only adds entries under runtime/sessions/ and
 // runtime/workspaces/.
 // ---------------------------------------------------------------------------
-export async function openSession({ instanceRoot, buildRef, fsKey, now, materializerVersion }) {
+export async function openSession({ instanceRoot, buildRef, fsKey, now, materializerVersion, sessionId }) {
   if (typeof instanceRoot !== 'string' || instanceRoot.length === 0) {
     throw new MaterializerError(
       'CREATIO_RUNTIME_INVALID_INSTANCE_ROOT',
@@ -597,10 +616,10 @@ export async function openSession({ instanceRoot, buildRef, fsKey, now, material
     );
   }
   const effectiveFsKey = fsKey || runtimeKeyFromBuildRef(buildRef);
-  const sessionId = ephemeralId();
+  const effectiveSessionId = sessionId || ephemeralId();
   const sessionRecord = {
     schema: 'creatio.runtime.session/v1',
-    session_id: sessionId,
+    session_id: effectiveSessionId,
     label: LABEL.SESSION,
     build_ref: buildRef,
     fs_key: effectiveFsKey,
@@ -610,11 +629,11 @@ export async function openSession({ instanceRoot, buildRef, fsKey, now, material
   };
   const sessionsDir = join(instanceRoot, RUNTIME_ROOTS.SESSIONS);
   await mkdir(sessionsDir, { recursive: true });
-  const sessionPath = join(sessionsDir, `${sessionId}.json`);
+  const sessionPath = join(sessionsDir, `${effectiveSessionId}.json`);
   await writeFile(sessionPath, `${JSON.stringify(sessionRecord, null, 2)}\n`, 'utf-8');
-  const workspaceDir = join(instanceRoot, RUNTIME_ROOTS.WORKSPACES, sessionId);
+  const workspaceDir = join(instanceRoot, RUNTIME_ROOTS.WORKSPACES, effectiveSessionId);
   await mkdir(workspaceDir, { recursive: true });
-  return { session_id: sessionId, record: sessionRecord, workspace_dir: workspaceDir, session_path: sessionPath };
+  return { session_id: effectiveSessionId, record: sessionRecord, workspace_dir: workspaceDir, session_path: sessionPath };
 }
 
 // ---------------------------------------------------------------------------
