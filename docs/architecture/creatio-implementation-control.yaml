@@ -104,8 +104,8 @@ current_checkpoint:
   phase: 5
   owner: claude-code
   name: production-execution-plane-entry
-  checkpoint: C0
-  status: phase5-entry-accepted
+  checkpoint: C1
+  status: p5-wu2-complete
   entry:
     handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
     source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
@@ -117,9 +117,12 @@ current_checkpoint:
   completed:
     - Phase 4 closed (adaptive loops calibrated; see HANDOFF-4-TO-5-001)
     - Phase 5 entry gate satisfied per protocol section 6.1, with the Performance Learning connector limitation accepted
+    - P5-WU1 C0 baseline trace and C1 contract-freeze proposal (docs/architecture/phase5-p5-wu1-orchestration-inventory-and-contract-freeze-001.md; tests/architecture/phase5ExecutionContractFreeze.test.js; no production code changed)
+    - C1 contract freeze approved (rulings D1-D5, workspace owner, 2026-09-24)
+    - P5-WU2 design approved by workspace owner on 2026-09-24 (D1-D5 preserved; authorization evidence remains an input boundary and does not pre-empt P5-WU3)
+    - P5-WU2 Execution Control to Runtime production wiring complete (docs/architecture/phase5-p5-wu2-execution-control-runtime-wiring-001.md; targeted acceptance 40/40; continuity 2/2; full suite 2392/2393 with sole PO8 A1 branch-gate limitation)
   pending:
-    - protocol section 6.2 required reading, in order
-    - P5-WU1 production orchestration inventory and contract freeze
+    - P5-WU3 authorization decomposition design and separate human architecture approval; no P5-WU3 production implementation is authorized
   limitation: >-
     Performance Learning has no bound real measurement connector. Phase 5 must
     fail closed on live metric collection, accept only operator-supplied or
@@ -128,12 +131,12 @@ current_checkpoint:
     po8RealUseReadiness A1 fails until integration into main.
 
 next_safe_action:
-  type: implementation
-  owner: claude-code
+  type: human-decision
+  owner: workspace-owner
   description: >-
-    In .worktrees/claude-phase5, read the protocol section 6.2 documents in
-    order, then begin P5-WU1 (trace one real request from Product Operations
-    through Execution Control to executeAdmittedRequest and freeze the minimum
-    admitted-request and runtime-result contracts). Deliver architecture
-    evidence before production edits if authority would change.
+    Review the P5-WU3 authorization-decomposition design only: canonical
+    reviewModel decision evidence, read-only authorization projection, and
+    preserved Product Operations / Review / Governance authority boundaries.
+    Production implementation remains blocked until a separate human
+    architecture approval.
   automatic_execution_allowed: false
