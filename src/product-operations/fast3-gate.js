@@ -1,10 +1,10 @@
 // FAST-3 — Creative Quality Gate (F9 fix)
 // ============================================================================
 // Executable mechanism — NOT documentation only; NOT a score; NOT agent self-approval.
-// Binds existing PO5 review + FAST-1 decision gate + OWS2 real-visual check.
+// Preserves creative-quality / real-visual behavior. Execution authorization
+// is owned by src/execution-control/authorization/ and is intentionally not
+// imported into this creative-quality gate.
 // ============================================================================
-
-import { HUMAN_DECISION_STATES, enforceOperationAuthorization, denyAgentAutoApproval } from './fast1-gate.js';
 
 export const FAST3_ERROR_CODES = Object.freeze({
   GENERIC_PREMIUM: 'CREATIO_OS_FAST3_GENERIC_PREMIUM',

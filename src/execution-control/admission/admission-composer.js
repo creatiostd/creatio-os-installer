@@ -14,12 +14,10 @@
 //   D4 — every admission_path flag must be true or the request is refused.
 //   D5 — execution_id = exec-<uuid>, correlation_key = adm-<uuid>, distinct.
 //
-// Authorization (P5-WU3 boundary, not yet decomposed): the composer never
-// derives a decision itself. The caller supplies `authorizationProvider`,
-// an async function that returns evidence or null/undefined. A missing
-// provider, a missing result, a non-human decider, or a stale work
-// revision are all refused. The canonical mapping from reviewModel
-// evidence to this shape remains P5-WU3's job, not this module's.
+// Authorization (P5-WU3): the composer never derives a decision itself. The
+// caller supplies `authorizationProvider`, but the result must be a branded
+// AUTHORIZATION_RESULT_V1 emitted by Execution Control's canonical read-only
+// evaluator. Inline/fabricated Review-shaped authorization objects are denied.
 //
 // This module is non-persistent except for the one write P5-WU2 owns: on
 // a completed execution, it registers the result as a Deliverable with
@@ -38,6 +36,12 @@ import { resolveEngine } from '../routing/engine-resolver.js';
 import { preventSilentHtmlFallback } from '../routing/anti-fallback.js';
 import { resolveResolution } from '../../resolution/coordinator.js';
 import { executeAdmittedRequest } from '../../runtime/execution-runtime.js';
+import {
+  deriveExecutionIdempotencyKey,
+  findExecutionByIdempotencyKey,
+} from '../../runtime/execution-journal.js';
+import { isCanonicalAuthorizationResult } from '../authorization/authorization-evaluator.js';
+import { buildExecutionContextBinding } from '../../context-memory/execution-context-binding.js';
 
 export const ADMISSION_ERROR_CODES = Object.freeze({
   INVALID_INPUT: 'CREATIO_ADMISSION_INVALID_INPUT',
@@ -50,6 +54,7 @@ export const ADMISSION_ERROR_CODES = Object.freeze({
   ROUTING_BLOCKED: 'CREATIO_ADMISSION_ROUTING_BLOCKED',
   EXECUTOR_BINDING_MISMATCH: 'CREATIO_ADMISSION_EXECUTOR_BINDING_MISMATCH',
   RESOLUTION_NOT_MATERIALIZABLE: 'CREATIO_ADMISSION_RESOLUTION_NOT_MATERIALIZABLE',
+  CONTEXT_BINDING_BLOCKED: 'CREATIO_ADMISSION_CONTEXT_BINDING_BLOCKED',
   DUPLICATE_EXECUTION: 'CREATIO_ADMISSION_DUPLICATE_EXECUTION',
 });
 
@@ -84,6 +89,7 @@ export async function admitAndExecute({
   verticalAdapter = null,
   resolverRequest,
   resolverOptions = {},
+  resolvedContext = null,
   routing: {
     deliverableCharacteristics = {},
     visualJudgmentRequired = false,
@@ -138,6 +144,30 @@ export async function admitAndExecute({
     );
   }
 
+  // Phase 6 / P6-WU4 — optional read-only execution context binding. The
+  // binding is produced only from a validated READY ResolvedContext and is
+  // semantically tied to this client. It grants no additional authority.
+  let executionContext = null;
+  if (resolvedContext !== null && resolvedContext !== undefined) {
+    try {
+      executionContext = buildExecutionContextBinding({
+        resolvedContext,
+        clientSlug: identity.slug,
+      });
+    } catch (error) {
+      throw admissionError(
+        ADMISSION_ERROR_CODES.CONTEXT_BINDING_BLOCKED,
+        'admitAndExecute: execution context binding refused',
+        {
+          contextErrorCode: error?.code ?? null,
+          resolutionId: typeof resolvedContext?.resolution_id === 'string'
+            ? resolvedContext.resolution_id
+            : null,
+        },
+      );
+    }
+  }
+
   // Gate 3 — authorization evidence. The composer never derives a
   // decision; it only validates what the caller-supplied provider
   // returns. Missing provider, missing evidence, non-human decider, or a
@@ -151,14 +181,20 @@ export async function admitAndExecute({
   }
   const evidence = await authorizationProvider({ work, readiness });
   if (
-    !evidence
+    !isCanonicalAuthorizationResult(evidence)
+    || evidence.allowed !== true
     || typeof evidence.evidenceRef !== 'string' || evidence.evidenceRef.length === 0
     || evidence.decision !== 'APPROVED'
   ) {
     throw admissionError(
       ADMISSION_ERROR_CODES.MISSING_AUTHORIZATION,
       `admitAndExecute: no valid authorization evidence for work '${workId}'`,
-      { workId },
+      {
+        workId,
+        ...(isCanonicalAuthorizationResult(evidence) && evidence?.denialCode
+          ? { authorizationDenialCode: evidence.denialCode }
+          : {}),
+      },
     );
   }
   if (evidence.deciderKind !== 'human') {
@@ -259,15 +295,32 @@ export async function admitAndExecute({
     );
   }
 
-  // Gate 6 — duplicate execution. Refuse a second admission for a build
-  // this Work already has a RUNTIME_BUILD Deliverable for. Full
-  // idempotent-replay semantics (retry_correlation) are P5-WU4; this is
-  // the non-persistent minimum the composer itself must guarantee.
+  // P5-WU4 — deterministic retry identity is semantic and distinct from
+  // both execution_id and correlation_key. An interrupted replay of the
+  // exact admitted tuple reuses the original Execution Control identities.
+  const idempotencyKey = deriveExecutionIdempotencyKey({
+    client_slug: identity.slug,
+    work_id: workId,
+    work_revision: work.revision,
+    build_ref: resolverResult.build_ref,
+    authorization_evidence_ref: evidence.evidenceRef,
+    context_binding_id: executionContext?.binding_id ?? null,
+    executor,
+    adapter: adapter || null,
+  });
+  const priorExecution = await findExecutionByIdempotencyKey(instanceRoot, idempotencyKey);
+
+  // Gate 6 — a build owned by a different execution remains a hard
+  // duplicate. The exact same execution may pass through so Runtime can
+  // replay/reconcile its durable result without creating another effect.
   const existing = await listDeliverables(instanceRoot, { filters: { workId } });
   const duplicate = existing.find(
     (d) => d.origin && d.origin.kind === 'RUNTIME_BUILD' && d.origin.buildRef === resolverResult.build_ref,
   );
-  if (duplicate) {
+  if (
+    duplicate
+    && (!priorExecution || duplicate.metadata?.execution_id !== priorExecution.execution_id)
+  ) {
     throw admissionError(
       ADMISSION_ERROR_CODES.DUPLICATE_EXECUTION,
       `admitAndExecute: work '${workId}' already has a RUNTIME_BUILD deliverable for build_ref '${resolverResult.build_ref}'`,
@@ -275,9 +328,10 @@ export async function admitAndExecute({
     );
   }
 
-  // D5 — distinct, owned identifiers.
-  const executionId = `exec-${randomUUID()}`;
-  const correlationKey = `adm-${randomUUID()}`;
+  // D5 — distinct, owned identifiers. P5-WU4 reuses them only for the
+  // exact deterministic retry identity recorded by Runtime.
+  const executionId = priorExecution?.execution_id || `exec-${randomUUID()}`;
+  const correlationKey = priorExecution?.correlation_key || `adm-${randomUUID()}`;
 
   // D4 — every admission_path flag is true; the composer is the sole
   // producer of this proof, and it only reaches this line once every
@@ -295,6 +349,8 @@ export async function admitAndExecute({
     execution_identity: {
       execution_id: executionId,
       build_ref: resolverResult.build_ref,
+      work_id: workId,
+      work_revision: work.revision,
     },
     // D3 — additive V1 field, from client-identity.json, never derived
     // from instance.json.
@@ -320,6 +376,7 @@ export async function admitAndExecute({
       build_ref: resolverResult.build_ref,
       resolver_result_ref: resolverResult,
     },
+    ...(executionContext ? { execution_context: executionContext } : {}),
     execution_binding: {
       executor,
       ...(adapter !== undefined ? { adapter } : {}),
@@ -330,13 +387,15 @@ export async function admitAndExecute({
     },
     retry_correlation: {
       execution_id: executionId,
-      idempotency_key: correlationKey,
+      idempotency_key: idempotencyKey,
     },
     provenance_constraints: {
       do_not_reauthorize: true,
       do_not_select_executor: true,
       do_not_select_adapter: true,
       do_not_create_governance: true,
+      context_read_only: true,
+      do_not_promote_context: true,
     },
   };
 
@@ -344,20 +403,42 @@ export async function admitAndExecute({
 
   let deliverable = null;
   if (result.status === 'completed') {
-    deliverable = await createDeliverable(instanceRoot, {
-      type: 'runtime-build',
-      state: 'draft',
-      created_at: now || new Date().toISOString(),
-      payload_ref: `runtime-build:${result.build_ref}`,
-      workId,
-      content_identity: result.build_ref,
-      origin: { kind: 'RUNTIME_BUILD', buildRef: result.build_ref },
-      metadata: {
-        execution_id: executionId,
-        correlation_key: correlationKey,
-        authorization_evidence_ref: evidence.evidenceRef,
-      },
-    }, { now });
+    const deliverableId = `runtime-build-${executionId}`;
+    const reconciled = existing.find((item) => item.id === deliverableId);
+    if (reconciled) {
+      const sameProvenance = (
+        reconciled.workId === workId
+        && reconciled.origin?.kind === 'RUNTIME_BUILD'
+        && reconciled.origin?.buildRef === result.build_ref
+        && reconciled.metadata?.execution_id === executionId
+      );
+      if (!sameProvenance) {
+        throw admissionError(
+          ADMISSION_ERROR_CODES.DUPLICATE_EXECUTION,
+          `admitAndExecute: deterministic Deliverable '${deliverableId}' has divergent execution provenance`,
+          { deliverableId, executionId, buildRef: result.build_ref },
+        );
+      }
+      deliverable = reconciled;
+    } else {
+      deliverable = await createDeliverable(instanceRoot, {
+        id: deliverableId,
+        type: 'runtime-build',
+        state: 'draft',
+        created_at: priorExecution?.created_at || now || new Date().toISOString(),
+        payload_ref: `runtime-build:${result.build_ref}`,
+        workId,
+        content_identity: result.build_ref,
+        origin: { kind: 'RUNTIME_BUILD', buildRef: result.build_ref },
+        metadata: {
+          execution_id: executionId,
+          correlation_key: correlationKey,
+          idempotency_key: idempotencyKey,
+          authorization_evidence_ref: evidence.evidenceRef,
+          context_binding_id: executionContext?.binding_id ?? null,
+        },
+      }, { now: priorExecution?.created_at || now });
+    }
   }
 
   return { execution_id: executionId, correlation_key: correlationKey, result, deliverable };

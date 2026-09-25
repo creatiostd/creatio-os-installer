@@ -13,9 +13,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { admitAndExecute, ADMISSION_ERROR_CODES } from '../../src/execution-control/admission/admission-composer.js';
-import { createWork } from '../../src/product-operations/workModel.js';
+import { createWork, updateWork } from '../../src/product-operations/workModel.js';
 import { buildClientIdentity, writeClientIdentity } from '../../src/lib/clientIdentity.js';
-import { listDeliverables } from '../../src/product-operations/deliverableModel.js';
+import { createDeliverable, listDeliverables } from '../../src/product-operations/deliverableModel.js';
+import { createReview } from '../../src/product-operations/reviewModel.js';
+import { evaluateWorkReadiness } from '../../src/product-operations/readiness.js';
+import { createCanonicalAuthorizationProvider } from '../../src/execution-control/authorization/authorization-evaluator.js';
 import { resolveResolution } from '../../src/resolution/coordinator.js';
 import { runtimeKeyFromBuildRef } from '../../src/runtime/build-reference.js';
 
@@ -31,13 +34,9 @@ async function freshInstance() {
   return { instanceRoot, clientSlug: identity.slug };
 }
 
-function humanEvidence(evidenceRef, workRevision) {
-  return async () => ({ evidenceRef, decision: 'APPROVED', deciderKind: 'human', workRevision });
-}
-
 const emptyResolverRequest = { artifact_targets: [], context_requirements: [] };
 
-function baseArgs({ instanceRoot, clientSlug, workId, workRevision, evidenceRef = 'review-001' }) {
+function baseArgs({ instanceRoot, clientSlug, workId, authorizationProvider }) {
   return {
     instanceRoot,
     workId,
@@ -45,15 +44,71 @@ function baseArgs({ instanceRoot, clientSlug, workId, workRevision, evidenceRef 
     resolverRequest: emptyResolverRequest,
     routing: { deliverableCharacteristics: {}, visualJudgmentRequired: false },
     executor: 'CLAUDE_CODE',
-    authorizationProvider: humanEvidence(evidenceRef, workRevision),
+    ...(authorizationProvider ? { authorizationProvider } : {}),
   };
+}
+
+async function canonicalAuthorization(instanceRoot, work, {
+  deliverableId = 'authorization-seed',
+  reviewId = 'authorization-review',
+} = {}) {
+  const deliverable = await createDeliverable(instanceRoot, {
+    id: deliverableId,
+    type: 'creative',
+    state: 'draft',
+    created_at: '2026-09-24T12:00:00.000Z',
+    payload_ref: `inline://${deliverableId}`,
+    workId: work.workId,
+    content: `authorization-content:${deliverableId}`,
+    origin: { kind: 'MANUAL' },
+  });
+  const review = await createReview(instanceRoot, {
+    id: reviewId,
+    deliverableId: deliverable.id,
+    deliverableContentIdentity: deliverable.content_identity,
+    deliverableRevision: deliverable.revision,
+    outcome: 'ACCEPT',
+    criteria: [{ id: 'authorization-readiness' }],
+    findings: [],
+    evaluator: { kind: 'human', ref: 'workspace-owner' },
+  });
+  const humanGateProvenanceRef = 'human-gate:workspace-owner';
+  const provider = createCanonicalAuthorizationProvider({
+    instanceRoot,
+    protectedOperationRef: {
+      operationId: 'execute-reviewed-deliverable',
+      scope: 'phase5-production-execution',
+      deliverableId: deliverable.id,
+      reviewRequired: true,
+      humanRequired: true,
+    },
+    readinessRef: `readiness:${work.workId}`,
+    reviewRef: review.id,
+    humanGateProvenanceRef,
+    trustedHumanGateVerifier: async ({ provenanceRef }) => ({
+      verified: provenanceRef === humanGateProvenanceRef,
+      provenanceRef,
+    }),
+  });
+  return { deliverable, review, provider };
+}
+
+async function runtimeDeliverables(instanceRoot, workId) {
+  const deliverables = await listDeliverables(instanceRoot, { filters: { workId } });
+  return deliverables.filter((deliverable) => deliverable.origin.kind === 'RUNTIME_BUILD');
 }
 
 test('P5-WU2 [happy path] admits and executes end-to-end, registers a RUNTIME_BUILD deliverable', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Campaign launch' });
-    const out = await admitAndExecute(baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision }));
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const out = await admitAndExecute(baseArgs({
+      instanceRoot,
+      clientSlug,
+      workId: work.workId,
+      authorizationProvider: authorization.provider,
+    }));
 
     assert.equal(out.result.status, 'completed');
     assert.equal(out.result.materialization_status, 'materialized');
@@ -76,7 +131,7 @@ test('P5-WU2 [happy path] admits and executes end-to-end, registers a RUNTIME_BU
     assert.equal(out.deliverable.origin.buildRef, out.result.build_ref);
     assert.equal(out.deliverable.workId, work.workId);
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
     assert.equal(deliverables.length, 1);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
@@ -87,18 +142,19 @@ test('P5-WU2 [missing-admission] refuses when no authorization evidence is avail
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'No evidence' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId });
     args.authorizationProvider = async () => null;
     await assert.rejects(
       () => admitAndExecute(args),
       (err) => err.code === ADMISSION_ERROR_CODES.MISSING_AUTHORIZATION,
     );
 
-    // An agent-approved decision is refused the same way (agents cannot self-authorize).
+    // A fabricated provider result is refused before semantic decider checks.
+    // Agents cannot self-authorize by imitating the visible result shape.
     args.authorizationProvider = async () => ({ evidenceRef: 'agent-1', decision: 'APPROVED', deciderKind: 'agent', workRevision: work.revision });
     await assert.rejects(
       () => admitAndExecute(args),
-      (err) => err.code === ADMISSION_ERROR_CODES.AUTHORIZATION_NOT_HUMAN,
+      (err) => err.code === ADMISSION_ERROR_CODES.MISSING_AUTHORIZATION,
     );
 
     const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
@@ -112,7 +168,21 @@ test('P5-WU2 [stale-evidence] refuses when the evidence work revision does not m
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Stale evidence' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision + 1 });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const readiness = await evaluateWorkReadiness({ instanceRoot, workId: work.workId });
+    const issuedEvidence = await authorization.provider({ work, readiness });
+    await updateWork(
+      instanceRoot,
+      work.workId,
+      { title: 'Stale evidence after Work revision' },
+      { expectedRevision: work.revision },
+    );
+    const args = baseArgs({
+      instanceRoot,
+      clientSlug,
+      workId: work.workId,
+      authorizationProvider: async () => issuedEvidence,
+    });
     await assert.rejects(
       () => admitAndExecute(args),
       (err) => err.code === ADMISSION_ERROR_CODES.STALE_EVIDENCE,
@@ -126,7 +196,13 @@ test('P5-WU2 [wrong-client] refuses when clientSlug does not match client-identi
   const { instanceRoot } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Wrong client' });
-    const args = baseArgs({ instanceRoot, clientSlug: 'someone-else', workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({
+      instanceRoot,
+      clientSlug: 'someone-else',
+      workId: work.workId,
+      authorizationProvider: authorization.provider,
+    });
     await assert.rejects(
       () => admitAndExecute(args),
       (err) => err.code === ADMISSION_ERROR_CODES.WRONG_CLIENT,
@@ -140,7 +216,8 @@ test('P5-WU2 [missing-binding] an UNBOUND adaptive loop fails closed before Runt
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'PL live metrics' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, authorizationProvider: authorization.provider });
     args.adaptiveLoop = {
       loopId: 'performance-learning-loop-v1',
       intelligenceRoot: CANONICAL_INTELLIGENCE_ROOT,
@@ -150,7 +227,7 @@ test('P5-WU2 [missing-binding] an UNBOUND adaptive loop fails closed before Runt
       (err) => err.code === ADMISSION_ERROR_CODES.BINDING_UNBOUND,
     );
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
     assert.equal(deliverables.length, 0, 'Runtime is never invoked when the binding is UNBOUND');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
@@ -161,35 +238,41 @@ test('P5-WU2 [executor-binding] refuses an executor that contradicts the canonic
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Wrong executor binding' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, authorizationProvider: authorization.provider });
     args.executor = 'HTML_CSS';
     await assert.rejects(
       () => admitAndExecute(args),
       (err) => err.code === ADMISSION_ERROR_CODES.EXECUTOR_BINDING_MISMATCH,
     );
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
     assert.equal(deliverables.length, 0);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }
 });
 
-test('P5-WU2 [duplicate-execution] refuses a second admission for a build the Work already has', async () => {
+test('P5-WU4 [idempotent replay] reuses the same execution and Deliverable for an identical admission', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Duplicate build' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, authorizationProvider: authorization.provider });
     const first = await admitAndExecute(args);
     assert.equal(first.result.status, 'completed');
 
-    await assert.rejects(
-      () => admitAndExecute(args),
-      (err) => err.code === ADMISSION_ERROR_CODES.DUPLICATE_EXECUTION,
-    );
+    const replay = await admitAndExecute(args);
+    assert.equal(replay.result.status, 'completed');
+    assert.equal(replay.execution_id, first.execution_id);
+    assert.equal(replay.correlation_key, first.correlation_key);
+    assert.equal(replay.deliverable.id, first.deliverable.id);
+    assert.equal(replay.deliverable.metadata.execution_id, first.execution_id);
+    assert.equal(replay.deliverable.metadata.correlation_key, first.correlation_key);
+    assert.equal(replay.deliverable.metadata.idempotency_key, first.deliverable.metadata.idempotency_key);
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
-    assert.equal(deliverables.length, 1, 'the duplicate admission creates no second Deliverable');
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
+    assert.equal(deliverables.length, 1, 'an identical replay reconciles exactly one RUNTIME_BUILD Deliverable');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }
@@ -199,7 +282,8 @@ test('P5-WU2 [resolution-failure] a non-ok resolution is refused at admission ti
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Unresolvable target' });
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, authorizationProvider: authorization.provider });
     // An artifact target with no installed version resolves to a non-ok
     // Resolver status. Per the composer's own fail-closed gate (D1: the
     // composer calls resolveResolution at admission time and never
@@ -216,7 +300,7 @@ test('P5-WU2 [resolution-failure] a non-ok resolution is refused at admission ti
       },
     );
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
     assert.equal(deliverables.length, 0);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
@@ -234,7 +318,8 @@ test('P5-WU2 [adapter-failure] operational adapter failure is shaped by Runtime 
     await mkdir(materializedRoot, { recursive: true });
     await writeFile(join(materializedRoot, 'opensquad'), 'blocking-file', 'utf-8');
 
-    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, workRevision: work.revision });
+    const authorization = await canonicalAuthorization(instanceRoot, work);
+    const args = baseArgs({ instanceRoot, clientSlug, workId: work.workId, authorizationProvider: authorization.provider });
     args.adapter = 'opensquad';
     const out = await admitAndExecute(args);
 
@@ -247,7 +332,7 @@ test('P5-WU2 [adapter-failure] operational adapter failure is shaped by Runtime 
     assert.equal(JSON.stringify(out.result).includes('"fs_key"'), false);
     assert.equal(JSON.stringify(out.result).includes(instanceRoot), false);
 
-    const deliverables = await listDeliverables(instanceRoot, { filters: { workId: work.workId } });
+    const deliverables = await runtimeDeliverables(instanceRoot, work.workId);
     assert.equal(deliverables.length, 0);
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });

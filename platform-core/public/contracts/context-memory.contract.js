@@ -7,6 +7,251 @@
 // precedence/isolation; consumes CORE-04 agent result contract.
 // ============================================================================
 
+export const CONTEXT_LAYER_ORDER = Object.freeze([
+  'platform-core',
+  'studio-intelligence',
+  'vertical',
+  'client-workspace',
+  'project',
+  'task',
+]);
+
+export const CONTEXT_RESOLUTION_STATUS = Object.freeze({
+  READY: 'ready',
+  BLOCKED: 'blocked',
+});
+
+export const CONTEXT_MEMORY_ERROR_CODES = Object.freeze({
+  REQUEST_INVALID: 'CREATIO_OS_CONTEXT_REQUEST_INVALID',
+  RESOLVED_CONTEXT_INVALID: 'CREATIO_OS_RESOLVED_CONTEXT_INVALID',
+  MEMORY_REQUEST_INVALID: 'CREATIO_OS_MEMORY_REQUEST_INVALID',
+  MEMORY_VIEW_INVALID: 'CREATIO_OS_MEMORY_VIEW_INVALID',
+  EXECUTION_BINDING_INVALID: 'CREATIO_OS_EXECUTION_CONTEXT_BINDING_INVALID',
+});
+
+export const INSTITUTIONAL_MEMORY_STATUS = Object.freeze({
+  READY: 'ready',
+  ATTENTION: 'attention',
+});
+
+const isPlainObject = (value) => (
+  value !== null
+  && typeof value === 'object'
+  && !Array.isArray(value)
+);
+
+const isNonEmptyString = (value) => (
+  typeof value === 'string' && value.trim().length > 0
+);
+
+const isPositiveInteger = (value) => (
+  Number.isInteger(value) && value > 0
+);
+
+const fail = (reason) => ({ ok: false, reason });
+
+function isSemanticTarget(value) {
+  if (!isNonEmptyString(value)) return false;
+  if (value.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(value)) return false;
+  const parts = value.replace(/\\/g, '/').split('/');
+  return !parts.some((part) => part === '' || part === '.' || part === '..');
+}
+
+export function validateContextRequest(request) {
+  if (!isPlainObject(request)) return fail('request must be an object');
+  for (const field of ['request_id', 'client_slug', 'task_ref', 'declared_at', 'provenance_ref']) {
+    if (!isNonEmptyString(request[field])) return fail(field + ' must be a non-empty string');
+  }
+  if (request.client_slug.startsWith('/') || request.client_slug.includes('..')) {
+    return fail('client_slug must be semantic and must not be a path');
+  }
+  if (request.project_ref != null && !isNonEmptyString(request.project_ref)) {
+    return fail('project_ref must be a non-empty string when provided');
+  }
+  if (request.agent_ref != null && !isNonEmptyString(request.agent_ref)) {
+    return fail('agent_ref must be a non-empty string when provided');
+  }
+  if (!Array.isArray(request.declared_layers) || request.declared_layers.length === 0) {
+    return fail('declared_layers must be a non-empty array');
+  }
+  const layerSet = new Set();
+  for (const layer of request.declared_layers) {
+    if (!CONTEXT_LAYER_ORDER.includes(layer)) return fail('unknown declared layer: ' + layer);
+    if (layerSet.has(layer)) return fail('duplicate declared layer: ' + layer);
+    layerSet.add(layer);
+  }
+  if (!Array.isArray(request.sources)) return fail('sources must be an array');
+  const sourceRefs = new Set();
+  for (const [index, source] of request.sources.entries()) {
+    if (!isPlainObject(source)) return fail('sources[' + index + '] must be an object');
+    for (const forbiddenField of [
+      'path',
+      'relative_path',
+      'absolute_path',
+      'file_path',
+      'fs_path',
+      'instanceRoot',
+      'instance_root',
+      'provider_local_id',
+    ]) {
+      if (Object.prototype.hasOwnProperty.call(source, forbiddenField)) {
+        return fail('sources[' + index + '] must not contain physical/provider locator field ' + forbiddenField);
+      }
+    }
+    if (!CONTEXT_LAYER_ORDER.includes(source.layer_id)) {
+      return fail('sources[' + index + '].layer_id is invalid');
+    }
+    if (!layerSet.has(source.layer_id)) {
+      return fail('sources[' + index + '] references undeclared layer ' + source.layer_id);
+    }
+    if (!isNonEmptyString(source.source_ref)) return fail('sources[' + index + '].source_ref is required');
+    if (sourceRefs.has(source.source_ref)) return fail('duplicate source_ref: ' + source.source_ref);
+    sourceRefs.add(source.source_ref);
+    if (!isNonEmptyString(source.version_ref)) return fail('sources[' + index + '].version_ref is required');
+    if (!isPlainObject(source.provenance)) return fail('sources[' + index + '].provenance is required');
+    for (const field of ['observed_at', 'observer', 'evidence_ref']) {
+      if (!isNonEmptyString(source.provenance[field])) {
+        return fail('sources[' + index + '].provenance.' + field + ' is required');
+      }
+    }
+    if (source.semantic_key != null && !isNonEmptyString(source.semantic_key)) {
+      return fail('sources[' + index + '].semantic_key must be a non-empty string when provided');
+    }
+    if (source.lifecycle != null && !['current', 'stale', 'superseded'].includes(source.lifecycle)) {
+      return fail('sources[' + index + '].lifecycle must be current, stale, or superseded');
+    }
+    if (source.specializes != null) {
+      if (!isPlainObject(source.specializes)) return fail('sources[' + index + '].specializes must be an object');
+      if (!CONTEXT_LAYER_ORDER.includes(source.specializes.target_layer)) {
+        return fail('sources[' + index + '].specializes.target_layer is invalid');
+      }
+      if (!isNonEmptyString(source.specializes.target_source_ref) || !isNonEmptyString(source.specializes.reason)) {
+        return fail('sources[' + index + '].specializes requires target_source_ref and reason');
+      }
+    }
+  }
+  if (!isPlainObject(request.context_requirements)) {
+    return fail('context_requirements must be an object');
+  }
+  if (!isPlainObject(request.budget)) return fail('budget must be an object');
+  for (const field of ['max_layers', 'max_items_per_layer', 'max_total_items', 'max_total_bytes']) {
+    if (!isPositiveInteger(request.budget[field])) return fail('budget.' + field + ' must be a positive integer');
+  }
+  return { ok: true };
+}
+
+export function validateResolvedContext(resolved) {
+  if (!isPlainObject(resolved)) return fail('resolved context must be an object');
+  if (!isNonEmptyString(resolved.resolution_id)) return fail('resolution_id is required');
+  if (!Object.values(CONTEXT_RESOLUTION_STATUS).includes(resolved.status)) {
+    return fail('status must be ready or blocked');
+  }
+  if (!isNonEmptyString(resolved.client_slug)) return fail('client_slug is required');
+  if (!isNonEmptyString(resolved.task_ref)) return fail('task_ref is required');
+  for (const field of ['included', 'excluded', 'stale', 'superseded', 'conflicts', 'rejected', 'precedence_log']) {
+    if (!Array.isArray(resolved[field])) return fail(field + ' must be an array');
+  }
+  if (!isPlainObject(resolved.provenance)) return fail('provenance must be an object');
+  if (!isPlainObject(resolved.budget)) return fail('budget must be an object');
+  if (!isPlainObject(resolved.budget.accounting)) return fail('budget.accounting must be an object');
+  return { ok: true };
+}
+
+export function validateInstitutionalMemoryRequest(request) {
+  if (!isPlainObject(request)) return fail('memory request must be an object');
+  for (const field of ['request_id', 'client_slug', 'task_ref', 'declared_at', 'provenance_ref']) {
+    if (!isNonEmptyString(request[field])) return fail(field + ' must be a non-empty string');
+  }
+  if (request.client_slug.startsWith('/') || request.client_slug.includes('..')) {
+    return fail('client_slug must be semantic and must not be a path');
+  }
+  if (!Array.isArray(request.semantic_targets) || request.semantic_targets.length === 0) {
+    return fail('semantic_targets must be a non-empty array');
+  }
+  const targets = new Set();
+  for (const [index, target] of request.semantic_targets.entries()) {
+    if (!isSemanticTarget(target)) return fail('semantic_targets[' + index + '] is invalid');
+    if (targets.has(target)) return fail('duplicate semantic_target: ' + target);
+    targets.add(target);
+  }
+  if (!Array.isArray(request.candidate_refs)) return fail('candidate_refs must be an array');
+  const candidateRefs = new Set();
+  for (const [index, candidateRef] of request.candidate_refs.entries()) {
+    if (!isNonEmptyString(candidateRef)) return fail('candidate_refs[' + index + '] must be a non-empty string');
+    if (candidateRefs.has(candidateRef)) return fail('duplicate candidate_ref: ' + candidateRef);
+    candidateRefs.add(candidateRef);
+  }
+  if (!isPlainObject(request.budget)) return fail('budget must be an object');
+  for (const field of [
+    'max_targets',
+    'max_candidates',
+    'max_records_per_target',
+    'max_total_records',
+    'max_total_bytes',
+    'max_scan_records',
+  ]) {
+    if (!isPositiveInteger(request.budget[field])) return fail('budget.' + field + ' must be a positive integer');
+  }
+  if (request.semantic_targets.length > request.budget.max_targets) {
+    return fail('semantic_targets exceeds budget.max_targets');
+  }
+  if (request.candidate_refs.length > request.budget.max_candidates) {
+    return fail('candidate_refs exceeds budget.max_candidates');
+  }
+  return { ok: true };
+}
+
+export function validateInstitutionalMemoryView(view) {
+  if (!isPlainObject(view)) return fail('institutional memory view must be an object');
+  if (!isNonEmptyString(view.view_id)) return fail('view_id is required');
+  if (!Object.values(INSTITUTIONAL_MEMORY_STATUS).includes(view.status)) {
+    return fail('status must be ready or attention');
+  }
+  if (!isNonEmptyString(view.client_slug)) return fail('client_slug is required');
+  if (!isNonEmptyString(view.task_ref)) return fail('task_ref is required');
+  for (const field of ['targets', 'candidates', 'rejected']) {
+    if (!Array.isArray(view[field])) return fail(field + ' must be an array');
+  }
+  if (!isPlainObject(view.provenance)) return fail('provenance must be an object');
+  if (!isPlainObject(view.budget) || !isPlainObject(view.budget.accounting)) {
+    return fail('budget.accounting must be an object');
+  }
+  return { ok: true };
+}
+
+export function validateExecutionContextBinding(binding) {
+  if (!isPlainObject(binding)) return fail('execution context binding must be an object');
+  if (binding.binding_version !== 'p6-wu4/v1') return fail('binding_version must be p6-wu4/v1');
+  for (const field of ['binding_id', 'client_slug', 'task_ref', 'resolution_id']) {
+    if (!isNonEmptyString(binding[field])) return fail(field + ' must be a non-empty string');
+  }
+  if (!Array.isArray(binding.selected)) return fail('selected must be an array');
+  for (const [index, item] of binding.selected.entries()) {
+    if (!isPlainObject(item)) return fail('selected[' + index + '] must be an object');
+    for (const field of ['layer_id', 'source_ref', 'version_ref', 'content_identity']) {
+      if (!isNonEmptyString(item[field])) return fail('selected[' + index + '].' + field + ' must be a non-empty string');
+    }
+    if (typeof item.content !== 'string') return fail('selected[' + index + '].content must be a string');
+    if (!isPlainObject(item.provenance)) return fail('selected[' + index + '].provenance must be an object');
+  }
+  if (!isPlainObject(binding.provenance)) return fail('provenance must be an object');
+  if (!isPlainObject(binding.constraints)) return fail('constraints must be an object');
+  for (const field of [
+    'read_only',
+    'do_not_authorize',
+    'do_not_select_provider',
+    'do_not_select_adapter',
+    'do_not_change_work_state',
+    'do_not_promote_memory',
+    'do_not_publish',
+    'do_not_spend',
+    'do_not_create_connectors',
+  ]) {
+    if (binding.constraints[field] !== true) return fail('constraints.' + field + ' must be true');
+  }
+  return { ok: true };
+}
+
 const ContextMemoryContract = {
   contract_id: 'creatio-core-05-context-memory',
   version: '0.1.0-experimental',
@@ -17,14 +262,17 @@ const ContextMemoryContract = {
     required: true,
     identity: 'request_id + task_ref + agent_ref + declared_at',
     fields: {
+      client_slug: { required: true, description: 'semantic client identity; never an absolute filesystem path' },
       task_ref: { required: true, description: 'opaque task reference (declarative only)' },
+      project_ref: { required: false, description: 'optional semantic project reference' },
       agent_ref: { required: false, description: 'agent consuming (context-memory.agent.yaml)' },
       declared_layers: {
         required: true,
         description: 'ordered layer references selected: platform-core, studio-intelligence, vertical, client-workspace, project, task',
       },
-      declared_capabilities: { required: false, description: 'capability identifiers requested (neutral)' },
-      budget_ref: { required: true, description: 'reference to ContextBudget (selectivity guard)' },
+      sources: { required: true, description: 'explicit semantic source declarations; resolver scanning is forbidden' },
+      context_requirements: { required: true, description: 'semantic retrieval needs; provider-neutral' },
+      budget: { required: true, description: 'inline ContextBudget hard boundary for deterministic selection' },
       provenance_ref: { required: true, description: 'reference to source evidence (not embedded)' },
     },
   },
@@ -32,7 +280,7 @@ const ContextMemoryContract = {
   // === 2. Context source identity (layer + version + provenance) ===
   source_identity: {
     identity: 'layer_id + source_ref + version_ref + provenance_tuple',
-    layer_order: ['platform-core', 'studio-intelligence', 'vertical', 'client-workspace', 'project', 'task'],
+    layer_order: CONTEXT_LAYER_ORDER,
     fields: {
       layer_id: { required: true, enum: ['platform-core', 'studio-intelligence', 'vertical', 'client-workspace', 'project', 'task'] },
       source_ref: { required: true, description: 'opaque reference to registry entry / contract / evidence (NOT embedded content)' },
@@ -89,13 +337,12 @@ const ContextMemoryContract = {
         description: 'explicit override record (explicit_reference only; silent mutation rejected)',
         items: [{ target_layer: 'string', override_source_ref: 'string', reason: 'string', applied_at: 'ISO-8601' }],
       },
-      client_workspace_ref: {
+      client_slug: {
         required: true,
-        description: 'path reference to independent client workspace (string only; NEVER content)',
-        invariant: 'must be path only; must not contain clients/ content; must refer to exactly one client',
+        description: 'semantic client identity verified against internal instanceRoot; no physical path exposed',
       },
-      project_ref: { required: false, description: 'declarative project reference (path string)' },
-      task_ref: { required: true, description: 'declarative task reference (path/string)' },
+      project_ref: { required: false, description: 'semantic project reference' },
+      task_ref: { required: true, description: 'semantic task reference' },
       dependency_order_valid: { required: true, type: 'boolean', description: 'acyclic layer order verified' },
       provenance_preserved: { required: true, type: 'boolean', description: 'all provenance tuples preserved per source_identity' },
     },
@@ -120,8 +367,8 @@ const ContextMemoryContract = {
     required: true,
     description: 'resolution for one workspace never silently resolves from another',
     rules: [
-      'client_workspace_ref_is_string_path_only',
-      'clients/ content never embedded in resolved_context',
+      'instance_root_is_internal_only',
+      'resolved_context_never_exposes_physical_paths',
       'registry_never_references_clients_content',
       'resolution_for_workspace_A_never_reads_workspace_B_content',
     ],
@@ -185,6 +432,8 @@ const ContextMemoryContract = {
     fields: {
       max_layers: { required: true, type: 'integer', description: 'max hierarchy layers to include' },
       max_items_per_layer: { required: true, type: 'integer', description: 'max items selected per layer' },
+      max_total_items: { required: true, type: 'integer', description: 'max selected items across all layers' },
+      max_total_bytes: { required: true, type: 'integer', description: 'max selected UTF-8 payload bytes across all layers' },
       selection_criteria: { required: true, description: 'relevance criteria (neutral; not domain-specific)' },
       selected_items: { required: true, description: 'only selected items present in resolved_context (no full history embed)' },
     },
