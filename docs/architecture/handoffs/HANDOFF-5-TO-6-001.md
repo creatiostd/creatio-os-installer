@@ -12,9 +12,9 @@ source_phase: 5
 target_phase: 6
 phase: 5
 checkpoint: C2
-source_commit: 699ee2dc27d31d1887057a8673a651d325c46b22
-validation_revision: documented-dirty WU5 reconciliation diff over source_commit
-worktree_status: documented-dirty
+source_commit: 71d7681c94cb38db24925e3424977f37c9c2d92c
+validation_revision: finalized Phase 5 closure commit
+worktree_status: authoritative Phase 5 closure committed; pre-existing non-authoritative untracked scratch preserved
 completed_scope:
   - P5-WU1 contract freeze with owner-approved D1-D5 rulings
   - P5-WU2 Execution Control admission and Runtime facade wiring
