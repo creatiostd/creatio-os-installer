@@ -1,7 +1,7 @@
 schema_version: 1
 control_id: creatio-implementation-control-v1
 project: creatio-os-installer
-last_updated: "2026-09-24"
+last_updated: "2026-09-25"
 
 objective:
   statement: >-
@@ -105,7 +105,7 @@ current_checkpoint:
   owner: claude-code
   name: production-execution-plane-entry
   checkpoint: C1
-  status: p5-wu2-complete
+  status: p5-wu4-complete
   entry:
     handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
     source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
@@ -121,8 +121,11 @@ current_checkpoint:
     - C1 contract freeze approved (rulings D1-D5, workspace owner, 2026-09-24)
     - P5-WU2 design approved by workspace owner on 2026-09-24 (D1-D5 preserved; authorization evidence remains an input boundary and does not pre-empt P5-WU3)
     - P5-WU2 Execution Control to Runtime production wiring complete (docs/architecture/phase5-p5-wu2-execution-control-runtime-wiring-001.md; targeted acceptance 40/40; continuity 2/2; full suite 2392/2393 with sole PO8 A1 branch-gate limitation)
+    - P5-WU3 authorization decomposition approved and implemented (workspace owner ruling 2026-09-24, scope reconciled 2026-09-25; see docs/architecture/phase5-wu3-wu4-scope-reconciliation-decision-001.md and docs/architecture/phase5-p5-wu3-authorization-decomposition-design-001.md). Read-only authorization-evaluator.js derives a branded AUTHORIZATION_RESULT_V1 from canonical reviewModel/deliverableModel/workModel evidence; admission-composer.js now requires isCanonicalAuthorizationResult(evidence) with evidence.allowed === true, replacing the prior permissive any-evidence-shaped-object acceptance. Product Operations / Review / Governance authority boundaries preserved; fast1-gate.js and fast3-gate.js decoupled from execution authorization as documentation-only/import changes (legacy compatibility surfaces, not moved).
+    - P5-WU4 idempotency, interruption, and recovery complete (workspace owner ruling 2026-09-24, scope reconciled 2026-09-25; see docs/architecture/phase5-wu3-wu4-scope-reconciliation-decision-001.md and docs/architecture/phase5-p5-wu4-idempotency-interruption-recovery-design-001.md). execution-journal.js adds stable idempotency-key derivation and a crash-point recovery journal across claim / build-record / manifest / materialized-tree / session transitions; refuses automatic replay of an ambiguous external side effect without a durable receipt. Includes one explicitly accepted, gated Phase 6 dependency: execution-context-binding.js over additive context-memory.contract.js entries (CONTEXT_LAYER_ORDER, CONTEXT_RESOLUTION_STATUS, CONTEXT_MEMORY_ERROR_CODES, validateContextRequest, validateExecutionContextBinding). The binding is optional (only activates when request.execution_context is explicitly supplied), read-only, client-scoped, and grants no additional authority. Phase 6 at large (context-resolver.js, institutional-memory.js, connector/credential-reference work) remains out of scope, owned by Codex, and preserved uncommitted in .worktrees/claude-phase5 for the future Phase 6 owner.
+    - WU3+WU4 merged into feat/agency-phase3 at 2267a64 (source commit 2315903 on claude/phase-05-production-execution). Test evidence: targeted 70/70 (authorizationEvaluator 8/8, executionRecovery 9/9, execution-context-binding, expanded admissionComposer); full regression 2488/2490 with the sole pre-existing PO8 A1 branch-gate limitation (1 skip).
   pending:
-    - P5-WU3 authorization decomposition design and separate human architecture approval; no P5-WU3 production implementation is authorized
+    - P5-WU5 phase validation and handoff (final Phase 5 work unit)
   limitation: >-
     Performance Learning has no bound real measurement connector. Phase 5 must
     fail closed on live metric collection, accept only operator-supplied or
@@ -131,12 +134,14 @@ current_checkpoint:
     po8RealUseReadiness A1 fails until integration into main.
 
 next_safe_action:
-  type: human-decision
-  owner: workspace-owner
+  type: implementation
+  owner: claude-code
   description: >-
-    Review the P5-WU3 authorization-decomposition design only: canonical
-    reviewModel decision evidence, read-only authorization projection, and
-    preserved Product Operations / Review / Governance authority boundaries.
-    Production implementation remains blocked until a separate human
-    architecture approval.
+    Run P5-WU5 (phase validation and handoff): `git diff --check`, full
+    `npm test`, every targeted test introduced by P5-WU1 through P5-WU4, and
+    produce the Phase 5 -> Phase 6 handoff record. Do not declare the phase
+    complete while any critical path depends on a fixture-only executor
+    without the limitation being explicitly recorded (see `limitation` above).
+    No new architecture or authorization decision is authorized under WU5;
+    it is validation and documentation only.
   automatic_execution_allowed: false
