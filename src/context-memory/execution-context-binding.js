@@ -1,4 +1,4 @@
-// Phase 6 / P6-WU4 — read-only execution context binding.
+// Phase 5 / P5-WU4 — accepted read-only execution context binding dependency.
 //
 // Execution Control may consume a validated ResolvedContext as an execution
 // input, but this module grants no authorization, routing, provider, Work,

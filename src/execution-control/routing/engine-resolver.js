@@ -1,4 +1,5 @@
-// FAST-5B — Thin Engine Resolver (only real executors; NO silent HTML fallback)
+// FAST-5B — Thin Engine Resolver (declared executor identities; NO silent HTML fallback).
+// A supported routing identity is not evidence of a live provider/connector binding.
 const ENGINES = {
   OPENSQUAD_EXTERNAL: { supported: false, reason: 'no external runtime found (FAST-5A)' },
   CLAUDE_CODE: { supported: true, bestFor: ['text','strategy','code'], visualJudgment: false },

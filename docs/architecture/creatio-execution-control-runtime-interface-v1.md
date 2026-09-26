@@ -278,7 +278,7 @@ RUNTIME_EXECUTION_RESULT_V1
 
 Runtime result conceptually distinguishes:
 
-- `status`: `successful` | `failed` (Runtime processing, not business acceptance).
+- `status`: `completed` | `failed` (Runtime processing, not business acceptance).
 - `execution_id`: correlation to admitted execution attempt (§3.1).
 - `build_ref`: semantic build identity if applicable (§4).
 - `session_id`: if created (§8).
@@ -316,9 +316,11 @@ RUNTIME_FAILURE_V1 = {
   execution_id: string,           // must match request execution_id
   build_ref?: string,             // if known at failure time
   session_id?: string,            // if session was created before failure
-  stage: string,                  // stage where failure occurred (e.g., "materialization", "session_open", "resolution_verify", "build_record_write")
-  runtime_failure_code: string,   // Runtime-own operational code (not business rejection code)
-  non_authoritative_operational_detail: string, // diagnostic / trace information; must not be interpreted as business decision
+  failure: {
+    stage: string,                // stage where failure occurred (e.g., "materialization", "session_open", "resolution_verify", "build_record_write")
+    failure_code: string,         // Runtime-own operational code (not business rejection code)
+    detail: string,               // diagnostic / trace information; must not be interpreted as business decision
+  },
   admission_reference?: string,   // optional correlation to admission proof
 }
 ```
@@ -332,7 +334,7 @@ Constraints (explicit prohibitions):
 - Runtime failure MUST NOT revoke approval (approval decisions remain upstream; Runtime result does not revoke).
 - Runtime failure MUST NOT promote / demote Context (Context mutation prohibited for Runtime; §14).
 
-Caller (Execution Control) may use failure provenance (`execution_id`, `build_ref`, `session_id`, `stage`, `runtime_failure_code`) as input to later Product Operations or Governance processes — but those authorities decide separately.
+Caller (Execution Control) may use failure provenance (`execution_id`, `build_ref`, `session_id`, `failure.stage`, `failure.failure_code`) as input to later Product Operations or Governance processes — but those authorities decide separately.
 
 ---
 

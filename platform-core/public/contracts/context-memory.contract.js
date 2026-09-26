@@ -24,14 +24,7 @@ export const CONTEXT_RESOLUTION_STATUS = Object.freeze({
 export const CONTEXT_MEMORY_ERROR_CODES = Object.freeze({
   REQUEST_INVALID: 'CREATIO_OS_CONTEXT_REQUEST_INVALID',
   RESOLVED_CONTEXT_INVALID: 'CREATIO_OS_RESOLVED_CONTEXT_INVALID',
-  MEMORY_REQUEST_INVALID: 'CREATIO_OS_MEMORY_REQUEST_INVALID',
-  MEMORY_VIEW_INVALID: 'CREATIO_OS_MEMORY_VIEW_INVALID',
   EXECUTION_BINDING_INVALID: 'CREATIO_OS_EXECUTION_CONTEXT_BINDING_INVALID',
-});
-
-export const INSTITUTIONAL_MEMORY_STATUS = Object.freeze({
-  READY: 'ready',
-  ATTENTION: 'attention',
 });
 
 const isPlainObject = (value) => (
@@ -49,13 +42,6 @@ const isPositiveInteger = (value) => (
 );
 
 const fail = (reason) => ({ ok: false, reason });
-
-function isSemanticTarget(value) {
-  if (!isNonEmptyString(value)) return false;
-  if (value.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(value)) return false;
-  const parts = value.replace(/\\/g, '/').split('/');
-  return !parts.some((part) => part === '' || part === '.' || part === '..');
-}
 
 export function validateContextRequest(request) {
   if (!isPlainObject(request)) return fail('request must be an object');
@@ -154,68 +140,6 @@ export function validateResolvedContext(resolved) {
   if (!isPlainObject(resolved.provenance)) return fail('provenance must be an object');
   if (!isPlainObject(resolved.budget)) return fail('budget must be an object');
   if (!isPlainObject(resolved.budget.accounting)) return fail('budget.accounting must be an object');
-  return { ok: true };
-}
-
-export function validateInstitutionalMemoryRequest(request) {
-  if (!isPlainObject(request)) return fail('memory request must be an object');
-  for (const field of ['request_id', 'client_slug', 'task_ref', 'declared_at', 'provenance_ref']) {
-    if (!isNonEmptyString(request[field])) return fail(field + ' must be a non-empty string');
-  }
-  if (request.client_slug.startsWith('/') || request.client_slug.includes('..')) {
-    return fail('client_slug must be semantic and must not be a path');
-  }
-  if (!Array.isArray(request.semantic_targets) || request.semantic_targets.length === 0) {
-    return fail('semantic_targets must be a non-empty array');
-  }
-  const targets = new Set();
-  for (const [index, target] of request.semantic_targets.entries()) {
-    if (!isSemanticTarget(target)) return fail('semantic_targets[' + index + '] is invalid');
-    if (targets.has(target)) return fail('duplicate semantic_target: ' + target);
-    targets.add(target);
-  }
-  if (!Array.isArray(request.candidate_refs)) return fail('candidate_refs must be an array');
-  const candidateRefs = new Set();
-  for (const [index, candidateRef] of request.candidate_refs.entries()) {
-    if (!isNonEmptyString(candidateRef)) return fail('candidate_refs[' + index + '] must be a non-empty string');
-    if (candidateRefs.has(candidateRef)) return fail('duplicate candidate_ref: ' + candidateRef);
-    candidateRefs.add(candidateRef);
-  }
-  if (!isPlainObject(request.budget)) return fail('budget must be an object');
-  for (const field of [
-    'max_targets',
-    'max_candidates',
-    'max_records_per_target',
-    'max_total_records',
-    'max_total_bytes',
-    'max_scan_records',
-  ]) {
-    if (!isPositiveInteger(request.budget[field])) return fail('budget.' + field + ' must be a positive integer');
-  }
-  if (request.semantic_targets.length > request.budget.max_targets) {
-    return fail('semantic_targets exceeds budget.max_targets');
-  }
-  if (request.candidate_refs.length > request.budget.max_candidates) {
-    return fail('candidate_refs exceeds budget.max_candidates');
-  }
-  return { ok: true };
-}
-
-export function validateInstitutionalMemoryView(view) {
-  if (!isPlainObject(view)) return fail('institutional memory view must be an object');
-  if (!isNonEmptyString(view.view_id)) return fail('view_id is required');
-  if (!Object.values(INSTITUTIONAL_MEMORY_STATUS).includes(view.status)) {
-    return fail('status must be ready or attention');
-  }
-  if (!isNonEmptyString(view.client_slug)) return fail('client_slug is required');
-  if (!isNonEmptyString(view.task_ref)) return fail('task_ref is required');
-  for (const field of ['targets', 'candidates', 'rejected']) {
-    if (!Array.isArray(view[field])) return fail(field + ' must be an array');
-  }
-  if (!isPlainObject(view.provenance)) return fail('provenance must be an object');
-  if (!isPlainObject(view.budget) || !isPlainObject(view.budget.accounting)) {
-    return fail('budget.accounting must be an object');
-  }
   return { ok: true };
 }
 

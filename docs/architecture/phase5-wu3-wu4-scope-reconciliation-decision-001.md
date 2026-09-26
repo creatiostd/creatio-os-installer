@@ -71,7 +71,7 @@ CLAUDE.md's prohibition on bypassing human gates.
    `platform-core/public/contracts/context-memory.contract.js`
    (`CONTEXT_LAYER_ORDER`, `CONTEXT_RESOLUTION_STATUS`,
    `CONTEXT_MEMORY_ERROR_CODES`, `validateContextRequest`,
-   `validateExecutionContextBinding`).
+   `validateResolvedContext`, `validateExecutionContextBinding`).
 3. Everything else found in `.worktrees/claude-phase5` beyond that one
    dependency — `src/context-memory/context-resolver.js`,
    `src/context-memory/institutional-memory.js`,

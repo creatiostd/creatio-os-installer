@@ -1,8 +1,8 @@
-// Phase 6 / P6-WU4 — Execution Context binding acceptance.
+// Phase 5 / P5-WU4 — accepted read-only Execution Context binding dependency.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { access, mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -10,20 +10,19 @@ import {
   buildExecutionContextBinding,
   EXECUTION_CONTEXT_BINDING_ERROR_CODES,
 } from '../../src/context-memory/execution-context-binding.js';
-import { resolveContext } from '../../src/context-memory/context-resolver.js';
 import { admitAndExecute, ADMISSION_ERROR_CODES } from '../../src/execution-control/admission/admission-composer.js';
 import { createCanonicalAuthorizationProvider } from '../../src/execution-control/authorization/authorization-evaluator.js';
 import { buildClientIdentity, writeClientIdentity } from '../../src/lib/clientIdentity.js';
 import { createDeliverable } from '../../src/product-operations/deliverableModel.js';
 import { createReview } from '../../src/product-operations/reviewModel.js';
 import { createWork } from '../../src/product-operations/workModel.js';
+import { contentAddress } from '../../platform-core/public/types/identity.js';
 
 async function freshInstance() {
-  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-p6wu4-'));
+  const instanceRoot = await mkdtemp(join(tmpdir(), 'creatio-p5wu4-context-binding-'));
   await writeFile(join(instanceRoot, 'instance.json'), JSON.stringify({ schemaVersion: 1 }));
-  const identity = buildClientIdentity({ client: { name: 'Phase Six Client' } });
+  const identity = buildClientIdentity({ client: { name: 'Phase Five Context Binding' } });
   await writeClientIdentity(instanceRoot, identity);
-  await mkdir(join(instanceRoot, 'context-sources'), { recursive: true });
   return { instanceRoot, clientSlug: identity.slug };
 }
 
@@ -37,45 +36,47 @@ async function pathExists(path) {
   }
 }
 
-async function resolvedTaskContext(instanceRoot, clientSlug, content = 'Strategy: premium regional authority.') {
-  await writeFile(join(instanceRoot, 'context-sources', 'task-brief.md'), content, 'utf8');
-  return resolveContext({
-    instanceRoot,
-    request: {
+function resolvedTaskContext(clientSlug, content = 'Strategy: premium regional authority.') {
+  const contentIdentity = contentAddress(content);
+  return {
+    resolution_id: `resolution-${contentIdentity.slice('sha256:'.length)}`,
+    status: 'ready',
+    client_slug: clientSlug,
+    task_ref: 'task:campaign-launch',
+    project_ref: 'project:campaign',
+    agent_ref: 'agent:strategy',
+    included: [{
+      layer_id: 'task',
+      source_ref: 'task-brief',
+      version_ref: 'v1',
+      semantic_key: 'brief',
+      content_identity: contentIdentity,
+      content,
+      provenance: {
+        observed_at: '2026-09-24T15:00:00.000Z',
+        observer: 'workspace-owner',
+        evidence_ref: 'evidence:task-brief',
+      },
+    }],
+    excluded: [],
+    stale: [],
+    superseded: [],
+    conflicts: [],
+    rejected: [],
+    precedence_log: [],
+    provenance: {
       request_id: 'ctx-request-001',
-      client_slug: clientSlug,
-      task_ref: 'task:campaign-launch',
-      project_ref: 'project:campaign',
-      agent_ref: 'agent:strategy',
-      declared_at: '2026-09-24T15:00:00.000Z',
       provenance_ref: 'operator:workspace-owner',
-      declared_layers: ['task'],
-      sources: [{
-        layer_id: 'task',
-        source_ref: 'task-brief',
-        version_ref: 'v1',
-        semantic_key: 'brief',
-        provenance: {
-          observed_at: '2026-09-24T15:00:00.000Z',
-          observer: 'workspace-owner',
-          evidence_ref: 'evidence:task-brief',
-        },
-      }],
-      context_requirements: { purpose: 'execution' },
-      budget: {
-        max_layers: 1,
-        max_items_per_layer: 2,
-        max_total_items: 2,
-        max_total_bytes: 4096,
+      declared_at: '2026-09-24T15:00:00.000Z',
+      source_identities: [contentIdentity],
+    },
+    budget: {
+      accounting: {
+        selected_items: 1,
+        selected_bytes: Buffer.byteLength(content, 'utf8'),
       },
     },
-    sourceCatalog: {
-      'task-brief': {
-        layer_id: 'task',
-        relative_path: 'context-sources/task-brief.md',
-      },
-    },
-  });
+  };
 }
 
 async function canonicalAuthorization(instanceRoot, work) {
@@ -119,10 +120,10 @@ async function canonicalAuthorization(instanceRoot, work) {
   });
 }
 
-test('P6-WU4 binds READY ResolvedContext deterministically as immutable semantic execution input', async () => {
+test('P5-WU4 accepted dependency binds READY ResolvedContext deterministically as immutable semantic execution input', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
-    const resolvedContext = await resolvedTaskContext(instanceRoot, clientSlug);
+    const resolvedContext = resolvedTaskContext(clientSlug);
     const first = buildExecutionContextBinding({ resolvedContext, clientSlug });
     const second = buildExecutionContextBinding({ resolvedContext, clientSlug });
 
@@ -146,10 +147,10 @@ test('P6-WU4 binds READY ResolvedContext deterministically as immutable semantic
   }
 });
 
-test('P6-WU4 fails closed on wrong client, stale, superseded, conflict, rejected/invalid context, locator leakage, and content tampering', async () => {
+test('P5-WU4 accepted dependency fails closed on wrong client, stale, superseded, conflict, rejected/invalid context, locator leakage, and content tampering', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
-    const ready = await resolvedTaskContext(instanceRoot, clientSlug);
+    const ready = resolvedTaskContext(clientSlug);
 
     assert.throws(
       () => buildExecutionContextBinding({ resolvedContext: ready, clientSlug: 'other-client' }),
@@ -209,15 +210,15 @@ test('P6-WU4 fails closed on wrong client, stale, superseded, conflict, rejected
   }
 });
 
-test('P6-WU4 Admission carries binding read-only; identical replay is stable and changed context cannot silently replay', async () => {
+test('P5-WU4 Admission carries binding read-only; identical replay is stable and changed context cannot silently replay', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const canonicalContextRoot = join(instanceRoot, 'domain', 'canonical-context');
     assert.equal(await pathExists(canonicalContextRoot), false);
 
-    const work = await createWork(instanceRoot, { title: 'Phase 6 execution binding' });
+    const work = await createWork(instanceRoot, { title: 'Phase 5 execution context binding' });
     const authorizationProvider = await canonicalAuthorization(instanceRoot, work);
-    const firstContext = await resolvedTaskContext(instanceRoot, clientSlug, 'Context version A');
+    const firstContext = resolvedTaskContext(clientSlug, 'Context version A');
     const args = {
       instanceRoot,
       workId: work.workId,
@@ -240,7 +241,7 @@ test('P6-WU4 Admission carries binding read-only; identical replay is stable and
     assert.equal(replay.correlation_key, first.correlation_key);
     assert.equal(replay.result.provenance.context_binding_id, first.result.provenance.context_binding_id);
 
-    const changedContext = await resolvedTaskContext(instanceRoot, clientSlug, 'Context version B');
+    const changedContext = resolvedTaskContext(clientSlug, 'Context version B');
     await assert.rejects(
       () => admitAndExecute({ ...args, resolvedContext: changedContext }),
       (error) => error.code === ADMISSION_ERROR_CODES.DUPLICATE_EXECUTION,
@@ -252,12 +253,12 @@ test('P6-WU4 Admission carries binding read-only; identical replay is stable and
   }
 });
 
-test('P6-WU4 Admission maps invalid context to a bounded fail-closed admission error', async () => {
+test('P5-WU4 Admission maps invalid context to a bounded fail-closed admission error', async () => {
   const { instanceRoot, clientSlug } = await freshInstance();
   try {
     const work = await createWork(instanceRoot, { title: 'Blocked context' });
     const authorizationProvider = await canonicalAuthorization(instanceRoot, work);
-    const resolvedContext = await resolvedTaskContext(instanceRoot, clientSlug);
+    const resolvedContext = resolvedTaskContext(clientSlug);
     const stale = structuredClone(resolvedContext);
     stale.stale.push({ source_ref: 'stale-source' });
 
