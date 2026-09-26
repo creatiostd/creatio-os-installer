@@ -107,6 +107,7 @@ export async function coordinateAutomatedEvaluation({
       resultId: execution.result.result_id,
       executionStatus: execution.execution.status,
       failureKind: execution.execution.failureKind,
+      ...(execution.execution.providerExecution ? { providerExecution: execution.execution.providerExecution } : {}),
     });
   }
 
