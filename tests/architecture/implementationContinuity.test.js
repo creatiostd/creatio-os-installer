@@ -20,13 +20,13 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.provider_switch_policy.same_inflight_mutation_may_be_retried_automatically, false);
   assert.equal(control.execution_surfaces.codex_desktop.provider_policy, 'native-only');
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
-  assert.equal(control.current_checkpoint.phase, 5);
+  assert.equal(control.current_checkpoint.phase, 7);
   assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.match(control.current_checkpoint.status, /^p5-wu\d+-(?:c\d+-frozen|in-progress|complete)$/);
+  assert.equal(control.current_checkpoint.status, 'phase-7-ready-for-human-acceptance');
 
   // Automatic execution is allowed only while a tracked, already-approved
-  // implementation work unit is explicitly in progress. Design/human gates
-  // remain non-automatic, including the P5-WU3 boundary after P5-WU2 closes.
+  // implementation work unit is explicitly in progress. Accepted phase
+  // closure and the next governed phase-entry gate remain non-automatic.
   if (control.next_safe_action.automatic_execution_allowed) {
     assert.equal(control.next_safe_action.type, 'implementation');
     assert.match(control.current_checkpoint.status, /-in-progress$/);

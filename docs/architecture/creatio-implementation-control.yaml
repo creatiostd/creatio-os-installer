@@ -1,7 +1,7 @@
 schema_version: 1
 control_id: creatio-implementation-control-v1
 project: creatio-os-installer
-last_updated: "2026-09-26"
+last_updated: "2026-09-28"
 
 objective:
   statement: >-
@@ -101,53 +101,40 @@ implementation_sequence:
     responsibility: production readiness, independent validation, and pilot
 
 current_checkpoint:
-  phase: 5
+  phase: 7
   owner: claude-code
-  name: production-execution-plane-close
+  name: tool-connector-plane-close
   checkpoint: C2
-  status: p5-wu5-complete
+  status: phase-7-ready-for-human-acceptance
   entry:
-    handoff: docs/architecture/handoffs/HANDOFF-4-TO-5-001.md
-    source_commit: e1d7886cc3e7e6e93beb94631560c4101c0ac726
-    accepted_at: "2026-09-24"
-    accepted_by: workspace-owner (direct request in Claude Desktop, native)
-    connector_decision: docs/architecture/agency-phase5-entry-pl-connector-decision-001.md
-    worktree: .worktrees/claude-phase5
-    branch: claude/phase-05-production-execution
+    handoff: docs/architecture/handoffs/HANDOFF-6-TO-7-001.md
+    source_commit: 886e5ec
+    implementation_commit: 9911363
+    branch: feat/agency-phase3
   completed:
-    - Phase 4 closed (adaptive loops calibrated; see HANDOFF-4-TO-5-001)
-    - Phase 5 entry gate satisfied per protocol section 6.1, with the Performance Learning connector limitation accepted
-    - P5-WU1 C0 baseline trace and C1 contract-freeze proposal (docs/architecture/phase5-p5-wu1-orchestration-inventory-and-contract-freeze-001.md; tests/architecture/phase5ExecutionContractFreeze.test.js; no production code changed)
-    - C1 contract freeze approved (rulings D1-D5, workspace owner, 2026-09-24)
-    - P5-WU2 design approved by workspace owner on 2026-09-24 (D1-D5 preserved; authorization evidence remains an input boundary and does not pre-empt P5-WU3)
-    - P5-WU2 Execution Control to Runtime production wiring complete (docs/architecture/phase5-p5-wu2-execution-control-runtime-wiring-001.md; targeted acceptance 40/40; continuity 2/2; full suite 2392/2393 with sole PO8 A1 branch-gate limitation)
-    - P5-WU3 authorization decomposition approved and implemented (workspace owner ruling 2026-09-24, scope reconciled 2026-09-25; see docs/architecture/phase5-wu3-wu4-scope-reconciliation-decision-001.md and docs/architecture/phase5-p5-wu3-authorization-decomposition-design-001.md). Read-only authorization-evaluator.js derives a branded AUTHORIZATION_RESULT_V1 from canonical reviewModel/deliverableModel/workModel evidence; admission-composer.js now requires isCanonicalAuthorizationResult(evidence) with evidence.allowed === true, replacing the prior permissive any-evidence-shaped-object acceptance. Product Operations / Review / Governance authority boundaries preserved; fast1-gate.js and fast3-gate.js decoupled from execution authorization as documentation-only/import changes (legacy compatibility surfaces, not moved).
-    - P5-WU4 idempotency, interruption, and recovery complete (workspace owner ruling 2026-09-24, scope reconciled 2026-09-25; see docs/architecture/phase5-wu3-wu4-scope-reconciliation-decision-001.md and docs/architecture/phase5-p5-wu4-idempotency-interruption-recovery-design-001.md). execution-journal.js adds stable idempotency-key derivation and a crash-point recovery journal across claim / build-record / manifest / materialized-tree / session transitions; refuses automatic replay of an ambiguous external side effect without a durable receipt. Includes one explicitly accepted, gated Phase 6 dependency: execution-context-binding.js over additive context-memory.contract.js entries (CONTEXT_LAYER_ORDER, CONTEXT_RESOLUTION_STATUS, CONTEXT_MEMORY_ERROR_CODES, validateContextRequest, validateExecutionContextBinding). The binding is optional (only activates when request.execution_context is explicitly supplied), read-only, client-scoped, and grants no additional authority. Phase 6 at large (context-resolver.js, institutional-memory.js, connector/credential-reference work) remains out of scope, owned by Codex, and preserved uncommitted in .worktrees/claude-phase5 for the future Phase 6 owner.
-    - WU3+WU4 merged into feat/agency-phase3 at 2267a64 (source commit 2315903 on claude/phase-05-production-execution). Test evidence: targeted 70/70 (authorizationEvaluator 8/8, executionRecovery 9/9, execution-context-binding, expanded admissionComposer); full regression 2488/2490 with the sole pre-existing PO8 A1 branch-gate limitation (1 skip).
-    - >-
-      P5-WU5 validation and reconciliation finalized in source commit
-      71d7681c94cb38db24925e3424977f37c9c2d92c. Final Phase 5 targeted matrix is 66/66 pass,
-      0 fail, 0 skip. Full regression is 2414 total, 2413 pass, 1 fail,
-      0 skip; the sole failure is the accepted PO8 A1 branch gate on
-      feat/agency-phase3. See HANDOFF-5-TO-6-001.md.
-    - >-
-      Phase 5 closure accepted by workspace-owner on 2026-09-26. P5-WU1
-      through P5-WU5 are concluded and HANDOFF-5-TO-6-001 is accepted with
-      all recorded technical limitations preserved. Authoritative closure
-      source commit: 71d7681c94cb38db24925e3424977f37c9c2d92c.
-  pending: []
+    - Phase 5 closed and accepted; see HANDOFF-5-TO-6-001.md
+    - Phase 6 closure accepted by workspace-owner on 2026-09-26; HANDOFF-6-TO-7-001 accepted with all recorded technical limitations preserved
+    - Phase 7 connector contract and exact-binding registry implemented with fail-closed capability and health enforcement
+    - Phase 7 credential-reference boundary implemented with client, connector, environment, and capability isolation plus secret rejection
+    - Phase 7 provider/model adapter integrated with grader execution and normalized success, timeout, malformed response, refusal, rate limit, partial result, and provider failure
+    - Phase 7 provenance, protected-side-effect, no-fallback, and Context/Memory authority boundaries validated
+    - Phase 7 targeted validation 84/84 pass; git diff --check and secret-pattern scan pass
+    - Phase 7 full regression 2455 total, 2454 pass, 1 fail, 0 skip; sole failure is the preserved PO8 A1 branch gate on feat/agency-phase3
+    - HANDOFF-7-TO-8-001 created with no production-approved connector claim
+  pending:
+    - workspace-owner acceptance of HANDOFF-7-TO-8-001 before Phase 8 begins
   limitation: >-
-    Performance Learning has no bound real measurement connector. Phase 5 must
-    fail closed on live metric collection, accept only operator-supplied or
-    frozen datasets labeled live_measurement false, and never represent live
-    analytics readiness. The first real binding is deferred to Phase 7 (P7-WU4).
-    po8RealUseReadiness A1 fails until integration into main.
+    po8RealUseReadiness A1 remains an environment/branch integration gate and
+    fails on feat/agency-phase3 until integration into main or the approved
+    corrective branch. The gate was not weakened or bypassed. No connector is
+    production-approved and live external side effects remain unavailable
+    until a concrete connector, binding, credential scope, health record, and
+    required authority evidence are validated.
 
 next_safe_action:
-  type: phase-entry
-  owner: codex
+  type: human-gate
+  owner: workspace-owner
   description: >-
-    Prepare the governed Phase 6 entry work unit from the accepted
-    HANDOFF-5-TO-6-001. Do not treat preserved Phase 6 or Phase 7 drafts in
-    .worktrees/claude-phase5 as approved implementation evidence.
+    Review and accept HANDOFF-7-TO-8-001. Do not begin Phase 8 before this
+    acceptance is recorded.
   automatic_execution_allowed: false
