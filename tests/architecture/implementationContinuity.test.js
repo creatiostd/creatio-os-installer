@@ -22,16 +22,15 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
   assert.equal(control.current_checkpoint.phase, 7);
   assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.equal(control.current_checkpoint.status, 'phase-7-ready-for-human-acceptance');
+  assert.equal(control.current_checkpoint.status, 'phase-8-entry-approved');
 
-  // Automatic execution is allowed only while a tracked, already-approved
-  // implementation work unit is explicitly in progress. Accepted phase
-  // closure and the next governed phase-entry gate remain non-automatic.
+  // Automatic execution is allowed only after the recorded Phase 8 entry
+  // acceptance, and only for the explicitly tracked Phase 8 work-unit action.
   if (control.next_safe_action.automatic_execution_allowed) {
-    assert.equal(control.next_safe_action.type, 'implementation');
-    assert.match(control.current_checkpoint.status, /-in-progress$/);
+    assert.equal(control.next_safe_action.type, 'phase-8-work-unit');
+    assert.equal(control.current_checkpoint.status, 'phase-8-entry-approved');
   } else {
-    assert.notEqual(control.next_safe_action.type, 'implementation');
+    assert.notEqual(control.next_safe_action.type, 'phase-8-work-unit');
   }
 });
 

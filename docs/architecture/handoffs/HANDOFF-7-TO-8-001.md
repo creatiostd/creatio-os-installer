@@ -1,6 +1,6 @@
 # HANDOFF-7-TO-8-001 — Tool and Connector Plane to Agency Operations Control Plane
 
-Status: **READY FOR HUMAN ACCEPTANCE — Phase 8 not started**
+Status: **ACCEPTED BY WORKSPACE OWNER — Phase 8 entry approved**
 
 ```yaml
 handoff_id: HANDOFF-7-TO-8-001
@@ -90,12 +90,14 @@ open_limitations:
   - Phase 8 must fail closed for any external capability without an explicit validated binding and credential scope
 
 human_acceptance:
-  decision: PENDING
+  decision: APPROVED
+  accepted_by: workspace-owner
+  accepted_at: "2026-09-28"
   required_before_phase8: true
 
 ready_for_phase8_contract_consumption: true
 ready_for_live_external_side_effects: false
-next_safe_action: workspace owner reviews and accepts HANDOFF-7-TO-8-001 before Phase 8 begins
+next_safe_action: begin P8 Job Control while preserving all recorded Phase 7 limitations and fail-closed boundaries
 ```
 
 ## Closure boundary

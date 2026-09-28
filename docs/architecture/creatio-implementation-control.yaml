@@ -105,7 +105,7 @@ current_checkpoint:
   owner: claude-code
   name: tool-connector-plane-close
   checkpoint: C2
-  status: phase-7-ready-for-human-acceptance
+  status: phase-8-entry-approved
   entry:
     handoff: docs/architecture/handoffs/HANDOFF-6-TO-7-001.md
     source_commit: 886e5ec
@@ -121,8 +121,8 @@ current_checkpoint:
     - Phase 7 targeted validation 84/84 pass; git diff --check and secret-pattern scan pass
     - Phase 7 full regression 2455 total, 2454 pass, 1 fail, 0 skip; sole failure is the preserved PO8 A1 branch gate on feat/agency-phase3
     - HANDOFF-7-TO-8-001 created with no production-approved connector claim
-  pending:
-    - workspace-owner acceptance of HANDOFF-7-TO-8-001 before Phase 8 begins
+    - HANDOFF-7-TO-8-001 accepted by workspace-owner on 2026-09-28 with all recorded limitations preserved
+  pending: []
   limitation: >-
     po8RealUseReadiness A1 remains an environment/branch integration gate and
     fails on feat/agency-phase3 until integration into main or the approved
@@ -132,9 +132,9 @@ current_checkpoint:
     required authority evidence are validated.
 
 next_safe_action:
-  type: human-gate
-  owner: workspace-owner
+  type: phase-8-work-unit
+  owner: codex
   description: >-
-    Review and accept HANDOFF-7-TO-8-001. Do not begin Phase 8 before this
-    acceptance is recorded.
-  automatic_execution_allowed: false
+    Begin P8 Job Control without duplicating Work authority, weakening
+    client isolation, or bypassing existing authorization and side-effect gates.
+  automatic_execution_allowed: true
