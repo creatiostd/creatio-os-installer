@@ -183,7 +183,13 @@ export function buildExecutionContextBinding({ resolvedContext, clientSlug }) {
       request_id: resolvedContext.provenance.request_id ?? null,
       provenance_ref: resolvedContext.provenance.provenance_ref ?? null,
       declared_at: resolvedContext.provenance.declared_at ?? null,
-      source_identities: canonicalize(resolvedContext.provenance.source_identities ?? []),
+      source_identities: canonicalize(resolvedContext.included.map((item) => ({
+        layer_id: item.layer_id,
+        source_ref: item.source_ref,
+        version_ref: item.version_ref,
+        content_identity: item.content_identity,
+        provenance: item.provenance,
+      }))),
     },
     constraints: {
       read_only: true,
