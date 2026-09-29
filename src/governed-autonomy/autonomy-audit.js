@@ -51,6 +51,17 @@ function sameEnvelope(source, envelope) {
   return source?.envelope_id === envelope.envelope_id && source?.envelope_version === envelope.envelope_version;
 }
 
+function requestedEnvelopeRequirements(requested) {
+  if (!requested || typeof requested !== 'object' || Array.isArray(requested)) return {};
+  return {
+    ...(requested.capability ? { capability: requested.capability } : {}),
+    ...(requested.action ? { action: requested.action } : {}),
+    ...(requested.provider ? { provider: requested.provider } : {}),
+    ...(requested.model ? { model: requested.model } : {}),
+    ...(requested.side_effect_class ? { side_effect_class: requested.side_effect_class } : {}),
+  };
+}
+
 function requireCorrelations(source, { client_id, job_id, work_id, execution_id }, fields = ['client_id', 'job_id', 'work_id', 'execution_id']) {
   const expected = { client_id, job_id, work_id, execution_id };
   for (const field of fields) {
@@ -255,14 +266,15 @@ export async function decideGovernedContinuationWithAudit(request = {}, {
   const records = [];
   let previous = previous_record_ref;
   const add = async (suffix, eventType, sourceResult) => {
+    const envelopeOnly = eventType === AUTONOMY_AUDIT_EVENT_TYPES.ENVELOPE_VERIFIED;
     const record = await recordAutonomyAuditEvent({
       instanceRoot: request.instanceRoot,
       event_type: eventType,
       client_id: request.client_id,
       envelope: request.envelope,
-      job_id: request.job_id,
-      work_id: continuation.work_id,
-      execution_id: request.execution_id,
+      job_id: envelopeOnly ? null : request.job_id,
+      work_id: envelopeOnly ? null : continuation.work_id,
+      execution_id: envelopeOnly ? null : request.execution_id,
       source_result: sourceResult,
       record_id: `${record_id_prefix}-${suffix}`,
       previous_record_ref: previous,
@@ -277,7 +289,7 @@ export async function decideGovernedContinuationWithAudit(request = {}, {
       instanceRoot: request.instanceRoot,
       client_id: request.client_id,
       envelope: request.envelope,
-      required: request.requested ?? {},
+      required: requestedEnvelopeRequirements(request.requested),
       now: request.now,
     });
     await add('envelope-verified', AUTONOMY_AUDIT_EVENT_TYPES.ENVELOPE_VERIFIED, verification);

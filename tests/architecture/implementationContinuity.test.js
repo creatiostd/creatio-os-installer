@@ -20,18 +20,11 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.provider_switch_policy.same_inflight_mutation_may_be_retried_automatically, false);
   assert.equal(control.execution_surfaces.codex_desktop.provider_policy, 'native-only');
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
-  assert.equal(control.current_checkpoint.phase, 7);
+  assert.equal(control.current_checkpoint.phase, 9);
   assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.equal(control.current_checkpoint.status, 'phase-8-entry-approved');
-
-  // Automatic execution is allowed only after the recorded Phase 8 entry
-  // acceptance, and only for the explicitly tracked Phase 8 work-unit action.
-  if (control.next_safe_action.automatic_execution_allowed) {
-    assert.equal(control.next_safe_action.type, 'phase-8-work-unit');
-    assert.equal(control.current_checkpoint.status, 'phase-8-entry-approved');
-  } else {
-    assert.notEqual(control.next_safe_action.type, 'phase-8-work-unit');
-  }
+  assert.equal(control.current_checkpoint.status, 'phase-9-completed');
+  assert.equal(control.next_safe_action.type, 'phase-10-preflight');
+  assert.equal(control.next_safe_action.automatic_execution_allowed, false);
 });
 
 test('Codex and Claude adapters point to the same canonical control', async () => {

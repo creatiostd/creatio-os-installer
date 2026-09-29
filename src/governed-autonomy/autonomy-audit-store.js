@@ -46,6 +46,9 @@ const ENVELOPE_ONLY_EVENTS = new Set([
   AUTONOMY_AUDIT_EVENT_TYPES.ENVELOPE_ISSUED,
   AUTONOMY_AUDIT_EVENT_TYPES.ENVELOPE_VERIFIED,
 ]);
+const PARTIAL_CORRELATION_EVENTS = new Set([
+  AUTONOMY_AUDIT_EVENT_TYPES.CONTINUATION_DECIDED,
+]);
 
 function auditError(code, message, detail = undefined) {
   const error = new Error(message);
@@ -137,37 +140,42 @@ async function requireClient(instanceRoot, clientId) {
   }
 }
 
-async function validateCorrelation(instanceRoot, clientId, { job_id, work_id, execution_id }, { required }) {
+async function validateCorrelation(instanceRoot, clientId, { job_id, work_id, execution_id }, { required, allowPartial = false }) {
   if (!job_id && !work_id && !execution_id) {
     if (required) {
-      throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job, Work, and Execution identities are required for this autonomy event');
+      throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'At least one operational identity is required for this autonomy event');
     }
     return;
   }
-  if (!job_id || !work_id || !execution_id) {
+  if (!allowPartial && (!job_id || !work_id || !execution_id)) {
     throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job, Work, and Execution identities must remain distinct and complete');
   }
-  let job;
-  let work;
-  let execution;
+  let job = null;
+  let work = null;
+  let execution = null;
   try {
-    job = await getJob(instanceRoot, job_id, { client_id: clientId });
-    work = await getWork(instanceRoot, work_id);
-    execution = await readExecutionRecord(instanceRoot, execution_id);
+    if (job_id) job = await getJob(instanceRoot, job_id, { client_id: clientId });
+    if (work_id) work = await getWork(instanceRoot, work_id);
+    if (execution_id) execution = await readExecutionRecord(instanceRoot, execution_id);
   } catch (error) {
     throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job/Work/Execution correlation could not be verified', { cause: error?.code ?? null });
   }
-  const correlation = job.execution_correlations?.find((item) => item.execution_id === execution_id);
-  if (
-    job.work_ref?.work_id !== work_id
-    || job.work_ref?.revision !== work.revision
-    || !execution
-    || execution.work_id !== work_id
-    || execution.work_revision !== work.revision
-    || !correlation
-    || correlation.work_id !== work_id
-  ) {
-    throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job/Work/Execution correlation is stale, mismatched, or cross-boundary');
+  if (job_id && !job) throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job correlation is missing');
+  if (work_id && !work) throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Work correlation is missing');
+  if (execution_id && !execution) throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Execution correlation is missing');
+
+  if (job && work && (job.work_ref?.work_id !== work_id || job.work_ref?.revision !== work.revision)) {
+    throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job/Work correlation is stale, mismatched, or cross-boundary');
+  }
+  if (work && execution && (execution.work_id !== work_id || execution.work_revision !== work.revision)) {
+    throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Work/Execution correlation is stale, mismatched, or cross-boundary');
+  }
+  if (job && execution) {
+    const correlation = job.execution_correlations?.find((item) => item.execution_id === execution_id);
+    const expectedWorkId = work_id ?? job.work_ref?.work_id ?? null;
+    if (!correlation || correlation.work_id !== expectedWorkId || execution.work_id !== expectedWorkId) {
+      throw auditError(AUTONOMY_AUDIT_ERROR_CODES.CORRELATION_INVALID, 'Job/Execution correlation is stale, mismatched, or cross-boundary');
+    }
   }
 }
 
@@ -236,6 +244,7 @@ export async function appendAutonomyAuditRecord({
   }
   await validateCorrelation(instanceRoot, client_id, { job_id, work_id, execution_id }, {
     required: !ENVELOPE_ONLY_EVENTS.has(event_type),
+    allowPartial: PARTIAL_CORRELATION_EVENTS.has(event_type),
   });
 
   const base = {
@@ -313,7 +322,10 @@ export async function verifyAutonomyAuditRecord({ instanceRoot, record_id, clien
     }
   }
   try {
-    await validateCorrelation(instanceRoot, client_id, record.correlations, { required: !ENVELOPE_ONLY_EVENTS.has(record.event_type) });
+    await validateCorrelation(instanceRoot, client_id, record.correlations, {
+      required: !ENVELOPE_ONLY_EVENTS.has(record.event_type),
+      allowPartial: PARTIAL_CORRELATION_EVENTS.has(record.event_type),
+    });
     if (record.previous_record_ref) {
       const previous = await validatePrevious(instanceRoot, record.previous_record_ref, record);
       if (!previous || previous.record_fingerprint !== record.previous_record_fingerprint) {
