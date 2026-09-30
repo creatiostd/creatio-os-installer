@@ -1,0 +1,96 @@
+version: 0
+# Todas as regras abaixo estão `proposed`: nada é normativo até aprovação humana.
+# origin: explicit = dito na referência; derived = inferido pelo Claude a partir dos exemplos.
+rules:
+  - id: DR-001
+    statement: "Todo layout parte de uma malha declarada. Antes de posicionar elementos, escolher um tipo de grid (radial, modular, axial, column ou hierarchical) e registrar a escolha."
+    level: MUST
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-002
+    statement: "Escolher o grid pela função: radial para um ponto focal único; modular para consistência com liberdade; axial para dinamismo estruturado; column para legibilidade e adaptação a telas; hierarchical para guiar a leitura em ordem."
+    level: SHOULD
+    origin: explicit
+    sources: [REF-001]
+    status: proposed
+  - id: DR-003
+    statement: "Alinhar elementos a módulos, colunas, eixo ou raios da malha. Elemento sem vínculo com a malha só é permitido como quebra intencional (ver DR-004)."
+    level: MUST
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-004
+    statement: "Quebras da malha (título cruzando colunas ou módulos, imagem sobrepondo blocos) são permitidas para criar tensão, mas apenas em um elemento dominante por peça e mantendo legibilidade."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-005
+    statement: "Hierarquia por escala: um elemento dominante (título ou imagem hero) com contraste de tamanho claro sobre o texto de apoio. Título display em grotesca bold compacta com tracking negativo; apoio em peso regular."
+    level: MUST
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-006
+    statement: "Paleta enxuta: fundo neutro, uma cor de acento saturada e texto quase-preto. Cores adicionais somente com função (destaque ou categoria)."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-007
+    statement: "Texto rotacionado ou vertical só em elementos secundários (rodapé, metadados, URL), alinhado ao eixo ou coluna. Nunca para o corpo de leitura."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-008
+    statement: "Em séries de slides ou carrossel, manter template fixo: cabeçalho pequeno em caixa-alta (título da série + fonte), número grande, nome do conceito em cor de acento e descrição de uma a duas linhas."
+    level: SHOULD
+    origin: explicit
+    sources: [REF-001]
+    status: proposed
+  - id: DR-009
+    statement: "Descrever cada conceito em uma frase curta que declare o benefício, no formato verbo + efeito (ex.: 'Improves readability, hierarchy…')."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+  - id: DR-010
+    statement: "Não reproduzir peças, logos ou identidade de terceiros presentes nas referências; usar apenas o princípio estrutural."
+    level: NEVER
+    origin: derived
+    sources: [REF-001]
+    status: proposed
+
+# --- Proposed from v2 revision (test-posts-002), origin: user feedback 2026-09-30 ---
+  - id: DR-011
+    statement: "Toda peça deve ter ao menos um gesto humano visível (traço à mão, anotação manuscrita, recorte irregular, fita, carimbo), subordinado ao grid e nunca substituindo a hierarquia."
+    level: MUST
+    origin: explicit   # feedback do sócio: "faltou humanismo / toque de artista"
+    sources: [feedback-user-2026-09-30, prototypes/test-posts-002]
+    status: proposed
+  - id: DR-012
+    statement: "Contrastar a grotesca condensada de display com uma serifada itálica em 1 palavra-chave por peça; a mesma palavra-chave recebe o destaque emocional."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002]
+    status: proposed
+  - id: DR-013
+    statement: "Quebrar a ortogonalidade de forma controlada: rotação de 1-3 graus em módulos e alturas escalonadas em colunas, mantendo alinhamento de base do grid."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002, REF-001]
+    status: proposed
+  - id: DR-014
+    statement: "Aplicar distorção orgânica (rough) apenas em formas de fundo; nunca em texto."
+    level: NEVER
+    origin: derived   # testado: filtro em texto degradou legibilidade
+    sources: [prototypes/test-posts-002]
+    status: proposed
+  - id: DR-015
+    statement: "Anotação manuscrita é voz secundária: máx. 2 por peça, no máximo 8 palavras cada, sempre apontando ou comentando algo (seta/traço), nunca decorativa solta."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002]
+    status: proposed
