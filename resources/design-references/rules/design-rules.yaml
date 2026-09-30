@@ -6,7 +6,7 @@ rules:
     statement: "Todo layout parte de uma malha declarada. Antes de posicionar elementos, escolher um tipo de grid (radial, modular, axial, column ou hierarchical) e registrar a escolha."
     level: MUST
     origin: derived
-    sources: [REF-001]
+    sources: [REF-001, REF-009]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -14,7 +14,7 @@ rules:
     statement: "Escolher o grid pela função: radial para um ponto focal único; modular para consistência com liberdade; axial para dinamismo estruturado; column para legibilidade e adaptação a telas; hierarchical para guiar a leitura em ordem."
     level: SHOULD
     origin: explicit
-    sources: [REF-001, REF-003]
+    sources: [REF-001, REF-003, REF-009]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -132,7 +132,7 @@ rules:
     statement: "Definir três níveis de leitura por peça (primário, secundário, apoio); apenas UM elemento é primário e ele lidera o olhar. Itens de mesmo peso em grade igual não formam hierarquia."
     level: MUST
     origin: explicit   # REF-002 regra 01: 'Make one thing lead the eye'
-    sources: [REF-002, REF-004, REF-005, REF-006]
+    sources: [REF-002, REF-004, REF-005, REF-006, REF-008]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -148,7 +148,7 @@ rules:
     statement: "Reservar espaço vazio deliberado (margens e respiros) em volta do elemento primário; espaço vazio é decisão de composição, não sobra."
     level: SHOULD
     origin: explicit   # REF-002 regra 04: 'Empty space gives the message power'
-    sources: [REF-002, REF-006]
+    sources: [REF-002, REF-006, REF-008]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -174,7 +174,7 @@ rules:
     statement: "Quando houver mais de um bloco de texto, assentar títulos e corpo numa grade de linhas de base (baseline) com unidade definida; entrelinhas e espaços são múltiplos dessa unidade."
     level: SHOULD
     origin: explicit   # REF-003 slide 05: 'precise vertical rhythm'
-    sources: [REF-003]
+    sources: [REF-003, REF-008]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -182,7 +182,7 @@ rules:
     statement: "Recortes e imagens devem obedecer à geometria do grid declarado (cunhas no radial, módulos no modular, eixo no axial, colunas no column); imagem nunca é colocada solta."
     level: SHOULD
     origin: derived
-    sources: [REF-003, REF-001]
+    sources: [REF-003, REF-001, REF-009]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -347,7 +347,7 @@ rules:
     statement: "Todo elemento deve justificar sua presença (função: informar, guiar, dar ritmo ou emoção). Na revisão final, remover mais do que adicionar; se um elemento sai e nada se perde, ele não entra."
     level: MUST
     origin: explicit   # REF-006 regra 6 e regra 2
-    sources: [REF-006]
+    sources: [REF-006, REF-008]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -392,7 +392,69 @@ rules:
     statement: "Reservar respiro em três zonas: topo (tom calmo), laterais (separam imagem e texto) e base (assenta a peça). Margem nula em alguma zona só como quebra intencional (DR-004)."
     level: SHOULD
     origin: explicit   # REF-007 slide 3
-    sources: [REF-007, REF-006]
+    sources: [REF-007, REF-006, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+
+# --- Proposed from REF-008 (2026-09-30): espaço em branco / grids e espaçamentos ---
+  - id: DR-048
+    statement: "Isolar o elemento focal: cercá-lo de espaço livre nos quatro lados, sem outro elemento de peso competindo na vizinhança imediata. Espaço generoso é sinal de qualidade, não desperdício."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008, REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-049
+    statement: "Usar uma escala de espaçamento curta e reaplicá-la (ex.: múltiplos da unidade de 12 px). Valores aleatórios parecem acidente; valores repetidos parecem intenção."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-050
+    statement: "Em texto de corpo, entrelinha em torno de 1.5x o tamanho da fonte. Não se aplica a títulos display, que seguem a DR-030."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    conflict_note: "Tensão com DR-030 (entrelinha justa em display) resolvida por escopo: corpo vs display. Em legendas curtas de feed, 1.3–1.5x é aceitável. 1.5x é heurística de web, não medição rígida."
+  - id: DR-051
+    statement: "Espaço macro maior que espaço micro: distância entre seções/grupos claramente maior (cerca de 3x) que entre itens do mesmo grupo."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-052
+    statement: "Margens generosas e uniformes ao redor da peça; sangrar do quadro só como quebra intencional (DR-004)."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008, REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+
+# --- Proposed from REF-009 (2026-09-30): 7 sistemas de grid ---
+  - id: DR-053
+    statement: "Catálogo de grids com 7 tipos declaráveis: modular, column, hierarchical, axial, radial, baseline e diagonal. Diagonal serve a peças dinâmicas/experimentais: usar um único ângulo dominante e só em elementos de destaque; texto de corpo segue horizontal."
+    level: SHOULD
+    origin: explicit   # REF-009 slides 3-9
+    sources: [REF-009, REF-001, REF-003]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    conflict_note: "DR-001/DR-002 citam 5 tipos; esta regra amplia o catálogo sem revogá-las. Baseline (DR-021) é camada de ritmo que se combina com qualquer outro tipo, não alternativa a eles. Diagonal tem tensão com DR-007 (texto rotacionado só em secundários): resolvido limitando diagonal a destaque e mantendo corpo horizontal. O '1 único ângulo' é derivado pelo Claude, não dito pela referência."
+  - id: DR-054
+    statement: "Mostrar a malha para explicar a escolha: em apresentações de conceito ou material educativo, exibir a peça real ao lado da mesma peça com guias sobrepostos e uma nota de uso de uma linha."
+    level: MAY
+    origin: explicit   # REF-009 formato dos slides
+    sources: [REF-009, REF-003]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes

@@ -44,3 +44,15 @@
 - O carrossel está completo (4 slides). A grade 3x3 aparece só na capa, sem regra própria.
 - "3 estilos" (capa) e "3 fontes" (slide 3) são variações da mesma ideia, não infração; a leitura por papéis está na DR-029.
 - Texto miúdo da capa/slides é ilegível em feed: modelo de conteúdo, não de tamanho de texto (DR-043).
+
+## REF-008 — 6 regras de espaço em branco (2026-09-30)
+- Checklist de 1 minuto: o foco tem ar nos 4 lados (DR-048)? espaçamento repetido de uma escala (DR-049)? corpo ~1.5x (DR-050)? gap entre grupos ~3x o interno (DR-051)? margem confortável (DR-052)?
+- Escala com unidade de 12 px: 36 px entre grupos, 12 px dentro do grupo (adaptação dos 24/8 px de web do autor).
+- Margem de 72 px (6,7%) dos posts v3 cumpre a DR-052; rever micro/macro de P3/P4 contra a DR-051.
+- Só 8 de 10 slides capturados; os 2 faltantes não foram inferidos. Números do autor são heurísticas de web, não dados.
+
+## REF-009 — 7 sistemas de grid (2026-09-30)
+- Catálogo completo para escolher malha: modular (conteúdo variado), column (texto em seções), hierarchical (assimétrico), baseline (tipografia densa), axial (linha central), diagonal (dinâmico), radial (ponto central).
+- Novidade real: diagonal (DR-053). O resto confirma REF-001/REF-003.
+- Formato reaproveitável: peça + mesma peça com grid sobreposto + nota de uso de 1 linha (DR-054), bom para conteúdo de autoridade educativo.
+- Só 8 de 10 slides capturados (faltam 2 e 10); pôsteres são de terceiros, servem só como ilustração da malha.
