@@ -1,0 +1,21 @@
+id: REF-002
+title: 5 Design Rules That Make Any Layout Look Pro
+source: "carrossel de design (autoria não identificada nas capturas), capturas de tela de 2026-09-29"
+files: [00-cover.png, 01-hierarchy.png, 02-contrast.png, 03-alignment.png, 04-white-space.png, 05-consistency.png]
+weight: primordial
+applies_to: [poster, carrossel, capa, apresentacao, peca-social, layout-editorial]
+completeness: "6 de 6 slides. Legendas parcialmente cobertas pela UI do app (ex.: slide 04 'Empty space gives the message power')"
+caveat: "Os exemplos parecem gerados por IA (texto levemente artefatado nas miniaturas 'before/after'); valem pelo princípio, não pela execução."
+why_it_matters: "Cinco regras práticas de layout, cada uma com demonstração antes/depois. Complementa REF-001: REF-001 escolhe a estrutura (grid), REF-002 valida a execução."
+rules:
+  - {id: hierarchy,   claim: "Make one thing lead the eye.", demo: "Três níveis rotulados na lateral: PRIMARY (título gigante) > SECONDARY (faixa azul com frase) > SUPPORTING (miniaturas e linhas de texto cinza). Contraexemplo: grade de 6 itens iguais riscada com X."}
+  - {id: contrast,    claim: "Contrast creates focus and readability.", demo: "Antes: título cinza-claro sobre bege. Depois: título creme sobre bloco preto, filete vermelho, apoio em verde."}
+  - {id: alignment,   claim: "The grid makes everything feel intentional.", demo: "Misaligned (blocos soltos, guias tortas) vs Aligned (blocos presos a guias com proporção 1X/2X/1X/1X e mesmas alturas de linha)."}
+  - {id: white-space, claim: "Empty space gives the message power.", demo: "Página de layout com margens generosas marcadas por colchetes vermelhos; moldura vazia com marcas de registro como exemplo de respiro."}
+  - {id: consistency, claim: "Repeat choices to create a system.", demo: "Seis cards variados e cinza (sem sistema) vs seis cards idênticos em estrutura e cor (sistema)."}
+style_tokens:
+  background: "creme com papel granulado ~#F4F0E4"
+  accents: "azul cobalto ~#1F3FBF, vermelho filete ~#C8321F, verde apoio ~#5E7A57, preto ~#111"
+  type: "grotesca condensada ultra-bold caixa-alta; apoio em grotesca regular"
+  devices: "filetes vermelhos grossos acima/abaixo do título, marcas de registro e cantoneiras tracejadas, rótulos BEFORE/AFTER, número da regra em bloco colorido"
+do_not_copy: "peças e miniaturas de terceiros, identidade/paleta do autor, estrutura literal do carrossel 'RULE 0X'"

@@ -1,0 +1,27 @@
+id: REF-005
+title: "5 Graphic Design Styles in 2026 (Minimalism, Tactility, Brutalism, Surrealism, Maximalism)"
+source: "carrossel de estilos gráficos, autoria não identificada nas capturas (capturas de tela de 2026-09-29)"
+files: [00-cover.png, 01-minimalism.png, 02-tactility.png, 03-brutalism.png, 04-surrealism.png, 05-maximalism.png]
+weight: apoio   # catálogo de estilos; maior coerência sistêmica que a REF-004
+applies_to: [identidade-visual, moodboard, carrossel, peca-social, capa]
+completeness: "6 de 6 slides (capa + 5 estilos)"
+caveats: "Exemplos gerados/modificados por IA. O título afirma tendências 'em 2026' sem fonte: tratar como opinião do autor, não como dado de mercado."
+why_it_matters: "Série coesa: paleta fixa (creme, preto, vermelho-tijolo) e 4 exemplos por estilo, mostrando que um sistema de marca consistente comporta estilos diferentes. Excelente modelo de carrossel de autoridade."
+styles:
+  - {id: minimalism,  essence: "Layouts calmos, hierarquia nítida e um detalhe focal ousado", markers: "grade 2x2, muito respiro, um único círculo vermelho como ponto focal, fotos neutras com uma mancha de vermelho"}
+  - {id: tactility,   essence: "Textura, papel e superfícies imperfeitas tornam o digital humano", markers: "papel rasgado, relevo/debossing, fita adesiva, papel amassado, halftone/grão, formas recortadas (círculo+folhas)"}
+  - {id: brutalism,   essence: "Contraste cru, tipografia superdimensionada e tensão visual deliberada", markers: "palavra que sangra do quadro, preto+vermelho+creme, texto inclinado sobre foto, janela de sistema, grade cruzada"}
+  - {id: surrealism,  essence: "Escala inesperada e combinações oníricas tornam imagens inesquecíveis", markers: "objeto gigante, portas/escadas, nuvens no rosto, colagem de animal+humano, vermelho como fio condutor"}
+  - {id: maximalism,  essence: "Tipografia em camadas, cor saturada e composição densa com controle claro", markers: "colagem densa, serifa gigante sobreposta ao rosto, script à mão vermelho rotacionado, flores, padrões op-art, formas planas"}
+cover_devices:
+  - "numeral 5 vermelho gigante serifado como elemento primário, ao lado de título em serifa negrito justa (tracking negativo)"
+  - "palavra-chave em cor de acento ('2026' em vermelho)"
+  - "subtítulo em itálico com tracking aberto"
+  - "papel rasgado em camadas, mármore, busto clássico recortado em P&B sobre círculo vermelho, linhas paralelas finas, laço de linha fina"
+repeated_layout: "Slides: título do estilo no topo (serifa negrito, 1ª letra às vezes em vermelho) + frase de 1 linha + grade 2x2 de exemplos; fundo creme com grão; o vermelho-tijolo aparece em TODOS os exemplos."
+style_tokens:
+  base: "creme ~#EFE9DE com grão"
+  accent: "vermelho-tijolo ~#A12A20"
+  ink: "preto ~#0B0B0B"
+  type: "serifa display de alto contraste negrito (estilo Didone/Playfair) para títulos; serifa itálica espaçada para legendas"
+do_not_copy: "imagens geradas, estética Didone+vermelho em bloco sem adaptação, retratos, textos dos cartazes"

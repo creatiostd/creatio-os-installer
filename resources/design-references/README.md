@@ -17,3 +17,11 @@ Pacote versionado de referências visuais, protótipos e regras de design da Cre
 - `refs/`: referências visuais + manifestos.
 - `prototypes/`: protótipos (HTML, exports, links Figma).
 - `rules/design-rules.yaml`: regras canônicas. `rules/tips.md`: dicas não normativas.
+
+## Decisões humanas registradas (2026-09-30)
+- Hierarquia de conflito aprovada: princípios gerais (REF-006) > layout (REF-001..003) > estilo (REF-004/005). Estilo nunca supera legibilidade.
+- Nível MAY = opcional: só se usa com justificativa de contexto.
+- Imagens de IA: permitidas com curadoria e aprovação; banco de imagens também aceito (DR-039).
+- DR-007 mantida como regra complementar.
+- Paleta/fontes dos protótipos são apenas de teste, não identidade oficial.
+- "Diagnóstico gratuito" (P5 v3) NÃO está confirmado como oferta; é texto de teste.
