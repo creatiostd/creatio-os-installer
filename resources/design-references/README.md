@@ -25,3 +25,4 @@ Pacote versionado de referências visuais, protótipos e regras de design da Cre
 - DR-007 mantida como regra complementar.
 - Paleta/fontes dos protótipos são apenas de teste, não identidade oficial.
 - "Diagnóstico gratuito" (P5 v3) NÃO está confirmado como oferta; é texto de teste.
+- Lote de aprovação (2026-09-30): 44 regras `approved`; DR-004 permanece `proposed` por não ter sido testada (exige peça com quebra de malha em um elemento dominante).
