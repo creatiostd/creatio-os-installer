@@ -37,11 +37,15 @@ import { preventSilentHtmlFallback } from '../routing/anti-fallback.js';
 import { resolveResolution } from '../../resolution/coordinator.js';
 import { executeAdmittedRequest } from '../../runtime/execution-runtime.js';
 import {
+  claimExecution,
   deriveExecutionIdempotencyKey,
   findExecutionByIdempotencyKey,
 } from '../../runtime/execution-journal.js';
 import { isCanonicalAuthorizationResult } from '../authorization/authorization-evaluator.js';
 import { buildExecutionContextBinding } from '../../context-memory/execution-context-binding.js';
+import { correlateJobExecution } from '../../agency-operations/jobControl.js';
+import { decideGovernedContinuationWithAudit } from '../../governed-autonomy/autonomy-audit.js';
+import { GOVERNED_CONTINUATION_DECISIONS } from '../../governed-autonomy/governed-continuation.js';
 
 export const ADMISSION_ERROR_CODES = Object.freeze({
   INVALID_INPUT: 'CREATIO_ADMISSION_INVALID_INPUT',
@@ -56,6 +60,7 @@ export const ADMISSION_ERROR_CODES = Object.freeze({
   RESOLUTION_NOT_MATERIALIZABLE: 'CREATIO_ADMISSION_RESOLUTION_NOT_MATERIALIZABLE',
   CONTEXT_BINDING_BLOCKED: 'CREATIO_ADMISSION_CONTEXT_BINDING_BLOCKED',
   DUPLICATE_EXECUTION: 'CREATIO_ADMISSION_DUPLICATE_EXECUTION',
+  GOVERNED_AUTONOMY_BLOCKED: 'CREATIO_ADMISSION_GOVERNED_AUTONOMY_BLOCKED',
 });
 
 function admissionError(code, message, detail) {
@@ -98,6 +103,7 @@ export async function admitAndExecute({
   executor,
   adapter,
   adaptiveLoop = null, // { loopId, intelligenceRoot }
+  governedAutonomy = null,
   authorizationProvider,
   sessionNeeded = false,
   now,
@@ -398,6 +404,78 @@ export async function admitAndExecute({
       do_not_promote_context: true,
     },
   };
+
+  // P9-WU4 production wiring — governed autonomy is an additional
+  // pre-Runtime gate on the existing admission path. Runtime keeps its
+  // existing authority and receives the exact same admitted request only
+  // after canonical governed continuation and required audit persistence
+  // allow progression. Non-autonomous admissions skip this block entirely.
+  if (governedAutonomy !== null && governedAutonomy !== undefined) {
+    if (!governedAutonomy || typeof governedAutonomy !== 'object' || Array.isArray(governedAutonomy)) {
+      throw admissionError(
+        ADMISSION_ERROR_CODES.GOVERNED_AUTONOMY_BLOCKED,
+        'admitAndExecute: governedAutonomy must be an object when autonomous execution is requested',
+      );
+    }
+    if (typeof governedAutonomy.job_id !== 'string' || governedAutonomy.job_id.length === 0 || !governedAutonomy.envelope) {
+      throw admissionError(
+        ADMISSION_ERROR_CODES.GOVERNED_AUTONOMY_BLOCKED,
+        'admitAndExecute: governed autonomous execution requires job_id and a canonical autonomy envelope',
+        {
+          jobIdPresent: typeof governedAutonomy.job_id === 'string' && governedAutonomy.job_id.length > 0,
+          envelopePresent: Boolean(governedAutonomy.envelope),
+        },
+      );
+    }
+
+    let governedDecision;
+    try {
+      // Governed continuation evaluates durable Job/Work/Execution binding.
+      // Pre-claiming with Runtime's own journal primitive is idempotent; the
+      // Runtime facade later reuses the same request fingerprint and identity.
+      await claimExecution({ instanceRoot, request, now });
+      await correlateJobExecution(instanceRoot, governedAutonomy.job_id, executionId, {
+        client_id: identity.slug,
+        now,
+      });
+      governedDecision = await decideGovernedContinuationWithAudit({
+        instanceRoot,
+        client_id: identity.slug,
+        envelope: governedAutonomy.envelope,
+        job_id: governedAutonomy.job_id,
+        execution_id: executionId,
+        requested: governedAutonomy.requested ?? {},
+        triggered_stop_conditions: governedAutonomy.triggered_stop_conditions ?? [],
+        protected_operation: governedAutonomy.protected_operation ?? null,
+        protected_authorization: governedAutonomy.protected_authorization ?? null,
+        human_action_refs: governedAutonomy.human_action_refs ?? [],
+        now,
+      });
+    } catch (error) {
+      throw admissionError(
+        ADMISSION_ERROR_CODES.GOVERNED_AUTONOMY_BLOCKED,
+        'admitAndExecute: governed continuation could not be verified before Runtime',
+        { causeCode: error?.code ?? null, causeMessage: error?.message ?? null },
+      );
+    }
+
+    if (
+      governedDecision.decision !== GOVERNED_CONTINUATION_DECISIONS.CONTINUE
+      || governedDecision.progression_allowed !== true
+      || governedDecision.audit_persisted !== true
+    ) {
+      throw admissionError(
+        ADMISSION_ERROR_CODES.GOVERNED_AUTONOMY_BLOCKED,
+        'admitAndExecute: governed continuation denied progression before Runtime',
+        {
+          decision: governedDecision.decision,
+          continuationReasonCode: governedDecision.continuation?.reason_code ?? null,
+          auditPersisted: governedDecision.audit_persisted === true,
+          auditErrorCode: governedDecision.audit_error?.code ?? null,
+        },
+      );
+    }
+  }
 
   const result = await executeAdmittedRequest(request, { instanceRoot, now });
 

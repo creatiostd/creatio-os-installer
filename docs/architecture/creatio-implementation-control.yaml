@@ -1,7 +1,7 @@
 schema_version: 1
 control_id: creatio-implementation-control-v1
 project: creatio-os-installer
-last_updated: "2026-09-28"
+last_updated: "2026-09-29"
 
 objective:
   statement: >-
@@ -101,15 +101,14 @@ implementation_sequence:
     responsibility: production readiness, independent validation, and pilot
 
 current_checkpoint:
-  phase: 7
+  phase: 9
   owner: claude-code
-  name: tool-connector-plane-close
+  name: governed-autonomy-close
   checkpoint: C2
-  status: phase-8-entry-approved
+  status: phase-9-completed
   entry:
-    handoff: docs/architecture/handoffs/HANDOFF-6-TO-7-001.md
-    source_commit: 886e5ec
-    implementation_commit: 9911363
+    handoff: docs/architecture/handoffs/HANDOFF-9-TO-10-001.md
+    source_commit: 201be1fe65f51bc4e5119442d365fa414b0ddb6a
     branch: feat/agency-phase3
   completed:
     - Phase 5 closed and accepted; see HANDOFF-5-TO-6-001.md
@@ -122,19 +121,26 @@ current_checkpoint:
     - Phase 7 full regression 2455 total, 2454 pass, 1 fail, 0 skip; sole failure is the preserved PO8 A1 branch gate on feat/agency-phase3
     - HANDOFF-7-TO-8-001 created with no production-approved connector claim
     - HANDOFF-7-TO-8-001 accepted by workspace-owner on 2026-09-28 with all recorded limitations preserved
+    - Phase 8 closed and handed off through HANDOFF-8-TO-9-001 with authority boundaries preserved
+    - Phase 9 Governed Autonomy final verification PASS
+    - Phase 9 targeted validation 67/67 pass with no Phase 9 regression
+    - Governed autonomous execution requires admission -> governed continuation + persisted audit -> Runtime
+    - Resource limits, provider/model enforcement, interruption/resume, human escalation, and client isolation remain enforced
+    - Self-approval remains prohibited and protected actions remain human-controlled
+    - Non-autonomous execution compatibility remains preserved
+    - Full regression 2555 total, 2554 pass, 1 fail, 0 skip; sole failure remains the preserved PO8 A1 branch gate on feat/agency-phase3
+    - HANDOFF-9-TO-10-001 accepted by workspace-owner on 2026-09-29; Phase 9 formally closed and Phase 10 not started
   pending: []
   limitation: >-
     po8RealUseReadiness A1 remains an environment/branch integration gate and
     fails on feat/agency-phase3 until integration into main or the approved
-    corrective branch. The gate was not weakened or bypassed. No connector is
-    production-approved and live external side effects remain unavailable
-    until a concrete connector, binding, credential scope, health record, and
-    required authority evidence are validated.
+    corrective branch. The gate was not weakened or bypassed.
 
 next_safe_action:
-  type: phase-8-work-unit
+  type: phase-10-preflight
   owner: codex
   description: >-
-    Begin P8 Job Control without duplicating Work authority, weakening
-    client isolation, or bypassing existing authorization and side-effect gates.
-  automatic_execution_allowed: true
+    Perform Phase 10 preflight from the accepted Phase 9 handoff while
+    preserving all Phase 9 governance, human-gate, audit, and client-isolation
+    invariants. Do not begin Phase 10 implementation before preflight review.
+  automatic_execution_allowed: false
