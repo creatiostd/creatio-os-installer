@@ -458,3 +458,14 @@ rules:
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes
+
+# --- Princípio de uso (2026-09-30): decisão humana ---
+  - id: DR-055
+    statement: "Regras de estilo e de construção são base, não teto: toda peça deve conter ao menos um gesto criativo autoral e deliberado (ousadia, humanismo, detalhe de artista), desde que não comprometa legibilidade nem as regras MUST. Quebrar uma regra SHOULD é permitido com justificativa registrada."
+    level: SHOULD
+    origin: explicit   # instrução do usuário em 2026-09-30
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    decision_note: "Dito pelo usuário: existem regras de estilo e regras de design para construção, mas a criatividade não pode ficar de lado. Relaciona-se com DR-004 (quebra de malha controlada) e com o feedback dos posts v3 ('faltou toque de artista')."

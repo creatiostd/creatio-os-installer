@@ -26,3 +26,9 @@ Pacote versionado de referências visuais, protótipos e regras de design da Cre
 - Paleta/fontes dos protótipos são apenas de teste, não identidade oficial.
 - "Diagnóstico gratuito" (P5 v3) NÃO está confirmado como oferta; é texto de teste.
 - Lote de aprovação (2026-09-30): 44 regras `approved`; DR-004 aprovada em seguida, sem teste dedicado (validar na próxima peça com quebra de malha). Total: 45 aprovadas.
+
+## Princípio de uso: regra constrói, criatividade decide (2026-09-30)
+Há dois tipos de regra neste pack: **regras de estilo** (linguagem visual) e **regras de design para construção** (grid, espaço, hierarquia, tipografia). Ambas são a base de construção, não um limite de criatividade.
+- Dominar a regra serve para saber como e por que quebrá-la; a criatividade, o toque de artista e o humanismo não podem ser deixados de lado.
+- Toda peça parte da malha e das regras para ser legível e coerente, e depois precisa de pelo menos um gesto autoral deliberado (DR-004 cobre a quebra de malha; DR-055 cobre o princípio geral).
+- Ordem de decisão: legibilidade e princípios gerais primeiro, depois a construção, e só então a ousadia. Quebra criativa vale quando é intencional e justificada, nunca por descuido.
