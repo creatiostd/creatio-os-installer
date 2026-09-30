@@ -38,3 +38,9 @@
 - Isso alivia a tensão DR-018 vs v2 denso: v3 deve remover camadas até cada uma ter função.
 - Formato reaproveitável para a Creatio: carrossel "8 regras" com 1 regra/slide, barra de progresso e alternância claro/escuro.
 - Falta 1 slide (capa?) dos 9 pontos de paginação; regras são aforismos sem evidência empírica, não citar como dado.
+
+## REF-007 — Regra do Três (2026-09-30)
+- Útil como checklist numérico de 30 segundos: cor 60-30-10, no máx. 3 papéis tipográficos, respiro em topo/lateral/base (DR-046, DR-047).
+- O carrossel está completo (4 slides). A grade 3x3 aparece só na capa, sem regra própria.
+- "3 estilos" (capa) e "3 fontes" (slide 3) são variações da mesma ideia, não infração; a leitura por papéis está na DR-029.
+- Texto miúdo da capa/slides é ilegível em feed: modelo de conteúdo, não de tamanho de texto (DR-043).

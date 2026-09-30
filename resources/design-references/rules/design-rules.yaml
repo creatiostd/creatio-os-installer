@@ -232,7 +232,7 @@ rules:
     statement: "Usar uma cor de acento como fio condutor, em poucas áreas de alto impacto (ponto focal, inicial, numeral, palavra-chave), nunca como cor de todo o texto."
     level: SHOULD
     origin: derived
-    sources: [REF-005, REF-004]
+    sources: [REF-005, REF-004, REF-007]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -240,7 +240,7 @@ rules:
     statement: "Combinar famílias tipográficas por contraste de papel: display/ultra-bold para o impacto, serifa de alto contraste para a voz, itálico/script para o toque humano. Máximo 3 famílias por peça."
     level: SHOULD
     origin: derived
-    sources: [REF-004, REF-005]
+    sources: [REF-004, REF-005, REF-007]
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
@@ -377,3 +377,18 @@ rules:
     status: approved
     approved_on: 2026-09-30
     approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from REF-007 (2026-09-30): regra do três ---
+  - id: DR-046
+    statement: "Distribuir cor em 60-30-10: ~60% cor dominante (fundo/neutra), ~30% secundária (blocos, apoio), ~10% acento (ponto focal, CTA). Em peça minimalista a proporção do acento pode ser menor."
+    level: SHOULD
+    origin: explicit   # REF-007 slide 2
+    sources: [REF-007, REF-005]
+    status: proposed
+    conflict_note: "Heurística popular sem evidência; nos posts v3 o acento laranja ficou perto de 10% em P1/P5 e menos em P2/P4: coerente. Não tratar como medição rígida."
+  - id: DR-047
+    statement: "Reservar respiro em três zonas: topo (tom calmo), laterais (separam imagem e texto) e base (assenta a peça). Margem nula em alguma zona só como quebra intencional (DR-004)."
+    level: SHOULD
+    origin: explicit   # REF-007 slide 3
+    sources: [REF-007, REF-006]
+    status: proposed
