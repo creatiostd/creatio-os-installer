@@ -31,7 +31,10 @@ rules:
     level: SHOULD
     origin: derived
     sources: [REF-001]
-    status: proposed
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    approval_note: "Aprovada sem teste dedicado; validar na próxima peça com quebra de malha."
   - id: DR-005
     statement: "Hierarquia por escala: um elemento dominante (título ou imagem hero) com contraste de tamanho claro sobre o texto de apoio. Título display em grotesca bold compacta com tracking negativo; apoio em peso regular."
     level: MUST
