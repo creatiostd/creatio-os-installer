@@ -384,11 +384,15 @@ rules:
     level: SHOULD
     origin: explicit   # REF-007 slide 2
     sources: [REF-007, REF-005]
-    status: proposed
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
     conflict_note: "Heurística popular sem evidência; nos posts v3 o acento laranja ficou perto de 10% em P1/P5 e menos em P2/P4: coerente. Não tratar como medição rígida."
   - id: DR-047
     statement: "Reservar respiro em três zonas: topo (tom calmo), laterais (separam imagem e texto) e base (assenta a peça). Margem nula em alguma zona só como quebra intencional (DR-004)."
     level: SHOULD
     origin: explicit   # REF-007 slide 3
     sources: [REF-007, REF-006]
-    status: proposed
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
