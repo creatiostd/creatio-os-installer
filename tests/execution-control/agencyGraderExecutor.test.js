@@ -12,6 +12,10 @@ import {
   GRADER_EXECUTION_ERROR_CODES,
   recordHumanReview,
 } from '../../src/execution-control/evaluation/grader-executor.js';
+import {
+  createProviderModelExecutionAdapter,
+  createProviderModelGraderExecutor,
+} from '../../src/execution-control/evaluation/provider-model-execution-adapter.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -111,6 +115,78 @@ test('executor cannot override trusted run, grader, identity, or timestamp field
     assert.equal(outcome.result.run_id, run.runId);
     assert.equal(outcome.result.grader_id, 'brand-evidence-review');
     assert.deepEqual(outcome.result.human_decision_refs, []);
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
+  }
+});
+
+test('bounded provider/model adapter supplies authenticated execution provenance to grader execution', async () => {
+  const { instanceRoot, run, definition } = await context();
+  try {
+    const binding = {
+      binding_ref: 'provider-binding://client-alpha/grader-primary',
+      provider_ref: 'provider://provider-alpha',
+      model_ref: 'model://provider-alpha/model-stable',
+      adapter_ref: 'adapter://provider-model/v1',
+      client_ref: 'client://alpha',
+      environment: 'production',
+      capability_ids: ['evaluation.grader.execute'],
+    };
+    const adapter = createProviderModelExecutionAdapter({
+      binding,
+      transport: async () => ({
+        status: 'succeeded',
+        output: {
+          dimension_results: [
+            { dimension_id: 'decision-clarity', verdict: 'PASS', rationale: 'Explicit.', evidence_refs: ['artifact://candidate'] },
+            { dimension_id: 'provenance', verdict: 'PASS', rationale: 'Traceable.', evidence_refs: ['artifact://candidate'] },
+          ],
+          findings: [],
+          gate_results: gateResults(),
+          verdict: 'PASS',
+          limitations: [],
+        },
+        provider_request_ref: 'provider-request://provider-alpha/grader-001',
+        output_ref: 'provider-output://provider-alpha/grader-001',
+        usage: { input_units: 100, output_units: 50, total_units: 150 },
+      }),
+      now: (() => {
+        const values = ['2026-09-22T10:02:00.000Z', '2026-09-22T10:02:00.125Z'];
+        return () => values.shift() ?? '2026-09-22T10:02:00.125Z';
+      })(),
+    });
+    const executor = createProviderModelGraderExecutor({
+      adapter,
+      invocationFor: (envelope) => ({
+        invocation_ref: `provider-invocation://grader/${envelope.runId}`,
+        correlation_ref: `correlation://evaluation/${envelope.runId}`,
+        binding_ref: binding.binding_ref,
+        provider_ref: binding.provider_ref,
+        model_ref: binding.model_ref,
+        client_ref: binding.client_ref,
+        capability_id: 'evaluation.grader.execute',
+        input_ref: `evaluation-envelope://${envelope.runId}/${envelope.grader.id}`,
+        idempotency_key: `idempotency://provider/${envelope.runId}/${envelope.grader.id}`,
+        attempt: 1,
+        timeout_ms: envelope.timeoutMs,
+      }),
+    });
+    const outcome = await executeAssignedGrader({
+      definition,
+      run,
+      graderId: 'brand-contract-check',
+      resultId: 'result-provider-adapter-001',
+      graderIdentityRef: 'grader-provider-001',
+      artifactRefs: ['artifact://candidate'],
+      artifactReader: async () => 'bounded artifact content',
+      executor,
+      now: () => '2026-09-22T10:03:00.000Z',
+    });
+    assert.equal(outcome.result.verdict, 'PASS');
+    assert.equal(outcome.execution.status, 'SUCCEEDED');
+    assert.equal(outcome.execution.provider.provider_ref, binding.provider_ref);
+    assert.equal(outcome.execution.provider.model_ref, binding.model_ref);
+    assert.equal(outcome.execution.provider.trust, 'untrusted-provider-output');
   } finally {
     await rm(instanceRoot, { recursive: true, force: true });
   }

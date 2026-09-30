@@ -20,9 +20,10 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.provider_switch_policy.same_inflight_mutation_may_be_retried_automatically, false);
   assert.equal(control.execution_surfaces.codex_desktop.provider_policy, 'native-only');
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
-  assert.equal(control.current_checkpoint.phase, 5);
-  assert.equal(control.current_checkpoint.owner, 'claude-code');
-  assert.match(control.current_checkpoint.status, /^p5-wu\d+-(?:c\d+-frozen|in-progress|complete)$/);
+  const activePhase = control.implementation_sequence.find(({ phase }) => phase === control.current_checkpoint.phase);
+  assert.ok(activePhase, 'current checkpoint phase must exist in implementation_sequence');
+  assert.equal(control.current_checkpoint.owner, activePhase.owner);
+  assert.match(control.current_checkpoint.status, new RegExp(`^p${control.current_checkpoint.phase}-(?:wu\\d+-(?:c\\d+-frozen|in-progress|complete)|c\\d+-ready)$`));
 
   // Automatic execution is allowed only while a tracked, already-approved
   // implementation work unit is explicitly in progress. Design/human gates

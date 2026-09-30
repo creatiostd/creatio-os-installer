@@ -1,4 +1,8 @@
 import { validateEvaluationResult } from '../../product-operations/agencyEvaluationHarness.js';
+import {
+  providerExecutionFromError,
+  unwrapProviderModelExecution,
+} from './provider-model-execution-adapter.js';
 
 export const GRADER_EXECUTION_ERROR_CODES = Object.freeze({
   INVALID: 'CREATIO_OS_GRADER_EXECUTION_INVALID',
@@ -146,7 +150,8 @@ export async function executeAssignedGrader({
     timeoutMs,
   });
   try {
-    const response = await withTimeout(Promise.resolve().then(() => executor(envelope)), timeoutMs);
+    const executed = await withTimeout(Promise.resolve().then(() => executor(envelope)), timeoutMs);
+    const { response, execution: providerExecution } = unwrapProviderModelExecution(executed);
     const completedAt = now();
     const result = {
       ...baseResult({ definition, run, assignment, resultId, graderIdentityRef, artifactRefs, startedAt, completedAt }),
@@ -158,14 +163,27 @@ export async function executeAssignedGrader({
       human_decision_refs: [],
       human_review_attestation: null,
     };
-    return { result: assertResult(result, definition), execution: { status: 'SUCCEEDED', failureKind: null }, envelope };
+    const execution = { status: 'SUCCEEDED', failureKind: null };
+    if (providerExecution) execution.provider = providerExecution;
+    return {
+      result: assertResult(result, definition),
+      execution,
+      envelope,
+    };
   } catch (cause) {
     if (cause?.code === GRADER_EXECUTION_ERROR_CODES.INVALID_RESPONSE) throw cause;
-    const failureKind = cause?.executionFailureKind || 'failure';
+    const providerExecution = providerExecutionFromError(cause);
+    const failureKind = providerExecution?.failure?.category || cause?.executionFailureKind || 'failure';
     const completedAt = now();
     const base = baseResult({ definition, run, assignment, resultId, graderIdentityRef, artifactRefs, startedAt, completedAt });
     const result = failureResult({ base, definition, failureKind, message: cause?.message || 'grader execution failed' });
-    return { result: assertResult(result, definition), execution: { status: 'FAILED', failureKind }, envelope };
+    const execution = { status: 'FAILED', failureKind };
+    if (providerExecution) execution.provider = providerExecution;
+    return {
+      result: assertResult(result, definition),
+      execution,
+      envelope,
+    };
   }
 }
 
