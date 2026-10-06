@@ -19,7 +19,7 @@
 manifest:
   layer: studio
   source_authority: studio/
-  version: "0.1.0-experimental"
+  version: "0.1.1-experimental"
   status: experimental
   source: new-in-w5
 

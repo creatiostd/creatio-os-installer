@@ -32,7 +32,7 @@ test('W5 [A] studio/MANIFEST.yaml exists and identifies the Studio layer', async
   const m = await readFile(join(studioRoot, 'MANIFEST.yaml'), 'utf-8');
   assert.match(m, /layer:\s*studio/);
   assert.match(m, /source_authority:\s*studio\//);
-  assert.match(m, /version:\s*"0\.1\.0-experimental"/);
+  assert.match(m, /version:\s*"0\.1\.1-experimental"/);
   assert.match(m, /status:\s*experimental/);
 });
 
@@ -44,7 +44,7 @@ test('W5 [B] Studio version is independent from Platform Core', async () => {
   // No "depends_on.platform-core.version" key pinning a Core version.
   assert.doesNotMatch(m, /platform-core:\s*\n\s+version:/);
   // Studio carries its own experimental version.
-  assert.match(m, /version:\s*"0\.1\.0-experimental"/);
+  assert.match(m, /version:\s*"0\.1\.1-experimental"/);
 });
 
 // ============================================================================
