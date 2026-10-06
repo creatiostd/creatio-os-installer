@@ -123,6 +123,14 @@ describe('C05 — ExecuteAdmittedRequest', () => {
     assert.strictEqual(result.executor_bound, 'executor-a');
   });
 
+  test('explicit null adapter is accepted as no adapter binding', async () => {
+    const req = validRequest();
+    req.execution_binding.adapter = null;
+    const result = await executeAdmittedRequest(req, { instanceRoot: '/tmp/creatio-test-' + Date.now() });
+    assert.strictEqual(result.adapter_bound, null);
+    assert.strictEqual(result.executor_bound, 'executor-a');
+  });
+
   test('Runtime result does not become Deliverable/Review/QA/Governance authority', async () => {
     const req = validRequest();
     const result = await executeAdmittedRequest(req, { instanceRoot: '/tmp/creatio-test-' + Date.now() });

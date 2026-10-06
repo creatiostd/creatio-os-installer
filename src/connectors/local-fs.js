@@ -5,6 +5,7 @@
 // operations at this stage.
 
 import {
+  lstat,
   mkdir,
   readFile as fsReadFile,
   realpath,
@@ -27,6 +28,7 @@ import {
   validateConnectorResult,
 } from '../../platform-core/public/contracts/connector.contract.js';
 import { admitAndExecute } from '../execution-control/admission/admission-composer.js';
+import { listAutonomyAuditRecordsForJob } from '../governed-autonomy/autonomy-audit-store.js';
 import { createCredentialReferenceBoundary } from './credential-reference-boundary.js';
 
 export const LOCAL_FS_CONNECTOR_ID = 'local-fs';
@@ -77,6 +79,9 @@ export const LOCAL_FS_GOVERNED_ERROR_CODES = Object.freeze({
   INVALID: 'CREATIO_LOCAL_FS_GOVERNED_INVALID',
   CLIENT_MISMATCH: 'CREATIO_LOCAL_FS_GOVERNED_CLIENT_MISMATCH',
   RUNTIME_BLOCKED: 'CREATIO_LOCAL_FS_GOVERNED_RUNTIME_BLOCKED',
+  AUDIT_CORRELATION_MISSING: 'CREATIO_LOCAL_FS_GOVERNED_AUDIT_CORRELATION_MISSING',
+  AUDIT_CORRELATION_MISMATCH: 'CREATIO_LOCAL_FS_GOVERNED_AUDIT_CORRELATION_MISMATCH',
+  DIRECT_EXECUTION_BLOCKED: 'CREATIO_LOCAL_FS_GOVERNED_DIRECT_EXECUTION_BLOCKED',
 });
 
 const LOCAL_FS_HEALTH_FIELDS = Object.freeze(new Set([
@@ -98,9 +103,12 @@ const SHA256_SEMANTIC_PATTERN = /^sha256-[a-f0-9]{64}$/;
 const LOCAL_FS_ADAPTER_ERROR_CODE_SET = Object.freeze(new Set(Object.values(LOCAL_FS_ADAPTER_ERROR_CODES)));
 const LOCAL_FS_EVIDENCE_KIND = 'local-fs-execution-evidence';
 const LOCAL_FS_EVIDENCE_SCHEMA_VERSION = 1;
+const LOCAL_FS_GOVERNED_EVIDENCE_PATH = Object.freeze(['records', 'evidence', 'connectors', LOCAL_FS_CONNECTOR_ID]);
+const LOCAL_FS_IN_FLIGHT_EXECUTIONS = new Map();
 const LOCAL_FS_INVOCATION_PROVENANCE_FIELDS = Object.freeze(new Set([
   'request_id',
   'request_fingerprint',
+  'requested_path_fingerprint',
   'request_evidence_ref',
   'binding_id',
   'binding_fingerprint',
@@ -227,6 +235,77 @@ function semanticFingerprint(value) {
   return `sha256-${createHash('sha256').update(JSON.stringify(value)).digest('hex')}`;
 }
 
+function inFlightExecutionKey(evidenceRoot, requestId) {
+  return `${resolve(evidenceRoot)}\u0000${requestId}`;
+}
+
+function assertGovernedEvidenceScopeSegment(value, field) {
+  if (typeof value !== 'string' || !SAFE_REQUEST_ID_PATTERN.test(value)) {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.INVALID,
+      `executeGovernedLocalFsRead requires a safe ${field} for canonical evidence storage`,
+    );
+  }
+  return value;
+}
+
+async function ensureGovernedEvidenceRoot({ instanceRoot, clientId, workId }) {
+  const safeClientId = assertGovernedEvidenceScopeSegment(clientId, 'client_id');
+  const safeWorkId = assertGovernedEvidenceScopeSegment(workId, 'work_id');
+  let canonicalInstanceRoot;
+  try {
+    canonicalInstanceRoot = await realpath(resolve(instanceRoot));
+  } catch {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.INVALID,
+      'executeGovernedLocalFsRead requires an available canonical instance root',
+    );
+  }
+
+  let current = canonicalInstanceRoot;
+  for (const segment of [...LOCAL_FS_GOVERNED_EVIDENCE_PATH, safeClientId, safeWorkId]) {
+    current = join(current, segment);
+    let state;
+    try {
+      state = await lstat(current);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+      try {
+        await mkdir(current);
+      } catch (mkdirError) {
+        if (mkdirError?.code !== 'EEXIST') throw mkdirError;
+      }
+      state = await lstat(current);
+    }
+    if (!state.isDirectory() || state.isSymbolicLink()) {
+      throw governedError(
+        LOCAL_FS_GOVERNED_ERROR_CODES.INVALID,
+        'executeGovernedLocalFsRead canonical evidence path contains a non-directory or symlink',
+      );
+    }
+    const canonicalCurrent = await realpath(current);
+    if (!isContainedPath(canonicalInstanceRoot, canonicalCurrent)) {
+      throw governedError(
+        LOCAL_FS_GOVERNED_ERROR_CODES.INVALID,
+        'executeGovernedLocalFsRead canonical evidence path escapes the instance root',
+      );
+    }
+  }
+  return current;
+}
+
+function invocationIdentityFingerprint({ request, requestedPath, binding, credentialRef, health }) {
+  return semanticFingerprint({
+    request,
+    requested_path: requestedPath,
+    binding,
+    credential_ref_fingerprint: semanticFingerprint(credentialRef),
+    health_evidence_ref: health.evidence_ref,
+    connector_id: LOCAL_FS_CONNECTOR_ID,
+    connector_version: LOCAL_FS_CONNECTOR_VERSION,
+  });
+}
+
 function evidencePath(evidenceRoot, requestId) {
   if (typeof evidenceRoot !== 'string' || evidenceRoot.length === 0) {
     throw evidenceError(
@@ -273,6 +352,7 @@ function validateExecutionRecord(record) {
 
 function invocationProvenanceEvidence({
   request,
+  requestedPath,
   binding,
   credentialRef,
   health,
@@ -282,6 +362,7 @@ function invocationProvenanceEvidence({
   const provenance = {
     request_id: request.request_id,
     request_fingerprint: semanticFingerprint(request),
+    requested_path_fingerprint: semanticFingerprint(requestedPath),
     request_evidence_ref: request.provenance.evidence_ref,
     binding_id: binding.binding_id,
     binding_fingerprint: semanticFingerprint(binding),
@@ -319,6 +400,7 @@ function assertInvocationProvenance(envelope, requestId) {
   }
   for (const field of [
     'request_fingerprint',
+    'requested_path_fingerprint',
     'binding_fingerprint',
     'credential_ref_fingerprint',
     'result_fingerprint',
@@ -380,6 +462,31 @@ function assertInvocationProvenance(envelope, requestId) {
   }
 }
 
+function assertIdempotentInvocation(envelope, {
+  request,
+  requestedPath,
+  binding,
+  credentialRef,
+  health,
+}) {
+  const invocation = envelope.invocation_provenance;
+  if (
+    invocation.request_fingerprint !== semanticFingerprint(request)
+    || invocation.requested_path_fingerprint !== semanticFingerprint(requestedPath)
+    || invocation.binding_fingerprint !== semanticFingerprint(binding)
+    || invocation.credential_ref_fingerprint !== semanticFingerprint(credentialRef)
+    || invocation.health_evidence_ref !== health.evidence_ref
+    || invocation.connector_id !== LOCAL_FS_CONNECTOR_ID
+    || invocation.connector_version !== LOCAL_FS_CONNECTOR_VERSION
+  ) {
+    throw evidenceError(
+      LOCAL_FS_EVIDENCE_ERROR_CODES.ALREADY_EXISTS,
+      'LocalFsExecutionEvidence: request_id is already bound to a different canonical invocation',
+    );
+  }
+  return immutableCopy(envelope.record);
+}
+
 async function persistLocalFsEvidence(evidenceRoot, record, output, invocationContext) {
   const recordType = validateExecutionRecord(record);
   const safeRecord = JSON.parse(serializePublicConnectorRecord(recordType, record));
@@ -390,6 +497,9 @@ async function persistLocalFsEvidence(evidenceRoot, record, output, invocationCo
     record_type: recordType,
     record: safeRecord,
     output: recordType === 'result' ? output : null,
+    ...(invocationContext.governanceCorrelation
+      ? { governance_correlation: invocationContext.governanceCorrelation }
+      : {}),
     invocation_provenance: invocationProvenanceEvidence({
       ...invocationContext,
       safeRecord,
@@ -439,6 +549,56 @@ function assertEvidenceEnvelope(envelope, requestId) {
     );
   }
   assertInvocationProvenance(envelope, requestId);
+  if (envelope.governance_correlation !== undefined) {
+    const correlation = envelope.governance_correlation;
+    if (
+      !correlation
+      || typeof correlation !== 'object'
+      || Array.isArray(correlation)
+      || typeof correlation.runtime_execution_id !== 'string'
+      || typeof correlation.audit_record_id !== 'string'
+      || typeof correlation.job_id !== 'string'
+      || typeof correlation.work_id !== 'string'
+      || !isOpaqueRef(correlation.connector_correlation_ref)
+      || !SHA256_SEMANTIC_PATTERN.test(correlation.fingerprint)
+      || correlation.connector_correlation_ref !== envelope.record.provenance.correlation_ref
+    ) {
+      throw evidenceError(
+        LOCAL_FS_EVIDENCE_ERROR_CODES.INVALID,
+        'LocalFsExecutionEvidence: governance correlation is invalid',
+      );
+    }
+    const { fingerprint, ...material } = correlation;
+    if (fingerprint !== semanticFingerprint(material)) {
+      throw evidenceError(
+        LOCAL_FS_EVIDENCE_ERROR_CODES.INVALID,
+        'LocalFsExecutionEvidence: governance correlation fingerprint mismatch',
+      );
+    }
+  }
+}
+
+function governanceCorrelationEvidence({ runtimeExecutionId, auditRecord, request }) {
+  const material = {
+    runtime_execution_id: runtimeExecutionId,
+    audit_record_id: auditRecord.record_id,
+    job_id: auditRecord.correlations.job_id,
+    work_id: auditRecord.correlations.work_id,
+    connector_correlation_ref: request.provenance.correlation_ref,
+  };
+  return Object.freeze({
+    ...material,
+    fingerprint: semanticFingerprint(material),
+  });
+}
+
+function governanceCorrelationScopeMatches(actual, expected) {
+  return Boolean(
+    actual
+    && expected
+    && actual.work_id === expected.work_id
+    && actual.connector_correlation_ref === expected.connector_correlation_ref
+  );
 }
 
 function assertExecutionScope({ registry, credentialStore, healthStore, request, credentialRef, now }) {
@@ -954,7 +1114,7 @@ export function createLocalFsHealthStore(options) {
   return new LocalFsHealthStore(options);
 }
 
-export async function executeLocalFsRead({
+async function executeLocalFsReadInternal({
   registry,
   credential_store: credentialStore,
   health_store: healthStore,
@@ -962,6 +1122,7 @@ export async function executeLocalFsRead({
   request,
   credential_ref: credentialRef,
   requested_path: requestedPath,
+  governance_correlation: governanceCorrelation = null,
   now,
 } = {}) {
   const { binding, health } = assertExecutionScope({
@@ -974,50 +1135,110 @@ export async function executeLocalFsRead({
   });
   evidencePath(evidenceRoot, request.request_id);
 
-  let output;
-  let adapterError = null;
-  await credentialStore.withContainedPath({
-    credential_ref: credentialRef,
-    client_id: request.client_id,
-    connector_id: LOCAL_FS_CONNECTOR_ID,
-    environment: binding.environment,
-    capability_id: request.capability_id,
-  }, requestedPath, async (contained) => {
-    try {
-      output = await dispatchLocalFsCapability(request.capability_id, contained);
-    } catch (error) {
-      adapterError = error;
-    }
-  });
-
-  if (adapterError) {
-    const errorRecord = normalizedAdapterError(adapterError, request, now);
-    return persistLocalFsEvidence(evidenceRoot, errorRecord, null, {
+  try {
+    const existing = await readLocalFsEvidence({
+      evidence_root: evidenceRoot,
+      request_id: request.request_id,
+    });
+    return assertIdempotentInvocation(existing, {
       request,
+      requestedPath,
       binding,
       credentialRef,
       health,
     });
+  } catch (error) {
+    if (error?.code !== LOCAL_FS_EVIDENCE_ERROR_CODES.NOT_FOUND) throw error;
   }
 
-  const result = Object.freeze({
-    request_id: request.request_id,
-    binding_id: request.binding_id,
-    client_id: request.client_id,
-    connector_id: LOCAL_FS_CONNECTOR_ID,
-    connector_version: LOCAL_FS_CONNECTOR_VERSION,
-    capability_id: request.capability_id,
-    status: 'success',
-    output_ref: outputRefFor(request.request_id),
-    trust: CONNECTOR_OUTPUT_TRUST,
-    provenance: executionProvenance(request, now),
-  });
-  return persistLocalFsEvidence(evidenceRoot, result, output, {
+  const inFlightKey = inFlightExecutionKey(evidenceRoot, request.request_id);
+  const invocationFingerprint = invocationIdentityFingerprint({
     request,
+    requestedPath,
     binding,
     credentialRef,
     health,
   });
+  const existingInFlight = LOCAL_FS_IN_FLIGHT_EXECUTIONS.get(inFlightKey);
+  if (existingInFlight) {
+    if (existingInFlight.invocation_fingerprint !== invocationFingerprint) {
+      throw evidenceError(
+        LOCAL_FS_EVIDENCE_ERROR_CODES.ALREADY_EXISTS,
+        'LocalFsExecutionEvidence: request_id is already bound to a different in-flight canonical invocation',
+      );
+    }
+    return existingInFlight.promise;
+  }
+
+  const executionPromise = Promise.resolve().then(async () => {
+    let output;
+    let adapterError = null;
+    await credentialStore.withContainedPath({
+      credential_ref: credentialRef,
+      client_id: request.client_id,
+      connector_id: LOCAL_FS_CONNECTOR_ID,
+      environment: binding.environment,
+      capability_id: request.capability_id,
+    }, requestedPath, async (contained) => {
+      try {
+        output = await dispatchLocalFsCapability(request.capability_id, contained);
+      } catch (error) {
+        adapterError = error;
+      }
+    });
+
+    if (adapterError) {
+      const errorRecord = normalizedAdapterError(adapterError, request, now);
+      return persistLocalFsEvidence(evidenceRoot, errorRecord, null, {
+        request,
+        requestedPath,
+        binding,
+        credentialRef,
+        health,
+        governanceCorrelation,
+      });
+    }
+
+    const result = Object.freeze({
+      request_id: request.request_id,
+      binding_id: request.binding_id,
+      client_id: request.client_id,
+      connector_id: LOCAL_FS_CONNECTOR_ID,
+      connector_version: LOCAL_FS_CONNECTOR_VERSION,
+      capability_id: request.capability_id,
+      status: 'success',
+      output_ref: outputRefFor(request.request_id),
+      trust: CONNECTOR_OUTPUT_TRUST,
+      provenance: executionProvenance(request, now),
+    });
+    return persistLocalFsEvidence(evidenceRoot, result, output, {
+      request,
+      requestedPath,
+      binding,
+      credentialRef,
+      health,
+      governanceCorrelation,
+    });
+  });
+
+  LOCAL_FS_IN_FLIGHT_EXECUTIONS.set(inFlightKey, Object.freeze({
+    invocation_fingerprint: invocationFingerprint,
+    promise: executionPromise,
+  }));
+  try {
+    return await executionPromise;
+  } finally {
+    if (LOCAL_FS_IN_FLIGHT_EXECUTIONS.get(inFlightKey)?.promise === executionPromise) {
+      LOCAL_FS_IN_FLIGHT_EXECUTIONS.delete(inFlightKey);
+    }
+  }
+}
+
+export async function executeLocalFsRead() {
+  throw governedError(
+    LOCAL_FS_GOVERNED_ERROR_CODES.DIRECT_EXECUTION_BLOCKED,
+    'executeLocalFsRead is unavailable; local-fs execution must use the governed entrypoint',
+  );
 }
 
 export async function executeGovernedLocalFsRead({
@@ -1052,6 +1273,12 @@ export async function executeGovernedLocalFsRead({
       'executeGovernedLocalFsRead requires connector execution input',
     );
   }
+  if (Object.prototype.hasOwnProperty.call(connectorExecution, 'evidence_root')) {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.INVALID,
+      'executeGovernedLocalFsRead evidence storage is derived from the admitted instance',
+    );
+  }
   if (admission.clientSlug !== connectorExecution.request.client_id) {
     throw governedError(
       LOCAL_FS_GOVERNED_ERROR_CODES.CLIENT_MISMATCH,
@@ -1067,11 +1294,60 @@ export async function executeGovernedLocalFsRead({
     );
   }
 
-  const connectorRecord = await executeLocalFsRead(connectorExecution);
+  const audit = await listAutonomyAuditRecordsForJob(
+    admission.instanceRoot,
+    admission.governedAutonomy.job_id,
+    { client_id: connectorExecution.request.client_id },
+  );
+  const continuationAudit = audit.find((record) => (
+    record.event_type === 'CONTINUATION_DECIDED'
+    && record.outcome === 'CONTINUE'
+    && record.correlations.execution_id === admitted.execution_id
+  ));
+  if (!continuationAudit) {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.AUDIT_CORRELATION_MISSING,
+      'executeGovernedLocalFsRead requires canonical audit correlation for the admitted Runtime execution',
+    );
+  }
+  const governanceCorrelation = governanceCorrelationEvidence({
+    runtimeExecutionId: admitted.execution_id,
+    auditRecord: continuationAudit,
+    request: connectorExecution.request,
+  });
+  const evidenceRoot = await ensureGovernedEvidenceRoot({
+    instanceRoot: admission.instanceRoot,
+    clientId: connectorExecution.request.client_id,
+    workId: admission.workId,
+  });
+  const connectorRecord = await executeLocalFsReadInternal({
+    ...connectorExecution,
+    evidence_root: evidenceRoot,
+    governance_correlation: governanceCorrelation,
+  });
+  const durableEvidence = await readLocalFsEvidence({
+    evidence_root: evidenceRoot,
+    request_id: connectorExecution.request.request_id,
+  });
+  if (!durableEvidence.governance_correlation) {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.AUDIT_CORRELATION_MISSING,
+      'executeGovernedLocalFsRead durable connector evidence is missing canonical audit correlation',
+    );
+  }
+  if (!governanceCorrelationScopeMatches(durableEvidence.governance_correlation, governanceCorrelation)) {
+    throw governedError(
+      LOCAL_FS_GOVERNED_ERROR_CODES.AUDIT_CORRELATION_MISMATCH,
+      'executeGovernedLocalFsRead durable connector evidence belongs to a different governed job, work item, or connector correlation',
+    );
+  }
   return Object.freeze({
     kind: 'creatio-governed-local-fs-execution/v1',
     runtime_execution_id: admitted.execution_id,
     connector_record: connectorRecord,
+    governance_correlation: governanceCorrelation,
+    durable_governance_correlation: durableEvidence.governance_correlation,
+    durable_evidence_ref: durableEvidence.evidence_ref,
     authority_granted: false,
   });
 }

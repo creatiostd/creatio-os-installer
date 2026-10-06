@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -22,6 +22,76 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const skillsSourceDir = join(__dirname, '..', '..', 'resources', 'skills');
 
 const noSkills = { claude: [], opensquad: [] };
+
+const operationalWorkspaceDirs = [
+  'brand',
+  'strategy',
+  'creative-direction',
+  'brand-system',
+  'design-system',
+  'marketing',
+  'communication',
+  'social-media',
+  'channels',
+  'campaigns',
+  'projects',
+  'web',
+  'editorial',
+  'presentations',
+  'references',
+  'moodboards',
+  'assets',
+  'deliverables',
+  'analytics',
+  'memory',
+  'knowledge',
+  'standards',
+  'workflows',
+  'templates',
+];
+
+const physicalOperationalWorkspaceDirs = new Set([
+  'channels',
+  'campaigns',
+  'projects',
+  'references',
+  'moodboards',
+  'assets',
+]);
+
+test('listIntendedPaths protects the operational workspace scaffold from collisions', () => {
+  const paths = listIntendedPaths(noSkills);
+  const byPath = new Map(paths.map((p) => [p.path, p.kind]));
+
+  assert.equal(byPath.get('workspace'), 'workspace-root');
+  assert.equal(byPath.get(join('workspace', 'README.md')), 'file');
+  for (const dir of operationalWorkspaceDirs) {
+    assert.equal(
+      byPath.get(join('workspace', dir)),
+      physicalOperationalWorkspaceDirs.has(dir) ? 'workspace-link' : 'workspace-projection',
+      `workspace/${dir}/ should be intended`,
+    );
+  }
+  assert.equal(byPath.has('agency-status'), false, 'Agency Status remains a view, not a directory');
+  assert.equal(byPath.has(join('workspace', 'agency-status')), false, 'Agency Status remains virtual');
+});
+
+test('findCollisions rejects a pre-existing operational workspace root even when it is a directory', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-preflight-'));
+  await mkdir(join(dir, 'workspace', 'strategy'), { recursive: true });
+  await writeFile(join(dir, 'workspace', 'strategy', 'foreign.md'), 'uncontrolled\n', 'utf-8');
+
+  const collisions = await findCollisions(dir, listIntendedPaths(noSkills));
+  assert.ok(collisions.includes('workspace'));
+});
+
+test('findCollisions rejects a dangling workspace symlink as a pre-existing root', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-preflight-'));
+  await symlink('missing-workspace-target', join(dir, 'workspace'));
+
+  const collisions = await findCollisions(dir, listIntendedPaths(noSkills));
+  assert.ok(collisions.includes('workspace'));
+});
 
 test('listIntendedPaths covers every root, subdir and canonical-context file in the W3 spec', () => {
   const paths = listIntendedPaths(noSkills);
@@ -66,8 +136,9 @@ test('listIntendedPaths covers every root, subdir and canonical-context file in 
   // W3 has 6 generic structural roots. Five of them (domain, records,
   // intake, derived, runtime) are 'dir' kind; managed/ is a vendored
   // root and is 'skill-root' kind. Both count as "covered."
+  const canonicalTopLevelRoots = ['managed', 'domain', 'records', 'intake', 'derived', 'runtime'];
   const topLevelCovered = paths.filter(
-    (p) => !p.path.includes('/') && (p.kind === 'dir' || p.kind === 'skill-root')
+    (p) => canonicalTopLevelRoots.includes(p.path) && (p.kind === 'dir' || p.kind === 'skill-root')
   );
   assert.equal(topLevelCovered.length, 6, 'all 6 generic structural roots are covered');
 });

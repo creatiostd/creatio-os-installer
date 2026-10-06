@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createConnectorRegistry } from '../../src/connectors/connector-registry.js';
+import {
+  createGovernedLocalFsTestContext,
+  executeGovernedLocalFsRecord,
+} from './support/governed-local-fs-test-context.js';
 
 const OBSERVED_AT = '2026-09-29T12:00:00.000Z';
 const NOW = '2026-09-29T12:00:30.000Z';
@@ -46,9 +50,18 @@ function connectorRequest(requestId) {
 }
 
 async function fixture() {
-  const module = await import('../../src/connectors/local-fs.js');
+  const productionModule = await import('../../src/connectors/local-fs.js');
+  const governedContext = await createGovernedLocalFsTestContext({ prefix: 'p10-v11' });
+  const module = {
+    ...productionModule,
+    executeLocalFsRead: (execution) => executeGovernedLocalFsRecord(
+      productionModule,
+      governedContext,
+      execution,
+    ),
+  };
   const root = await mkdtemp(join(tmpdir(), 'p10-v11-root-'));
-  const evidenceRoot = await mkdtemp(join(tmpdir(), 'p10-v11-evidence-'));
+  const evidenceRoot = governedContext.evidenceRoot;
   await mkdir(join(root, 'nested'));
   await writeFile(join(root, 'nested', 'note.txt'), 'provenance evidence');
 
@@ -92,12 +105,13 @@ async function fixture() {
     credentialStore,
     healthStore,
     healthEvidenceRef,
+    governedContext,
   };
 }
 
-async function cleanup({ root, evidenceRoot }) {
+async function cleanup({ root, governedContext }) {
   await rm(root, { recursive: true, force: true });
-  await rm(evidenceRoot, { recursive: true, force: true });
+  await governedContext.dispose();
 }
 
 test('P10-V11 durable invocation provenance binds request, binding, connector, credential, health, and result evidence', async () => {

@@ -13,6 +13,7 @@ import {
   sameIdeSet,
 } from '../lib/opensquad.js';
 import { scaffoldInstance, CREATIO_INSTANCE_SPEC } from '../lib/instanceSpec.js';
+import { scaffoldOperationalWorkspace } from '../lib/operationalWorkspaceSpec.js';
 import { installManagedResources, readCreatioCoreVersion } from '../lib/managedResources.js';
 import {
   buildInstanceMetadata,
@@ -30,6 +31,7 @@ import {
 } from '../lib/clientIdentity.js';
 import { listIntendedPaths, listAvailableSkillIds, findCollisions } from '../lib/preflight.js';
 import { installAiLoop } from '../lib/aiLoopInstaller.js';
+import { inspectInitTarget } from '../lib/initTargetGuard.js';
 
 // Runs `npx opensquad init` and validates both that OpenSquad itself succeeded
 // and that the Claude Code integration it's responsible for creating (which
@@ -69,6 +71,12 @@ export async function runInit(targetDir, {
   finalValidate = runFinalValidation,
   logger = console,
 } = {}) {
+  const target = await inspectInitTarget(targetDir);
+  logger.log(`Destino da instalação: ${target.target}`);
+  if (!target.safe) {
+    logger.error('Não é possível inicializar dentro do código-fonte do instalador. Abra a pasta do novo projeto e execute "creatio-os init" nela.');
+    return { status: 'invalid-target', reason: target.reason };
+  }
   const state = await resolveDirectoryState(targetDir);
 
   if (state.mode === 'already-initialized') {
@@ -200,6 +208,8 @@ export async function runInit(targetDir, {
     templatesDir,
     skillReferencesDir: join(skillsSourceDir, 'claude', 'creatio-studio', 'references'),
   });
+
+  await scaffoldOperationalWorkspace(targetDir);
 
   // W3: stamp the client-owned business identity authority file. The
   // slug is derived (deterministic) from the wizard output; the writer

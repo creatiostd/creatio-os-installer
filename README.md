@@ -19,6 +19,34 @@ cd nome-do-cliente
 creatio-os init
 ```
 
+Execute `init` no diretório do cliente, nunca no repositório do instalador.
+O comando mostra o destino e recusa o próprio código-fonte como alvo.
+
+Depois da instalação, na pasta do cliente:
+
+```bash
+creatio-os doctor       # valida a instância sem escrever arquivos
+creatio-os update       # mostra uma prévia da atualização gerenciada
+creatio-os update --apply
+creatio-os first-use    # mostra a jornada inicial e os pontos de decisão
+```
+
+`update --apply` aceita apenas a atualização do Studio gerenciado já prevista
+pelo seu upgrader e a migração do índice operacional gerado conhecido. Alterações
+desconhecidas no workspace ou no conteúdo do cliente bloqueiam a atualização.
+O comando não reinstala o OpenSquad nem ativa conectores.
+
+Para inspecionar uma raiz candidata a leitura em produção, sem ativá-la:
+
+```bash
+creatio-os verify-root --root "/caminho/absoluto/do/projeto" \
+  --client-id creatio-studio --work-id work-aprovado-001 --path .
+```
+
+O resultado confirma apenas a contenção estrutural do caminho. A revisão de
+conteúdo, o binding de credencial, o preflight e a decisão de ativação continuam
+separados.
+
 O wizard pede nome do cliente, marca principal e segmento/nicho
 (obrigatórios), além de site, Instagram, LinkedIn e Facebook (opcionais).
 Em seguida ele roda `npx opensquad init` (interativo, pode levar minutos).

@@ -1,7 +1,7 @@
 schema_version: 1
 control_id: creatio-implementation-control-v1
 project: creatio-os-installer
-last_updated: "2026-09-29"
+last_updated: "2026-10-06"
 
 objective:
   statement: >-
@@ -102,10 +102,10 @@ implementation_sequence:
 
 current_checkpoint:
   phase: 10
-  owner: codex
-  name: production-readiness-preflight
-  checkpoint: C0
-  status: phase-10-preflight
+  owner: workspace-owner
+  name: final-production-approval-recorded
+  checkpoint: P10-PROD3
+  status: production-approved-awaiting-controlled-activation
   entry:
     handoff: docs/architecture/handoffs/HANDOFF-9-TO-10-001.md
     source_commit: 47b1cebe80c5dc222f618f014554c263e45b33e9
@@ -135,20 +135,72 @@ current_checkpoint:
     - Implementation continuity validation passed on the Release Candidate
     - Release Candidate full regression 2551 total, 2551 pass, 0 fail, 0 skip
     - Release Candidate worktree was clean at Phase 10 entry
+    - Phase 10 minimum governed local-fs chain implemented with exact read-only capabilities fs.read, fs.stat, and fs.list
+    - Phase 10 validation matrix P10-V01 through P10-V21 recorded PASS on the current candidate
+    - Directed Phase 10 closure validation 31/31 pass after replay-correlation correction
+    - Phase 9 canonical preservation and governance set 67/67 pass after Phase 10 corrections
+    - Latest completed full regression 2617/2617 pass, 0 fail
+    - git diff --check passed after Phase 10 validation-matrix closure update
+    - P10-V21 explicitly accounts for and preserves separate Phase 10 and operational-workspace change groups
+    - P10-V22 semantic boundary resolved as READY_FOR_CONTROLLED_PILOT_DECISION; this records readiness for a separate human-controlled pilot decision only
+    - No connector production approval, pilot activation, commit, push, merge, or authority expansion occurred during Phase 10 closure validation
+    - Final independent read-only closure review ACCEPT on the stabilized C3 candidate; exact dirty-worktree accounting verified 24/24 with no missing, extra, or duplicated paths
+    - Phase 10 documentally closed at READY_FOR_CONTROLLED_PILOT_DECISION; the concrete pilot decision package remains outside Phase 10
+    - Phase 10 controlled pilot progression and exact P10-PILOT3 binding were subsequently approved by workspace-owner on 2026-10-05
+    - Controlled pilot P10-PILOT4 completed on the exact creatio-studio / p10-controlled-pilot-internal-strategy-brief-001 binding with execution exec-4df814a3-1770-4eca-af89-20479ff328d3
+    - Controlled pilot completed with exactly one Runtime attempt, exactly one draft RUNTIME_BUILD Deliverable, CONTINUE, WITHIN_LIMITS, no provider/model audit event, no side-effect receipt, and no external side effect
+    - Runtime explicit adapter:null handling was corrected without adapter inference; focused Runtime validation is 14/14 PASS
+    - Workspace-owner approved GO_PRODUCTION_READINESS_CLOSURE on 2026-10-05
+    - Production-readiness integration is on cru1-prep-corrective; PO8 real-use readiness is 41/41 PASS and A1 passes without weakening or bypassing the branch gate
+    - Governed-autonomy validation is 48/48 PASS and directed Phase 10 connector validation is 29/29 PASS after the Runtime correction
+    - Full regression after the Runtime correction is 2618/2618 PASS, 0 failures
+    - Production Readiness Closure verification is recorded in docs/architecture/reviews/p10-production-readiness-closure-verification-001.md
+    - Final production approval remains a separate human-controlled decision; no production authority was granted by readiness closure
+    - Workspace-owner explicitly recorded APPROVE_PRODUCTION on 2026-10-06 for the validated production candidate; operational activation remains a separate scoped action
+    - Workspace-owner approved all directories as eligible candidates on 2026-10-06, conditioned on verification of each exact canonical root before any production binding
   pending:
-    - Complete Phase 10 production-readiness preflight and independent validation
-    - Validate the minimum production chain and controlled-pilot prerequisites before any production activation
+    - Complete docs/architecture/reviews/p10-production-activation-scope-001.md before enabling any connector/provider or live external side effect
+  production_readiness_closure:
+    progression_decision_record: docs/architecture/reviews/p10-production-progression-decision-001.md
+    closure_verification_record: docs/architecture/reviews/p10-production-readiness-closure-verification-001.md
+    final_decision_package: docs/architecture/reviews/p10-final-production-approval-decision-001.md
+    decision_owner: workspace-owner
+    progression_human_decision_recorded: true
+    progression_decision: GO_PRODUCTION_READINESS_CLOSURE
+    final_human_decision_recorded: true
+    final_decision: APPROVE_PRODUCTION
+    final_decision_recorded_at: "2026-10-06"
+    integration_branch: cru1-prep-corrective
+    po8_real_use_readiness: "41/41 PASS"
+    po8_a1_status: PASS
+    runtime_validation: "14/14 PASS"
+    governed_autonomy_validation: "48/48 PASS"
+    directed_phase10_connector_validation: "29/29 PASS"
+    full_regression: "2618/2618 PASS"
+    git_diff_check: PASS
+    production_approval_granted: true
+    ready_for_live_external_side_effects: false
+    live_external_side_effects_allowed: false
+    connector_production_approval_change_allowed: false
+    automatic_provider_fallback_allowed: false
+    same_inflight_mutation_automatic_retry_allowed: false
+    automatic_production_promotion_allowed: false
+    protected_actions_remain_human_controlled: true
+    self_approval_allowed: false
   limitation: >-
-    No connector is production-approved and no pilot is active. Phase 10 entry
-    records validation readiness only and grants no production, publication,
-    spending, destructive-action, credential-expansion, or pilot authority.
+    The workspace owner approved the validated production candidate. No connector
+    or provider has been selected and activated for production; live external side
+    effects remain disabled. Publication, spending, destructive external actions,
+    credential expansion, fallback, and automatic promotion require separate
+    authority and controls.
 
 next_safe_action:
-  type: phase-10-preflight-validation
-  owner: codex
+  type: scoped-production-activation-planning
+  owner: workspace-owner
   description: >-
-    Complete Phase 10 production-readiness preflight and independent validation
-    from the accepted Release Candidate. Preserve all Phase 9 governance,
-    human-gate, audit, and client-isolation invariants; do not implement
-    production integrations or activate a pilot in this work unit.
+    Complete docs/architecture/reviews/p10-production-activation-scope-001.md.
+    Verify each proposed canonical root under the recorded directory policy,
+    select the Work and request paths, then implement and validate the
+    production-only binding path. Obtain a separate explicit activation
+    decision before enabling the connector or any live side effect.
   automatic_execution_allowed: false

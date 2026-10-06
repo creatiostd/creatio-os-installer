@@ -10,7 +10,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, stat, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -32,6 +32,7 @@ import {
   CLIENT_IDENTITY_FILENAME,
 } from '../../src/lib/clientIdentity.js';
 import { runFinalValidation } from '../../src/lib/finalCheck.js';
+import { scaffoldOperationalWorkspace } from '../../src/lib/operationalWorkspaceSpec.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // W5: canonical context templates are now authoritative under
@@ -51,6 +52,7 @@ async function buildReadyProject(dir) {
     templatesDir,
     skillReferencesDir,
   });
+  await scaffoldOperationalWorkspace(dir);
   // W3: write client-identity.json with the wizard data.
   const identity = buildClientIdentity({ client });
   await writeClientIdentity(dir, identity);
@@ -111,6 +113,88 @@ test('runFinalValidation reports a missing W3 canonical-context file', async () 
     result.issues.some((i) => i.includes('canonical-context') && i.includes('context.md')),
     `expected a canonical-context issue; got: ${result.issues.join(' | ')}`
   );
+});
+
+test('runFinalValidation reports a missing operational workspace surface', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, 'workspace', 'creative-direction'), { recursive: true, force: true });
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes('workspace/creative-direction')),
+    `expected operational workspace issue; got: ${result.issues.join(' | ')}`,
+  );
+});
+
+test('runFinalValidation fails closed when the operational workspace index drifts', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await writeFile(join(dir, 'workspace', 'README.md'), 'tampered\n', 'utf-8');
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.issues.some((i) => i.includes('workspace/README.md') && i.includes('drift')),
+    `expected operational workspace index drift issue; got: ${result.issues.join(' | ')}`,
+  );
+});
+
+test('runFinalValidation rejects a regular file where a workspace projection directory is required', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, 'workspace', 'strategy'), { recursive: true, force: true });
+  await writeFile(join(dir, 'workspace', 'strategy'), 'not a projection directory\n', 'utf-8');
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('workspace/strategy') && i.includes('tipo')));
+});
+
+test('runFinalValidation rejects independent content inside a workspace projection', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await writeFile(join(dir, 'workspace', 'strategy', 'independent-truth.md'), 'uncontrolled\n', 'utf-8');
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('workspace/strategy') && i.includes('conteúdo independente')));
+});
+
+test('runFinalValidation rejects a physical surface that is not linked to its canonical backing', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, 'workspace', 'channels'), { recursive: true, force: true });
+  await mkdir(join(dir, 'workspace', 'channels'));
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('workspace/channels') && i.includes('link canônico')));
+});
+
+test('runFinalValidation rejects a physical canonical backing that is itself a symlink', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  await buildReadyProject(dir);
+  await rm(join(dir, 'domain', 'channels'), { recursive: true, force: true });
+  await symlink('assets', join(dir, 'domain', 'channels'));
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('domain/channels') && i.includes('autoridade canônica')));
+});
+
+test('runFinalValidation rejects a symlinked ancestor of a physical canonical backing', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'creatio-os-final-'));
+  const externalDomain = await mkdtemp(join(tmpdir(), 'creatio-os-external-domain-'));
+  await buildReadyProject(dir);
+  await mkdir(join(externalDomain, 'channels'));
+  await rm(join(dir, 'domain'), { recursive: true, force: true });
+  await symlink(externalDomain, join(dir, 'domain'));
+
+  const result = await runFinalValidation(dir);
+  assert.equal(result.ok, false);
+  assert.ok(result.issues.some((i) => i.includes('domain/channels') && i.includes('autoridade canônica')));
 });
 
 test('runFinalValidation reports a missing manifest', async () => {

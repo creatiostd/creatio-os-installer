@@ -127,7 +127,7 @@ export async function executeAdmittedRequest(request, options = {}) {
     throw new Error('ExecuteAdmittedRequest: execution_binding.executor required');
   }
   // Adapter is optional only when no adapter boundary needed; when provided, must be explicit
-  if (request.execution_binding.adapter !== undefined && (typeof request.execution_binding.adapter !== 'string' || request.execution_binding.adapter.length === 0)) {
+  if (request.execution_binding.adapter !== undefined && request.execution_binding.adapter !== null && (typeof request.execution_binding.adapter !== 'string' || request.execution_binding.adapter.length === 0)) {
     throw new Error('ExecuteAdmittedRequest: execution_binding.adapter must be non-empty string when provided');
   }
   // Session requirement preserved

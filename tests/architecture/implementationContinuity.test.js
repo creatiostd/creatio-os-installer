@@ -21,10 +21,15 @@ test('implementation continuity control preserves provider and authority boundar
   assert.equal(control.execution_surfaces.codex_desktop.provider_policy, 'native-only');
   assert.equal(control.execution_surfaces.claude_desktop.provider_policy, 'native-only');
   assert.equal(control.current_checkpoint.phase, 10);
-  assert.equal(control.current_checkpoint.owner, 'codex');
-  assert.equal(control.current_checkpoint.checkpoint, 'C0');
-  assert.equal(control.current_checkpoint.status, 'phase-10-preflight');
-  assert.equal(control.next_safe_action.type, 'phase-10-preflight-validation');
+  assert.equal(control.current_checkpoint.owner, 'workspace-owner');
+  assert.equal(control.current_checkpoint.checkpoint, 'P10-PROD3');
+  assert.equal(control.current_checkpoint.status, 'production-approved-awaiting-controlled-activation');
+  assert.equal(control.current_checkpoint.production_readiness_closure.final_human_decision_recorded, true);
+  assert.equal(control.current_checkpoint.production_readiness_closure.final_decision, 'APPROVE_PRODUCTION');
+  assert.equal(control.current_checkpoint.production_readiness_closure.production_approval_granted, true);
+  assert.equal(control.current_checkpoint.production_readiness_closure.live_external_side_effects_allowed, false);
+  assert.equal(control.current_checkpoint.production_readiness_closure.connector_production_approval_change_allowed, false);
+  assert.equal(control.next_safe_action.type, 'scoped-production-activation-planning');
   assert.equal(control.next_safe_action.automatic_execution_allowed, false);
 });
 

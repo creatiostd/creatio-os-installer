@@ -15,6 +15,9 @@ import {
   deriveStableClientSlug,
 } from './clientIdentity.js';
 import { validateAiLoop } from './aiLoopInstaller.js';
+import {
+  validateOperationalWorkspace,
+} from './operationalWorkspaceSpec.js';
 
 // W3: runFinalValidation uses the W3 spec as the source-of-truth for
 // which folders must exist on a fresh install. Two new checks join the
@@ -67,6 +70,8 @@ export async function runFinalValidation(targetDir, {
       }
     }
   }
+
+  issues.push(...await validateOperationalWorkspace(targetDir));
 
   for (const requiredPath of listManagedResourceRequiredPaths()) {
     try {

@@ -51,6 +51,7 @@ import { dirname, join } from 'node:path';
 import { runInit } from '../../src/commands/init.js';
 import { deriveStableClientSlug } from '../../src/lib/clientIdentity.js';
 import { LAYOUT } from '../../src/lib/instanceMetadata.js';
+import { OPERATIONAL_WORKSPACE_SURFACES } from '../../src/lib/operationalWorkspaceSpec.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // W5: canonical context templates are now authoritative under
@@ -285,4 +286,25 @@ test('W3 fresh install passes all 26 contract checks A–Z', async () => {
   // W2 invariants: no _creatio-core/ and no managed/product/ escape hatches.
   assert.ok(await absent('_creatio-core'), '_creatio-core/ must NOT be produced by a fresh install');
   assert.ok(await absent(join('managed', 'product')), 'managed/product/ must NOT be produced by a fresh install');
+});
+
+test('fresh install materializes the operational workspace under workspace/ without recreating legacy top-level roots', async () => {
+  const { dir, result } = await buildW3FreshInstall();
+  assert.equal(result.status, 'ready');
+
+  assert.ok((await stat(join(dir, 'workspace'))).isDirectory());
+  await access(join(dir, 'workspace', 'README.md'));
+
+  for (const entry of OPERATIONAL_WORKSPACE_SURFACES) {
+    assert.ok(
+      (await stat(join(dir, entry.directory))).isDirectory(),
+      `${entry.directory}/ must be materialized below workspace/`,
+    );
+    await assert.rejects(
+      access(join(dir, entry.id)),
+      `${entry.id}/ must not be recreated as a top-level legacy root`,
+    );
+  }
+
+  await assert.rejects(access(join(dir, 'workspace', 'agency-status')));
 });

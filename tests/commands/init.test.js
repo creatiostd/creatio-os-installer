@@ -26,6 +26,15 @@ const skillReferencesDir = join(skillsSourceDir, 'claude', 'creatio-studio', 're
 const fakeClient = { name: 'Acme', brand: 'Acme Co', industry: 'Varejo', website: '', social: { instagram: '', linkedin: '', facebook: '' } };
 const silentLogger = { log: () => {}, error: () => {} };
 
+test('runInit refuses its own installer worktree before the wizard', async () => {
+  const sourceRoot = join(__dirname, '..', '..');
+  const result = await runInit(sourceRoot, baseOptions({
+    wizard: async () => { throw new Error('wizard must not run'); },
+    openSquadRun: async () => { throw new Error('OpenSquad must not run'); },
+  }));
+  assert.deepEqual(result, { status: 'invalid-target', reason: 'installer-source' });
+});
+
 function baseOptions(overrides = {}) {
   return {
     installerVersion: '0.2.0',
