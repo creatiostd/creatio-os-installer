@@ -1,0 +1,27 @@
+id: REF-001
+title: Grid Systems Every Designer Should Know
+source: "lazohdesign.com (carrossel, capturas de tela de 2026-09-29)"
+files: [00-cover.png, 01-radial.png, 02-modular.png, 03-axial.png, 04-column.png, 05-hierarchical.png]
+weight: primordial
+applies_to: [poster, carrossel, capa, apresentacao, peca-social, layout-editorial]
+completeness: "6 de 7 slides do carrossel; falta o slide 7 (provavelmente 06 ou CTA final) e possivelmente um 6º tipo de grid"
+why_it_matters: "Cinco tipos de grid com função declarada e um exemplo por tipo. Base para escolher a estrutura do layout antes de posicionar elementos."
+grids:
+  - {id: radial,       claim: "Centra o design em torno de um ponto focal: equilíbrio, ênfase e fluxo visual natural", example: "Pôster teatral, raios partindo de um retrato, texto rotacionado ao longo dos raios, preto/branco/azul"}
+  - {id: modular,      claim: "Mantém consistência e permite liberdade criativa", example: "Blocos coloridos e fotos alinhados a módulos; texto atravessa a divisa entre módulos"}
+  - {id: axial,        claim: "Cria harmonia e sustenta layouts estruturados porém criativos", example: "Eixo diagonal único; tipografia e faixas alinhadas ao eixo; imagem em halftone"}
+  - {id: column,       claim: "Melhora legibilidade, hierarquia e funciona em telas diferentes", example: "Colunas verticais fixas; título gigante cruza colunas; texto pequeno preso às colunas"}
+  - {id: hierarchical, claim: "Guia o usuário pelo design com fluxo visual claro", example: "Título > imagem hero > texto de apoio > detalhes verticais laterais, em blocos de tamanhos decrescentes"}
+extract:
+  cover_style:
+    background: "bege/creme texturizado com grão (~#EDE9DE a #F4F0E4)"
+    accent: "azul cobalto saturado (~#1F46D0)"
+    text: "quase-preto (~#111)"
+    title: "grotesca bold extra-compacta, tracking negativo, corpo enorme"
+    supporting: "grotesca regular, corpo médio"
+    grid_visible: "linhas finas azuis mostrando a malha 4 colunas x 6 linhas; blocos azuis preenchendo módulos"
+  slide_template: "número grande preto (01) + nome do conceito em azul, mesma família bold; descrição curta em cinza; exemplo centralizado; cabeçalho pequeno em caixa-alta com título da série e URL"
+do_not_copy:
+  - "Os pôsteres de exemplo (obras de terceiros: Electrotheatre, AGDA/Paul Fuog, Olma, Fuscas/São Bernardo Plaza, Lunarlift)"
+  - "Identidade lazohdesign (logo, textura, paleta exata)"
+  - "Elementos de UI da captura (setas, 'Acessar o site', 'SAVE FOR LATER', pontos de paginação)"

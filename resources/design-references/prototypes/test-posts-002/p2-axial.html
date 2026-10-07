@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter></svg>
+<style>
+h1{position:absolute;left:72px;top:118px;font-size:138px;z-index:4}
+.strike{position:relative;display:inline-block}
+.strike svg{position:absolute;left:-14px;top:38%;width:calc(100% + 28px);height:60px;z-index:6}
+.axis{position:absolute;left:-200px;top:905px;width:1480px;height:104px;background:var(--acc);transform:rotate(-21deg);display:flex;align-items:center;justify-content:space-between;padding:0 300px;z-index:2}
+.axis span{font:850 44px/1 'Archivo';font-stretch:68%;text-transform:uppercase;color:var(--ink)}
+.tape{position:absolute;left:830px;top:640px;width:170px;height:58px;background:rgba(241,237,228,.86);transform:rotate(-21deg);z-index:3}
+.blk{position:absolute;z-index:3}
+.blk h3{font:850 50px/.95 'Archivo';font-stretch:68%;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:12px}
+.blk p{font:400 26px/1.35 'Inter';color:#C9C6BE}
+.a{right:72px;bottom:120px;width:320px}.a h3{color:var(--mute)}
+.b{left:72px;top:540px;width:430px}
+.note{position:absolute;left:770px;top:150px;font-size:44px;transform:rotate(5deg);z-index:9;width:260px}
+.dots{position:absolute;left:0;bottom:0;width:420px;height:300px;background:radial-gradient(circle,#3a3c42 3px,transparent 3.5px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(35deg,#000 0,transparent 70%);z-index:1}
+</style>
+<div class="post">
+ <div class="hdr"><b>Creatio Studio</b><span>Posicionamento</span></div>
+ <div class="dots"></div>
+ <h1 class="disp">Ser <span class="strike">opção<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M4 34 C 90 12, 200 50, 396 18" fill="none" stroke="#FF4B1F" stroke-width="13" stroke-linecap="round"/></svg></span><br><span class="ser">não é</span><br><span class="acc">posicionar.</span></h1>
+ <div class="note hand">pergunte ao seu<br>último cliente.</div>
+ <svg class="abs" style="left:520px;top:280px" width="440" height="330" viewBox="0 0 440 330"><path d="M340 20 C 440 120, 330 300, 20 300" fill="none" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round"/><path d="M20 300 L 56 322 M20 300 L 50 270" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+ <div class="axis rough"><span>Opção</span><span></span><span>Referência</span></div>
+ <div class="blk b"><h3>Referência</h3><p>O cliente chega já decidido e nem abre a planilha de comparação.</p></div>
+ <div class="blk a"><h3>Opção</h3><p>O cliente compara preço, prazo e portfólio com outros cinco.</p></div>
+ <div class="ftr"><span></span><span style="color:var(--mute)">@creatiostudio</span></div>
+</div>

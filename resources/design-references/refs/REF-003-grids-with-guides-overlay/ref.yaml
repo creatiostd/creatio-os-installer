@@ -1,0 +1,21 @@
+id: REF-003
+title: 5 Grids com guias visíveis sobre peças reais (Modular, Radial, Column, Axial, Baseline)
+source: "carrossel @uiux.subash / seative.digital (capturas de tela de 2026-09-29)"
+files: [01-modular.png, 02-radial.png, 03-column.png, 04-axial.png, 05-baseline.png]
+weight: apoio   # confirma e estende REF-001; execução com fotos geradas/stock
+applies_to: [poster, carrossel, peca-social, layout-editorial, site]
+completeness: "5 de 5 slides numerados (1/5..5/5); o carrossel tem 7 pontos de paginação, então há 2 slides a mais (capa/CTA?) não capturados"
+source_errata: "Slide 01 (Modular) traz a descrição de outro grid ('circular pattern around a central point'): texto copiado do Radial. Não usar essa descrição."
+why_it_matters: "Mostra cada grid aplicado a uma peça real com as guias desenhadas por cima, e acrescenta o tipo Baseline, que a REF-001 não tem."
+grids:
+  - {id: modular,  example: "Cartaz com módulos: coluna estreita com palavra gigante rotacionada + numeral, título pequeno no topo, foto ocupando 2x3 módulos; margens generosas; fundo azul-gelo"}
+  - {id: radial,   claim: "Elementos em padrão circular em torno de um ponto central", example: "Fotos recortadas em cunhas que convergem a um ponto; título inclinado alinhado a uma cunha; bloco branco inclinado embaixo"}
+  - {id: column,   claim: "Organiza o conteúdo em blocos verticais: estrutura e legibilidade", example: "Layout de site em 12 colunas; título, duas imagens e parágrafo presos às mesmas colunas; números de prova (1500+, 350+)"}
+  - {id: axial,    claim: "Elementos relativos a uma única linha focal: energia dinâmica que equilibra ordem e liberdade", example: "Pôster preto, títulos e corpo de texto rotacionados na diagonal, retrato P&B recortado pelo eixo, guias azuis visíveis"}
+  - {id: baseline, claim: "Ritmo vertical preciso e alinhamento tipográfico perfeito", example: "Pôster com linhas de base horizontais; títulos, subtítulo e corpo assentados nas linhas; marcadores numerados 1-2-3 em círculos"}
+devices:
+  - "guias do grid desenhadas em azul-claro sobre a peça (camada didática)"
+  - "marcadores numerados em círculo (1, 2, 3) indicando ordem de leitura/etapas"
+  - "texto secundário rotacionado presos ao eixo (axial), texto principal rotacionado também"
+  - "fundo neutro azul-gelo com título azul e número preto para a série"
+do_not_copy: "fotos e retratos, logotipo/identidade @uiux.subash e seative.digital, paleta azul-gelo, textos dos pôsteres"

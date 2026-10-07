@@ -1,0 +1,23 @@
+id: REF-009
+title: "7 Grid Systems (carrossel @dagmus5, com exemplos reais sobrepostos por guias)"
+source: "carrossel Instagram @dagmus5 / dagmus5.com (capturas de tela de 2026-09-30)"
+files: [00-cover.png, 01-modular.png, 02-column.png, 03-hierarchical.png, 04-baseline.png, 05-axial.png, 06-diagonal.png, 07-radial.png]
+weight: apoio   # confirmado pelo usuário em 2026-09-30
+applies_to: [grid, layout, composição, pôster, feed]
+completeness: "8 de 10 slides (paginação mostra 10 pontos). Capturados: 1 (capa), 3 a 9. Faltam os slides 2 e 10 (provavelmente introdução e fechamento/CTA); não inferidos."
+why_it_matters: "Fecha o catálogo de grids em 7 tipos: os 5 de REF-001/003 + baseline (REF-003) + diagonal (novo). Cada slide mostra uma peça real com a malha sobreposta e uma frase de uso."
+rules_shown:
+  - {n: 1, grid: modular, use: "layouts complexos com tipos de conteúdo variados (revista, site)", example: "pôster TENET, módulos repetidos"}
+  - {n: 2, grid: column, use: "organizar texto em seções verticais limpas (jornal, livro)", example: "pôster A Simple Favor, faixas verticais"}
+  - {n: 3, grid: hierarchical, use: "designs assimétricos com elementos visuais desiguais (pôster, site)", example: "capa Show Your Work, bloco de título dominante + faixas de baixa hierarquia"}
+  - {n: 4, grid: baseline, use: "tipografia pesada (currículo, long-form) para alinhamento preciso", example: "pôster Le Tour de France"}
+  - {n: 5, grid: axial, use: "layouts em torno de uma linha central (convites, logos)", example: "pôster Brahms Requiem, diagonal divide cor e texto"}
+  - {n: 6, grid: diagonal, use: "designs dinâmicos e de vanguarda (pôster experimental)", example: "pôster Watchmen, blocos de texto em linhas inclinadas", new_vs_existing: "tipo não coberto por REF-001/003"}
+  - {n: 7, grid: radial, use: "elementos irradiando de um ponto central (mandalas, infográficos circulares)", example: "pôster com cunhas em torno de prato circular"}
+format_devices:
+  - "capa: 6 miniaturas de wireframe de grid + numeral laranja '7' + 'GRID' com guias sobre letras"
+  - "cada slide: título grotesco preto, miniatura da peça real à esquerda, mesma peça com grid sobreposto e desbotada à direita, nota de uso em 1 linha com asterisco laranja"
+  - "fundo papel texturizado cinza-claro, barra de paginação com ponto laranja ativo, handle topo, site base-esquerda, assinatura base-direita"
+style_tokens: {bg: "cinza-papel ~#E9E9E7 (capa: azul-noturno ~#0E141B)", ink: "preto", accent: "laranja ~#F0A030 (numeral/ponto ativo)", type: "grotesca geométrica bold (Poppins-like) em caixa alta"}
+caveats: "Exemplos são pôsteres de terceiros (filmes, eventos): ilustram a malha, não são modelos a copiar. A nota de uso de cada tipo é resumo do autor, não evidência. Texto pequeno das notas é pouco legível em feed (DR-043)."
+do_not_copy: "handle/site do autor, assinatura, pôsteres de filmes, texto literal"

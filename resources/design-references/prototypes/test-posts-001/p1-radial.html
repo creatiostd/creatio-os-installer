@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+h1{position:absolute;left:72px;top:120px;font-size:150px;z-index:4}
+svg{position:absolute;inset:0}
+.ftr p{max-width:520px}
+</style>
+<div class="post" id="post">
+ <div class="hdr"><b>Creatio Studio</b><span>Autoridade digital</span></div>
+ <svg width="1080" height="1350" viewBox="0 0 1080 1350" id="s"></svg>
+ <h1 class="disp">Visibilidade<br>é ruído.<br><span class="acc">Autoridade<br>é foco.</span></h1>
+ <div class="ftr"><p>Quem organiza tudo em torno de um único ponto vira referência.</p><span style="color:var(--mute)">@creatiostudio</span></div>
+</div>
+<script>
+const s=document.getElementById('s'),cx=540,cy=960,R=1500,N=28;
+const labels={2:'mais um post',5:'mais um reels',11:'mais uma promoção',14:'mais um carrossel',17:'mais um story',23:'mais uma dica solta',26:'mais um “bom dia”'};
+let h='';
+for(let i=0;i<N;i++){const a0=i*360/N,a1=(i+1)*360/N;const p=a=>[cx+R*Math.cos(a*Math.PI/180),cy+R*Math.sin(a*Math.PI/180)];
+ if(i%2==0){const[x0,y0]=p(a0),[x1,y1]=p(a1);h+=`<polygon points="${cx},${cy} ${x0},${y0} ${x1},${y1}" fill="#1B1D22"/>`}}
+for(const k in labels){const a=(+k+.5)*360/N;const left=Math.cos(a*Math.PI/180)<0;
+ if(left)h+=`<text transform="translate(${cx},${cy}) rotate(${a+180})" x="-150" y="8" text-anchor="end" font-family="Inter" font-weight="500" font-size="26" fill="#8B8A86">${labels[k]}</text>`;
+ else h+=`<text transform="translate(${cx},${cy}) rotate(${a})" x="150" y="8" font-family="Inter" font-weight="500" font-size="26" fill="#8B8A86">${labels[k]}</text>`}
+h+=`<circle cx="${cx}" cy="${cy}" r="118" fill="#FF4B1F"/><text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="Archivo" font-stretch="68%" font-weight="850" font-size="46" letter-spacing="-1" fill="#0F1013">REFERÊNCIA</text>`;
+s.innerHTML=h;
+</script>

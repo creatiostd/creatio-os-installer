@@ -14,8 +14,11 @@ review for concrete technical gaps and partial effects across operation stages.
 One reproduced specialist-review contribution is established; no general
 efficiency, causal superiority or monetary saving claim is accepted.
 
-Authorized integration destination: repository default branch
-`feat/agency-phase3`, confirmed from GitHub metadata and remote HEAD.
+Authorized integration destination: `main`, explicitly selected by workspace-owner
+after confirming that GitHub defaults to `feat/agency-phase3` while readiness
+gate A1 accepts `main` or `cru1-prep-corrective`. The existing gate is preserved.
+The default branch's independent design-reference additions are preserved in the
+integration candidate; its stale Phase 9 control is superseded by approved Phase 10.
 Authorized client installation:
 `/Users/eduardogomes/Documents/CLAUDE CODE/PROJETOS/12 - CREATIO STUDIO`.
 Verified identity: creatio-studio. Installed Studio before update:

@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Caveat:wght@700&display=swap');
+/* v3: estilo dominante = editorial tátil com um foco (DR-025/027). Sistema fixo: tinta, osso, 1 acento; Archivo + Instrument Serif itálico + Inter. */
+:root{--ink:#14171B;--bone:#F1EDE4;--mute:#8E8D89;--acc:#FF4B1F;--u:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#333}
+.post{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--ink);color:var(--bone);font-family:'Inter',sans-serif}
+.post::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.12;mix-blend-mode:screen;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.disp{font-family:'Archivo',sans-serif;font-stretch:68%;font-weight:850;letter-spacing:-0.035em;line-height:.88;text-transform:uppercase}
+.ser{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.02em}
+.hand{font-family:'Caveat',cursive;font-weight:700;line-height:.95;color:var(--acc)}
+.acc{color:var(--acc)}
+.abs{position:absolute}
+.tag{position:absolute;left:72px;top:60px;font:600 20px/1 'Inter';letter-spacing:.16em;text-transform:uppercase;color:var(--mute);z-index:5}
+.tag b{color:var(--bone);font-weight:600}
+.logo{position:absolute;left:72px;bottom:60px;width:150px;z-index:5}
+.handle{position:absolute;right:72px;bottom:66px;font:500 22px/1 'Inter';letter-spacing:.04em;color:var(--mute);z-index:5}
+svg.l{position:absolute;inset:0;width:1080px;height:1350px;overflow:visible}

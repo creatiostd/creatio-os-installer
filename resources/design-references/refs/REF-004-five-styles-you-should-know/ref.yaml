@@ -1,0 +1,26 @@
+id: REF-004
+title: "5 Graphic Design Styles You Should Know (Neo Deco, Frutiger Aero, Acid Graphics, Retro Futurism, Romanticism)"
+source: "carrossel de estilos gráficos, autoria não identificada nas capturas (capturas de tela de 2026-09-29)"
+files: [00-cover.png, 01-neo-deco.png, 02-frutiger-aero.png, 03-acid-graphics.png, 04-retro-futurism.png, 05-romanticism.png]
+weight: apoio   # catálogo de estilos: serve para escolher/mesclar linguagem visual, não para copiar
+applies_to: [identidade-visual, moodboard, carrossel, peca-social, capa]
+completeness: "6 de 6 slides (capa + 5 estilos); paginação mostra 6 pontos"
+caveats: "Todos os exemplos são imagens geradas/modificadas por IA (selo 'Modificado por IA'). Marcas nos exemplos (Aurelia, Lumière, Vireo, Neat, Zenith, Véritas...) são fictícias; a 'Windows' no Frutiger Aero é marca real: não reproduzir."
+why_it_matters: "Dá vocabulário de estilos com a essência de cada um numa frase. Útil para a Creatio escolher uma linguagem deliberada por cliente, em vez de estética genérica."
+styles:
+  - {id: neo-deco,        essence: "Glamour moderno por simetria, geometria e ornamento polido", markers: "arcos, leque/raios, linhas douradas finas, preto+bordô+creme+dourado, serifa display de alto contraste, tipo espaçado em caixa-alta pequena, metal cromado"}
+  - {id: frutiger-aero,   essence: "Gradientes brilhantes, natureza e nostalgia digital otimista", markers: "céu azul, bolhas de vidro, grama, tipografia translúcida/inflada, sans leve branca, reflexos e água"}
+  - {id: acid-graphics,   essence: "Cor fluorescente, tipografia distorcida e energia underground", markers: "tipo deformado/líquido, verde-ácido, laranja, rosa, preto, granulado, halftone, tipografia vertical gigante"}
+  - {id: retro-futurism,  essence: "Ideias vintage do futuro reimaginadas com design gráfico ousado", markers: "creme + azul-marinho + vermelho-tijolo, círculos planos, órbitas, foguetes, tipografia condensada negrito, textura de papel"}
+  - {id: romanticism,     essence: "Imagem poética, tipografia dramática e narrativa emocional", markers: "flores, veludo, fitas, tons vinho/rosé/areia, serifa fina de alto contraste, luz suave, caligrafia ornamentada"}
+cover_devices:
+  - "numeral gigante em vermelho-tijolo sangrando pela borda como elemento primário"
+  - "contraste de 3 famílias: sans condensada ultra-bold caps + serifa display + serifa itálica fina"
+  - "grifo à mão em vermelho sob a linha itálica; estrela de 4 pontas com órbita; arco fino"
+  - "forma orgânica cromada como acento"
+  - "fundo creme com grão de papel"
+repeated_layout: "Cada slide de estilo: 3 cartazes em cima + título do estilo grande no centro + frase de 1 linha + 3 cartazes embaixo (grade 3+título+3); fundo creme em todos."
+style_tokens:
+  base: "creme ~#EFE8DA com grão"
+  cover_accent: "vermelho-tijolo ~#9E2A1F"
+do_not_copy: "imagens geradas, marcas e nomes dos exemplos, logotipo da Microsoft/Windows, retratos"

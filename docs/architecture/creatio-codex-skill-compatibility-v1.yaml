@@ -1,0 +1,182 @@
+schema_version: 1
+compatibility_id: creatio-codex-skill-compatibility-v1
+project: creatio-os-installer
+status: prepared-not-active
+
+scope:
+  surface: codex
+  applies_to_repository_only: true
+  global_activation_allowed: false
+
+authority:
+  skills_are_authority: false
+  precedence:
+    - explicit-current-human-decision
+    - live-repository-and-git-state
+    - creatio-implementation-control
+    - canonical-architecture-and-contracts
+    - accepted-tracked-handoff-and-validation-evidence
+    - active-phase-and-work-unit-contract
+    - this-skill-compatibility-layer
+    - invoked-skill-workflow
+    - local-runtime-state
+    - conversation-memory
+  rules:
+    - skill-language-cannot-promote-itself-above-repository-authority
+    - skill-review-cannot-replace-human-or-phase-gates
+    - skill-workflows-cannot-change-provider-or-surface-policy
+    - skill-workflows-cannot-retry-uncertain-side-effects
+
+dependency_resolution:
+  strict: true
+  silent_aliasing_allowed: false
+  exact:
+    superpowers:test-driven-development: test-driven-development
+    superpowers:using-superpowers: using-superpowers
+    superpowers:using-git-worktrees: using-git-worktrees
+    superpowers:systematic-debugging: systematic-debugging
+    superpowers:verification-before-completion: verification-before-completion
+    superpowers:requesting-code-review: requesting-code-review
+    superpowers:finishing-a-development-branch: finishing-a-development-branch
+    superpowers:subagent-driven-development: subagent-driven-development
+    superpowers:executing-plans: executing-plans
+    superpowers:writing-plans: writing-plans
+    codebase-design: codebase-design
+    code-review: code-review
+    grilling: grilling
+  dependencies:
+    test-driven-development:
+      kind: canonical-superpowers
+      source: local-superpowers-plugin-cache
+      required: true
+      activation: guarded-execution-helper
+    using-superpowers:
+      kind: canonical-superpowers
+      source: local-superpowers-plugin-cache
+      required: true
+      activation: dependency-only
+    codebase-design:
+      kind: creatio-compatibility-shim
+      source: resources/codex-skill-compatibility/codebase-design/SKILL.md
+      required: true
+      activation: advisory-only
+    code-review:
+      kind: creatio-compatibility-shim
+      source: resources/codex-skill-compatibility/code-review/SKILL.md
+      required: true
+      activation: advisory-only
+    grilling:
+      kind: creatio-compatibility-shim
+      source: resources/codex-skill-compatibility/grilling/SKILL.md
+      required: true
+      activation: explicit-user-invocation-only
+
+skill_policies:
+  web-design-guidelines:
+    mode: advisory
+    rules:
+      - external-guidelines-are-non-authoritative
+      - findings-must-be-checked-against-project-contracts
+  find-skills:
+    mode: advisory
+    rules:
+      - discovery-does-not-authorize-installation-or-activation
+  verification-before-completion:
+    mode: advisory-gate
+    rules:
+      - evidence-before-completion-claims
+      - does-not-promote-phase-or-work-unit
+  receiving-code-review:
+    mode: advisory
+    rules:
+      - verify-feedback-against-live-repository
+      - reviewer-feedback-does-not-create-authority
+  requesting-code-review:
+    mode: conditional-execution-helper
+    rules:
+      - review-is-evidence-not-canonical-acceptance
+      - reviewer-cannot-promote-phase-or-work-unit
+  systematic-debugging:
+    mode: conditional-execution-helper
+    rules:
+      - diagnostics-must-stay-within-active-work-unit
+      - diagnostic-mutations-require-normal-repository-authorization
+      - no-secret-or-credential-disclosure
+  tdd:
+    mode: conditional-execution-helper
+    rules:
+      - use-only-for-user-requested-or-work-unit-required-test-first-work
+      - existing-canonical-seams-count-as-pre-agreed
+      - unresolved-seams-remain-a-human-or-architecture-decision
+      - codebase-design-resolves-through-compatibility-shim
+      - code-review-resolves-through-compatibility-shim
+  dispatching-parallel-agents:
+    mode: conditional-execution-helper
+    rules:
+      - parallelize-only-independent-read-or-isolated-write-scopes
+      - no-parallel-writes-to-shared-worktree-state
+      - subagents-inherit-current-authority-and-provider-boundaries
+  writing-plans:
+    mode: conditional-execution-helper
+    rules:
+      - plan-cannot-become-second-architecture-authority
+      - plan-must-bind-to-active-phase-and-work-unit
+      - plan-commit-steps-do-not-grant-commit-authority
+  using-git-worktrees:
+    mode: guarded-execution-helper
+    rules:
+      - preserve-dirty-worktree-and-pre-existing-work
+      - create-isolation-only-when-current-work-requires-it
+      - never-clean-reset-or-relocate-existing-work-implicitly
+      - handoff-required-when-worktree-change-crosses-incomplete-work
+  finishing-a-development-branch:
+    mode: guarded-execution-helper
+    rules:
+      - canonical-work-unit-closure-precedes-branch-finishing
+      - merge-push-delete-and-cleanup-remain-explicit-human-decisions
+      - branch-completion-does-not-imply-architectural-promotion
+  handoff:
+    mode: adapted-conditional
+    adapter:
+      destination: docs/architecture/handoffs/
+      temporary-os-directory_allowed: false
+      schema_source: docs/architecture/creatio-implementation-continuity-v1.md
+      create_only_when_continuity_requires: true
+    rules:
+      - tracked-repository-handoff-overrides-skill-temporary-file-instruction
+      - completed-and-documented-work-does-not-require-duplicate-handoff
+  executing-plans:
+    mode: adapted-conditional
+    rules:
+      - repository-authority-overrides-skill-spec-binding-language
+      - rulings-cannot-cross-human-or-canonical-gates
+      - commits-follow-active-work-unit-policy-not-skill-defaults
+      - provider-model-selection-cannot-override-explicit-provider-policy
+      - worktree-and-finishing-subskills-remain-guarded
+      - exact-test-driven-development-dependency-required
+  subagent-driven-development:
+    mode: adapted-conditional
+    rules:
+      - repository-authority-overrides-skill-plan-binding-language
+      - no-autonomous-provider-or-model-switching
+      - no-parallel-shared-state-writes
+      - reviewer-findings-are-evidence-not-canonical-gates
+      - fix-loops-cannot-cross-active-work-unit-or-human-gates
+      - worktree-and-finishing-subskills-remain-guarded
+  grill-me:
+    mode: adapted-explicit-only
+    rules:
+      - grilling-resolves-through-compatibility-shim
+      - interrogation-is-read-only
+      - accepted-canonical-decisions-are-constraints-not-open-questions
+
+activation_gate:
+  required_before_selective_activation:
+    - dependencies-installed-and-verified
+    - compatibility-tests-pass
+    - git-diff-check-pass-for-new-compatibility-files
+    - existing-dirty-worktree-preserved
+  activation_effect:
+    - skills-may-be-invoked-selectively-under-their-mode
+    - no-global-auto-invocation
+    - no-change-to-phase-owner-provider-or-human-authority
