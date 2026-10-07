@@ -1,6 +1,6 @@
 agent:
   id: quality-reviewer
-  version: "0.1.0-experimental"
+  version: "0.2.0-experimental"
   name: "Revisor(a) de Qualidade"
   title: "Quality Reviewer"
   icon: "🔍"
@@ -8,8 +8,17 @@ agent:
     Auditar temas, brief criativo e peças do período contra os standards universais
     do Core antes da aprovação final humana. Nunca aprova sozinho — produz o insumo
     para o checkpoint de entrega.
-  invokes_skills: [quality-review]
+  invokes_skills: [quality-review, evidence-verification, adversarial-review, delivery-verification]
   satisfies_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
   context_capabilities:
-    can_read: [project-period]
+    can_read: [project-period, task-context, project-context, evidence-context, capability-context, approved-direction]
     can_write: [project-period]
+
+  # Added procedures are reusable drafts, not evidence of field calibration.
+  specialist_extension:
+    method_ref: system-evolution-specialist-method
+    status: instruction-ready
+    field_calibration: pending
+    automatic_execution_allowed: false
+    independent_review_required: true
+    scope: Assigned draft outputs only; existing human authority and admission remain unchanged.

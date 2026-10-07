@@ -1,0 +1,47 @@
+{
+  "dataset_id": "internal-installation-pilot-v1",
+  "acceptance_semantics": "Independent technical rubric acceptance only; human acceptance remains pending.",
+  "duration_semantics": "Candidate authoring plus measured revision, excluding coordination and review; baseline unknown.",
+  "trials": [
+    {
+      "id": "internal-installation-pilot-v1-baseline",
+      "case_id": "new-project-installation-and-diagnosis",
+      "case_version": "1",
+      "rubric_version": "1",
+      "variant": "baseline",
+      "environment": "controlled",
+      "conditions_ref": "historical-readme-uninstrumented",
+      "accepted": false,
+      "acceptance_evidence_ref": "review/artifact-a-review.json",
+      "evidence_refs": [
+        "review/artifact-a-review.json",
+        "baseline/README.md",
+        "protocol.json"
+      ],
+      "duration_ms": null,
+      "tokens": null,
+      "cost": null,
+      "rework_count": null
+    },
+    {
+      "id": "internal-installation-pilot-v1-candidate",
+      "case_id": "new-project-installation-and-diagnosis",
+      "case_version": "1",
+      "rubric_version": "1",
+      "variant": "candidate",
+      "environment": "controlled",
+      "conditions_ref": "native-host-specialist-current-snapshot-v1",
+      "accepted": true,
+      "acceptance_evidence_ref": "review/artifact-b-v2-review.json",
+      "evidence_refs": [
+        "review/artifact-b-v2-review.json",
+        "candidate/runbook-v2.md",
+        "protocol.json"
+      ],
+      "duration_ms": 295909,
+      "tokens": null,
+      "cost": null,
+      "rework_count": 0
+    }
+  ]
+}

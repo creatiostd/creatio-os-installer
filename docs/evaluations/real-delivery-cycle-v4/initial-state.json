@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-10-07T16:58:26.902686+00:00",
+  "files": [
+    {
+      "path": "src/lib/studioUpgrader.js",
+      "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+    },
+    {
+      "path": "src/lib/instanceUpdater.js",
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "path": "bin/creatio-os.js",
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    },
+    {
+      "path": "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+      "sha256": "d867d6c421413e027cebacec6257847b6ab36a5837e1d70c698c09c9e2dbadcc"
+    }
+  ],
+  "git_head": "afc4a81047d4d35edc3fd31c930f85d8f74003ed",
+  "git_status": " M bin/creatio-os.js\n M docs/architecture/creatio-agency-implementation-backlog.md\n M docs/architecture/creatio-agency-operating-model-v1.md\n M docs/architecture/creatio-implementation-control.yaml\n M package-lock.json\n M package.json\n M studio/MANIFEST.yaml\n M studio/agents/engagement-lead.agent.yaml\n M studio/agents/performance-analyst.agent.yaml\n M studio/agents/quality-reviewer.agent.yaml\n M studio/studio-intelligence/registry/agency-capability-registry.yaml\n M studio/studio-intelligence/registry/agency-role-registry.yaml\n M tests/studio-intelligence/agency-role-model.test.js\n M tests/studio/architecture.test.js\n M tests/studio/performance-analysis.test.js\n?? .agent/\n?? .agents/\n?? .claude/\n?? .creatio-os.json\n?? .mcp.json\n?? .serena/\n?? _opensquad/\n?? client-identity.json\n?? dashboard/\n?? docs/architecture/creatio-system-evolution-operator-guide.md\n?? docs/architecture/creatio-system-evolution-v1.md\n?? docs/architecture/reviews/system-evolution-v1-verification.md\n?? docs/evaluations/\n?? docs/superpowers/plans/2026-10-07-system-evolution.md\n?? docs/superpowers/plans/2026-10-07-upgrade-history-warning.md\n?? domain/\n?? examples/\n?? instance.json\n?? managed/\n?? skills/\n?? squads/\n?? src/agent-operations/\n?? src/commands/agents.js\n?? studio/agents/delivery-engineer.agent.yaml\n?? studio/agents/evaluation-engineer.agent.yaml\n?? studio/agents/installation-specialist.agent.yaml\n?? studio/agents/integration-engineer.agent.yaml\n?? studio/agents/operations-analyst.agent.yaml\n?? studio/agents/opportunity-analyst.agent.yaml\n?? studio/agents/service-economics-analyst.agent.yaml\n?? studio/agents/systems-architect.agent.yaml\n?? studio/methods/system-evolution-specialist-method.md\n?? studio/references/system-evolution-install-verification.yaml\n?? studio/skills/adversarial-review/\n?? studio/skills/business-discovery/\n?? studio/skills/case-evidence/\n?? studio/skills/commercial-learning/\n?? studio/skills/context-engineering/\n?? studio/skills/decision-briefing/\n?? studio/skills/delivery-verification/\n?? studio/skills/evaluation-design/\n?? studio/skills/evidence-verification/\n?? studio/skills/experiment-design/\n?? studio/skills/installation-diagnostics/\n?? studio/skills/integration-validation/\n?? studio/skills/learning-synthesis/\n?? studio/skills/operational-efficiency-analysis/\n?? studio/skills/opportunity-qualification/\n?? studio/skills/requirements-refinement/\n?? studio/skills/service-economics/\n?? studio/skills/service-scoping/\n?? studio/skills/structured-delegation/\n?? studio/skills/system-design/\n?? tests/agent-operations/\n?? workspace/\n"
+}

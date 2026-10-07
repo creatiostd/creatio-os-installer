@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-07T16:56:10.327Z",
+  "candidate_v1_frozen_at": "2026-10-07T17:02:00.683149+00:00",
+  "review_dispatched_at": "2026-10-07T17:02:01.735Z",
+  "candidate_v2_frozen_at": "2026-10-07T17:12:47.366264+00:00",
+  "review_final_completion_at": "2026-10-07T17:14:31.344Z",
+  "measurement_closed_at": "2026-10-07T17:15:18.948Z",
+  "durations": {
+    "total_through_native_checkpoint_ms": 1148621,
+    "preparation_and_lean_candidate_ms": 350356,
+    "initial_review_self_reported_ms": 411479,
+    "targeted_fix_verification_self_reported_ms": 70388
+  },
+  "scope": "Includes preparation, lean implementation, test-fixture correction, independent review, waits, F1 reproduction/correction, both full regressions and consolidation through pinned native counter. Final serialization/check/chat excluded.",
+  "parallelism": "Review overlaps full regression and coordinator bookkeeping. Durations are not additive."
+}

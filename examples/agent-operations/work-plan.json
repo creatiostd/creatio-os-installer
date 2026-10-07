@@ -1,0 +1,29 @@
+{
+  "client_id": "example-client",
+  "work_id": "workflow-design-example",
+  "objective": "Specify a reusable workflow and review its dependencies",
+  "limits": { "max_parallel": 2, "max_tasks": 4, "max_context_bytes": 20000, "max_output_tokens": 1200 },
+  "tasks": [
+    {
+      "id": "design",
+      "objective": "Define workflow inputs, outputs, dependencies and acceptance criteria",
+      "capabilities": ["system-design"],
+      "kind": "analysis",
+      "depends_on": [],
+      "acceptance": ["Each output has an acceptance check", "All dependencies are explicit"],
+      "context_refs": [],
+      "writes": ["drafts/workflow.md"]
+    },
+    {
+      "id": "review",
+      "objective": "Independently examine failure cases and evaluation coverage",
+      "capabilities": ["evaluation-design"],
+      "kind": "assurance",
+      "depends_on": ["design"],
+      "reviews": ["design"],
+      "acceptance": ["Findings reference the reviewed artifact", "Unverified assumptions remain explicit"],
+      "context_refs": [],
+      "writes": ["drafts/review.md"]
+    }
+  ]
+}

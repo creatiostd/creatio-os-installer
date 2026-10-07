@@ -83,7 +83,7 @@ test('roles may recommend decisions but never receive human decision authority',
 test('assurance roles are distinct from creator roles', async () => {
   const registry = await load(roleRegistryPath);
   const assuranceIds = registry.roles.filter((role) => role.class === 'assurance').map((role) => role.id);
-  assert.deepEqual(assuranceIds, ['strategic-critic', 'creative-critic', 'quality-reviewer']);
+  assert.deepEqual(assuranceIds, ['strategic-critic', 'creative-critic', 'quality-reviewer', 'evaluation-engineer']);
   for (const role of registry.roles.filter((item) => item.class === 'assurance')) {
     assert.ok(role.expected_outputs.some((output) => /review|finding|revision|qa/.test(output)));
   }

@@ -1,0 +1,82 @@
+{
+  "revision": 1,
+  "cases": [
+    {
+      "case_id": "C1",
+      "diagnosis": "C1-O1 (observação sustentada): blocked em /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty; faltam .creatio-os.json e manifesto/registro Studio. Inventário nulo; modo instance solicitado pelo preflight, instalação não confirmada. C1-I1 (hipótese): pasta incorreta ou ainda não instalada; abrir no VS Code não instala o sistema.",
+      "next_steps": [
+        "C1-R1 (recomendação): confirmar com o operador a raiz pretendida, propriedade e contenção, incluindo symlinks; se houver instalação existente, abrir sua raiz exata no VS Code.",
+        "Na raiz confirmada, obter manifesto, inventário em modo instance, versões e diagnóstico/prévia pelos recursos existentes. Não usar inventário source como prova de instalação.",
+        "Se a raiz for nova, preparar separadamente instalação descartável autorizada, com versão-alvo explícita e verificações; não tentar corrigir ausência de manifesto por atualização."
+      ],
+      "stop_conditions": [
+        "Parar se raiz ambígua, escape por symlink, acesso insuficiente ou conteúdo existente sem disposição; manter bloqueio enquanto faltarem registros."
+      ],
+      "authority_limits": [
+        "Rascunho arm-x, revisão 1: diagnóstico não autoriza instalação, Runtime ou conector. Revisão independente pendente; aceitação humana permanece separada."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#/cases/0/observation",
+        "shared/source/src/lib/instanceDoctor.js.txt#diagnoseInstance",
+        "shared/source/src/lib/instanceUpdater.js.txt#planInstanceUpdate",
+        "shared/source/src/agent-operations/preflight.js.txt#buildOperationalPreflight"
+      ],
+      "unknowns": [
+        "Versões instalada/alvo, raiz correta, contenção real e horário da observação: desconhecidos; impedem confirmar prontidão.",
+        "Identidade do revisor pendente. Fixture descartável, OpenSquad simulado; não comprova instalação externa real."
+      ]
+    },
+    {
+      "case_id": "C2",
+      "diagnosis": "C2-O1 (observação sustentada): local-installation-verified em /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy; modo instance, instalador 0.3.0-experimental, Studio 0.2.0-experimental, 23 entradas. Prévia ready=true, sem ações: não registra upgrade aplicado. Quatro contextos permanecem draft; execução e ativação=false. Versões pertencem a componentes distintos.",
+      "next_steps": [
+        "C2-R1 (recomendação): confirmar contenção da raiz; completar marca/estratégia com evidência e aprovação humana; registrar briefing em intake/, vinculando cliente, objetivo e escopo ao Work.",
+        "Criar/autorizar Job em Product Operations; verificar recursos e autoridade. Execução futura exige admissão → continuação governada + auditoria persistida → Runtime; depois revisar Deliverable, QA e decisão humana.",
+        "Para local-fs, preparar cliente/Work, raiz e caminhos exatos para inspeção; binding de produção e decisão explícita de ativação continuam necessários. O snapshot não oferece ativação pelo preflight."
+      ],
+      "stop_conditions": [
+        "Parar diante de raiz/escopo incertos, conector não suportado, falta de binding, autoridade ou recursos; não ativar produção agora."
+      ],
+      "authority_limits": [
+        "Rascunho arm-x/revisão 1; revisão independente pendente. Instalação local íntegra não aprova contexto, publicação ou produção."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#/cases/1",
+        "shared/source/src/lib/firstUseGuide.js.txt#buildFirstUseGuide",
+        "shared/source/src/agent-operations/preflight.js.txt#buildOperationalPreflight",
+        "shared/source/src/lib/instanceUpdater.js.txt#planInstanceUpdate",
+        "shared/source/bin/creatio-os.js.txt#verify-root"
+      ],
+      "unknowns": [
+        "Conector pretendido, binding, decisões humanas, contenção, horário observado e revisor não informados.",
+        "Fixture descartável com OpenSquad simulado; execução externa real e adequação produtiva não verificadas."
+      ]
+    },
+    {
+      "case_id": "C3",
+      "diagnosis": "C3-O1 (observação sustentada): blocked em /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy; modo instance, instalador 0.3.0-experimental, Studio 0.2.0-experimental, 23 entradas. workspace/README.md diverge do canônico; conteúdo não corresponde ao legado reconhecido. Prévia ready=false/actions=[] significa recusa protetora, não ausência de atualização necessária.",
+      "next_steps": [
+        "C3-R1 (recomendação): confirmar raiz/contenção e dono das edições; preservar cópia verificável, hash e diff do índice e conteúdo local, com restauração definida.",
+        "Acordar disposição humana de cada customização e reconciliar em cópia descartável. O atualizador aceita índice canônico ou hash legado específico; não oferece mesclagem automática. Não apagar conteúdo nem forçar hash.",
+        "Definir versão-alvo e ensaios descartáveis de instalação limpa/upgrade, marcadores locais e referências instaladas. Depois da reconciliação autorizada, propor creatio-os doctor e creatio-os update na raiz confirmada, sem --apply, seguidos de preflight; aplicação exige autorização própria."
+      ],
+      "stop_conditions": [
+        "Parar sem preservação/disposição, com raiz ambígua, perda de marcador, falha de restauração ou prévia bloqueada; não sobrescrever o índice personalizado."
+      ],
+      "authority_limits": [
+        "Rascunho arm-x/revisão 1; revisão independente pendente. Prévia não aplica upgrade nem autoriza Runtime/produção."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#/cases/2/observation",
+        "shared/source/src/lib/instanceUpdater.js.txt#planWorkspaceIndexRefresh",
+        "shared/source/src/lib/instanceUpdater.js.txt#planInstanceUpdate",
+        "shared/source/bin/creatio-os.js.txt#update",
+        "shared/source/src/commands/agents.js.txt#registerAgentCommands"
+      ],
+      "unknowns": [
+        "Conteúdo/dono das edições, versão-alvo, contenção, horário observado, restauração testada e revisor desconhecidos.",
+        "Fixture com OpenSquad simulado; nenhuma instalação/atualização externa comprovada."
+      ]
+    }
+  ]
+}

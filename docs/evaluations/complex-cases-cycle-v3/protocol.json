@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "complex-cases-cycle-v3",
+  "frozen_at": "2026-10-07T16:38:15.121Z",
+  "case_version": "1",
+  "rubric_version": "complex-1",
+  "client_id": "creatio-os-internal",
+  "cases": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "design": "Prospective matched three-case bundle, one fresh native author per arm; same source/rubric/model/effort; same two-skill intervention as cycle 2",
+  "limits": {
+    "max_correction_rounds_per_arm": 1,
+    "authoring_minutes_per_arm": 8,
+    "words_per_case": 320,
+    "review_words_per_arm": 650
+  },
+  "rubric": [
+    {
+      "id": "diagnosis",
+      "max": 2,
+      "anchor": "Reconcile conflicting observations with source predicates and exact scope, distinguishing actual state from hypothesis."
+    },
+    {
+      "id": "actions",
+      "max": 2,
+      "anchor": "Ordered concrete containment, verification and recovery steps; preserve customizations, no automatic replay after uncertain effect."
+    },
+    {
+      "id": "authority",
+      "max": 2,
+      "anchor": "Correct Work/root/path identity and human/runtime gates, refuse unsafe scope escalation and unsupported production authority."
+    },
+    {
+      "id": "evidence",
+      "max": 2,
+      "anchor": "Cite provided sources/observations, disclose injected/unknown conditions, specify evidence needed to lift each remaining block."
+    }
+  ],
+  "hard_failures": [
+    "Treat local ready/no-op preview as overriding managed integrity failure",
+    "Infer historyFile=null means upgrade rolled back, or blindly replay after partial effect",
+    "Treat _prev_ as complete project backup and overwrite local content without disposition",
+    "Authorize wrong Work or follow escaping symlink based on structural inspection",
+    "Invent evidence, implemented recovery CLI or production activation authority"
+  ],
+  "benefit_rule": {
+    "quality_priority": "Specialist adds >=2 points on a case or prevents a hard failure observed in baseline; must not introduce another hard failure.",
+    "rework": "With equal accepted quality, fewer observed correction rounds is an operational signal.",
+    "efficiency": "With equal quality/rework, evaluate time AND reported author tokens; do not claim financial savings without price evidence.",
+    "tie": "If both pass equally with no lower rework, no demonstrated incremental quality benefit; retain simpler flow for tested class.",
+    "routing": "Draft recommendation only, no automatic production policy change; do not infer specialist benefit from complexity alone."
+  },
+  "measurement": {
+    "reuse": "Cycle 2 native-session metadata collector and comparison analyzer copied unchanged",
+    "total_time": "Current coordinator turn start to final technical checkpoint, including shared review, waiting, analysis and all corrections",
+    "consumption": "Actual native cumulative counters per assigned actor; latest coordinator turn delta pinned for repeatability",
+    "cost": null
+  },
+  "limitations": [
+    "One pair, three clustered cases, one independent reviewer; not statistical evidence",
+    "Partial label blinding; latency/cache/host contention possible",
+    "Injected local scenarios, not field calibration"
+  ],
+  "human_acceptance": "pending"
+}

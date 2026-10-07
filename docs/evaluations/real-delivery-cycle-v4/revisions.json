@@ -1,0 +1,47 @@
+{
+  "work_id": "real-delivery-cycle-v4",
+  "implementation_passes": 2,
+  "events": [
+    {
+      "id": "T1",
+      "kind": "test-fixture-correction",
+      "reason": "Initial CLI fixture replaced the whole history directory with a file, preventing operation-marker access before apply.",
+      "resolution": "Collide only with the exact history record path, using fixed ISO time inside the disposable child process.",
+      "evidence_before": "evidence/red.log",
+      "evidence_after": "evidence/red-corrected.log",
+      "attributed_to": "coordinator",
+      "specialist_contribution": false
+    },
+    {
+      "id": "I1",
+      "kind": "implementation",
+      "reason": "Upgrader discarded history-write exception; updater and CLI had no warning to present.",
+      "resolution": "Return and propagate structured warning; show applied-with-warnings while preserving committed state and exit 0.",
+      "evidence": [
+        "candidate-v1.patch",
+        "evidence/green.log"
+      ],
+      "attributed_to": "coordinator"
+    },
+    {
+      "id": "F1",
+      "kind": "independent-review-correction",
+      "severity": "P2",
+      "reason": "Later index write failure discarded committed Studio result and missing-history warning.",
+      "resolution": "Retain original failure plus structured partialUpdate; render committed state and warnings before CLI failure; exit 1 retained.",
+      "attributed_to": "independent specialist reviewer found; coordinator reproduced and fixed",
+      "evidence": [
+        "evidence/review-f1-red.log",
+        "evidence/review-f1-green.log",
+        "candidate-v2.patch"
+      ],
+      "independent_verification": "review-f1-verification.json"
+    }
+  ],
+  "independent_reviews": [
+    "review.json",
+    "review-f1-verification.json"
+  ],
+  "human_acceptance": "pending",
+  "review_requested_correction_rounds": 1
+}

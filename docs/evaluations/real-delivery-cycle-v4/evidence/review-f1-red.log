@@ -1,0 +1,48 @@
+✖ partial updater failure retains committed Studio and audit warning (358.2295ms)
+✖ CLI partial failure displays committed Studio and warning while retaining exit 1 (396.590584ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 837.827083
+
+✖ failing tests:
+
+test at tests/commands/updateHistoryWarning.test.js:111:1
+✖ partial updater failure retains committed Studio and audit warning (358.2295ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/commands/updateHistoryWarning.test.js:120:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/commands/updateHistoryWarning.test.js:127:1
+✖ CLI partial failure displays committed Studio and warning while retaining exit 1 (396.590584ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Studio.*aplicad[ao].*instância.*incompleta/i. Input:
+  
+  "Falha na atualização: EACCES: permission denied, open '/private/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-S0tX1Y/instance/workspace/README.md'\n"
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/commands/updateHistoryWarning.test.js:136:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Falha na atualização: EACCES: permission denied, open '/private/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-S0tX1Y/instance/workspace/README.md'\n",
+    expected: /Studio.*aplicad[ao].*instância.*incompleta/i,
+    operator: 'match',
+    diff: 'simple'
+  }

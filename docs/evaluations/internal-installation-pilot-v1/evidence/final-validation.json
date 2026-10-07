@@ -1,0 +1,12 @@
+{
+  "verified_at": "2026-10-07T14:43:05.050Z",
+  "protocol_hash": "matched",
+  "reviewed_artifact_hash": "matched",
+  "previous_review_hash": "matched",
+  "review_evidence_hashes": 8,
+  "evaluation_api_cli": "identical",
+  "candidate_score": 12,
+  "coordinator_finding": "C1 independently resolved",
+  "commands_expected_exits": "verified in evidence/commands.json",
+  "human_acceptance": "pending"
+}

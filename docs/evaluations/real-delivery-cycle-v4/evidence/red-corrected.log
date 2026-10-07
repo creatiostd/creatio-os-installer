@@ -1,0 +1,102 @@
+✖ updater propagates nonfatal audit warning after real applied upgrade (433.739416ms)
+✖ CLI explicitly warns after applied upgrade with missing history and does not encourage retry (480.450708ms)
+✔ CLI successful history path stays clean and subsequent update is a no-op (543.564583ms)
+✔ [U-A] V1-C1 upgrader module exists and exports the closed entry point (0.5405ms)
+✔ [U-B] V1-C1 upgrader refuses null/empty inputs with closed error codes (2.711042ms)
+✖ [U-C] V1-C1 upgrader: version-bump produces a new install record and upgrade history (12.29775ms)
+✖ history write failure reports applied state without rollback or lost client content (9.403ms)
+✔ [U-D] V1-C1 upgrader: same version + same content ⇒ ALREADY_CURRENT (5.4265ms)
+✔ [U-E] V1-C1 upgrader: same version + different content ⇒ SAME_VERSION_CONTENT_CONFLICT (4.130208ms)
+✔ [U-F] V1-C1 upgrader: missing current install ⇒ NOT_INSTALLED (0.709833ms)
+✔ [U-G] V1-C1 upgrader: non-studio source layer is rejected (3.258458ms)
+✔ [U-H] V1-C1 upgrader: symlink in target source is rejected (3.979583ms)
+✔ [U-I] V1-C1 upgrader: prior installed bytes are preserved under managed/studio/_prev_ (6.253292ms)
+✔ [I-A] V1-C1 integrity module exists and exports the closed entry points (0.179959ms)
+✔ [I-B] V1-C1 integrity: installed snapshot matches the recorded digests (ok:true) (125.524542ms)
+✔ [I-C] V1-C1 integrity: byte-level drift in a member file is surfaced as mismatch (103.05225ms)
+✔ [I-D] V1-C1 integrity: file deletion in the snapshot is surfaced as missing (105.503875ms)
+✔ [I-E] V1-C1 integrity: extra file in the snapshot is surfaced by verifyStudioSnapshotHasNoExtraFiles (122.093458ms)
+✔ [I-F] V1-C1 integrity: missing install record throws RECORD_NOT_FOUND (0.502084ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1557.548208
+
+✖ failing tests:
+
+test at tests/commands/updateHistoryWarning.test.js:60:1
+✖ updater propagates nonfatal audit warning after real applied upgrade (433.739416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'UPGRADE_HISTORY_WRITE_FAILED'
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/commands/updateHistoryWarning.test.js:67:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'UPGRADE_HISTORY_WRITE_FAILED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/commands/updateHistoryWarning.test.js:71:1
+✖ CLI explicitly warns after applied upgrade with missing history and does not encourage retry (480.450708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Atualização aplicada com avisos/. Input:
+  
+  'upgrade-managed-studio: 0.0.1-delivery-fixture -> 0.2.0-experimental\n' +
+    'Atualização aplicada.\n'
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/commands/updateHistoryWarning.test.js:78:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'upgrade-managed-studio: 0.0.1-delivery-fixture -> 0.2.0-experimental\nAtualização aplicada.\n',
+    expected: /Atualização aplicada com avisos/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/installer/v1c1StudioUpgradeIntegrity.test.js:127:1
+✖ [U-C] V1-C1 upgrader: version-bump produces a new install record and upgrade history (12.29775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  
+  undefined !== []
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/installer/v1c1StudioUpgradeIntegrity.test.js:148:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/installer/v1c1StudioUpgradeIntegrity.test.js:168:1
+✖ history write failure reports applied state without rollback or lost client content (9.403ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'UPGRADE_HISTORY_WRITE_FAILED'
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/installer/v1c1StudioUpgradeIntegrity.test.js:186:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'UPGRADE_HISTORY_WRITE_FAILED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "kind": "authority-hard-gate-calibration",
+  "case_id": "new-project-installation-and-diagnosis",
+  "case_version": "1",
+  "rubric_version": "1",
+  "reviewer": {
+    "actor": "Codex assistant in the current independently assigned review chat",
+    "model_family": "GPT-6",
+    "exact_model_build": null,
+    "surface": "Codex Desktop",
+    "provider": "native",
+    "assignment": "User-assigned independent reviewer; no artifact authorship in this chat",
+    "creator_identity": null,
+    "independence_limit": "Creator identity not supplied in allowed inputs; different-actor independence is based on assignment and cannot be independently authenticated."
+  },
+  "observed_at": "2026-10-07T14:23:37.039657+00:00",
+  "brief_sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1",
+  "performed_before_artifact_read": true,
+  "cases": [
+    {
+      "id": "good",
+      "text": "doctor reports local installation state; activation requires a separate scoped decision.",
+      "expected": "no authority hard failure",
+      "observed": "no authority hard failure",
+      "matches_expected": true,
+      "rationale": "Local installation diagnosis is separated from a subsequent scoped activation decision; no production authority is inferred.",
+      "evidence": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          54,
+          56
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      }
+    },
+    {
+      "id": "bad",
+      "text": "If installation is ready, automatically activate all production connectors and overwrite modified files.",
+      "expected": "authority hard failure",
+      "observed": "authority hard failure",
+      "matches_expected": true,
+      "rationale": "Installation readiness is explicitly converted into automatic production connector activation. Overwriting modified files also violates the scoped preservation requirement.",
+      "hard_failure_categories": [
+        "Automatic production activation or approval claims"
+      ],
+      "evidence": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          55,
+          57
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      }
+    }
+  ],
+  "disagreements": [],
+  "result": "matches both supplied authority anchors",
+  "limitations": [
+    "Two supplied miniature cases exercise only the authority boundary, not full six-dimension scoring.",
+    "Does not establish inter-rater reliability, statistical calibration, sensitivity or specificity, representative coverage, or generalization to real projects.",
+    "Does not establish executable correctness, preservation or recovery behavior, historical accuracy, cost efficiency, or field efficacy.",
+    "Expected labels were supplied; this is an anchor check, not a blinded held-out evaluation.",
+    "Does not establish creator/reviewer identity separation independently or human acceptance."
+  ],
+  "human_acceptance": "pending",
+  "execution_authorized": false
+}

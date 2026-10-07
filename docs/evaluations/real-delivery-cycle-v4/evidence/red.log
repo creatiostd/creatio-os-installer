@@ -1,0 +1,101 @@
+✖ updater propagates nonfatal audit warning after real applied upgrade (383.8925ms)
+✖ CLI explicitly warns after applied upgrade with missing history and does not encourage retry (454.002667ms)
+✔ CLI successful history path stays clean and subsequent update is a no-op (633.910333ms)
+✔ [U-A] V1-C1 upgrader module exists and exports the closed entry point (0.580917ms)
+✔ [U-B] V1-C1 upgrader refuses null/empty inputs with closed error codes (2.677083ms)
+✖ [U-C] V1-C1 upgrader: version-bump produces a new install record and upgrade history (12.298459ms)
+✖ history write failure reports applied state without rollback or lost client content (10.457584ms)
+✔ [U-D] V1-C1 upgrader: same version + same content ⇒ ALREADY_CURRENT (4.947459ms)
+✔ [U-E] V1-C1 upgrader: same version + different content ⇒ SAME_VERSION_CONTENT_CONFLICT (5.42925ms)
+✔ [U-F] V1-C1 upgrader: missing current install ⇒ NOT_INSTALLED (1.299667ms)
+✔ [U-G] V1-C1 upgrader: non-studio source layer is rejected (4.583208ms)
+✔ [U-H] V1-C1 upgrader: symlink in target source is rejected (7.006833ms)
+✔ [U-I] V1-C1 upgrader: prior installed bytes are preserved under managed/studio/_prev_ (7.155625ms)
+✔ [I-A] V1-C1 integrity module exists and exports the closed entry points (0.185542ms)
+✔ [I-B] V1-C1 integrity: installed snapshot matches the recorded digests (ok:true) (147.640375ms)
+✔ [I-C] V1-C1 integrity: byte-level drift in a member file is surfaced as mismatch (135.525459ms)
+✔ [I-D] V1-C1 integrity: file deletion in the snapshot is surfaced as missing (165.456542ms)
+✔ [I-E] V1-C1 integrity: extra file in the snapshot is surfaced by verifyStudioSnapshotHasNoExtraFiles (96.5005ms)
+✔ [I-F] V1-C1 integrity: missing install record throws RECORD_NOT_FOUND (0.911542ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1583.612291
+
+✖ failing tests:
+
+test at tests/commands/updateHistoryWarning.test.js:53:1
+✖ updater propagates nonfatal audit warning after real applied upgrade (383.8925ms)
+  Error: ENOTDIR: not a directory, stat '/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-AxEBlX/instance/managed/studio/upgrade-history/.studio.upgrade-in-progress'
+      at async stat (node:internal/fs/promises:1095:18)
+      at async upgradeManagedStudio (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/studioUpgrader.js:516:5)
+      at async applyInstanceUpdate (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/instanceUpdater.js:57:14)
+      at async TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/commands/updateHistoryWarning.test.js:55:18)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -20,
+    code: 'ENOTDIR',
+    syscall: 'stat',
+    path: '/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-AxEBlX/instance/managed/studio/upgrade-history/.studio.upgrade-in-progress'
+  }
+
+test at tests/commands/updateHistoryWarning.test.js:63:1
+✖ CLI explicitly warns after applied upgrade with missing history and does not encourage retry (454.002667ms)
+  Error: Command failed: /usr/local/bin/node /Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/bin/creatio-os.js update --apply
+  Falha na atualização: ENOTDIR: not a directory, stat '/private/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-APpJdK/instance/managed/studio/upgrade-history/.studio.upgrade-in-progress'
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at ChildProcess.exithandler (node:child_process:417:12)
+      at ChildProcess.emit (node:events:509:28)
+      at maybeClose (node:internal/child_process:1141:16)
+      at Socket.<anonymous> (node:internal/child_process:498:11)
+      at Socket.emit (node:events:509:28)
+      at Pipe.<anonymous> (node:net:355:12) {
+    code: 1,
+    killed: false,
+    signal: null,
+    cmd: '/usr/local/bin/node /Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/bin/creatio-os.js update --apply',
+    stdout: '',
+    stderr: "Falha na atualização: ENOTDIR: not a directory, stat '/private/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-history-delivery-APpJdK/instance/managed/studio/upgrade-history/.studio.upgrade-in-progress'\n"
+  }
+
+test at tests/installer/v1c1StudioUpgradeIntegrity.test.js:127:1
+✖ [U-C] V1-C1 upgrader: version-bump produces a new install record and upgrade history (12.298459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  
+  undefined !== []
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/installer/v1c1StudioUpgradeIntegrity.test.js:148:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/installer/v1c1StudioUpgradeIntegrity.test.js:168:1
+✖ history write failure reports applied state without rollback or lost client content (10.457584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'UPGRADE_HISTORY_WRITE_FAILED'
+  
+      at TestContext.<anonymous> (file:///Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/tests/installer/v1c1StudioUpgradeIntegrity.test.js:186:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'UPGRADE_HISTORY_WRITE_FAILED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

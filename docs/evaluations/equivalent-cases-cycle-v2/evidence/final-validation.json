@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-07T15:10:43.221Z",
+  "source_and_review_hashes": "verified by analyze.mjs",
+  "grades": "reconciled",
+  "reviewer_identity": "distinct per review/identity-binding.json",
+  "model_effort_match": true,
+  "native_usage_metadata_hashes": "matched",
+  "counter_arithmetic": "passed",
+  "timeline_sum": "passed",
+  "report_generator_syntax_and_execution": "passed after one coordinator correction",
+  "continuity_tests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "human_acceptance": "pending"
+}

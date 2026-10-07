@@ -1,0 +1,911 @@
+{
+  "schema_version": 1,
+  "mode": "source",
+  "selected_root": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+  "studio_version": "0.2.0-experimental",
+  "entries": [
+    {
+      "key": "core:chief-orchestrator",
+      "id": "chief-orchestrator",
+      "layer": "core",
+      "capabilities": [
+        "orchestration.capability-match",
+        "orchestration.build-plan",
+        "orchestration.observe-result",
+        "orchestration.handle-failure"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/chief-orchestrator.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:context-memory",
+      "id": "context-memory",
+      "layer": "core",
+      "capabilities": [
+        "knowledge.retrieval",
+        "knowledge.integration",
+        "knowledge.provenance-preservation"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/context-memory.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:contrarian-red-team",
+      "id": "contrarian-red-team",
+      "layer": "core",
+      "capabilities": [
+        "critical-analysis.contradiction",
+        "critical-analysis.risk-identification"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/contrarian-red-team.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:creative-director",
+      "id": "creative-director",
+      "layer": "core",
+      "capabilities": [
+        "creative.direction",
+        "creative.review"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/creative-director.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:debugger",
+      "id": "debugger",
+      "layer": "core",
+      "capabilities": [
+        "execution.debugging"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/debugger.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:experiment-performance",
+      "id": "experiment-performance",
+      "layer": "core",
+      "capabilities": [
+        "measurement.design",
+        "measurement.evaluate"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/experiment-performance.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:implementer",
+      "id": "implementer",
+      "layer": "core",
+      "capabilities": [
+        "execution.implementation"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/implementer.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:learning",
+      "id": "learning",
+      "layer": "core",
+      "capabilities": [
+        "learning.synthesize",
+        "learning.recommend"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/learning.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:market-intelligence",
+      "id": "market-intelligence",
+      "layer": "core",
+      "capabilities": [
+        "intelligence.gather",
+        "intelligence.synthesize"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/market-intelligence.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:opportunity",
+      "id": "opportunity",
+      "layer": "core",
+      "capabilities": [
+        "opportunity.identify",
+        "opportunity.assess"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/opportunity.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:planner",
+      "id": "planner",
+      "layer": "core",
+      "capabilities": [
+        "execution.planning"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/planner.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:research-evidence",
+      "id": "research-evidence",
+      "layer": "core",
+      "capabilities": [
+        "evidence.gather",
+        "evidence.evaluate",
+        "evidence.reference"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/research-evidence.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:reviewer",
+      "id": "reviewer",
+      "layer": "core",
+      "capabilities": [
+        "execution.review"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/reviewer.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:strategy",
+      "id": "strategy",
+      "layer": "core",
+      "capabilities": [
+        "strategy.formulate",
+        "strategy.recommend"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/strategy.agent.yaml",
+      "maturity": "absent",
+      "evaluation": "unverified",
+      "issues": [
+        "definition-missing"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "core:tester",
+      "id": "tester",
+      "layer": "core",
+      "capabilities": [
+        "execution.testing"
+      ],
+      "skills": [],
+      "definition_ref": "agents/src/tester.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [
+        "domain-execution-not-verified"
+      ],
+      "human_decisions": []
+    },
+    {
+      "key": "studio:brand-strategist",
+      "id": "brand-strategist",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "brand-assessment",
+        "brand-strategy-formulation"
+      ],
+      "skills": [
+        "brand-strategy-formulation",
+        "brand-assessment"
+      ],
+      "definition_ref": "studio/agents/brand-strategist.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:campaign-concept-creator",
+      "id": "campaign-concept-creator",
+      "layer": "studio",
+      "class": "creative",
+      "capabilities": [
+        "insight-development",
+        "campaign-concept-development"
+      ],
+      "skills": [
+        "insight-development",
+        "campaign-concept-development"
+      ],
+      "definition_ref": "studio/agents/campaign-concept-creator.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:chief-orchestrator",
+      "id": "chief-orchestrator",
+      "layer": "studio",
+      "class": "leadership",
+      "capabilities": [
+        "quality-review"
+      ],
+      "skills": [
+        "quality-review"
+      ],
+      "definition_ref": "agents/src/chief-orchestrator.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:competitive-researcher",
+      "id": "competitive-researcher",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "competitive-source-capture",
+        "competitive-analysis"
+      ],
+      "skills": [
+        "competitive-source-capture",
+        "competitive-analysis"
+      ],
+      "definition_ref": "studio/agents/competitive-researcher.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:content-strategist",
+      "id": "content-strategist",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "content-strategy-formulation"
+      ],
+      "skills": [
+        "content-strategy-formulation"
+      ],
+      "definition_ref": "studio/agents/content-strategist.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:creative-critic",
+      "id": "creative-critic",
+      "layer": "studio",
+      "class": "assurance",
+      "capabilities": [
+        "creative-direction",
+        "quality-review"
+      ],
+      "skills": [
+        "creative-direction",
+        "quality-review"
+      ],
+      "definition_ref": "studio/agents/creative-critic.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:creative-director",
+      "id": "creative-director",
+      "layer": "studio",
+      "class": "creative",
+      "capabilities": [
+        "creative-direction"
+      ],
+      "skills": [
+        "creative-direction"
+      ],
+      "definition_ref": "studio/agents/creative-director.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:delivery-engineer",
+      "id": "delivery-engineer",
+      "layer": "studio",
+      "class": "production",
+      "capabilities": [
+        "delivery-verification",
+        "case-evidence",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "skills": [
+        "delivery-verification",
+        "case-evidence",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/delivery-engineer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:digital-experience-designer",
+      "id": "digital-experience-designer",
+      "layer": "studio",
+      "class": "production",
+      "capabilities": [
+        "digital-experience-design"
+      ],
+      "skills": [
+        "digital-experience-design"
+      ],
+      "definition_ref": "studio/agents/digital-experience-designer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:engagement-lead",
+      "id": "engagement-lead",
+      "layer": "studio",
+      "class": "leadership",
+      "capabilities": [
+        "evidence-research",
+        "requirements-refinement",
+        "structured-delegation",
+        "context-engineering",
+        "business-discovery",
+        "opportunity-qualification",
+        "service-scoping",
+        "case-evidence",
+        "decision-briefing"
+      ],
+      "skills": [
+        "evidence-research",
+        "requirements-refinement",
+        "structured-delegation",
+        "context-engineering",
+        "business-discovery",
+        "opportunity-qualification",
+        "service-scoping",
+        "case-evidence",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/engagement-lead.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:evaluation-engineer",
+      "id": "evaluation-engineer",
+      "layer": "studio",
+      "class": "assurance",
+      "capabilities": [
+        "evaluation-design",
+        "experiment-design",
+        "evidence-verification",
+        "learning-synthesis"
+      ],
+      "skills": [
+        "evaluation-design",
+        "experiment-design",
+        "evidence-verification",
+        "learning-synthesis"
+      ],
+      "definition_ref": "studio/agents/evaluation-engineer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:insight-strategist",
+      "id": "insight-strategist",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "insight-development"
+      ],
+      "skills": [
+        "insight-development"
+      ],
+      "definition_ref": "studio/agents/insight-strategist.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:installation-specialist",
+      "id": "installation-specialist",
+      "layer": "studio",
+      "class": "production",
+      "capabilities": [
+        "installation-diagnostics",
+        "integration-validation",
+        "evidence-verification",
+        "delivery-verification"
+      ],
+      "skills": [
+        "installation-diagnostics",
+        "integration-validation",
+        "evidence-verification",
+        "delivery-verification"
+      ],
+      "definition_ref": "studio/agents/installation-specialist.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:integration-engineer",
+      "id": "integration-engineer",
+      "layer": "studio",
+      "class": "production",
+      "capabilities": [
+        "integration-validation",
+        "system-design",
+        "evidence-verification",
+        "delivery-verification"
+      ],
+      "skills": [
+        "integration-validation",
+        "system-design",
+        "evidence-verification",
+        "delivery-verification"
+      ],
+      "definition_ref": "studio/agents/integration-engineer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:multichannel-producer",
+      "id": "multichannel-producer",
+      "layer": "studio",
+      "class": "production",
+      "capabilities": [
+        "multichannel-adaptation"
+      ],
+      "skills": [
+        "multichannel-adaptation"
+      ],
+      "definition_ref": "studio/agents/multichannel-producer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:operations-analyst",
+      "id": "operations-analyst",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "operational-efficiency-analysis",
+        "experiment-design",
+        "learning-synthesis",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "skills": [
+        "operational-efficiency-analysis",
+        "experiment-design",
+        "learning-synthesis",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/operations-analyst.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:opportunity-analyst",
+      "id": "opportunity-analyst",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "business-discovery",
+        "opportunity-qualification",
+        "service-scoping",
+        "case-evidence",
+        "commercial-learning",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "skills": [
+        "business-discovery",
+        "opportunity-qualification",
+        "service-scoping",
+        "case-evidence",
+        "commercial-learning",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/opportunity-analyst.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:performance-analyst",
+      "id": "performance-analyst",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "performance-analysis",
+        "evaluation-design",
+        "operational-efficiency-analysis",
+        "experiment-design",
+        "learning-synthesis",
+        "commercial-learning"
+      ],
+      "skills": [
+        "performance-analysis",
+        "evaluation-design",
+        "operational-efficiency-analysis",
+        "experiment-design",
+        "learning-synthesis",
+        "commercial-learning"
+      ],
+      "definition_ref": "studio/agents/performance-analyst.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:quality-reviewer",
+      "id": "quality-reviewer",
+      "layer": "studio",
+      "class": "assurance",
+      "capabilities": [
+        "quality-review",
+        "evidence-verification",
+        "adversarial-review",
+        "delivery-verification"
+      ],
+      "skills": [
+        "quality-review",
+        "evidence-verification",
+        "adversarial-review",
+        "delivery-verification"
+      ],
+      "definition_ref": "studio/agents/quality-reviewer.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "commitment",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:research-evidence-specialist",
+      "id": "research-evidence-specialist",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "evidence-research"
+      ],
+      "skills": [
+        "evidence-research"
+      ],
+      "definition_ref": "agents/src/research-evidence.agent.yaml",
+      "maturity": "declared",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:service-economics-analyst",
+      "id": "service-economics-analyst",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "service-economics",
+        "service-scoping",
+        "operational-efficiency-analysis",
+        "commercial-learning",
+        "decision-briefing"
+      ],
+      "skills": [
+        "service-economics",
+        "service-scoping",
+        "operational-efficiency-analysis",
+        "commercial-learning",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/service-economics-analyst.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:strategic-critic",
+      "id": "strategic-critic",
+      "layer": "studio",
+      "class": "assurance",
+      "capabilities": [
+        "evidence-research",
+        "quality-review"
+      ],
+      "skills": [
+        "evidence-research",
+        "quality-review"
+      ],
+      "definition_ref": "studio/agents/strategic-critic.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    },
+    {
+      "key": "studio:systems-architect",
+      "id": "systems-architect",
+      "layer": "studio",
+      "class": "strategy",
+      "capabilities": [
+        "system-design",
+        "requirements-refinement",
+        "structured-delegation",
+        "context-engineering",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "skills": [
+        "system-design",
+        "requirements-refinement",
+        "structured-delegation",
+        "context-engineering",
+        "evidence-verification",
+        "decision-briefing"
+      ],
+      "definition_ref": "studio/agents/systems-architect.agent.yaml",
+      "maturity": "instruction-ready",
+      "evaluation": "unverified",
+      "issues": [],
+      "human_decisions": [
+        "direction",
+        "commitment",
+        "taste",
+        "risk",
+        "canonical-promotion",
+        "publication"
+      ]
+    }
+  ],
+  "fingerprint": "sha256:f599f58dd13e2739d4400bd655d219f840d85a78c3b2cdea789a707a2bbe0d57",
+  "execution_authorized": false,
+  "limitations": [
+    "instruction-ready is not calibrated or production-active",
+    "source and installed catalogs are distinct"
+  ]
+}

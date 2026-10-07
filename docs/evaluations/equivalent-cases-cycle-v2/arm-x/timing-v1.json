@@ -1,0 +1,12 @@
+{
+  "start": 1791384964130,
+  "finish": 1791385073692,
+  "duration_ms": 109562,
+  "start_utc": "2026-10-07T14:56:04.130Z",
+  "finish_utc": "2026-10-07T14:57:53.692Z",
+  "stage": "authoring",
+  "revision": 1,
+  "self_reported": true,
+  "tokens": null,
+  "cost": null
+}

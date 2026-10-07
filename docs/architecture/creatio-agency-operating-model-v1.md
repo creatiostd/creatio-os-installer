@@ -40,7 +40,7 @@ No link may be inferred from a provider, model, tool, or role title.
 
 ## 4. Current model
 
-The V1 operating model contains:
+The Phase 3 baseline of the V1 operating model contains:
 
 - 9 capability families;
 - 13 professional capabilities;
@@ -50,6 +50,15 @@ The V1 operating model contains:
 - 6 human-decision classes;
 - 4 service compositions;
 - mandatory Creator / Assurance separation.
+
+System Evolution V1 adds 20 reusable capabilities and eight specialist roles,
+bringing the source registries to 33 capabilities and 23 professional roles.
+The four calibrated service compositions retain their existing scope. The added
+specialists are instruction-ready with field calibration pending; registry
+`realized` continues to mean a physical skill and evaluation dimensions, not
+an empirical professional-performance claim. The source/instance inventory
+provides a separate explicit maturity projection. See
+`creatio-system-evolution-v1.md` and `creatio-system-evolution-operator-guide.md`.
 
 ## 5. Maturity semantics
 

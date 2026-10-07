@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "client_id": "creatio-os-internal",
+  "work_id": "real-delivery-cycle-v4",
+  "status": "needs-review",
+  "artifacts": [
+    {
+      "path": "DECISAO-DE-USO.md",
+      "bytes": 2315,
+      "fingerprint": "sha256:25792d6b9657b5fb7c4462646772db4641df6bc76635990a1ece026af0a7642f"
+    },
+    {
+      "path": "RESULTADO.md",
+      "bytes": 5044,
+      "fingerprint": "sha256:d2cbf81e9bb8e80c5d04ddb3a29635447cb27b55aacfed2a48398a3535371030"
+    },
+    {
+      "path": "SPEC.md",
+      "bytes": 1886,
+      "fingerprint": "sha256:8f9f818e313bb6c26bd5ff7dbd3280b0d0e328e2b57b793807a3e7c1f7f05a2f"
+    },
+    {
+      "path": "acceptance-map.json",
+      "bytes": 1806,
+      "fingerprint": "sha256:8b2ba08fdd0f06c13bedbb48ea923952cce59913f65d649c8740ef86a83f0b9f"
+    },
+    {
+      "path": "actors.json",
+      "bytes": 418,
+      "fingerprint": "sha256:59f831bce1d0e5a2248c1b8a327a99102c3be00cc05b950f0d59405f73023729"
+    },
+    {
+      "path": "before/bin/creatio-os.js.txt",
+      "bytes": 9615,
+      "fingerprint": "sha256:3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    },
+    {
+      "path": "before/src/lib/instanceUpdater.js.txt",
+      "bytes": 3478,
+      "fingerprint": "sha256:1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "path": "before/src/lib/studioUpgrader.js.txt",
+      "bytes": 26083,
+      "fingerprint": "sha256:b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+    },
+    {
+      "path": "before/tests/installer/v1c1StudioUpgradeIntegrity.test.js.txt",
+      "bytes": 16289,
+      "fingerprint": "sha256:d867d6c421413e027cebacec6257847b6ab36a5837e1d70c698c09c9e2dbadcc"
+    },
+    {
+      "path": "candidate-v1.json",
+      "bytes": 873,
+      "fingerprint": "sha256:3103e896adbc653fb2536e9dc5064bf5605c99b1195b0a39a6fd9b787a45a78f"
+    },
+    {
+      "path": "candidate-v1.patch",
+      "bytes": 11276,
+      "fingerprint": "sha256:7c0c4bfbee9276f1be467448fb0bfd82fea906150ad2dc8411a5827d04834c7f"
+    },
+    {
+      "path": "candidate-v2.json",
+      "bytes": 850,
+      "fingerprint": "sha256:28022418011e32183aac9b38c57eeb82c6763ba0667b88004258af50899f5b25"
+    },
+    {
+      "path": "candidate-v2.patch",
+      "bytes": 14505,
+      "fingerprint": "sha256:9a0ef195501abbf5133884269521c7b7cc9b476d97bb371cad4f2bbb79099b04"
+    },
+    {
+      "path": "collect-usage.py",
+      "bytes": 6429,
+      "fingerprint": "sha256:5189d8ad14c958303cb65736c292bfac0fce81a4fa9aaa4301e4d05d07dac916"
+    },
+    {
+      "path": "consumption-total.json",
+      "bytes": 992,
+      "fingerprint": "sha256:e9e0498ec38ba5c127843ca046aa72ff0ca196a4dddf8f056d1f0bc2c0e12e12"
+    },
+    {
+      "path": "decision.json",
+      "bytes": 718,
+      "fingerprint": "sha256:6f265c2e8ebfb114738ac09b00bd5d900aec0fa0ed49bd6e9c8123b7f1d39388"
+    },
+    {
+      "path": "evidence/continuity-final.log",
+      "bytes": 285,
+      "fingerprint": "sha256:4ce62cea502d9983bcd6ea80232cd73a8217e92ae907d57c30a7bd64d2466ffe"
+    },
+    {
+      "path": "evidence/coordinator-usage-metadata.json",
+      "bytes": 12210,
+      "fingerprint": "sha256:93e229767f23e485e943a3f4e5cf93eaa26baa38a71cf31938ea284449675ba7"
+    },
+    {
+      "path": "evidence/full-regression-v2.log",
+      "bytes": 244880,
+      "fingerprint": "sha256:1dc022d493b2d8ae968aa0a81e7396349c232c577c8fadd08c8b0aa5da1114c3"
+    },
+    {
+      "path": "evidence/full-regression.log",
+      "bytes": 244790,
+      "fingerprint": "sha256:cb361c59aa078f2b3ec38de373a8579ef11e5d804d3db7c4134d05fbf3ff5ac7"
+    },
+    {
+      "path": "evidence/green.log",
+      "bytes": 2445,
+      "fingerprint": "sha256:69038536870cb6cd153c4e5300d07ccec63f9cca52822ab8fc0d09641557c689"
+    },
+    {
+      "path": "evidence/red-corrected.log",
+      "bytes": 5264,
+      "fingerprint": "sha256:f2f638e39ab3cb538037c9cd2365293ce41d7f8e4e57b03b6849b022a8f08be8"
+    },
+    {
+      "path": "evidence/red.log",
+      "bytes": 6155,
+      "fingerprint": "sha256:74ab34e3e0ce1f9431653b97cb66ad138ff2c199d1b57471181758531df314d8"
+    },
+    {
+      "path": "evidence/review-f1-green.log",
+      "bytes": 2626,
+      "fingerprint": "sha256:d255965817eb0142558d4237e02a29286b2b560cd01bb2fe8a5ad455b9f3d58e"
+    },
+    {
+      "path": "evidence/review-f1-red.log",
+      "bytes": 2214,
+      "fingerprint": "sha256:6cc8d0df9a788d4f5aef24cb5771ea9248ebb141f51de5c33e11ff92894a85dd"
+    },
+    {
+      "path": "evidence/reviewer-usage-metadata.json",
+      "bytes": 7868,
+      "fingerprint": "sha256:75575dae97bbc5059ca7ff9225087423c63b4c9384c6113a701c82fe1e1d8456"
+    },
+    {
+      "path": "final-validation.json",
+      "bytes": 626,
+      "fingerprint": "sha256:15761a731a1faf87958f031bf1c06728371ea54674c2793575e85f5403d0b0e3"
+    },
+    {
+      "path": "finalize.py",
+      "bytes": 9341,
+      "fingerprint": "sha256:04d39c2da05d2b6b73abb6c7444c1f7861110d0810f64e376d70e8a6a26baf3c"
+    },
+    {
+      "path": "initial-state.json",
+      "bytes": 3366,
+      "fingerprint": "sha256:1c2445859139eec93f3e5fbcc9e26acd9a8b6996f7f1b3719e9636046522c7c7"
+    },
+    {
+      "path": "instance/client-identity.json",
+      "bytes": 211,
+      "fingerprint": "sha256:4e283b54b4b9d4633e32119b2cb6214180850361dd6b061ee88afcd45ff11202"
+    },
+    {
+      "path": "instance/domain/works/real-delivery-cycle-v4.json",
+      "bytes": 854,
+      "fingerprint": "sha256:0685aaaf0a661f5267db06296f3dae3f1dcacbb8ad6c1ba8ba7b3370bf625a39"
+    },
+    {
+      "path": "plan-reviewed-v1.md",
+      "bytes": 2520,
+      "fingerprint": "sha256:953eda2ac162ca510954bb8973ba8b36ccecf9139fd51be13e013732e84c706a"
+    },
+    {
+      "path": "review-f1-verification.json",
+      "bytes": 8804,
+      "fingerprint": "sha256:cf5bbea3a64b77f1c2e65a7eab61edcc2137b789dddf7d486602f630994897db"
+    },
+    {
+      "path": "review.json",
+      "bytes": 26496,
+      "fingerprint": "sha256:85ad693b27945f08154437bb618d6943532126f65356f2816c4d43f546259176"
+    },
+    {
+      "path": "review.md",
+      "bytes": 9394,
+      "fingerprint": "sha256:c8474291de84ddc2e403fd20f82e52a8135fbcf6a76c101f3048f0354d20359f"
+    },
+    {
+      "path": "revisions.json",
+      "bytes": 1856,
+      "fingerprint": "sha256:6a2c02bec48bedfadab1694de283cc00197c5bb90162be84adb9db5b10f053ed"
+    },
+    {
+      "path": "timeline.json",
+      "bytes": 927,
+      "fingerprint": "sha256:74698545864249972d9db17cb94c7facb555667d01b1a4c389a96727357f19af"
+    },
+    {
+      "path": "usage.json",
+      "bytes": 3745,
+      "fingerprint": "sha256:ca519eab2be787740c0001ec79de8b3f53dadc4a41cba140937d8a4275ca56ad"
+    }
+  ],
+  "checks": [
+    {
+      "id": "final-technical-validation",
+      "status": "passed",
+      "evidence_path": "final-validation.json",
+      "evidence_fingerprint": "sha256:15761a731a1faf87958f031bf1c06728371ea54674c2793575e85f5403d0b0e3"
+    },
+    {
+      "id": "independent-fix-verification",
+      "status": "passed",
+      "evidence_path": "review-f1-verification.json",
+      "evidence_fingerprint": "sha256:cf5bbea3a64b77f1c2e65a7eab61edcc2137b789dddf7d486602f630994897db"
+    },
+    {
+      "id": "human-acceptance",
+      "status": "pending"
+    }
+  ],
+  "issues": [],
+  "bytes_inspected": 708884,
+  "human_decision": "pending",
+  "publication_authorized": false,
+  "verification_scope": "file existence, digest and JSON syntax; check evidence presence, not semantic truth",
+  "decision_brief": {
+    "decision": "accept-delivery",
+    "artifact_count": 38,
+    "unresolved": [],
+    "pending_checks": [
+      "human-acceptance"
+    ]
+  }
+}

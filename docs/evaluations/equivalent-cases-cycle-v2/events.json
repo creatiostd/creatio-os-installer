@@ -1,0 +1,10 @@
+[
+  {
+    "event": "fixtures-preparation-start",
+    "at": "2026-10-07T14:55:08.023Z"
+  },
+  {
+    "event": "protocol-frozen",
+    "at": "2026-10-07T14:55:08.279Z"
+  }
+]

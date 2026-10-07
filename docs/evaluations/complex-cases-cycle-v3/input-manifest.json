@@ -1,0 +1,76 @@
+{
+  "recorded_at": "2026-10-07T16:38:15.121Z",
+  "before_dispatch": true,
+  "files": [
+    {
+      "path": "shared/cases.json",
+      "bytes": 6552,
+      "sha256": "9e1bf9f9116ee85d76acac0793666da136d5105b45cbefb7c9d3fef5718a0bb5"
+    },
+    {
+      "path": "shared/brief.json",
+      "bytes": 4382,
+      "sha256": "9f78c5ac785dedda845698a80d4255ea3c9bfe9930215b7f4edafe077dd2011f"
+    },
+    {
+      "path": "shared/source/src/lib/instanceDoctor.js.txt",
+      "bytes": 774,
+      "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+    },
+    {
+      "path": "shared/source/src/lib/instanceUpdater.js.txt",
+      "bytes": 3478,
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "path": "shared/source/src/lib/studioUpgrader.js.txt",
+      "bytes": 26083,
+      "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+    },
+    {
+      "path": "shared/source/src/agent-operations/catalog.js.txt",
+      "bytes": 6809,
+      "sha256": "89946108c268a0917dfd33d2acca0c63a34937d8c84fc53ee2fbc333cbafa808"
+    },
+    {
+      "path": "shared/source/src/agent-operations/preflight.js.txt",
+      "bytes": 1969,
+      "sha256": "3bcd34a6eaccd5f3566c0b5517358091097af27d8071ab9d08f720e16a7eb517"
+    },
+    {
+      "path": "shared/source/src/agent-operations/scope.js.txt",
+      "bytes": 1013,
+      "sha256": "d04cb105f087d5422c2b0515db9ad92e2213e462f2deeff956001c23499347b9"
+    },
+    {
+      "path": "shared/source/src/agent-operations/shared.js.txt",
+      "bytes": 2727,
+      "sha256": "64cefb5e9e7496bd45f688fbc817c2da2bd97e1220be56c313fc414d3cab0c7f"
+    },
+    {
+      "path": "shared/source/src/connectors/local-fs-production-root.js.txt",
+      "bytes": 2356,
+      "sha256": "008b4a04c4d22bfb806e5fdf1c1fca24edfae9d16de5b249d35d57817fe3ddea"
+    },
+    {
+      "path": "shared/source/src/commands/agents.js.txt",
+      "bytes": 3228,
+      "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+    },
+    {
+      "path": "shared/source/bin/creatio-os.js.txt",
+      "bytes": 9615,
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    },
+    {
+      "path": "intervention/installation-diagnostics.md",
+      "bytes": 6027,
+      "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+    },
+    {
+      "path": "intervention/evidence-verification.md",
+      "bytes": 6022,
+      "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+✔ fresh installation distributes specialists and compiles a bounded plan from the installed snapshot (255.06575ms)
+✔ upgrade changes managed version and preserves client content; installed drift is rejected (533.561333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 851.098708

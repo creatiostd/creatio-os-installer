@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "client_id": "creatio-os-internal",
+  "work_id": "internal-installation-pilot-v1",
+  "status": "needs-review",
+  "artifacts": [
+    {
+      "path": "RESULTADO.md",
+      "bytes": 6944,
+      "fingerprint": "sha256:86b15672eb9beeee7688137aadb78aad1dc3fe29c954fbea0aa125eeb70fe347"
+    },
+    {
+      "path": "protocol.json",
+      "bytes": 8178,
+      "fingerprint": "sha256:8dc99677496a23e95a0b42e4abaecb524cbef5a1b107633dd566a6e8269c3253"
+    },
+    {
+      "path": "protocol.sha256",
+      "bytes": 65,
+      "fingerprint": "sha256:147b3a661eaed7881e671e481faef8fd785823a09c15c6c7f97dba4a56523873"
+    },
+    {
+      "path": "plan-request.json",
+      "bytes": 7124,
+      "fingerprint": "sha256:f1d1398f1b07ebade78780d1562cb60c2527a52d05ca82bb575342342d7ec274"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 15824,
+      "fingerprint": "sha256:d04fe9cdc289f39033a1caf01207ffc33c5274bbdf507b6d46f10811f684028e"
+    },
+    {
+      "path": "execution.json",
+      "bytes": 864,
+      "fingerprint": "sha256:385d92477d83066ef58e6f302f5dac072900c3506421bff83c130ec4b1651558"
+    },
+    {
+      "path": "baseline/README.md",
+      "bytes": 6113,
+      "fingerprint": "sha256:3bd59364f5ede7770510a0c11c877373ee987af48b7293ff9ac328a390f8ddac"
+    },
+    {
+      "path": "baseline/provenance.json",
+      "bytes": 386,
+      "fingerprint": "sha256:4be3d613ad7002e0e9f4d3833f2b25a078a78a427d02108ac4ec1b859c021a1e"
+    },
+    {
+      "path": "candidate/runbook.md",
+      "bytes": 10417,
+      "fingerprint": "sha256:c5b4af753ee51c6eff5f490ea6fa32b8d0f2e5294fde897b504d1ec422725296"
+    },
+    {
+      "path": "candidate/runbook-v2.md",
+      "bytes": 11896,
+      "fingerprint": "sha256:1f3e83d93b2a8f0b292fa7970ba7522cd8cd1c116fb9444ae66e0866c47a9658"
+    },
+    {
+      "path": "candidate/authoring.json",
+      "bytes": 7071,
+      "fingerprint": "sha256:db7ace4732d2e8af373f7d9d6342a71a15147de89f29bbccfb52c908a6231eaf"
+    },
+    {
+      "path": "candidate/revision.json",
+      "bytes": 1179,
+      "fingerprint": "sha256:5b4063ff18e60574954eae4bb02e887bde8d57a81493ea386b3b2f04652ab53e"
+    },
+    {
+      "path": "review/calibration.json",
+      "bytes": 3078,
+      "fingerprint": "sha256:c134514e1222829729ac55b264a0779730523d8599dfbb4e2a11db6b27b3b0ed"
+    },
+    {
+      "path": "review/artifact-a-review.json",
+      "bytes": 66442,
+      "fingerprint": "sha256:30b9ebb52676e5f8623425323a57590ebce43525203efc34ab73ab9e77b1e628"
+    },
+    {
+      "path": "review/artifact-b-review.json",
+      "bytes": 25762,
+      "fingerprint": "sha256:f1f2fbbebde18fa8eec83c647ddd40e1c3cf6bb8506b9b6f7bfe9dcac6836b34"
+    },
+    {
+      "path": "review/artifact-b-v2-review.json",
+      "bytes": 6362,
+      "fingerprint": "sha256:14494910408836a1f4fb2f48151e32f0591d914dda69a37dbbe4af20bd76e138"
+    },
+    {
+      "path": "review/coordinator-findings.json",
+      "bytes": 661,
+      "fingerprint": "sha256:778086accd0c64f918a0bcec5c7402dcb8c2ba341abeae8e160694b42293bfea"
+    },
+    {
+      "path": "review/disposition.json",
+      "bytes": 228,
+      "fingerprint": "sha256:59251323b438b9c7cfd5dc5386f50e564d2893003eebe6481a10083f35f9b216"
+    },
+    {
+      "path": "metrics.json",
+      "bytes": 942,
+      "fingerprint": "sha256:c4b48d354c478d3789d98abf6d6ac77c4b4caa0b5e6291f3d262535f2fb7d648"
+    },
+    {
+      "path": "analysis-selection.json",
+      "bytes": 501,
+      "fingerprint": "sha256:5d9ac5e0f2a3fb0d6a487edb7f368d32701c6f5718c75866e2febc307881b292"
+    },
+    {
+      "path": "analyze.mjs",
+      "bytes": 3812,
+      "fingerprint": "sha256:29a7d0afd83974c5699034de4745dfa96bf87052c7b2e33177aef19753d1f857"
+    },
+    {
+      "path": "trials.json",
+      "bytes": 1571,
+      "fingerprint": "sha256:4e1f6c9c1df58e17a48934a67ab6e576e5a39ce4c67680580742d9d18bcd9342"
+    },
+    {
+      "path": "evaluation.json",
+      "bytes": 1138,
+      "fingerprint": "sha256:7bd5756cb31b59e4a1412d6459b2f13752e499a266dff51405ce674de5e15af0"
+    },
+    {
+      "path": "evaluation-cli.json",
+      "bytes": 1138,
+      "fingerprint": "sha256:7bd5756cb31b59e4a1412d6459b2f13752e499a266dff51405ce674de5e15af0"
+    },
+    {
+      "path": "quality-comparison.json",
+      "bytes": 1245,
+      "fingerprint": "sha256:a3595eb666b3205f9b01d18d9fe4e75bd7dfff402f74ce6bfec0d8705f0682db"
+    },
+    {
+      "path": "decision.json",
+      "bytes": 535,
+      "fingerprint": "sha256:fe755ed80dcb5ebb14bfa243c21366254bb0893d10f97dc642167c23141c2feb"
+    },
+    {
+      "path": "evidence/commands.json",
+      "bytes": 2976,
+      "fingerprint": "sha256:52ad3b3477ff5a326400ab36c583b04b889c13c02cacbeb1853c2722fc9a6d93"
+    },
+    {
+      "path": "evidence/snapshot-validation.json",
+      "bytes": 326,
+      "fingerprint": "sha256:8be0b3d510c55077c3dbbef720c2cc6f8af574f1c529242e25f4fedb3c1adb2b"
+    },
+    {
+      "path": "evidence/final-validation.json",
+      "bytes": 401,
+      "fingerprint": "sha256:98a5bcf91d8c0279309e24acf30996858884202fe6a33f22526f9cf890683385"
+    },
+    {
+      "path": "instance/domain/works/internal-installation-pilot-v1.json",
+      "bytes": 691,
+      "fingerprint": "sha256:534f84995bcf826bd00dce652a8c27ed6c5054cd9268607516b3aa8ac3e928d2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "independent-technical-review",
+      "status": "passed",
+      "evidence_path": "review/artifact-b-v2-review.json",
+      "evidence_fingerprint": "sha256:14494910408836a1f4fb2f48151e32f0591d914dda69a37dbbe4af20bd76e138"
+    },
+    {
+      "id": "frozen-evidence-and-digests",
+      "status": "passed",
+      "evidence_path": "evidence/final-validation.json",
+      "evidence_fingerprint": "sha256:98a5bcf91d8c0279309e24acf30996858884202fe6a33f22526f9cf890683385"
+    },
+    {
+      "id": "human-acceptance",
+      "status": "pending"
+    }
+  ],
+  "issues": [],
+  "bytes_inspected": 200633,
+  "human_decision": "pending",
+  "publication_authorized": false,
+  "verification_scope": "file existence, digest and JSON syntax; check evidence presence, not semantic truth",
+  "decision_brief": {
+    "decision": "accept-delivery",
+    "artifact_count": 30,
+    "unresolved": [],
+    "pending_checks": [
+      "human-acceptance"
+    ]
+  }
+}

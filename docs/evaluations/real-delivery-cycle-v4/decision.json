@@ -1,0 +1,11 @@
+{
+  "work_id": "real-delivery-cycle-v4",
+  "state": "pending-human-acceptance",
+  "technical_result": "Real warning propagation fix, including independently discovered F1 compound failure; 28 focused and 2675 full tests PASS.",
+  "demonstrated_contribution": "One reproduced P2 defect absent from the green v1 regression; two regression tests and one correction round caused by independent review.",
+  "causal_specialist_superiority_proven": false,
+  "financial_savings_proven": false,
+  "recommendation": "Lean implementation, targeted independent specialist review for partial effects across operation stages and API/CLI boundaries.",
+  "production_policy_changed": false,
+  "client_installation_performed": false
+}

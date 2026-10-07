@@ -1,0 +1,184 @@
+{
+  "collected_at": "2026-10-07T15:10:42.865427+00:00",
+  "actors": {
+    "coordinator": {
+      "id": "01a10c18-68b3-7df2-8f0d-bf964e87731a",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/05/rollout-2026-10-05T09-44-48-01a10c18-68b3-7df2-8f0d-bf964e87731a.jsonl",
+      "started_at": "2026-10-07T14:50:45.604Z",
+      "completed_at": null,
+      "counter_checkpoint_at": "2026-10-07T15:09:46.884Z",
+      "usage": {
+        "input_tokens": 3229574,
+        "cached_input_tokens": 3177088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 25781,
+        "reasoning_output_tokens": 9338,
+        "total_tokens": 3255355
+      },
+      "counter_before": {
+        "input_tokens": 84490562,
+        "cached_input_tokens": 56284032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 304171,
+        "reasoning_output_tokens": 44290,
+        "total_tokens": 84794733
+      },
+      "counter_after": {
+        "input_tokens": 87720136,
+        "cached_input_tokens": 59461120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329952,
+        "reasoning_output_tokens": 53628,
+        "total_tokens": 88050088
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116d8-6fc7-7cb2-b155-3bfb026e0bde",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 19,
+      "scope": "latest coordinator turn",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "6257ab230ed1d5b778ce7963a34e7d2d256e9ac56f3e497d88e92914d521dab0"
+    },
+    "arm-x": {
+      "id": "01a116dd-2090-71d1-8b6e-1d8d8516abbc",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/07/rollout-2026-10-07T11-55-53-01a116dd-2090-71d1-8b6e-1d8d8516abbc.jsonl",
+      "started_at": "2026-10-07T14:55:53.180Z",
+      "completed_at": "2026-10-07T14:58:00.914Z",
+      "counter_checkpoint_at": "2026-10-07T14:58:00.906Z",
+      "usage": {
+        "input_tokens": 281463,
+        "cached_input_tokens": 223360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3017,
+        "reasoning_output_tokens": 405,
+        "total_tokens": 284480
+      },
+      "counter_before": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "counter_after": {
+        "input_tokens": 281463,
+        "cached_input_tokens": 223360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3017,
+        "reasoning_output_tokens": 405,
+        "total_tokens": 284480
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116dd-2108-7953-9d3d-cc6961e699e7",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 6,
+      "scope": "entire fresh assigned actor, all revision turns",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "1ed2288c4ae63f89e211fcf21df5bbb661e6a5383a827f5bfad4747d060ff253"
+    },
+    "arm-y": {
+      "id": "01a116dd-2132-7d81-9a2a-07bb0bad53c7",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/07/rollout-2026-10-07T11-55-53-01a116dd-2132-7d81-9a2a-07bb0bad53c7.jsonl",
+      "started_at": "2026-10-07T14:55:53.352Z",
+      "completed_at": "2026-10-07T14:57:45.909Z",
+      "counter_checkpoint_at": "2026-10-07T14:57:45.900Z",
+      "usage": {
+        "input_tokens": 267947,
+        "cached_input_tokens": 210048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3054,
+        "reasoning_output_tokens": 340,
+        "total_tokens": 271001
+      },
+      "counter_before": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "counter_after": {
+        "input_tokens": 267947,
+        "cached_input_tokens": 210048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3054,
+        "reasoning_output_tokens": 340,
+        "total_tokens": 271001
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116dd-21b2-7132-8d62-81077f54d839",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 6,
+      "scope": "entire fresh assigned actor, all revision turns",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "69865747156877c0e0ae97bd8bab5a16cca7e1077057e2212ef10c2b63c1fc5d"
+    },
+    "reviewer": {
+      "id": "01a116e0-3cd5-7f81-941d-3f53d62e4eae",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/07/rollout-2026-10-07T11-59-16-01a116e0-3cd5-7f81-941d-3f53d62e4eae.jsonl",
+      "started_at": "2026-10-07T14:59:17.004Z",
+      "completed_at": "2026-10-07T15:01:13.321Z",
+      "counter_checkpoint_at": "2026-10-07T15:01:13.312Z",
+      "usage": {
+        "input_tokens": 383527,
+        "cached_input_tokens": 355456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2683,
+        "reasoning_output_tokens": 539,
+        "total_tokens": 386210
+      },
+      "counter_before": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "counter_after": {
+        "input_tokens": 383527,
+        "cached_input_tokens": 355456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2683,
+        "reasoning_output_tokens": 539,
+        "total_tokens": 386210
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116e0-3d53-7330-a0e5-24046d14bbc5",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 8,
+      "scope": "entire fresh assigned actor, all revision turns",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "524204949b7fd228cabefa3dff13bc781d7f645e9afbce7b0a8f4a7fd7ec5a73"
+    }
+  },
+  "semantics": [
+    "Cached input is included in input, not additional consumption.",
+    "Reasoning output is included in output, not added twice.",
+    "Native cumulative counters include repeated context and cache reuse.",
+    "Coordinator checkpoint excludes this collection completion and final reply.",
+    "Shared review and coordination usage is not allocated to individual arms."
+  ]
+}

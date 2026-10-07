@@ -117,7 +117,10 @@ test('[4a] skill declares the three METRICS_* blocking codes', async () => {
 test('[2] agent performance-analyst invokes performance-analysis under the universal standards', async () => {
   const { agent } = yaml.load(await readText(AGENT_PATH));
   assert.equal(agent.id, 'performance-analyst');
-  assert.deepEqual(agent.invokes_skills, ['performance-analysis']);
+  assert.deepEqual(agent.invokes_skills, [
+    'performance-analysis', 'evaluation-design', 'operational-efficiency-analysis',
+    'experiment-design', 'learning-synthesis', 'commercial-learning',
+  ]);
   for (const standard of UNIVERSAL_STANDARDS) {
     assert.ok(agent.satisfies_standards.includes(standard), `agent must satisfy ${standard}`);
   }

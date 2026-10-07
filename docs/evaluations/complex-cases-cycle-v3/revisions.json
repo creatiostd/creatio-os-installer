@@ -1,0 +1,10 @@
+{
+  "review_rounds": [{"round": 1, "artifact": "review/initial.json", "kind": "independent-masked-technical-review"}],
+  "arms": {
+    "arm-x": {"final_revision": 1, "events": []},
+    "arm-y": {"final_revision": 1, "events": []}
+  },
+  "final_review": null,
+  "coordinator_revisions": "coordinator-revisions.json",
+  "human_acceptance": "pending"
+}

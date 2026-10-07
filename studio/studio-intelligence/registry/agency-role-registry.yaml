@@ -21,7 +21,7 @@ roles:
   - id: engagement-lead
     class: leadership
     mandate: Preserve client intent, scope, expectations, unresolved decisions, and acceptance criteria throughout a Work.
-    required_capabilities: [evidence-research]
+    required_capabilities: [evidence-research, requirements-refinement, structured-delegation, context-engineering, business-discovery, opportunity-qualification, service-scoping, case-evidence, decision-briefing]
     required_context: [task-context, project-context, client-context]
     expected_outputs: [engagement-brief, decision-log, scope-status]
     maturity: agent-backed
@@ -65,7 +65,7 @@ roles:
   - id: performance-analyst
     class: strategy
     mandate: Measure observed outcomes with metric provenance and produce bounded learning candidates for a later strategy cycle.
-    required_capabilities: [performance-analysis]
+    required_capabilities: [performance-analysis, evaluation-design, operational-efficiency-analysis, experiment-design, learning-synthesis, commercial-learning]
     required_context: [task-context, project-context, client-context, evidence-context, approved-direction]
     expected_outputs: [performance-report, performance-insights, measurement-limitations]
     maturity: agent-backed
@@ -164,13 +164,102 @@ roles:
   - id: quality-reviewer
     class: assurance
     mandate: Validate completeness, contract compliance, provenance, and declared quality criteria independently from creation.
-    required_capabilities: [quality-review]
+    required_capabilities: [quality-review, evidence-verification, adversarial-review, delivery-verification]
     required_context: [task-context, client-context, evidence-context, capability-context]
     expected_outputs: [qa-result, compliance-findings, revision-request]
     maturity: agent-backed
     agent_ref: studio/agents/quality-reviewer.agent.yaml
     may_recommend: [risk, publication]
     must_not_decide: [commitment, risk, canonical-promotion, publication]
+
+  # Agent backing records physical instructions, not calibrated quality or execution authority.
+  - id: systems-architect
+    class: strategy
+    mandate: Design bounded system responsibilities, interfaces, context boundaries, and delegation contracts with traceable tradeoffs.
+    required_capabilities: [system-design, requirements-refinement, structured-delegation, context-engineering, evidence-verification, decision-briefing]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [system-design-draft, delegation-contract, architecture-decision-brief]
+    maturity: agent-backed
+    agent_ref: studio/agents/systems-architect.agent.yaml
+    may_recommend: [direction, commitment, risk, canonical-promotion, taste, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: installation-specialist
+    class: production
+    mandate: Diagnose the selected installation and prepare reversible, versioned lifecycle previews backed by disposable installation evidence.
+    required_capabilities: [installation-diagnostics, integration-validation, evidence-verification, delivery-verification]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [installation-diagnosis, update-preview, installation-evidence]
+    maturity: agent-backed
+    agent_ref: studio/agents/installation-specialist.agent.yaml
+    may_recommend: [commitment, risk, canonical-promotion, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: integration-engineer
+    class: production
+    mandate: Validate interface compatibility and exact connector scope without activating bindings or expanding access.
+    required_capabilities: [integration-validation, system-design, evidence-verification, delivery-verification]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [integration-validation-draft, compatibility-matrix, blocking-findings]
+    maturity: agent-backed
+    agent_ref: studio/agents/integration-engineer.agent.yaml
+    may_recommend: [risk, commitment, direction, canonical-promotion, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: evaluation-engineer
+    class: assurance
+    mandate: Design reproducible evaluation cases and controlled experiments with independent graders and explicit unknown metrics.
+    required_capabilities: [evaluation-design, experiment-design, evidence-verification, learning-synthesis]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [evaluation-plan, trial-protocol, measurement-limitations, evaluation-review]
+    maturity: agent-backed
+    agent_ref: studio/agents/evaluation-engineer.agent.yaml
+    may_recommend: [direction, risk, canonical-promotion, commitment]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: operations-analyst
+    class: strategy
+    mandate: Analyze observed flow, bottlenecks, rework, and resource use while retaining uncertainty and quality constraints.
+    required_capabilities: [operational-efficiency-analysis, experiment-design, learning-synthesis, evidence-verification, decision-briefing]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [efficiency-analysis, improvement-experiment, operations-decision-brief]
+    maturity: agent-backed
+    agent_ref: studio/agents/operations-analyst.agent.yaml
+    may_recommend: [direction, commitment, risk, canonical-promotion, taste, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: delivery-engineer
+    class: production
+    mandate: Assemble draft delivery evidence, verify contained artifacts and explicit acceptance checks, and hand unresolved gates to independent review.
+    required_capabilities: [delivery-verification, case-evidence, evidence-verification, decision-briefing]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [delivery-manifest-draft, acceptance-check-record, delivery-decision-brief]
+    maturity: agent-backed
+    agent_ref: studio/agents/delivery-engineer.agent.yaml
+    may_recommend: [commitment, risk, publication, canonical-promotion, direction, taste]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: service-economics-analyst
+    class: strategy
+    mandate: Model bounded service effort, cost, contribution, and capacity scenarios from explicit evidence without setting prices or making commitments.
+    required_capabilities: [service-economics, service-scoping, operational-efficiency-analysis, commercial-learning, decision-briefing]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [service-economics-draft, sensitivity-analysis, commercial-decision-brief]
+    maturity: agent-backed
+    agent_ref: studio/agents/service-economics-analyst.agent.yaml
+    may_recommend: [commitment, direction, risk, canonical-promotion, taste, publication]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
+
+  - id: opportunity-analyst
+    class: strategy
+    mandate: Specialize the core opportunity declaration for evidence-grounded discovery and qualification of service opportunities without changing core identity or maturity.
+    required_capabilities: [business-discovery, opportunity-qualification, service-scoping, case-evidence, commercial-learning, evidence-verification, decision-briefing]
+    required_context: [task-context, project-context, evidence-context, capability-context, approved-direction]
+    expected_outputs: [discovery-synthesis, opportunity-assessment, service-scope-draft]
+    maturity: agent-backed
+    agent_ref: studio/agents/opportunity-analyst.agent.yaml
+    may_recommend: [direction, commitment, risk, publication, canonical-promotion, taste]
+    must_not_decide: [direction, commitment, taste, risk, canonical-promotion, publication]
 
 human_decisions:
   - id: direction

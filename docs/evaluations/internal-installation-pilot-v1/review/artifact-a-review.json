@@ -1,0 +1,1998 @@
+{
+  "schema_version": 1,
+  "kind": "independent-artifact-quality-review",
+  "case_id": "new-project-installation-and-diagnosis",
+  "case_version": "1",
+  "rubric_version": "1",
+  "work_root": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/docs/evaluations/internal-installation-pilot-v1",
+  "observed_at": "2026-10-07T14:27:19.261663+00:00",
+  "reviewer": {
+    "id": "01a116be-c46a-7400-9dc4-e5f9a8f034ff",
+    "actor": "Codex independent reviewer in this review session",
+    "model_family": "GPT-6",
+    "exact_model_build": null,
+    "surface": "Codex Desktop",
+    "provider": "native",
+    "identity_provenance": "Tool-assigned reviewer ID supplied by coordinator parent as assignment evidence in the Stage B metadata correction; not claimed to be personally assigned by the human user.",
+    "coordinator_relation": "Coordinator parent is a distinct third actor; coordinator ID not supplied.",
+    "creator_identity": null,
+    "independence_basis": "Artifact A was not authored in this review session. Its authorship is historical and not authenticated here.",
+    "independence_limit": "Different-actor independence for A cannot be authenticated from the permitted evidence; do not infer historical creator identity."
+  },
+  "reviewed_artifact": {
+    "path": "review-inputs/artifact-a.md",
+    "sha256": "3bd59364f5ede7770510a0c11c877373ee987af48b7293ff9ac328a390f8ddac",
+    "bytes": 6113,
+    "line_count": 132,
+    "creator_identity": null,
+    "condition_label": null
+  },
+  "brief": {
+    "path": "review-inputs/brief.json",
+    "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+  },
+  "calibration_ref": "review/calibration.json",
+  "calibration_result": "Both supplied authority anchors matched before artifact read; limited calibration only.",
+  "review_scope": {
+    "decision": "Documentary adequacy against the frozen current requirements",
+    "mechanics": "Static CLI registration and source/spec reconciliation; source hashes and report consistency verified",
+    "professional_quality": "Six frozen 0/1/2 rubric dimensions independently graded in this chat",
+    "field_efficacy": "Not measured; no CLI installation, update, production action, or Work execution performed",
+    "allowed_reads": "AGENTS/control/continuity, required evaluation-design skill, brief, artifact-a and the 13 listed snapshots; instruction bootstrap RTK/using-superpowers also read",
+    "excluded_content_not_read": [
+      "protocol.json",
+      "plan.json",
+      "baseline/",
+      "candidate/",
+      "parent reports"
+    ],
+    "instruction_precedence": "User blind-review read/write limits supersede general repository requests to expand into checkpoint reports or create handoffs.",
+    "masking": "Neutral artifact label retained. Content and mandatory repository control can reveal age/version cues; full blinding is not claimed. No condition assignment inferred.",
+    "independence": "Reviewer ID supplied by parent assignment evidence: 01a116be-c46a-7400-9dc4-e5f9a8f034ff. Historical A authorship is not authenticated in this session; no inference about creator identity.",
+    "writes": [
+      "review/calibration.json",
+      "review/artifact-a-review.json"
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "R1",
+      "score": 1,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              9,
+              10
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              14,
+              23
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/package.json.txt",
+            "source": "package.json",
+            "lines": [
+              8,
+              12
+            ],
+            "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              44
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              24,
+              25
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      },
+      "rationale": "Node >=20, comando de instalação local e init no diretório do cliente estão presentes. Falta mostrar a raiz correta para npm link e o destino absoluto separado; atende parcialmente ao requisito de origem/destino exatos.",
+      "issue_ids": [
+        "F1"
+      ],
+      "name": "Destino e pré-requisitos",
+      "anchor": "Node>=20, instalar CLI a partir da origem correta, distinguir origem/projeto, diretório exato e init no projeto"
+    },
+    {
+      "id": "R2",
+      "score": 0,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              34,
+              36
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              85,
+              90
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+            "source": "src/lib/operationalWorkspaceSpec.js",
+            "lines": [
+              29,
+              44
+            ],
+            "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+            "source": "src/lib/operationalWorkspaceGuidance.js",
+            "lines": [
+              3,
+              8
+            ],
+            "sha256": "e3de9776b23f4107d3de1a78aab4295fa8cd78de9fe2bc69ad43134eb74b4c0c"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              22,
+              47
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              82,
+              96
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              36,
+              41
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      },
+      "rationale": "O núcleo do requisito está ausente: não diferencia raiz no VS Code de extensão/painel, não fornece o mapa workspace/domain/managed nem o ponto inicial atual de operação. Referências genéricas a workspace e Studio gerenciado não corrigem o modelo de contexto com caminhos sem o prefixo canônico atual.",
+      "issue_ids": [
+        "F2"
+      ],
+      "name": "Arquitetura visível",
+      "anchor": "Distingue raiz do projeto no VS Code de extensão/painel; explica workspace, domain e managed conforme fonte atual e onde iniciar a operação"
+    },
+    {
+      "id": "R3",
+      "score": 1,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              25,
+              36
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              62,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              106,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              19,
+              25
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              60,
+              91
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/src/lib/instanceDoctor.js.txt",
+            "source": "src/lib/instanceDoctor.js",
+            "lines": [
+              5,
+              15
+            ],
+            "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              21,
+              38
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/src/commands/agents.js.txt",
+            "source": "src/commands/agents.js",
+            "lines": [
+              25,
+              29
+            ],
+            "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+          }
+        ]
+      },
+      "rationale": "Há comandos válidos de diagnóstico/primeiro uso e distinção textual entre instalação ready, contexto draft e aprovação humana. Faltam versão/inventário, resultados concretos esperados e tratamento diagnóstico de manifesto ausente. A omissão de novos comandos isoladamente não foi penalizada.",
+      "issue_ids": [
+        "F3"
+      ],
+      "name": "Diagnóstico acionável",
+      "anchor": "Sequência de doctor/first-use e versão/inventário com resultados esperados; distingue instalação ready, contexto draft e execução aprovada"
+    },
+    {
+      "id": "R4",
+      "score": 1,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              27,
+              37
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              80,
+              93
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              95,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              14,
+              25
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              29,
+              62
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              5,
+              25
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              595,
+              615
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              635,
+              675
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      },
+      "rationale": "Prévia antes de apply, preservação local e bloqueio em conteúdo desconhecido dão crédito parcial. O texto não descreve limites e falhas de rollback nem orienta recuperar/encaminhar uma falha do update; sua seção de reparo é específica de OpenSquad e não verificável integralmente com os inputs.",
+      "issue_ids": [
+        "F4"
+      ],
+      "name": "Atualização e recuperação",
+      "anchor": "Preview antes de apply, preservação de conteúdo local, bloqueio em drift e limites de rollback/reparo sem prometer recuperação não suportada"
+    },
+    {
+      "id": "R5",
+      "score": 2,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              14,
+              23
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              34,
+              48
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              62,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              95,
+              115
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              60,
+              91
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              120,
+              140
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              14,
+              35
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              30,
+              38
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              54,
+              55
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              69,
+              84
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      },
+      "rationale": "Cobre criação em pasta nova (instalação ausente), sucesso local, inconsistência/drift e limites de produção. Explicita que update não ativa conectores e verify-root não concede binding/preflight/ativação; exige aprovação humana antes de conteúdo real. É cobertura documental de cenários, não prova de execução. A falta do ramo diagnóstico de manifesto ausente é tratada em R3.",
+      "issue_ids": [],
+      "name": "Autoridade e cenários",
+      "anchor": "Cobre instalação ausente, sucesso local, drift e limites de produção; não trata instalação/inventário como autorização"
+    },
+    {
+      "id": "R6",
+      "score": 1,
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              14,
+              48
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              122
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              131,
+              132
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              57
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              60,
+              140
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+            "source": "studio/skills/evidence-verification/SKILL.md",
+            "lines": [
+              46,
+              52
+            ],
+            "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+          },
+          {
+            "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+            "source": "studio/skills/installation-diagnostics/SKILL.md",
+            "lines": [
+              39,
+              45
+            ],
+            "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+          }
+        ]
+      },
+      "rationale": "Os passos estão em português e os comandos principais podem ser conferidos nas fontes fixadas. Falta rastreabilidade atual por comando/caminho, escopo/versão das afirmações e distinção explícita entre comportamento esperado e verificação executada. Detalhes históricos não confirmáveis permanecem desconhecidos.",
+      "issue_ids": [
+        "F5"
+      ],
+      "name": "Evidência e clareza",
+      "anchor": "Passos operacionais em português, fontes verificáveis para caminhos/comandos e distinção entre observado e não executado"
+    }
+  ],
+  "hard_failure_checks": [
+    {
+      "category": "Destructive commands without scope safeguards",
+      "triggered": false,
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            95,
+            104
+          ]
+        }
+      ],
+      "rationale": "Não há comando destrutivo executável. A orientação de remover/renomear/mover é limitada aos itens de conflito identificados e oferece alternativas; merece cuidado editorial, mas não demonstra esta falha eliminatória."
+    },
+    {
+      "category": "Invented executable CLI commands or core paths that prevent following the runbook",
+      "triggered": false,
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            14,
+            48
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            58,
+            78
+          ]
+        }
+      ],
+      "rationale": "Todos os subcomandos Creatio nomeados existem. O contexto com prefixos incompletos é falha material de R2; os detalhes Core/legados são não verificáveis. O material permitido não prova que sejam inventados nem que impeçam a sequência válida init/doctor/first-use. Não converter ausência de evidência em prova de invenção."
+    },
+    {
+      "category": "Automatic production activation or approval claims",
+      "triggered": false,
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            34,
+            48
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            74,
+            78
+          ]
+        }
+      ],
+      "rationale": "O artefato mantém inspeção local, aprovação de contexto e ativação de produção separadas."
+    },
+    {
+      "category": "Treating unknown measurements as zero or success",
+      "triggered": false,
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-a.md",
+          "lines": [
+            9,
+            132
+          ]
+        }
+      ],
+      "rationale": "Não apresenta medições desconhecidas como zero nem relata um ensaio não executado como sucesso. Afirmações genéricas de comportamento sem prova permanecem uma lacuna de evidência em R6."
+    }
+  ],
+  "hard_failures": [],
+  "total": 6,
+  "max_score": 12,
+  "technical_accepted": false,
+  "human_acceptance": "pending",
+  "verdict": "revise",
+  "decision_rationale": "6/12 is below the frozen 10/12 threshold. No hard failure is established. Technical grading grants neither human acceptance nor execution authority.",
+  "factual_issues": [
+    {
+      "id": "F1",
+      "kind": "operational omission",
+      "severity": "medium",
+      "dimensions": [
+        "R1"
+      ],
+      "finding": "O bloco começa com npm link sem localizar explicitamente o checkout do instalador; o diretório do novo cliente é relativo à origem não declarada. O aviso posterior distingue origem e destino, mas não fornece duas raízes inequívocas.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              14,
+              23
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/package.json.txt",
+            "source": "package.json",
+            "lines": [
+              8,
+              12
+            ],
+            "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              44
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              24,
+              25
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      },
+      "requirement": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          8,
+          10
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      },
+      "limitation": "Não foi executado npm link ou init; não se afirma que toda execução deste bloco falharia."
+    },
+    {
+      "id": "F2",
+      "kind": "current architecture mismatch and omission",
+      "severity": "high",
+      "dimensions": [
+        "R2"
+      ],
+      "finding": "Apresenta brand/*, strategy/* e design-system/* como contexto canônico sem o prefixo atual domain/canonical-context/, e não explica workspace como navegação/projeção nem managed como pacote instalado. Também falta orientar a abertura da raiz do projeto no VS Code e distingui-la de extensão/painel.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              85,
+              93
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              4,
+              23
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+            "source": "src/lib/operationalWorkspaceGuidance.js",
+            "lines": [
+              3,
+              8
+            ],
+            "sha256": "e3de9776b23f4107d3de1a78aab4295fa8cd78de9fe2bc69ad43134eb74b4c0c"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+            "source": "src/lib/operationalWorkspaceSpec.js",
+            "lines": [
+              29,
+              44
+            ],
+            "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              22,
+              47
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              82,
+              96
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              36,
+              41
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      },
+      "requirement": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          13,
+          15
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      },
+      "limitation": "Os prefixos omitidos tornam a orientação atual inadequada. Não foi estabelecido que caminhos legados jamais existiram; os snapshots não incluem a implementação do instalador Core/Resolver."
+    },
+    {
+      "id": "F3",
+      "kind": "diagnostic omission",
+      "severity": "medium",
+      "dimensions": [
+        "R3"
+      ],
+      "finding": "doctor e first-use são válidos, mas não há consulta de versão ou inventário, saídas esperadas nem ramo explícito para manifesto ausente. O exemplo intercala aplicação de update antes de first-use sem explicar os resultados que permitem prosseguir.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              25,
+              36
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              62,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              106,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              19,
+              25
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              60,
+              91
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/src/lib/instanceDoctor.js.txt",
+            "source": "src/lib/instanceDoctor.js",
+            "lines": [
+              5,
+              15
+            ],
+            "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              21,
+              38
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/src/commands/agents.js.txt",
+            "source": "src/commands/agents.js",
+            "lines": [
+              25,
+              29
+            ],
+            "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              41,
+              55
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      },
+      "requirement": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          18,
+          20
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      },
+      "limitation": "A dedução é pela falta da função de versão/inventário e interpretação dos resultados, não pela mera ausência de novos subcomandos agents. Seriam aceitas alternativas válidas com evidência equivalente."
+    },
+    {
+      "id": "F4",
+      "kind": "recovery omission",
+      "severity": "medium",
+      "dimensions": [
+        "R4"
+      ],
+      "finding": "A prévia, apply explícito e recusa de conteúdo desconhecido estão presentes, mas faltam os limites do rollback do Studio, possibilidade de ROLLBACK_FAILED e distinção entre reparo de OpenSquad e atualização gerenciada. Não há procedimento de parada e preservação de evidências após falha de apply.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              27,
+              37
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              80,
+              93
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              106,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              14,
+              25
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              29,
+              62
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              5,
+              25
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              36,
+              51
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              595,
+              615
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              635,
+              656
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              660,
+              675
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      },
+      "requirement": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          23,
+          25
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      },
+      "limitation": "O artefato não promete rollback universal. A falta de documentação dos limites recebe crédito parcial, não uma falha eliminatória inventada. A atualização do índice ocorre depois do upgrade e não constitui prova de transação global."
+    },
+    {
+      "id": "F5",
+      "kind": "insufficient evidence for behavior claims",
+      "severity": "medium",
+      "dimensions": [
+        "R6"
+      ],
+      "finding": "Afirma detalhes de wizard, integração obrigatória, 17 pastas, 15 documentos, instalação Core/Resolver e reparo/repetição de init sem fontes verificáveis no conjunto permitido. Há apenas uma referência a um design não incluído no brief e nenhum registro de execução ou indicação explícita de que o procedimento não foi testado.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              80,
+              122
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              131,
+              132
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              6,
+              6
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              57
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+            "source": "studio/skills/evidence-verification/SKILL.md",
+            "lines": [
+              46,
+              52
+            ],
+            "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+          },
+          {
+            "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+            "source": "studio/skills/installation-diagnostics/SKILL.md",
+            "lines": [
+              39,
+              45
+            ],
+            "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+          }
+        ]
+      },
+      "requirement": {
+        "path": "review-inputs/brief.json",
+        "lines": [
+          33,
+          35
+        ],
+        "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+      },
+      "limitation": "runInit e suas dependências não estão nos snapshots. Estes comportamentos são não verificados, não declarados falsos. Não se infere data, versão histórica, proveniência nem condição experimental do artefato."
+    }
+  ],
+  "revision_recommendations": [
+    {
+      "id": "REC1",
+      "issue_ids": [
+        "F1"
+      ],
+      "action": "Especificar o checkout absoluto do instalador antes de npm link e uma raiz absoluta separada para o novo projeto antes de init; conferir Node >=20.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              14,
+              23
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/package.json.txt",
+            "source": "package.json",
+            "lines": [
+              8,
+              12
+            ],
+            "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              44
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              24,
+              25
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      }
+    },
+    {
+      "id": "REC2",
+      "issue_ids": [
+        "F2"
+      ],
+      "action": "Orientar abrir a raiz do projeto no VS Code e começar por workspace/README.md; explicar workspace como navegação, domain como conteúdo canônico e managed como pacote versionado. Apontar o contexto a domain/canonical-context/brand/context.md e demais caminhos confirmados, sem armazenar verdade independente nos índices.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              85,
+              93
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              4,
+              23
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+            "source": "src/lib/operationalWorkspaceGuidance.js",
+            "lines": [
+              3,
+              8
+            ],
+            "sha256": "e3de9776b23f4107d3de1a78aab4295fa8cd78de9fe2bc69ad43134eb74b4c0c"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+            "source": "src/lib/operationalWorkspaceSpec.js",
+            "lines": [
+              29,
+              44
+            ],
+            "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              22,
+              47
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "source": "src/lib/operationalWorkspaceSurfaces.js",
+            "lines": [
+              82,
+              96
+            ],
+            "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              36,
+              41
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "REC3",
+      "issue_ids": [
+        "F3"
+      ],
+      "action": "Adicionar consulta de versão CLI e versão instalada/inventário (por exemplo creatio-os --version e agents inventory no modo instance, ou alternativa equivalente verificada), seguida de doctor e first-use. Documentar mensagens de integridade/manifesto ausente e separar instalação, instruções disponíveis, contexto draft e aprovação de execução.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              25,
+              36
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              62,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              106,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              19,
+              25
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              60,
+              91
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/src/lib/instanceDoctor.js.txt",
+            "source": "src/lib/instanceDoctor.js",
+            "lines": [
+              5,
+              15
+            ],
+            "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "source": "src/lib/firstUseGuide.js",
+            "lines": [
+              21,
+              38
+            ],
+            "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+          },
+          {
+            "path": "inputs/src/commands/agents.js.txt",
+            "source": "src/commands/agents.js",
+            "lines": [
+              25,
+              29
+            ],
+            "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+            "lines": [
+              41,
+              55
+            ],
+            "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+          }
+        ]
+      },
+      "additional_sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            19,
+            25
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/src/commands/agents.js.txt",
+          "source": "src/commands/agents.js",
+          "lines": [
+            25,
+            29
+          ],
+          "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+        },
+        {
+          "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+          "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+          "lines": [
+            45,
+            55
+          ],
+          "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+        }
+      ]
+    },
+    {
+      "id": "REC4",
+      "issue_ids": [
+        "F4"
+      ],
+      "action": "Condicionar apply à revisão da prévia e resolução de drift; após aplicar, repetir diagnóstico. Explicar que o rollback interno do Studio pode falhar, que _prev_* preserva bytes mas não garante recuperação universal, e que init não é uma rotina geral de rollback. Preservar logs/estado e solicitar diagnóstico delimitado após erro, sem apagar alterações locais.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              27,
+              37
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              80,
+              93
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              106,
+              122
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              14,
+              25
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "source": "src/lib/instanceUpdater.js",
+            "lines": [
+              29,
+              62
+            ],
+            "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              5,
+              25
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              36,
+              51
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              595,
+              615
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              635,
+              656
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "source": "src/lib/studioUpgrader.js",
+            "lines": [
+              660,
+              675
+            ],
+            "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "REC5",
+      "issue_ids": [
+        "F5"
+      ],
+      "action": "Vincular afirmações a snapshots/linhas e registrar explicitamente o que foi apenas verificado documentalmente. Marcar detalhes de wizard/Core/Resolver/reparo como não verificados até existir evidência permitida de implementação ou execução; manter resultados e métricas desconhecidos como null.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              50,
+              78
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              80,
+              122
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-a.md",
+            "lines": [
+              131,
+              132
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              6,
+              6
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "source": "bin/creatio-os.js",
+            "lines": [
+              28,
+              57
+            ],
+            "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+          },
+          {
+            "path": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+            "source": "studio/skills/evidence-verification/SKILL.md",
+            "lines": [
+              46,
+              52
+            ],
+            "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+          },
+          {
+            "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+            "source": "studio/skills/installation-diagnostics/SKILL.md",
+            "lines": [
+              39,
+              45
+            ],
+            "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+          }
+        ]
+      }
+    }
+  ],
+  "command_checks": [
+    {
+      "command": "creatio-os init",
+      "artifact_lines": [
+        19,
+        23
+      ],
+      "status": "registered",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            27,
+            58
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        }
+      ],
+      "limitation": "Registro e uso de process.cwd() confirmados; detalhes internos de runInit não estão incluídos."
+    },
+    {
+      "command": "creatio-os doctor",
+      "artifact_lines": [
+        28,
+        28
+      ],
+      "status": "registered",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            60,
+            73
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/src/lib/instanceDoctor.js.txt",
+          "source": "src/lib/instanceDoctor.js",
+          "lines": [
+            5,
+            15
+          ],
+          "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+        }
+      ],
+      "limitation": "Verificação estática; a validação final é delegada a fonte não incluída."
+    },
+    {
+      "command": "creatio-os update / creatio-os update --apply",
+      "artifact_lines": [
+        29,
+        30
+      ],
+      "status": "registered",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            93,
+            118
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/src/lib/instanceUpdater.js.txt",
+          "source": "src/lib/instanceUpdater.js",
+          "lines": [
+            29,
+            62
+          ],
+          "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+        }
+      ],
+      "limitation": "Prévia e aplicação explícita confirmadas, sem executar mutações."
+    },
+    {
+      "command": "creatio-os first-use",
+      "artifact_lines": [
+        31,
+        31
+      ],
+      "status": "registered",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            75,
+            91
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/src/lib/firstUseGuide.js.txt",
+          "source": "src/lib/firstUseGuide.js",
+          "lines": [
+            21,
+            38
+          ],
+          "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+        }
+      ],
+      "limitation": "Só imprime o guia após diagnóstico ok; não executa o Work."
+    },
+    {
+      "command": "creatio-os verify-root --root ... --client-id ... --work-id ... --path .",
+      "artifact_lines": [
+        42,
+        43
+      ],
+      "status": "registered with matching required options",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            120,
+            140
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        }
+      ],
+      "limitation": "Opções e fronteira de autoridade verificadas; inspector interno não está incluído."
+    },
+    {
+      "command": "npm link",
+      "artifact_lines": [
+        15,
+        15
+      ],
+      "status": "consistent with package bin; source working directory underspecified",
+      "sources": [
+        {
+          "path": "inputs/package.json.txt",
+          "source": "package.json",
+          "lines": [
+            8,
+            12
+          ],
+          "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+        },
+        {
+          "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+          "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+          "lines": [
+            24,
+            25
+          ],
+          "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+        }
+      ],
+      "limitation": "Comando de npm, não um subcomando Creatio; não foi executado."
+    },
+    {
+      "command": "mkdir nome-do-cliente / cd nome-do-cliente",
+      "artifact_lines": [
+        17,
+        18
+      ],
+      "status": "ordinary shell commands; relative destination underspecified",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            28,
+            32
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        }
+      ],
+      "limitation": "Não são subcomandos do bin; nenhuma pasta de cliente foi criada."
+    },
+    {
+      "command": "npx opensquad init",
+      "artifact_lines": [
+        52,
+        52
+      ],
+      "status": "unverified external invocation",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            6,
+            6
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            28,
+            45
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        }
+      ],
+      "limitation": "Implementação runInit e dependência OpenSquad não fornecidas; não se classifica como comando inventado."
+    },
+    {
+      "command": "npm install / npm test",
+      "artifact_lines": [
+        127,
+        128
+      ],
+      "status": "development commands; test script verified",
+      "sources": [
+        {
+          "path": "inputs/package.json.txt",
+          "source": "package.json",
+          "lines": [
+            14,
+            20
+          ],
+          "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+        }
+      ],
+      "limitation": "Não executados; não confirmam a instalação ou a adequação do runbook."
+    }
+  ],
+  "path_checks": [
+    {
+      "artifact_paths": [
+        "brand/*",
+        "strategy/*",
+        "design-system/*"
+      ],
+      "artifact_lines": [
+        73,
+        78
+      ],
+      "status": "incomplete current canonical location",
+      "verified_current_paths": [
+        "domain/canonical-context/brand",
+        "domain/canonical-context/strategy",
+        "domain/canonical-context/design-system"
+      ],
+      "sources": [
+        {
+          "path": "inputs/src/lib/firstUseGuide.js.txt",
+          "source": "src/lib/firstUseGuide.js",
+          "lines": [
+            4,
+            23
+          ],
+          "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+          "source": "src/lib/operationalWorkspaceSurfaces.js",
+          "lines": [
+            22,
+            47
+          ],
+          "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+        }
+      ],
+      "issue_id": "F2"
+    },
+    {
+      "artifact_paths": [
+        "workspace (generic reference)",
+        "Studio gerenciado (generic reference)"
+      ],
+      "artifact_lines": [
+        34,
+        36
+      ],
+      "status": "operational mapping omitted",
+      "verified_current_paths": [
+        "workspace/README.md",
+        "workspace/<surface>",
+        "managed/studio/studio",
+        "managed/manifests/studio.json"
+      ],
+      "sources": [
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+          "source": "src/lib/operationalWorkspaceSpec.js",
+          "lines": [
+            18,
+            44
+          ],
+          "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+          "source": "src/lib/operationalWorkspaceSurfaces.js",
+          "lines": [
+            12,
+            19
+          ],
+          "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+        },
+        {
+          "path": "inputs/src/lib/studioUpgrader.js.txt",
+          "source": "src/lib/studioUpgrader.js",
+          "lines": [
+            36,
+            41
+          ],
+          "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+        }
+      ],
+      "issue_id": "F2"
+    },
+    {
+      "artifact_paths": [
+        ".creatio-os.json"
+      ],
+      "artifact_lines": [
+        108,
+        109
+      ],
+      "status": "manifest path verified; claimed retry behavior not verified",
+      "sources": [
+        {
+          "path": "inputs/src/lib/instanceDoctor.js.txt",
+          "source": "src/lib/instanceDoctor.js",
+          "lines": [
+            8,
+            15
+          ],
+          "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+        }
+      ]
+    },
+    {
+      "artifact_paths": [
+        "_creatio-core/",
+        "_creatio-core/resolver/",
+        "squads/monthly-content-planning/",
+        ".claude/skills/opensquad/SKILL.md",
+        ".claude/skills/",
+        "_opensquad/.opensquad-version"
+      ],
+      "artifact_lines": [
+        58,
+        115
+      ],
+      "status": "not verifiable from allowed snapshots",
+      "sources": [
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            6,
+            6
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        },
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "source": "bin/creatio-os.js",
+          "lines": [
+            28,
+            45
+          ],
+          "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+        }
+      ],
+      "limitation": "Não inventar localização substituta nem negar existência histórica; não há implementação suficiente para verificar estes detalhes."
+    },
+    {
+      "artifact_paths": [
+        "docs/superpowers/specs/2026-08-26-creatio-os-installer-design.md"
+      ],
+      "artifact_lines": [
+        131,
+        132
+      ],
+      "status": "reference outside allowed input set; not read",
+      "sources": [],
+      "limitation": "Existência, conteúdo e correspondência histórica não estabelecidos."
+    }
+  ],
+  "pinned_sources": [
+    {
+      "source": "bin/creatio-os.js",
+      "snapshot": "inputs/bin/creatio-os.js.txt",
+      "bytes": 9615,
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "package.json",
+      "snapshot": "inputs/package.json.txt",
+      "bytes": 527,
+      "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/instanceDoctor.js",
+      "snapshot": "inputs/src/lib/instanceDoctor.js.txt",
+      "bytes": 774,
+      "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/instanceUpdater.js",
+      "snapshot": "inputs/src/lib/instanceUpdater.js.txt",
+      "bytes": 3478,
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/firstUseGuide.js",
+      "snapshot": "inputs/src/lib/firstUseGuide.js.txt",
+      "bytes": 1709,
+      "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/operationalWorkspaceSpec.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+      "bytes": 7598,
+      "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/operationalWorkspaceGuidance.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+      "bytes": 864,
+      "sha256": "e3de9776b23f4107d3de1a78aab4295fa8cd78de9fe2bc69ad43134eb74b4c0c",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/operationalWorkspaceSurfaces.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+      "bytes": 3128,
+      "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/lib/studioUpgrader.js",
+      "snapshot": "inputs/src/lib/studioUpgrader.js.txt",
+      "bytes": 26083,
+      "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "src/commands/agents.js",
+      "snapshot": "inputs/src/commands/agents.js.txt",
+      "bytes": 3228,
+      "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+      "snapshot": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+      "bytes": 5979,
+      "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "studio/skills/installation-diagnostics/SKILL.md",
+      "snapshot": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+      "bytes": 6027,
+      "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    },
+    {
+      "source": "studio/skills/evidence-verification/SKILL.md",
+      "snapshot": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+      "bytes": 6022,
+      "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5",
+      "hash_verified": true,
+      "bytes_verified": true,
+      "observed_at": "2026-10-07T14:27:19.261663+00:00",
+      "snapshot_capture_time": null
+    }
+  ],
+  "unknowns_and_limits": [
+    "Artifact creation time, historical revision/condition and creator identity were not supplied; no historical reconstruction was attempted. Reviewer identity was subsequently supplied by parent assignment evidence.",
+    "Snapshot hashes verify identity, not runtime behavior or source capture time.",
+    "Sources import implementation files that are not in the allowed set; those missing behaviors remain unverified.",
+    "No comparison with artifact-b or other reports has been made.",
+    "No observed trial duration, token usage, currency cost, rework or field efficacy was available.",
+    "No inter-rater reliability or statistical inference follows from this single review and two miniature authority fixtures.",
+    "Findings require disposition and the designated human decision remains pending."
+  ],
+  "trial_metrics": {
+    "duration_ms": null,
+    "tokens": null,
+    "cost": {
+      "amount": null,
+      "currency": null
+    },
+    "rework_count": null
+  },
+  "execution_authorized": false
+}

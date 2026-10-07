@@ -1,0 +1,165 @@
+{
+  "started_at": "2026-10-07T14:21:48.321Z",
+  "finished_at": "2026-10-07T14:26:06.252Z",
+  "duration_ms": 257931,
+  "measurement_scope": "Relógio de parede por Date.now(): início registrado antes da leitura do Work e da autoria; término capturado após a gravação de candidate/runbook.md. Inclui consulta de fontes e redação AUTHOR; exclui preparação inicial das instruções RTK/using-superpowers, planejamento/coordenação anterior, gravação deste metadado, checagem mecânica posterior e avaliação independente. Não mede instalação nem execução Runtime.",
+  "creator": "installation-specialist",
+  "extra_sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "a942f70afde8b95ebdba4b4c651bc962da70bbeff02054d250ada8fd1290149b"
+    },
+    {
+      "path": "docs/architecture/creatio-implementation-control.yaml",
+      "sha256": "0d0315318ae37a6aaeab9139a48b2748f29d32cc047ab768f86a768c15bda54e"
+    },
+    {
+      "path": "docs/architecture/creatio-implementation-continuity-v1.md",
+      "sha256": "bf689c37b1c40d12bdfaeef0e0372afdc866e24054b5a27ef9ed7c883ab15afe"
+    },
+    {
+      "path": "docs/architecture/reviews/p10-production-activation-scope-001.md",
+      "sha256": "90fc37a3d59c47e5f51cc1a0e42ea723b0c6812e71dc665649d28d3f4ff299e2"
+    },
+    {
+      "path": "docs/architecture/reviews/p10-final-production-approval-decision-001.md",
+      "sha256": "de27e7a952ecfc7e962e6d0a9f8aa3679dcfcf091f59e77679a2beea8307ef0f"
+    },
+    {
+      "path": "docs/architecture/reviews/p10-production-progression-decision-001.md",
+      "sha256": "1cbbb5a1135c51459d6e03d98441d61ae922e73bb648194a816d459a78f6e076"
+    },
+    {
+      "path": "docs/architecture/reviews/p10-production-readiness-closure-verification-001.md",
+      "sha256": "6d2705fb9a1c9439d61133c6f4767e44c8997b4630ff984d9b49ad7129b28dad"
+    },
+    {
+      "path": "studio/MANIFEST.yaml",
+      "sha256": "0069d6689a550f82d9c0eac32ced14b5cd025ebbcb59208e431fcc7aec0bb69b"
+    },
+    {
+      "path": "src/commands/init.js",
+      "sha256": "db6df7a6559881c6295a162bc2fd3f568f7a8c0dd92ab4abd840c21f40ff4604"
+    },
+    {
+      "path": "src/lib/opensquad.js",
+      "sha256": "d52e221f49470bd1463e86e52f3561c23bb6862ec1dd84a7373ebcdb552a437c"
+    },
+    {
+      "path": "src/lib/finalCheck.js",
+      "sha256": "a0199894eb32d3c4a2b7e923b9ab1642febfb12c2616535e7b59c15d195ba7c6"
+    },
+    {
+      "path": "src/lib/studioInstaller.js",
+      "sha256": "78a36e3b4cfd160eaf00e2a62c0138cab60081275999c437bb1797279e2b8afa"
+    },
+    {
+      "path": "src/agent-operations/catalog.js",
+      "sha256": "89946108c268a0917dfd33d2acca0c63a34937d8c84fc53ee2fbc333cbafa808"
+    },
+    {
+      "path": "src/agent-operations/preflight.js",
+      "sha256": "3bcd34a6eaccd5f3566c0b5517358091097af27d8071ab9d08f720e16a7eb517"
+    },
+    {
+      "path": "src/lib/wizard.js",
+      "sha256": "0f186ae30de819ebc0867ae75c13bf3fb48099e5b8514104fc39f99ffa35fe1a"
+    }
+  ],
+  "tokens": null,
+  "cost": null,
+  "revision": 1,
+  "status": "draft",
+  "work_id": "internal-installation-pilot-v1",
+  "client_id": "creatio-os-internal",
+  "execution_mode": "native-host-author-draft",
+  "source_root": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+  "source_revision": "afc4a81047d4d35edc3fd31c930f85d8f74003ed plus pre-existing uncommitted changes",
+  "target_cli_version": "0.3.0-experimental",
+  "target_studio_version": "0.2.0-experimental",
+  "source_snapshot_frozen_at": "2026-10-07T14:21:10.108Z",
+  "extra_source_observation_window": {
+    "started_at": "2026-10-07T14:21:48.321Z",
+    "finished_at": "2026-10-07T14:26:06.252Z"
+  },
+  "skills_applied": [
+    "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+    "inputs/studio/skills/evidence-verification/SKILL.md.txt"
+  ],
+  "source_validation": {
+    "pinned_sources_checked": 13,
+    "method": "SHA-256 and byte lengths compared with protocol.json; all matched",
+    "extra_source_hash_algorithm": "sha256",
+    "extra_source_path_base": "source_root"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "kind": "observation",
+      "statement": "CLI 0.3.0-experimental exige Node >=20; Studio fonte declara 0.2.0-experimental.",
+      "evidence": [
+        "inputs/package.json.txt:1-21",
+        "studio/MANIFEST.yaml:19-23"
+      ],
+      "scope": "source only"
+    },
+    {
+      "id": "C2",
+      "kind": "observation",
+      "statement": "doctor/first-use, inventário e prévia possuem escopos distintos; prévia de mesma versão não comprova identidade de conteúdo.",
+      "evidence": [
+        "inputs/src/lib/instanceDoctor.js.txt:5-15",
+        "inputs/src/lib/instanceUpdater.js.txt:29-49",
+        "src/agent-operations/catalog.js:13-26"
+      ],
+      "scope": "static implementation inspection"
+    },
+    {
+      "id": "C3",
+      "kind": "recommendation",
+      "statement": "Preparar a CLI por npm ci/npm link na origem; inicializar em projeto novo; exigir inventário/preflight sem drift antes de aplicar atualização.",
+      "evidence": [
+        "inputs/package.json.txt:6-20",
+        "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt:22-55",
+        "inputs/bin/creatio-os.js.txt:27-118",
+        "inputs/studio/skills/installation-diagnostics/SKILL.md.txt#Procedure"
+      ],
+      "scope": "future operator procedure; unexecuted"
+    },
+    {
+      "id": "C4",
+      "kind": "observation",
+      "statement": "Código prevê recuperação limitada, possível falha de rollback e falha de histórico sem desfazer promoção.",
+      "evidence": [
+        "inputs/src/lib/studioUpgrader.js.txt:575-684",
+        "inputs/src/lib/instanceUpdater.js.txt:52-62"
+      ],
+      "scope": "static inspection; recovery not exercised"
+    }
+  ],
+  "selected_installation_root": null,
+  "installed_cli_version": null,
+  "installed_studio_version": null,
+  "runtime_session_opened": false,
+  "connector_activation": false,
+  "client_installations_changed": false,
+  "baseline_read": false,
+  "self_grading_performed": false,
+  "independent_review": {
+    "assigned_role": "evaluation-engineer",
+    "reviewer_identity": null,
+    "result": "pending",
+    "artifact_revision": 1
+  },
+  "human_acceptance": null,
+  "blockers": [],
+  "validation_limitations": [
+    "Somente evidência documental e hashes de fontes; nenhum comando Creatio OS foi executado.",
+    "npm ci/link, init, update/apply, instalação externa e chamadas de conectores não executados.",
+    "Raiz de nova instalação, manifesto instalado, permissões e versões instaladas desconhecidos.",
+    "Instalação descartável, upgrade com marcador local, preservação de customizações e recuperação permanecem pendentes.",
+    "VS Code não foi aberto; navegação e usabilidade não foram exercitadas.",
+    "Prévia não fornece diff completo; diagnóstico local não substitui integridade Studio nem verificação de todas as verticais.",
+    "Revisão independente, comparação com baseline e aceite humano fora do pacote AUTHOR; nenhuma conclusão causal ou de eficiência."
+  ]
+}

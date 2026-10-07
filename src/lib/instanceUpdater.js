@@ -57,7 +57,21 @@ export async function applyInstanceUpdate(targetDir, options) {
     result = await upgradeManagedStudio({ instanceRoot: plan.target, sourceRoot: join(plan.source, 'studio') });
   }
   if (plan.actions.some((action) => action.kind === 'refresh-workspace-index')) {
-    await applyWorkspaceIndexRefresh(plan.target);
+    try {
+      await applyWorkspaceIndexRefresh(plan.target);
+    } catch (error) {
+      if (result) {
+        // Preserve the already committed upgrade when a later action fails.
+        // The instance update is incomplete, so retain the original error.
+        error.partialUpdate = {
+          studioApplied: true,
+          failedAction: 'refresh-workspace-index',
+          result,
+          warnings: result.warnings,
+        };
+      }
+      throw error;
+    }
   }
-  return { ...plan, applied: true, result };
+  return { ...plan, applied: true, result, warnings: result?.warnings ?? [] };
 }

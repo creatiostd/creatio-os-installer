@@ -1,0 +1,7 @@
+{
+  "finding": "C1",
+  "status": "addressed-and-independently-verified",
+  "original_record": "review/coordinator-findings.json",
+  "resolution": "candidate/runbook-v2.md",
+  "verification": "review/artifact-b-v2-review.json"
+}

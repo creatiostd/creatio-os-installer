@@ -11,6 +11,7 @@ import { inspectProductionRoot } from '../src/connectors/local-fs-production-roo
 import { startLoop, getLoopStatus, stopLoop } from '../src/lib/loopController.js';
 import { LOOP_CONTROLLER_ERROR_CODES } from '../src/lib/loopController.js';
 import { runExecutionBridge } from '../src/lib/loopExecution.js';
+import { registerAgentCommands } from '../src/commands/agents.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -20,6 +21,8 @@ program
   .name('creatio-os')
   .description('CLI interno da Creatio Studio para inicializar ambientes de cliente')
   .version(pkg.version);
+
+registerAgentCommands(program, { sourceRoot: join(__dirname, '..') });
 
 program
   .command('init')
@@ -107,8 +110,18 @@ program
         return;
       }
       for (const action of plan.actions) console.log(`${action.kind}: ${action.from} -> ${action.to}`);
-      console.log(apply ? 'Atualização aplicada.' : 'Prévia apenas. Use --apply para executar.');
+      const warnings = plan.warnings ?? [];
+      for (const warning of warnings) console.error(`Aviso [${warning.code}]: ${warning.message}`);
+      console.log(apply
+        ? warnings.length ? 'Atualização aplicada com avisos. Revise a auditoria pendente.' : 'Atualização aplicada.'
+        : 'Prévia apenas. Use --apply para executar.');
     } catch (error) {
+      if (error.partialUpdate?.studioApplied) {
+        console.error('Studio aplicado, mas a atualização da instância ficou incompleta. Nenhum rollback automático foi executado; verifique o estado antes de outra operação.');
+        for (const warning of error.partialUpdate.warnings) {
+          console.error(`Aviso [${warning.code}]: ${warning.message}`);
+        }
+      }
       console.error(`Falha na atualização: ${error.message}`);
       process.exitCode = 1;
     }

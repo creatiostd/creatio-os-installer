@@ -1,7 +1,50 @@
 schema_version: 1
 control_id: creatio-implementation-control-v1
 project: creatio-os-installer
-last_updated: "2026-10-06"
+last_updated: "2026-10-07"
+
+development_program:
+  id: SYSTEM-EVOLUTION-V1
+  owner: codex
+  authorized_by: workspace-owner
+  authorized_at: "2026-10-07"
+  scope: reusable-installer-six-stage-construction
+  status: implemented-awaiting-field-evaluation
+  specification: docs/architecture/creatio-system-evolution-v1.md
+  plan: docs/superpowers/plans/2026-10-07-system-evolution.md
+  verification: docs/architecture/reviews/system-evolution-v1-verification.md
+  internal_evaluation:
+    work_id: internal-installation-pilot-v1
+    scope: installer-product-only
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/internal-installation-pilot-v1/protocol.json
+    result: docs/evaluations/internal-installation-pilot-v1/RESULTADO.md
+  production_activation_granted: false
+  equivalent_case_evaluation:
+    work_id: equivalent-cases-cycle-v2
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/equivalent-cases-cycle-v2/protocol.json
+    result: docs/evaluations/equivalent-cases-cycle-v2/RESULTADO.md
+  complex_case_evaluation:
+    work_id: complex-cases-cycle-v3
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/complex-cases-cycle-v3/protocol.json
+    result: docs/evaluations/complex-cases-cycle-v3/RESULTADO.md
+    routing_recommendation: docs/evaluations/complex-cases-cycle-v3/DECISAO-DE-USO.md
+    production_policy_changed: false
+  real_delivery_evaluation:
+    work_id: real-delivery-cycle-v4
+    status: accepted-by-workspace-owner
+    acceptance: docs/architecture/reviews/system-evolution-human-acceptance-2026-10-07.md
+    specification: docs/evaluations/real-delivery-cycle-v4/SPEC.md
+    result: docs/evaluations/real-delivery-cycle-v4/RESULTADO.md
+    routing_recommendation: docs/evaluations/real-delivery-cycle-v4/DECISAO-DE-USO.md
+    production_policy_changed: false
+  operating_criteria:
+    status: accepted-by-workspace-owner
+    default: lean-procedure
+    specialist_trigger: concrete-capability-gap-or-partial-effects-across-operation-stages
+    decision: docs/architecture/reviews/system-evolution-human-acceptance-2026-10-07.md
 
 objective:
   statement: >-

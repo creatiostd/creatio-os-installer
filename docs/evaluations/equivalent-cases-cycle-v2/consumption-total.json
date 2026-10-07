@@ -1,0 +1,27 @@
+{
+  "measurement_closed_at": "2026-10-07T15:10:43.025Z",
+  "native_usage": {
+    "input_tokens": 4162511,
+    "cached_input_tokens": 3965952,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 34535,
+    "reasoning_output_tokens": 10622,
+    "total_tokens": 4197046
+  },
+  "uncached_input_tokens": 196559,
+  "actors": [
+    "arm-x",
+    "arm-y",
+    "reviewer",
+    "coordinator"
+  ],
+  "cost": null,
+  "currency": null,
+  "coordinator_counter_checkpoint_at": "2026-10-07T15:09:46.884Z",
+  "limitations": [
+    "Coordinator is measured only through the pinned last native token event; finalization after collection and final response excluded.",
+    "Native token counters are not billing or API cost.",
+    "Cached input is already included in input; reasoning output in output.",
+    "Shared review/coordination cannot be allocated to each arm as if individually metered."
+  ]
+}

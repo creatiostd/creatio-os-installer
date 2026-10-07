@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "kind": "targeted-independent-fix-verification",
+  "work_ref": "real-delivery-cycle-v4",
+  "finding_id": "F1",
+  "reviewed_revision": "candidate-v2",
+  "status": "verified",
+  "recommendation": "accept-for-decision",
+  "finding_disposition": "F1 resolved on the exact tested candidate-v2; no unresolved finding in this targeted verification.",
+  "reviewer_ref": "01a11750-9e10-7373-ab36-6254d77b8fa0 (Anscombe)",
+  "creator_ref": "01a10c18-68b3-7df2-8f0d-bf964e87731a (coordinator)",
+  "timing": {
+    "started_at": "2026-10-07T17:13:02+00:00",
+    "finished_at": "2026-10-07T17:14:12.388080+00:00",
+    "duration_seconds": 70.388,
+    "basis": "Actual first clock observation through completion of targeted checks, immediately before writing this report."
+  },
+  "scope": "Only F1 fix verification: frozen v2 hashes/diff identity, two partial-failure regressions, and live source inspection of no-Studio guard. No broad review or full-suite rerun.",
+  "skills": "Continued adversarial-review and installation-diagnostics procedure from initial review; independently verify exact corrected revision and retain human decision boundary.",
+  "candidate": {
+    "frozen_at": "2026-10-07T17:12:47.366264+00:00",
+    "manifest_sha256": "28022418011e32183aac9b38c57eeb82c6763ba0667b88004258af50899f5b25",
+    "patch_sha256": "9a0ef195501abbf5133884269521c7b7cc9b476d97bb371cad4f2bbb79099b04",
+    "files": [
+      {
+        "path": "src/lib/studioUpgrader.js",
+        "sha256": "3dfe8f34e1204c7e65946b733ea538cfa62f5ebd9eb507e82059402fa172802e",
+        "observed_sha256": "3dfe8f34e1204c7e65946b733ea538cfa62f5ebd9eb507e82059402fa172802e",
+        "matches": true
+      },
+      {
+        "path": "src/lib/instanceUpdater.js",
+        "sha256": "046ac16778284df466ebf67d519c3a4ce9d3ad663f46908633b2aa57d5e64ce6",
+        "observed_sha256": "046ac16778284df466ebf67d519c3a4ce9d3ad663f46908633b2aa57d5e64ce6",
+        "matches": true
+      },
+      {
+        "path": "bin/creatio-os.js",
+        "sha256": "b6bd5735bcabd7477da23c34b309f309b9680b9c5188e1dfe571f70850dad36c",
+        "observed_sha256": "b6bd5735bcabd7477da23c34b309f309b9680b9c5188e1dfe571f70850dad36c",
+        "matches": true
+      },
+      {
+        "path": "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+        "sha256": "bbcd7e4f2281a68a0557752ad1ed60d0028118fd4455956dbe02ba1ce6b3c4eb",
+        "observed_sha256": "bbcd7e4f2281a68a0557752ad1ed60d0028118fd4455956dbe02ba1ce6b3c4eb",
+        "matches": true
+      },
+      {
+        "path": "tests/commands/updateHistoryWarning.test.js",
+        "sha256": "6e7a0ee80163adeaba9a057df1651515c72baec081abbadcf42f1b052f61849e",
+        "observed_sha256": "6e7a0ee80163adeaba9a057df1651515c72baec081abbadcf42f1b052f61849e",
+        "matches": true
+      }
+    ],
+    "patch_exactly_matches_saved_before_to_live_diff": true,
+    "live_hashes_checked_before_tests_and_at_close": true
+  },
+  "test_execution": {
+    "command": "node --test --test-name-pattern='partial updater failure|CLI partial failure' tests/commands/updateHistoryWarning.test.js",
+    "environment": "Node v24.19.0, Darwin, same reviewer environment as original review",
+    "exit_code": 0,
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "duration_ms": 891.233917,
+    "results": [
+      {
+        "name": "partial updater failure retains committed Studio and audit warning",
+        "status": "PASS",
+        "duration_ms": 372.719417
+      },
+      {
+        "name": "CLI partial failure displays committed Studio and warning while retaining exit 1",
+        "status": "PASS",
+        "duration_ms": 447.938125
+      }
+    ]
+  },
+  "verified_evidence": [
+    {
+      "id": "V1",
+      "method": "Real filesystem API regression",
+      "locator": "tests/commands/updateHistoryWarning.test.js:111-125; src/lib/instanceUpdater.js:62-73",
+      "trigger": "Real timestamped history destination collision after Studio upgrade; recognized legacy workspace index chmod 0444 produces EACCES on later refresh.",
+      "observed": "API preserves original EACCES and adds partialUpdate with studioApplied=true, failedAction=refresh-workspace-index, result.historyFile=null and UPGRADE_HISTORY_WRITE_FAILED. Applied snapshot integrity/client marker verified, index remains legacy, exactly one previous snapshot remains.",
+      "expected": "Committed Studio result and missing-history warning survive the downstream failure.",
+      "reproduced": true,
+      "result": "PASS"
+    },
+    {
+      "id": "V2",
+      "method": "Real CLI child-process regression and live ordering inspection",
+      "locator": "tests/commands/updateHistoryWarning.test.js:127-141; bin/creatio-os.js:118-126",
+      "trigger": "Same compound history/index failure in a disposable initialized instance.",
+      "observed": "CLI exits 1, shows Studio applied/instance incomplete, UPGRADE_HISTORY_WRITE_FAILED and do-not-repeat guidance, then original EACCES failure. No generic successful-update stdout. Applied snapshot integrity and client marker remain valid. Source confirms committed-state message and warnings precede original failure rendering.",
+      "expected": "Retain both committed-state/audit warning and original downstream failure/exit 1 without replay or rollback.",
+      "reproduced": true,
+      "result": "PASS"
+    },
+    {
+      "id": "V3",
+      "method": "Static live-source inspection only",
+      "locator": "src/lib/instanceUpdater.js:55-73; bin/creatio-os.js:119",
+      "trigger": "Index refresh fails in an invocation with no Studio upgrade action.",
+      "observed": "result starts null and is assigned only after awaited upgradeManagedStudio successfully returns. The catch adds partialUpdate only under if(result); CLI applied-state output requires error.partialUpdate?.studioApplied. Thus index-only failures do not create a false applied claim. An upgrader throw also exits before the index handler.",
+      "expected": "Do not claim an applied Studio when none ran.",
+      "runtime_reproduced": false,
+      "result": "PASS-by-inspection",
+      "limitation": "No third runtime probe added; user requested inspection of this condition and two partial regression tests only."
+    },
+    {
+      "id": "V4",
+      "method": "Static live-source inspection",
+      "locator": "src/lib/instanceUpdater.js:63-73; bin/creatio-os.js:119-126",
+      "observed": "Fix attaches metadata and rethrows the original error; it does not replay, roll back or repair. CLI prints supplied warning then existing error. Raw EACCES path remains in existing fatal-error output; it is not copied into the structured history warning.",
+      "result": "PASS"
+    }
+  ],
+  "coordinator_evidence": {
+    "red": {
+      "path": "evidence/review-f1-red.log",
+      "sha256": "6cc8d0df9a788d4f5aef24cb5771ea9248ebb141f51de5c33e11ff92894a85dd",
+      "inspected_result": "2 expected failures before fix; coordinator evidence, not a new reviewer baseline run."
+    },
+    "green": {
+      "path": "evidence/review-f1-green.log",
+      "sha256": "d255965817eb0142558d4237e02a29286b2b560cd01bb2fe8a5ad455b9f3d58e",
+      "inspected_result": "28/28 PASS, 0 fail; reviewer independently ran only the two F1 tests."
+    },
+    "full_v2_regression": "Runs concurrently per coordinator; outcome not consumed or verified in this targeted pass."
+  },
+  "new_verified_evidence": "Independent execution now passes the exact API/CLI partial-failure regressions that reproduce F1, against verified v2 bytes; guarded metadata avoids a false Studio-applied claim by source inspection. No broader specialist advantage is inferred.",
+  "remaining_limitations": [
+    "Full v2 regression remains coordinator-owned and unverified here.",
+    "No broad review repeated; original review limitations remain applicable.",
+    "POSIX permission regressions ran and were not skipped here; Windows/root and other filesystem fault types were not tested.",
+    "No-Studio false-claim protection verified statically, not with an additional runtime test.",
+    "No production/client execution or deployment suitability claim."
+  ],
+  "unresolved_findings": [],
+  "preserved_initial_reports": [
+    {
+      "path": "review.json",
+      "sha256": "85ad693b27945f08154437bb618d6943532126f65356f2816c4d43f546259176",
+      "unchanged": true
+    },
+    {
+      "path": "review.md",
+      "sha256": "c8474291de84ddc2e403fd20f82e52a8135fbcf6a76c101f3048f0354d20359f",
+      "unchanged": true
+    }
+  ],
+  "writes": [
+    "docs/evaluations/real-delivery-cycle-v4/review-f1-verification.json"
+  ],
+  "human_decisions": {
+    "state": "pending",
+    "owner": "workspace-owner",
+    "scope": "Final delivery acceptance and any subsequent execution retain existing human gates."
+  },
+  "execution_authorized": false
+}

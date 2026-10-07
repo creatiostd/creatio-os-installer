@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "work_id": "equivalent-cases-cycle-v2",
+  "review_rounds": [
+    {
+      "round": 1,
+      "reviewer_id": "01a116e0-3cd5-7f81-941d-3f53d62e4eae",
+      "report": "review/initial.json",
+      "timing": "review/timing.json",
+      "scope": "Both arms, all three cases",
+      "outcome": "Both 24/24, no mandatory revision"
+    }
+  ],
+  "arms": {
+    "arm-x": {
+      "final_revision": 1,
+      "events": []
+    },
+    "arm-y": {
+      "final_revision": 1,
+      "events": []
+    }
+  },
+  "final_review": null,
+  "meaning": "Every post-submission requested correction would appear in events; none was requested. Initial independent review is recorded separately, not counted as rework.",
+  "human_acceptance": "pending",
+  "coordinator_events": [
+    {
+      "id": "report-generator-escape-fix",
+      "scope": "report generation only; author answers and independent grades unchanged",
+      "failure": "Unescaped Markdown backticks inside JavaScript template literal prevented first report serialization; delivery did not complete on that attempt.",
+      "correction": "Escape literal backticks; node --check and report regeneration passed.",
+      "recorded_at": "2026-10-07T15:10:42.797310+00:00",
+      "status": "corrected",
+      "cost_attribution": "shared coordinator overhead, not author rework"
+    }
+  ]
+}

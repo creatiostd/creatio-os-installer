@@ -145,6 +145,7 @@ test('[U-C] V1-C1 upgrader: version-bump produces a new install record and upgra
     assert.equal(upgradeResult.id, STUDIO_PACKAGE_ID);
     assert.equal(upgradeResult.version, '2.0.0');
     assert.notEqual(upgradeResult.content_identity, before.content_identity);
+    assert.deepEqual(upgradeResult.warnings, []);
 
     // 3. Install record was updated
     const after = await readInstalledStudioRecord({ instanceRoot });
@@ -161,6 +162,34 @@ test('[U-C] V1-C1 upgrader: version-bump produces a new install record and upgra
     assert.equal(histObj.to.version, '2.0.0');
   } finally {
     await cleanAll(instanceRoot);
+  }
+});
+
+test('history write failure reports applied state without rollback or lost client content', async () => {
+  const instanceRoot = await mkTmp('history-warning');
+  const v1 = await buildSyntheticSource({ manifest: makeManifest({ version: '1.0.0' }), members: { 'methods/m.md': 'old' } });
+  const v2 = await buildSyntheticSource({ manifest: makeManifest({ version: '2.0.0' }), members: { 'methods/m.md': 'new' } });
+  try {
+    await installManagedStudio({ instanceRoot, sourceRoot: v1 });
+    await mkdir(join(instanceRoot, 'domain'), { recursive: true });
+    await writeFile(join(instanceRoot, 'domain', 'client.txt'), 'owned');
+    const now = '2026-10-07T17:00:00.000Z';
+    const collision = join(instanceRoot, 'managed/studio/upgrade-history', 'studio-' + now.replace(/[:.]/g, '-') + '.json');
+    await mkdir(collision, { recursive: true });
+    const result = await upgradeManagedStudio({ instanceRoot, sourceRoot: v2, now });
+    assert.equal(result.historyFile, null);
+    assert.equal((await readInstalledStudioRecord({ instanceRoot })).version, '2.0.0');
+    assert.equal((await buildStudioIntegrityReport({ instanceRoot })).ok, true);
+    assert.equal(await readFile(join(instanceRoot, 'domain', 'client.txt'), 'utf8'), 'owned');
+    const previous = (await readdir(join(instanceRoot, 'managed/studio'))).find(p => p.startsWith('_prev_'));
+    assert.equal(await readFile(join(instanceRoot, 'managed/studio', previous, 'methods/m.md'), 'utf8'), 'old');
+    assert.equal(result.warnings?.[0]?.code, 'UPGRADE_HISTORY_WRITE_FAILED');
+    assert.equal(result.warnings[0].causeCode, 'EISDIR');
+    assert.match(result.warnings[0].message, /aplicad[ao].*histórico/i);
+    assert.match(result.warnings[0].message, /não repita.*update --apply/i);
+    assert.ok(!result.warnings[0].message.includes(instanceRoot));
+  } finally {
+    await cleanAll(instanceRoot, v1, v2);
   }
 });
 

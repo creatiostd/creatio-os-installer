@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "work_id": "internal-installation-pilot-v1",
+  "execution_mode": "native-host-mediated",
+  "actors": {
+    "coordinator": "parent Codex session",
+    "creator": "01a116bd-bfcd-7cb2-985e-3a65c0ba8140",
+    "reviewer": "01a116be-c46a-7400-9dc4-e5f9a8f034ff"
+  },
+  "separation": "Creator and reviewer use separate contexts and disjoint output paths",
+  "authority": "Current user request authorizes internal draft work and evaluation; no production activation or publication",
+  "cost_and_token_source": null,
+  "metrics_limitations": [
+    "Tool APIs used in this Work do not return authenticated per-Work token use or billed monetary amounts.",
+    "Historical README contains no authoring timer or revision-cycle ledger.",
+    "Candidate elapsed time measures authoring only and excludes coordinator work and independent review."
+  ]
+}

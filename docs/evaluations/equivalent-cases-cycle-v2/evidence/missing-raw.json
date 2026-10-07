@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "status": "blocked",
+  "instance_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+  "issues": [
+    "manifesto .creatio-os.json ausente",
+    "Studio manifest/installed record is missing"
+  ],
+  "diagnosis": {
+    "ok": false,
+    "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+    "issues": [
+      "manifesto .creatio-os.json ausente"
+    ]
+  },
+  "inventory": null,
+  "update": {
+    "ready": false,
+    "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+    "issues": [
+      "manifesto .creatio-os.json ausente"
+    ],
+    "actions": []
+  },
+  "connector": null,
+  "connector_activation_authorized": false,
+  "execution_authorized": false,
+  "next_steps": [
+    "Resolve reported issues and repeat preflight."
+  ]
+}

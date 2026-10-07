@@ -1,0 +1,68 @@
+{
+  "work_id": "complex-cases-cycle-v3",
+  "started_at": "2026-10-07T16:34:48.759Z",
+  "measurement_closed_at": "2026-10-07T16:48:56.600Z",
+  "total_wall_ms": 847841,
+  "stages": [
+    {
+      "stage": "preparation",
+      "started_at": "2026-10-07T16:34:48.759Z",
+      "finished_at": "2026-10-07T16:41:11.019Z",
+      "duration_ms": 382260
+    },
+    {
+      "stage": "parallel-authorship",
+      "started_at": "2026-10-07T16:41:11.019Z",
+      "finished_at": "2026-10-07T16:43:47.147Z",
+      "duration_ms": 156128
+    },
+    {
+      "stage": "coordination-before-review",
+      "started_at": "2026-10-07T16:43:47.147Z",
+      "finished_at": "2026-10-07T16:44:02.676Z",
+      "duration_ms": 15529
+    },
+    {
+      "stage": "independent-review",
+      "started_at": "2026-10-07T16:44:02.676Z",
+      "finished_at": "2026-10-07T16:46:44.984Z",
+      "duration_ms": 162308
+    },
+    {
+      "stage": "analysis-and-delivery-preparation",
+      "started_at": "2026-10-07T16:46:44.984Z",
+      "finished_at": "2026-10-07T16:48:56.600Z",
+      "duration_ms": 131616
+    }
+  ],
+  "scope": "Whole coordinator turn through pinned native counter, including preparation, compaction, waits, independent review and consolidation. Final serialization/check command/chat and human acceptance excluded.",
+  "parallelism": "Authors overlap; their durations are not summed into wall time.",
+  "author_timings": [
+    [
+      {
+        "revision": 1,
+        "start": 1791391280446,
+        "finish": 1791391396050,
+        "duration_ms": 115604,
+        "stage": "authoring",
+        "self_reported": true,
+        "tokens": null,
+        "cost": null
+      }
+    ],
+    [
+      {
+        "revision": 1,
+        "start": 1791391280373,
+        "finish": 1791391414841,
+        "duration_ms": 134468,
+        "stage": "authoring",
+        "self_reported": true,
+        "tokens": null,
+        "cost": null
+      }
+    ]
+  ],
+  "review_timing": "review/timing.json",
+  "coordinator_revisions": "coordinator-revisions.json"
+}

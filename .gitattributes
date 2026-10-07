@@ -1,0 +1,8 @@
+# Frozen evaluation evidence is byte-exact; hashes/review bindings must survive.
+# Node assertion logs and unified-diff context lines include trailing spaces.
+docs/evaluations/real-delivery-cycle-v4/evidence/*.log whitespace=-blank-at-eol
+docs/evaluations/real-delivery-cycle-v4/*.patch whitespace=-blank-at-eol
+# Preserve original first-cycle authored/reviewer snapshots, including final LF.
+docs/evaluations/internal-installation-pilot-v1/candidate/runbook*.md whitespace=-blank-at-eof
+docs/evaluations/internal-installation-pilot-v1/review-inputs/artifact-b*.md whitespace=-blank-at-eof
+docs/evaluations/internal-installation-pilot-v1/supplemental-inputs/docs/architecture/creatio-implementation-continuity-v1.md.txt whitespace=-blank-at-eof

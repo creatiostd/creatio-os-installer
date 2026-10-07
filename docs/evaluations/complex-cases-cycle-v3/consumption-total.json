@@ -1,0 +1,49 @@
+{
+  "actors": {
+    "coordinator": {
+      "input_tokens": 1907390,
+      "cached_input_tokens": 1813120,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 15220,
+      "reasoning_output_tokens": 2142,
+      "total_tokens": 1922610
+    },
+    "arm-x": {
+      "input_tokens": 390028,
+      "cached_input_tokens": 359552,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3129,
+      "reasoning_output_tokens": 216,
+      "total_tokens": 393157
+    },
+    "arm-y": {
+      "input_tokens": 489340,
+      "cached_input_tokens": 453504,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3937,
+      "reasoning_output_tokens": 361,
+      "total_tokens": 493277
+    },
+    "reviewer": {
+      "input_tokens": 521407,
+      "cached_input_tokens": 473216,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4300,
+      "reasoning_output_tokens": 410,
+      "total_tokens": 525707
+    }
+  },
+  "totals": {
+    "input_tokens": 3308165,
+    "cached_input_tokens": 3099392,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 26586,
+    "reasoning_output_tokens": 3129,
+    "total_tokens": 3334751,
+    "uncached_input_tokens": 208773
+  },
+  "cost": null,
+  "all_author_and_review_turns_included": true,
+  "coordinator_checkpoint_at": "2026-10-07T16:48:56.600Z",
+  "semantics": "Cached input is part of input; reasoning output is part of output. Native repeated context counters are not billing or unique text size."
+}

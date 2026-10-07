@@ -1,0 +1,27 @@
+{
+  "frozen_at": "2026-10-07T17:02:00.683149+00:00",
+  "files": [
+    {
+      "path": "src/lib/studioUpgrader.js",
+      "sha256": "3dfe8f34e1204c7e65946b733ea538cfa62f5ebd9eb507e82059402fa172802e"
+    },
+    {
+      "path": "src/lib/instanceUpdater.js",
+      "sha256": "d55be7f89c6f759e28eb55963e69f2805175784223fcddbf3e80647b52f51f03"
+    },
+    {
+      "path": "bin/creatio-os.js",
+      "sha256": "57f35d2aa5083188fd22328726b7ba6e7aa2c6b7e17d70008d67f700e6dc5599"
+    },
+    {
+      "path": "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+      "sha256": "bbcd7e4f2281a68a0557752ad1ed60d0028118fd4455956dbe02ba1ce6b3c4eb"
+    },
+    {
+      "path": "tests/commands/updateHistoryWarning.test.js",
+      "sha256": "104ace824293bca7d181ef71f20808491a254cdef9ce2866800dceb9a5c6d79f"
+    }
+  ],
+  "focused_tests": "26/26 PASS",
+  "source_changes_by": "coordinator"
+}

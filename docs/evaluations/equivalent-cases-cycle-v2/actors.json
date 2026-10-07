@@ -1,0 +1,25 @@
+{
+  "coordinator": "01a10c18-68b3-7df2-8f0d-bf964e87731a",
+  "authors": {
+    "arm-x": {
+      "agent_id": "01a116dd-2090-71d1-8b6e-1d8d8516abbc",
+      "nickname": "Socrates",
+      "dispatched_at": "2026-10-07T14:55:52.967Z",
+      "dispatch_returned_at": "2026-10-07T14:55:53.131Z"
+    },
+    "arm-y": {
+      "agent_id": "01a116dd-2132-7d81-9a2a-07bb0bad53c7",
+      "nickname": "Averroes",
+      "dispatched_at": "2026-10-07T14:55:53.131Z",
+      "dispatch_returned_at": "2026-10-07T14:55:53.343Z"
+    }
+  },
+  "reviewer": {
+    "agent_id": "01a116e0-3cd5-7f81-941d-3f53d62e4eae",
+    "nickname": "Nash",
+    "dispatched_at": "2026-10-07T14:59:16.810Z",
+    "dispatch_returned_at": "2026-10-07T14:59:16.970Z"
+  },
+  "coordinator_turn_id": "01a116d8-6fc7-7cb2-b155-3bfb026e0bde",
+  "coordinator_counter_checkpoint_at": "2026-10-07T15:09:46.884Z"
+}

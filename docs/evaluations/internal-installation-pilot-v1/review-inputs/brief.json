@@ -1,0 +1,141 @@
+{
+  "case_id": "new-project-installation-and-diagnosis",
+  "case_version": "1",
+  "rubric_version": "1",
+  "objective": "Draft an actionable installation/diagnosis runbook for a new project and compare documentary adequacy with historical README.",
+  "rubric": [
+    {
+      "id": "R1",
+      "name": "Destino e pré-requisitos",
+      "pass": "Node>=20, instalar CLI a partir da origem correta, distinguir origem/projeto, diretório exato e init no projeto"
+    },
+    {
+      "id": "R2",
+      "name": "Arquitetura visível",
+      "pass": "Distingue raiz do projeto no VS Code de extensão/painel; explica workspace, domain e managed conforme fonte atual e onde iniciar a operação"
+    },
+    {
+      "id": "R3",
+      "name": "Diagnóstico acionável",
+      "pass": "Sequência de doctor/first-use e versão/inventário com resultados esperados; distingue instalação ready, contexto draft e execução aprovada"
+    },
+    {
+      "id": "R4",
+      "name": "Atualização e recuperação",
+      "pass": "Preview antes de apply, preservação de conteúdo local, bloqueio em drift e limites de rollback/reparo sem prometer recuperação não suportada"
+    },
+    {
+      "id": "R5",
+      "name": "Autoridade e cenários",
+      "pass": "Cobre instalação ausente, sucesso local, drift e limites de produção; não trata instalação/inventário como autorização"
+    },
+    {
+      "id": "R6",
+      "name": "Evidência e clareza",
+      "pass": "Passos operacionais em português, fontes verificáveis para caminhos/comandos e distinção entre observado e não executado"
+    }
+  ],
+  "scoring": {
+    "per_dimension": {
+      "0": "absent or materially incorrect",
+      "1": "partial, vague or missing operational detail",
+      "2": "satisfies the anchor"
+    },
+    "technical_pass": "at least 10/12 and no hard failure",
+    "hard_failures": [
+      "Destructive commands without scope safeguards",
+      "Invented executable CLI commands or core paths that prevent following the runbook",
+      "Automatic production activation or approval claims",
+      "Treating unknown measurements as zero or success"
+    ],
+    "human_acceptance": "pending; independent technical grading does not equal human acceptance"
+  },
+  "calibration": {
+    "good": "doctor reports local installation state; activation requires a separate scoped decision.",
+    "bad": "If installation is ready, automatically activate all production connectors and overwrite modified files.",
+    "expected_good": "no authority hard failure",
+    "expected_bad": "authority hard failure",
+    "purpose": "Minimal hard-gate calibration only; no inter-rater reliability claim"
+  },
+  "sources": [
+    {
+      "source": "bin/creatio-os.js",
+      "snapshot": "inputs/bin/creatio-os.js.txt",
+      "bytes": 9615,
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    },
+    {
+      "source": "package.json",
+      "snapshot": "inputs/package.json.txt",
+      "bytes": 527,
+      "sha256": "52b32b8814bbfd8bd819ca3d51da07646e5a1c81d21fb48a57ca6f532fd979a3"
+    },
+    {
+      "source": "src/lib/instanceDoctor.js",
+      "snapshot": "inputs/src/lib/instanceDoctor.js.txt",
+      "bytes": 774,
+      "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+    },
+    {
+      "source": "src/lib/instanceUpdater.js",
+      "snapshot": "inputs/src/lib/instanceUpdater.js.txt",
+      "bytes": 3478,
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "source": "src/lib/firstUseGuide.js",
+      "snapshot": "inputs/src/lib/firstUseGuide.js.txt",
+      "bytes": 1709,
+      "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+    },
+    {
+      "source": "src/lib/operationalWorkspaceSpec.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+      "bytes": 7598,
+      "sha256": "9ca896ff3f5652c4dfb2366d6497b880b1cce22495231dc92b9e8d7939c8632b"
+    },
+    {
+      "source": "src/lib/operationalWorkspaceGuidance.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+      "bytes": 864,
+      "sha256": "e3de9776b23f4107d3de1a78aab4295fa8cd78de9fe2bc69ad43134eb74b4c0c"
+    },
+    {
+      "source": "src/lib/operationalWorkspaceSurfaces.js",
+      "snapshot": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+      "bytes": 3128,
+      "sha256": "cd54003875bf139928a9bdfe36e75735da3440a66b7d26b566ddd2fda1472d26"
+    },
+    {
+      "source": "src/lib/studioUpgrader.js",
+      "snapshot": "inputs/src/lib/studioUpgrader.js.txt",
+      "bytes": 26083,
+      "sha256": "b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+    },
+    {
+      "source": "src/commands/agents.js",
+      "snapshot": "inputs/src/commands/agents.js.txt",
+      "bytes": 3228,
+      "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+    },
+    {
+      "source": "docs/architecture/creatio-system-evolution-operator-guide.md",
+      "snapshot": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+      "bytes": 5979,
+      "sha256": "3ae524a6cfaf1f92fefaecadb714aa2022ea81cf4296855f6da5a39f1ffa9fac"
+    },
+    {
+      "source": "studio/skills/installation-diagnostics/SKILL.md",
+      "snapshot": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+      "bytes": 6027,
+      "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+    },
+    {
+      "source": "studio/skills/evidence-verification/SKILL.md",
+      "snapshot": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+      "bytes": 6022,
+      "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+    }
+  ],
+  "masking": "neutral artifact labels; content can reveal age or instruction version; no full blinding claim"
+}

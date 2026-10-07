@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "kind": "adversarial-review-draft",
+  "work_ref": "real-delivery-cycle-v4",
+  "status": "draft",
+  "recommendation": "revise",
+  "reviewed_revision": "candidate-v1",
+  "repository": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+  "branch": "cru1-prep-corrective",
+  "git_head": "afc4a81047d4d35edc3fd31c930f85d8f74003ed",
+  "independent_review": {
+    "creator_ref": "01a10c18-68b3-7df2-8f0d-bf964e87731a (coordinator)",
+    "reviewer_ref": "01a11750-9e10-7373-ab36-6254d77b8fa0 (Anscombe)",
+    "identity_source": "actors.json",
+    "artifact_revision": "candidate-v1",
+    "result": "revise",
+    "independence": "Separately assigned reviewer; no authoring of candidate and no subagents."
+  },
+  "timing": {
+    "started_at": "2026-10-07T17:02:22+00:00",
+    "start_basis": "First reviewer clock observation; dispatch precedes this at 17:02:01.735Z. Duration excludes dispatch wait.",
+    "finished_at": "2026-10-07T17:09:13.479061+00:00",
+    "duration_seconds": 411.479,
+    "finish_basis": "Review evidence and verdict complete; timestamp recorded immediately before writing deliverables.",
+    "report_finalized_at": "2026-10-07T17:09:57.609011+00:00"
+  },
+  "scope": {
+    "patch_only": true,
+    "files": [
+      "src/lib/studioUpgrader.js",
+      "src/lib/instanceUpdater.js",
+      "bin/creatio-os.js",
+      "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+      "tests/commands/updateHistoryWarning.test.js"
+    ],
+    "preexisting_changes": "Inspected git status; excluded unrelated branch changes from review. Saved before snapshots, not HEAD, define baseline.",
+    "writes": "Only review.json and review.md in evidence folder; disposable scripts/instances in OS temporary directories. No code edits, client/production writes, commit, push, activation, or subagents."
+  },
+  "controls_read": [
+    "AGENTS.md",
+    "/Users/eduardogomes/.codex/RTK.md",
+    "docs/architecture/creatio-implementation-control.yaml",
+    "docs/architecture/creatio-implementation-continuity-v1.md",
+    "docs/architecture/handoffs/HANDOFF-9-TO-10-001.md",
+    "docs/architecture/reviews/p10-production-progression-decision-001.md",
+    "docs/architecture/reviews/p10-production-readiness-closure-verification-001.md",
+    "docs/architecture/reviews/p10-final-production-approval-decision-001.md",
+    "docs/architecture/reviews/p10-production-activation-scope-001.md",
+    "docs/evaluations/real-delivery-cycle-v4/SPEC.md",
+    "docs/superpowers/plans/2026-10-07-upgrade-history-warning.md",
+    "/Users/eduardogomes/.codex/skills/requesting-code-review/code-reviewer.md"
+  ],
+  "skills_applied": [
+    {
+      "path": "studio/skills/adversarial-review/SKILL.md",
+      "version": "0.2.0-experimental"
+    },
+    {
+      "path": "studio/skills/installation-diagnostics/SKILL.md",
+      "version": "0.2.0-experimental"
+    }
+  ],
+  "navigation": {
+    "serena": "Activated exact p10-rc project; read upgrader/history/updater symbols and verified live line locators.",
+    "graphify": "No graphify-out/graph.json in selected worktree; no graph build performed."
+  },
+  "candidate_verification": {
+    "frozen_at": "2026-10-07T17:02:00.683149+00:00",
+    "artifacts": [
+      {
+        "path": "candidate-v1.patch",
+        "sha256": "7c0c4bfbee9276f1be467448fb0bfd82fea906150ad2dc8411a5827d04834c7f"
+      },
+      {
+        "path": "candidate-v1.json",
+        "sha256": "3103e896adbc653fb2536e9dc5064bf5605c99b1195b0a39a6fd9b787a45a78f"
+      },
+      {
+        "path": "SPEC.md",
+        "sha256": "8f9f818e313bb6c26bd5ff7dbd3280b0d0e328e2b57b793807a3e7c1f7f05a2f"
+      },
+      {
+        "path": "docs/superpowers/plans/2026-10-07-upgrade-history-warning.md",
+        "sha256": "953eda2ac162ca510954bb8973ba8b36ccecf9139fd51be13e013732e84c706a"
+      }
+    ],
+    "files": [
+      {
+        "path": "src/lib/studioUpgrader.js",
+        "sha256": "3dfe8f34e1204c7e65946b733ea538cfa62f5ebd9eb507e82059402fa172802e",
+        "observed_sha256": "3dfe8f34e1204c7e65946b733ea538cfa62f5ebd9eb507e82059402fa172802e",
+        "match": true
+      },
+      {
+        "path": "src/lib/instanceUpdater.js",
+        "sha256": "d55be7f89c6f759e28eb55963e69f2805175784223fcddbf3e80647b52f51f03",
+        "observed_sha256": "d55be7f89c6f759e28eb55963e69f2805175784223fcddbf3e80647b52f51f03",
+        "match": true
+      },
+      {
+        "path": "bin/creatio-os.js",
+        "sha256": "57f35d2aa5083188fd22328726b7ba6e7aa2c6b7e17d70008d67f700e6dc5599",
+        "observed_sha256": "57f35d2aa5083188fd22328726b7ba6e7aa2c6b7e17d70008d67f700e6dc5599",
+        "match": true
+      },
+      {
+        "path": "tests/installer/v1c1StudioUpgradeIntegrity.test.js",
+        "sha256": "bbcd7e4f2281a68a0557752ad1ed60d0028118fd4455956dbe02ba1ce6b3c4eb",
+        "observed_sha256": "bbcd7e4f2281a68a0557752ad1ed60d0028118fd4455956dbe02ba1ce6b3c4eb",
+        "match": true
+      },
+      {
+        "path": "tests/commands/updateHistoryWarning.test.js",
+        "sha256": "104ace824293bca7d181ef71f20808491a254cdef9ce2866800dceb9a5c6d79f",
+        "observed_sha256": "104ace824293bca7d181ef71f20808491a254cdef9ce2866800dceb9a5c6d79f",
+        "match": true
+      }
+    ],
+    "checked_at_start_and_close": true,
+    "baseline_snapshot_hashes_match_initial_state": true,
+    "patch_exactly_matches_before_to_live_unified_diff": true
+  },
+  "environment": {
+    "node": "v24.19.0",
+    "os": "Darwin",
+    "fixture_mode": "Disposable runInit, OpenSquad setup stub only; real filesystem, real updater and child CLI.",
+    "versions": {
+      "old": "0.0.1-delivery-fixture",
+      "target": "0.2.0-experimental"
+    },
+    "containment": "mkdtemp under OS temporary root; child cwd is its instance. Diagnosis returns canonical /private/var/... root; no client root selected."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "priority": "P2",
+      "title": "Preserve committed upgrade warnings when a later workspace-index refresh fails",
+      "locator": {
+        "path": "src/lib/instanceUpdater.js",
+        "line": 62,
+        "related": [
+          "src/lib/instanceUpdater.js:59-60",
+          "bin/creatio-os.js:113-120"
+        ]
+      },
+      "trigger": "An older installed Studio plus the recognized V1 workspace index. Make the exact timestamped history JSON destination a directory (EISDIR), while leaving the operation-marker directory usable. chmod workspace/README.md to 0444; planning can read it and authorizes both actions, but its later refresh write fails with EACCES.",
+      "observed": "upgradeManagedStudio commits Studio 0.2.0-experimental with valid integrity, retained previous snapshot and client marker, and produces UPGRADE_HISTORY_WRITE_FAILED. applyInstanceUpdate then throws the bare EACCES from applyWorkspaceIndexRefresh before its new warning-return line. The error has neither warnings nor result. The real CLI exits 1 with empty stdout and only a generic EACCES message containing the disposable index path; it omits committed-state, pending-audit and do-not-repeat information.",
+      "expected": "Preserve and expose the already-committed Studio result and history warning through downstream failure handling, and render them in the CLI alongside the separate index failure. An exit 1 for the failed index can remain appropriate; this finding does not require reporting total success, rollback, replay, repair, or a new recovery command.",
+      "reproduced": true,
+      "evidence_refs": [
+        "E3",
+        "E4"
+      ],
+      "impact": "On a supported two-action update, the central audit-warning contract is lost at the API/CLI boundary. An operator sees only a failed update even though the Studio is applied and its audit history is missing; the explicit no-replay guidance disappears.",
+      "scope_basis": "SPEC acceptance 1-3 and plan review focus: updater and real CLI cannot lose warnings at their boundaries. The later index failure path predates this patch, but the new warning propagation must survive that existing supported path. This is an incomplete new guarantee, not a request to repair all updater transaction semantics.",
+      "likelihood": "Reproduced on a readable, non-writable legacy index without races or mocked filesystem calls. Requires both the scoped history failure and a later index write failure; no frequency claim.",
+      "minimal_correction": "Carry the completed Studio result/warnings on a structured partial-failure result or downstream error, then render the warning plus the separate failure in the CLI. Add real API/CLI compound-action regression assertions for retained warning, applied snapshot, missing history and no automatic replay.",
+      "disposition": "unresolved; coordinator must decide and produce a new frozen revision if corrected; independent verification then required"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "source_ref": "live frozen candidate files and before snapshots",
+      "locator": "candidate-v1.json files; initial-state.json files; candidate-v1.patch",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": "5/5 live hashes match; 4/4 baseline hashes match; reconstructed five-file unified patch equals frozen patch exactly.",
+      "limitations": [
+        "No full branch diff reviewed."
+      ]
+    },
+    {
+      "id": "E2",
+      "source_ref": "reviewer command executions",
+      "locator": "node --test tests/installer/v1c1StudioUpgradeIntegrity.test.js tests/commands/updateHistoryWarning.test.js; node --test tests/commands/instanceLifecycle.test.js",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": {
+        "candidate_tests": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "exit": 0,
+          "duration_ms": 1463.843167
+        },
+        "existing_lifecycle_tests": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "exit": 0,
+          "duration_ms": 204.817667
+        }
+      },
+      "limitations": [
+        "Reviewer reran 24 existing tests, not coordinator full regression. Candidate green.log contains 26 tests including two continuity tests not rerun here."
+      ]
+    },
+    {
+      "id": "E3",
+      "source_ref": "reviewer disposable probes, fully embedded below",
+      "locator": "reproducer.source; compound-api and compound-cli tests",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": {
+        "api": {
+          "thrown_code": "EACCES",
+          "warnings_absent": true,
+          "result_absent": true,
+          "installed_version": "0.2.0-experimental",
+          "integrity_ok": true,
+          "client_preserved": true,
+          "previous_snapshot_count": 1,
+          "history_collision_directory_empty": true
+        },
+        "cli": {
+          "exit": 1,
+          "stdout": "",
+          "stderr_sanitized": "Falha na atualização: EACCES: permission denied, open <temporary-instance>/workspace/README.md\n",
+          "history_warning_absent": true,
+          "audit_guidance_absent": true,
+          "installed_version": "0.2.0-experimental",
+          "integrity_ok": true,
+          "client_preserved": true
+        }
+      },
+      "limitations": [
+        "POSIX chmod behavior tested on Darwin; no Windows or actual disk-full trial."
+      ]
+    },
+    {
+      "id": "E4",
+      "source_ref": "live code trace",
+      "locator": "src/lib/studioUpgrader.js:629-691; src/lib/instanceUpdater.js:52-62; bin/creatio-os.js:100-120",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": "History catch executes after snapshot promotion and new record write. No retry/rollback in this catch. Updater awaits index refresh before returning warnings; CLI catch only prints error.message.",
+      "limitations": [
+        "No injected non-Error throw or code-less exception."
+      ]
+    },
+    {
+      "id": "E5",
+      "source_ref": "reviewer disposable probes",
+      "locator": "reproducer.source; blocked CLI and next invocation tests",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": {
+        "probe_run": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "exit": 0,
+          "duration_ms": 1530.213792
+        },
+        "blocked": "Unknown local workspace index gives exit 1, preserves old version, creates no _prev_ snapshot and emits no history warning.",
+        "subsequent_invocation": "After a warning, explicit next update --apply gives no-op and no stderr; install-record bytes, snapshot directory entries and empty history collision are unchanged.",
+        "warning_information": "Isolated history-warning CLI stderr contains no instance path, raw EISDIR or stack. New message is constant; causeCode alone is copied into API warning."
+      },
+      "limitations": [
+        "The explicit second call is a disposable test, not automatic recovery. Four passing probes include two assertions reproducing F1; they do not indicate F1 is fixed."
+      ]
+    },
+    {
+      "id": "E6",
+      "source_ref": "candidate tests plus coordinator evidence/red-corrected.log and evidence/green.log",
+      "locator": "tests/commands/updateHistoryWarning.test.js:17-100; tests/installer/v1c1StudioUpgradeIntegrity.test.js:168-192",
+      "observed_at": "2026-10-07T17:06:14+00:00",
+      "scope": "candidate-v1",
+      "result": "The collision is on one history record, not its parent, so marker creation succeeds and the real write fails after commit. Clock-only injection selects that path; child CLI is real. execFile resolution implies exit 0. Corrected red log records four expected missing-warning assertions; green log reports 26/26. Existing tests validate the ordinary feature but omit downstream failure after a warning.",
+      "limitations": [
+        "Coordinator red/green records were inspected, not independently recreated against a copied pre-candidate implementation. The first incorrect fixture correction was already coordinator work, not reviewer contribution."
+      ]
+    }
+  ],
+  "acceptance_assessment": [
+    {
+      "criterion": 1,
+      "status": "pass-for-isolated-history-failure",
+      "evidence": [
+        "E2",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "criterion": 2,
+      "status": "pass-within-tested-fixtures",
+      "evidence": [
+        "E2",
+        "E3",
+        "E5"
+      ]
+    },
+    {
+      "criterion": 3,
+      "status": "revise",
+      "reason": "Ordinary history failure is propagated with exit 0, but the supported compound-action failure loses it.",
+      "evidence": [
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "criterion": 4,
+      "status": "pass-within-tested-fixtures",
+      "evidence": [
+        "E2",
+        "E5"
+      ]
+    },
+    {
+      "criterion": 5,
+      "status": "pass-existing-tests-with-one-material-gap",
+      "reason": "Real filesystem and child-process tests are valid; compound failure needs coverage.",
+      "evidence": [
+        "E2",
+        "E3",
+        "E6"
+      ]
+    }
+  ],
+  "new_verified_evidence": [
+    "One concrete, reproducible supported-path warning-loss defect (F1), demonstrated through both API and real CLI after a committed upgrade.",
+    "Independent blocked-CLI check and post-warning no-op check with byte-identical installation record and unchanged history/snapshot entries.",
+    "Independent frozen-patch identity verification and 24 existing test reruns."
+  ],
+  "contribution_limits": "Sequential review found one additional failure path in this candidate. This does not establish specialist superiority, causal A/B benefit, a corrected implementation, or a production-readiness gain. Measurement and full regression belong to coordinator.",
+  "declined_to_judge": [
+    {
+      "behavior": "Persistent missing-history detection/reconciliation or a recovery CLI",
+      "reason": "Explicitly outside invocation-only SPEC; post-warning no-op is compatible with scope."
+    },
+    {
+      "behavior": "Redesigning multi-action updater transactions, rollback strategy or action order",
+      "reason": "Broader existing design; F1 only requires preserving committed-state warning through a downstream failure."
+    },
+    {
+      "behavior": "Global sanitization of all existing fatal-error messages",
+      "reason": "Preexisting generic CLI error path; F1 records raw EACCES output as observed, not a separate new information-disclosure finding."
+    },
+    {
+      "behavior": "Changes to CLI phrasing, nested ternary style, standalone warning documentation or causeCode display",
+      "reason": "Polish without a demonstrated correctness defect."
+    },
+    {
+      "behavior": "Unrelated preexisting dirty branch changes and production activation",
+      "reason": "Explicitly excluded by review scope and current human authority."
+    }
+  ],
+  "not_verified": [
+    "Full regression independently (coordinator reports 2673/2673 PASS and focused 26/26 PASS); no repeat run by reviewer.",
+    "Real client or production installation, external connectors, publication or release.",
+    "Disk-full/partial-history-byte writes, Windows permissions, network filesystems, crash/power-loss durability, malicious symlinks, concurrent update races or marker-cleanup failure.",
+    "Runtime behavior of a code-less or non-Error history exception; null causeCode fallback inspected only.",
+    "Causal benefit of specialist assignment or monetary cost."
+  ],
+  "reproducer": {
+    "environment": "Darwin, Node v24.19.0, unprivileged owner; chmod 0444 must prevent writing. Requires reviewed worktree and its node_modules.",
+    "basis": "Reuses candidate fixture/verifyApplied preparation, resolves imports to reviewed worktree; four new reviewer probes.",
+    "command": "Save source below as a temporary probes.test.mjs and run node --test <temporary-path>/probes.test.mjs. Fixtures self-clean.",
+    "source_sha256": "650996f5e2fd8596b9fa56c885e2a2f1b4dbb96efa365323c9caa76550db4b19",
+    "source": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';\nimport { tmpdir } from 'node:os';\nimport { join } from 'node:path';\nimport { execFile } from 'node:child_process';\nimport { promisify } from 'node:util';\nimport { runInit } from '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/commands/init.js';\nimport { applyInstanceUpdate } from '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/instanceUpdater.js';\nimport { readInstalledStudioRecord } from '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/studioInstaller.js';\nimport { buildStudioIntegrityReport } from '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/studioIntegrity.js';\n\nconst sourceRoot = '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc';\nconst exec = promisify(execFile);\nconst stamp = '2026-10-07T17:00:00.000Z';\nconst historyName = 'studio-' + stamp.replace(/[:.]/g, '-') + '.json';\n\nasync function fixture(t, failHistory) {\n  const scratch = await mkdtemp(join(tmpdir(), 'creatio-history-delivery-'));\n  t.after(() => rm(scratch, { recursive: true, force: true }));\n  const dir = join(scratch, 'instance');\n  const oldStudio = join(scratch, 'old-studio');\n  await mkdir(dir);\n  await cp(join(sourceRoot, 'studio'), oldStudio, { recursive: true });\n  const manifest = await readFile(join(oldStudio, 'MANIFEST.yaml'), 'utf8');\n  await writeFile(join(oldStudio, 'MANIFEST.yaml'), manifest.replace(/version: \".*?\"/, 'version: \"0.0.1-delivery-fixture\"'));\n  const result = await runInit(dir, {\n    installerVersion: '0.3.0-experimental',\n    templatesDir: join(sourceRoot, 'studio/context-templates'),\n    skillsSourceDir: join(sourceRoot, 'resources/skills'),\n    managedResourcesDir: join(sourceRoot, 'resources'),\n    studioSourceDir: oldStudio,\n    wizard: async () => ({ name: 'Internal', brand: 'Internal', industry: 'Software', website: '', social: {} }),\n    openSquadRun: async () => {\n      await mkdir(join(dir, '.claude/skills/opensquad'), { recursive: true });\n      await writeFile(join(dir, '.claude/skills/opensquad/SKILL.md'), '---\\nname: opensquad\\n---\\n# OpenSquad\\n');\n      return { success: true, exitCode: 0 };\n    },\n    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),\n    logger: { log() {}, error() {} },\n  });\n  assert.equal(result.status, 'ready');\n  assert.equal((await readInstalledStudioRecord({ instanceRoot: dir })).version, '0.0.1-delivery-fixture');\n  await writeFile(join(dir, 'domain/assets/client-note.txt'), 'keep this');\n  if (failHistory) {\n    await mkdir(join(dir, 'managed/studio/upgrade-history', historyName), { recursive: true });\n    // Fix only the child's ISO timestamp so the real history write hits the\n    // collision. The operation marker directory remains usable.\n    await writeFile(join(dir, '.history-clock.mjs'), 'Date.prototype.toISOString = () => ' + JSON.stringify(stamp) + ';\\n');\n  }\n  return dir;\n}\n\nasync function verifyApplied(dir) {\n  assert.notEqual((await readInstalledStudioRecord({ instanceRoot: dir })).version, '0.0.1-delivery-fixture');\n  assert.equal((await buildStudioIntegrityReport({ instanceRoot: dir })).ok, true);\n  assert.equal(await readFile(join(dir, 'domain/assets/client-note.txt'), 'utf8'), 'keep this');\n}\n\n\nimport { chmod, stat } from 'node:fs/promises';\nimport { planInstanceUpdate } from '/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc/src/lib/instanceUpdater.js';\n\nasync function compound(t) {\n  const dir = await fixture(t, true);\n  const index = join(dir, 'workspace/README.md');\n  await writeFile(index, await readFile(join(sourceRoot,'tests/fixtures/operational-workspace-readme-v1.md')));\n  await chmod(index, 0o444);\n  const plan = await planInstanceUpdate(dir, { sourceRoot });\n  assert.equal(plan.ready, true);\n  assert.deepEqual(plan.actions.map(x=>x.kind), ['refresh-workspace-index','upgrade-managed-studio']);\n  return dir;\n}\ntest('review counterexample: API loses history warning when later index write fails', async t => {\n const dir = await compound(t);\n t.mock.method(Date.prototype,'toISOString',()=>stamp);\n let failure;\n try { await applyInstanceUpdate(dir,{sourceRoot}); } catch(e) {failure=e;}\n assert.equal(failure?.code,'EACCES');\n await verifyApplied(dir);\n assert.equal(failure.warnings,undefined);\n assert.equal(failure.result,undefined);\n assert.deepEqual(await readdir(join(dir,'managed/studio/upgrade-history',historyName)),[]);\n assert.equal((await readdir(join(dir,'managed/studio'))).filter(p=>p.startsWith('_prev_')).length,1);\n console.log(JSON.stringify({probe:'compound-api',code:failure.code,warningAbsent:failure.warnings===undefined,appliedStateAbsent:failure.result===undefined,installed:(await readInstalledStudioRecord({instanceRoot:dir})).version,integrity:true,clientPreserved:true}));\n});\ntest('review counterexample: real CLI suppresses history warning after later index error', async t => {\n const dir=await compound(t);\n let failure;\n try { await exec(process.execPath,['--import',join(dir,'.history-clock.mjs'),join(sourceRoot,'bin/creatio-os.js'),'update','--apply'],{cwd:dir}); } catch(e){failure=e;}\n assert.equal(failure?.code,1);\n await verifyApplied(dir);\n assert.doesNotMatch(failure.stderr,/UPGRADE_HISTORY_WRITE_FAILED|Auditoria pendente|não repita/);\n assert.match(failure.stderr,/EACCES/);\n assert.equal(failure.stdout,'');\n console.log(JSON.stringify({probe:'compound-cli',exit:failure.code,stdout:failure.stdout,stderr:failure.stderr,installed:(await readInstalledStudioRecord({instanceRoot:dir})).version,integrity:true,clientPreserved:true}));\n});\ntest('review: blocked CLI leaves previous version and no history warning',async t=>{\n const dir=await fixture(t,true);\n await writeFile(join(dir,'workspace/README.md'),'unknown local index');\n let failure;\n try{await exec(process.execPath,[join(sourceRoot,'bin/creatio-os.js'),'update','--apply'],{cwd:dir});}catch(e){failure=e;}\n assert.equal(failure?.code,1);\n assert.match(failure.stderr,/Atualização bloqueada/);\n assert.doesNotMatch(failure.stderr,/UPGRADE_HISTORY_WRITE_FAILED/);\n assert.equal((await readInstalledStudioRecord({instanceRoot:dir})).version,'0.0.1-delivery-fixture');\n assert.equal((await readdir(join(dir,'managed/studio'))).filter(p=>p.startsWith('_prev_')).length,0);\n});\ntest('review: next invocation after warning is no-op with byte-identical record',async t=>{\n const dir=await fixture(t,true);\n const first=await exec(process.execPath,['--import',join(dir,'.history-clock.mjs'),join(sourceRoot,'bin/creatio-os.js'),'update','--apply'],{cwd:dir});\n assert.match(first.stderr,/UPGRADE_HISTORY_WRITE_FAILED/);\n assert.ok(!first.stderr.includes(dir));\n assert.doesNotMatch(first.stderr,/EISDIR|stack|at writeFile/);\n const before=await readFile(join(dir,'managed/manifests/studio.json'));\n const names=await readdir(join(dir,'managed/studio'));\n const next=await exec(process.execPath,[join(sourceRoot,'bin/creatio-os.js'),'update','--apply'],{cwd:dir});\n assert.match(next.stdout,/Nenhuma alteração/);assert.equal(next.stderr,'');\n assert.deepEqual(await readFile(join(dir,'managed/manifests/studio.json')),before);\n assert.deepEqual(await readdir(join(dir,'managed/studio')),names);\n assert.deepEqual(await readdir(join(dir,'managed/studio/upgrade-history',historyName)),[]);\n});\n"
+  },
+  "human_decisions": {
+    "state": "pending",
+    "owner": "workspace-owner",
+    "required": [
+      "Disposition of F1 and acceptance of the final corrected/reviewed delivery through existing risk/commitment gates."
+    ],
+    "production_activation": "not authorized by this review"
+  },
+  "execution_authorized": false,
+  "coordinator_update": {
+    "source": "User coordination update after reviewer evidence completion",
+    "full_regression": {
+      "tests": 2673,
+      "pass": 2673,
+      "fail": 0
+    },
+    "focused": {
+      "tests": 26,
+      "pass": 26,
+      "fail": 0
+    },
+    "independently_rerun": false,
+    "effect_on_verdict": "None: F1 is a reproduced compound failure omitted from the green suites."
+  }
+}

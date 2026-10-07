@@ -1,0 +1,10 @@
+{
+  "review": "review/initial.json",
+  "reviewer_actor_id": "01a116e0-3cd5-7f81-941d-3f53d62e4eae",
+  "author_ids": [
+    "01a116dd-2090-71d1-8b6e-1d8d8516abbc",
+    "01a116dd-2132-7d81-9a2a-07bb0bad53c7"
+  ],
+  "provenance": "Native spawn tool assignment recorded in actors.json; separate fresh contexts",
+  "distinct": true
+}

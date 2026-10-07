@@ -1,0 +1,66 @@
+{
+  "recorded_at": "2026-10-07T14:58:40.914Z",
+  "note": "Input byte manifest collected after dispatch. Source hashes were preregistered in protocol; common cases/brief created before dispatch and have not been edited.",
+  "files": [
+    {
+      "path": "shared/cases.json",
+      "bytes": 5314,
+      "sha256": "aec802f5dd80556eb9a617295266da604104f27a92514d6c193e0c45f434dbf4",
+      "last_modified_at": "2026-10-07T14:55:08.277Z"
+    },
+    {
+      "path": "shared/brief.json",
+      "bytes": 3105,
+      "sha256": "fc250de90919078f8874ff891cae52834e1923b1841c988c034874a45cb27404",
+      "last_modified_at": "2026-10-07T14:55:08.279Z"
+    },
+    {
+      "path": "shared/source/src/lib/instanceDoctor.js.txt",
+      "bytes": 774,
+      "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93",
+      "last_modified_at": "2026-10-07T14:55:08.277Z"
+    },
+    {
+      "path": "shared/source/src/lib/instanceUpdater.js.txt",
+      "bytes": 3478,
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d",
+      "last_modified_at": "2026-10-07T14:55:08.277Z"
+    },
+    {
+      "path": "shared/source/src/lib/firstUseGuide.js.txt",
+      "bytes": 1709,
+      "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6",
+      "last_modified_at": "2026-10-07T14:55:08.277Z"
+    },
+    {
+      "path": "shared/source/src/agent-operations/preflight.js.txt",
+      "bytes": 1969,
+      "sha256": "3bcd34a6eaccd5f3566c0b5517358091097af27d8071ab9d08f720e16a7eb517",
+      "last_modified_at": "2026-10-07T14:55:08.278Z"
+    },
+    {
+      "path": "shared/source/src/commands/agents.js.txt",
+      "bytes": 3228,
+      "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187",
+      "last_modified_at": "2026-10-07T14:55:08.278Z"
+    },
+    {
+      "path": "shared/source/bin/creatio-os.js.txt",
+      "bytes": 9615,
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507",
+      "last_modified_at": "2026-10-07T14:55:08.278Z"
+    },
+    {
+      "path": "intervention/installation-diagnostics.md",
+      "bytes": 6027,
+      "sha256": "9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b",
+      "last_modified_at": "2026-10-07T14:55:08.279Z"
+    },
+    {
+      "path": "intervention/evidence-verification.md",
+      "bytes": 6022,
+      "sha256": "2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5",
+      "last_modified_at": "2026-10-07T14:55:08.279Z"
+    }
+  ]
+}

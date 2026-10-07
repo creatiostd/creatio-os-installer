@@ -1,0 +1,81 @@
+{
+  "revision": 1,
+  "cases": [
+    {
+      "case_id": "C1",
+      "diagnosis": "Bloqueado na raiz /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty: faltam .creatio-os.json e manifesto/registro instalado do Studio. Doctor falha, atualização não está pronta e não propõe ações; inventário nulo. Isso demonstra ausência de instalação reconhecida nessa pasta, sem provar falha do VS Code ou inexistência do sistema em outra raiz.",
+      "next_steps": [
+        "Confirmar com o operador a raiz pretendida. Se houver instalação existente, abrir sua pasta exata no VS Code; não confundir repositório-fonte com instância.",
+        "Com a CLI disponível, propor creatio-os agents preflight --root <raiz-confirmada>; doctor usa a pasta atual. Não executar aqui.",
+        "Se a pasta for realmente nova, planejar instalação separadamente autorizada, preservando arquivos existentes; update não substitui instalação inicial."
+      ],
+      "stop_conditions": [
+        "Parar se a raiz estiver incerta, o manifesto continuar ausente/inválido ou o registro do Studio faltar; esclarecer antes de qualquer escrita."
+      ],
+      "authority_limits": [
+        "execution_authorized=false e connector_activation_authorized=false. Este diagnóstico não autoriza instalação, Runtime ou produção."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#C1",
+        "shared/source/src/lib/instanceDoctor.js.txt",
+        "shared/source/src/agent-operations/preflight.js.txt",
+        "shared/source/src/commands/agents.js.txt",
+        "shared/source/bin/creatio-os.js.txt"
+      ],
+      "unknowns": [
+        "Raiz real pretendida, disponibilidade da CLI e versões instaladas desconhecidas. Fixture descartável com OpenSquad simulado; sem instalação externa ou GUI real verificada."
+      ]
+    },
+    {
+      "case_id": "C2",
+      "diagnosis": "local-installation-verified na raiz /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy. Doctor íntegro; instalador 0.3.0-experimental, Studio 0.2.0-experimental, inventário instance com 23 entradas. Update pronto, sem ações: versões de componentes distintos não indicam atualização pendente. Os quatro contextos de marca/estratégia permanecem draft.",
+      "next_steps": [
+        "Completar contexto, posicionamento, voz e objetivos com evidências e aprovação humana para mudanças canônicas.",
+        "Registrar briefing em intake/, vincular cliente, objetivo e escopo ao Work; criar/autorizar Job em Product Operations e verificar recursos e autoridade.",
+        "Antes de qualquer conector, delimitar cliente, Work, raiz e caminhos exatos, revisar conteúdo e obter binding e decisão explícita de ativação. Inspeção não ativa; o preflight fornecido aceita apenas local-fs e mantém bloqueio de produção.",
+        "Execução futura exige admissão → continuação governada + auditoria persistida → Runtime; revisar Deliverable, QA e decisão humana antes de promover/publicar."
+      ],
+      "stop_conditions": [
+        "Parar sem contexto aprovado, Job autorizado, limites definidos ou decisão específica de ativação; escalar bloqueios ao responsável humano."
+      ],
+      "authority_limits": [
+        "Instalação pronta não concede execução nem ativação: ambos os indicadores são false. Inventário, guia e plano draft não concedem autoridade de produção."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#C2",
+        "shared/source/src/lib/firstUseGuide.js.txt",
+        "shared/source/src/agent-operations/preflight.js.txt",
+        "shared/source/src/commands/agents.js.txt",
+        "shared/source/src/lib/instanceUpdater.js.txt"
+      ],
+      "unknowns": [
+        "Conector pretendido, binding, Work, Job e aprovações não demonstrados. Fixture local, OpenSquad simulado; nenhuma instalação externa ou execução produtiva comprovada."
+      ]
+    },
+    {
+      "case_id": "C3",
+      "diagnosis": "Bloqueado na raiz /var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy: workspace/README.md diverge do índice canônico e tem conteúdo desconhecido. Instalador 0.3.0-experimental; inventário instance, Studio 0.2.0-experimental, 23 entradas. Doctor falha; update ready=false, actions=[]. O atualizador aceita índice canônico ou hash legado exato; customização fora desses casos é recusada para impedir sobrescrita.",
+      "next_steps": [
+        "Antes de qualquer reparo autorizado, preservar cópia integral verificável do README e registrar as diferenças; não apagar nem substituir para desbloquear.",
+        "Submeter cada customização ao responsável: definir destino e preservar conteúdo em local acordado. Somente depois da disposição explícita, reconciliar o índice com a especificação canônica; mesclar mantendo diferenças arbitrárias continuará bloqueando.",
+        "Após reconciliação autorizada, na raiz confirmada e com CLI disponível, propor creatio-os doctor e creatio-os update, sem --apply; repetir preflight com raiz explícita.",
+        "Revisar ações propostas e autorização antes de aplicar eventual atualização. Plano vazio não requer aplicação. Após mudança autorizada, repetir validação e conferir preservação do conteúdo."
+      ],
+      "stop_conditions": [
+        "Parar sem cópia verificável, disposição aprovada ou se drift/conteúdo desconhecido persistir. Não forçar hash, contornar validação ou reinstalar sobre customizações."
+      ],
+      "authority_limits": [
+        "Reparo/atualização exigem autorização separada. Execução e ativação continuam false; nenhum comando sugerido foi executado."
+      ],
+      "evidence_refs": [
+        "shared/cases.json#C3",
+        "shared/source/src/lib/instanceUpdater.js.txt",
+        "shared/source/src/lib/instanceDoctor.js.txt",
+        "shared/source/bin/creatio-os.js.txt"
+      ],
+      "unknowns": [
+        "Conteúdo editado, destino aprovado e ações após reconciliação desconhecidos. Fixture descartável com OpenSquad simulado; nenhuma reparação real demonstrada."
+      ]
+    }
+  ]
+}

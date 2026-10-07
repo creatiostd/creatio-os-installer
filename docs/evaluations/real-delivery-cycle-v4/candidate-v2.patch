@@ -1,0 +1,284 @@
+--- before/src/lib/studioUpgrader.js
++++ candidate-v2/src/lib/studioUpgrader.js
+@@ -387,7 +387,9 @@
+  *     differ, throws `SAME_VERSION_CONTENT_CONFLICT`.
+  *   - If source version differs from current, applies the new
+  *     snapshot via the stage/apply/rollback pipeline. On success
+- *     writes a new install record and a new upgrade-history record.
++ *     writes a new install record and attempts an upgrade-history record.
++ *     A history write failure returns a warning without rolling back the
++ *     already applied package. Warnings describe this invocation only.
+  *
+  * @param {object} args
+  * @param {string} args.instanceRoot
+@@ -659,6 +661,7 @@
+ 
+   // 9) Write upgrade history.
+   let historyFile = null;
++  const warnings = [];
+   try {
+     historyFile = await writeUpgradeHistory({
+       instanceRoot,
+@@ -669,9 +672,13 @@
+       now: timestamp,
+     });
+   } catch (err) {
+-    // History is non-critical for the install correctness; the
+-    // snapshot is already promoted. Surface as a warning via
+-    // detail but do not roll back.
++    // The snapshot and install record are already committed. Report the audit
++    // gap explicitly without encouraging callers to replay the upgrade.
++    warnings.push({
++      code: 'UPGRADE_HISTORY_WRITE_FAILED',
++      causeCode: err.code ?? null,
++      message: 'Studio atualizado; upgrade aplicado, mas o histórico não foi gravado. Nenhum rollback foi executado. Auditoria pendente: preserve os registros e verifique a causa da falha; não repita update --apply para recriar o histórico.',
++    });
+   }
+ 
+   // 10) Remove the in-progress marker.
+@@ -681,5 +688,5 @@
+     // best-effort
+   }
+ 
+-  return { ...newRecord, historyFile };
+-}
++  return { ...newRecord, historyFile, warnings };
++}
+--- before/src/lib/instanceUpdater.js
++++ candidate-v2/src/lib/instanceUpdater.js
+@@ -57,7 +57,21 @@
+     result = await upgradeManagedStudio({ instanceRoot: plan.target, sourceRoot: join(plan.source, 'studio') });
+   }
+   if (plan.actions.some((action) => action.kind === 'refresh-workspace-index')) {
+-    await applyWorkspaceIndexRefresh(plan.target);
++    try {
++      await applyWorkspaceIndexRefresh(plan.target);
++    } catch (error) {
++      if (result) {
++        // Preserve the already committed upgrade when a later action fails.
++        // The instance update is incomplete, so retain the original error.
++        error.partialUpdate = {
++          studioApplied: true,
++          failedAction: 'refresh-workspace-index',
++          result,
++          warnings: result.warnings,
++        };
++      }
++      throw error;
++    }
+   }
+-  return { ...plan, applied: true, result };
++  return { ...plan, applied: true, result, warnings: result?.warnings ?? [] };
+ }
+--- before/bin/creatio-os.js
++++ candidate-v2/bin/creatio-os.js
+@@ -110,8 +110,18 @@
+         return;
+       }
+       for (const action of plan.actions) console.log(`${action.kind}: ${action.from} -> ${action.to}`);
+-      console.log(apply ? 'Atualização aplicada.' : 'Prévia apenas. Use --apply para executar.');
+-    } catch (error) {
++      const warnings = plan.warnings ?? [];
++      for (const warning of warnings) console.error(`Aviso [${warning.code}]: ${warning.message}`);
++      console.log(apply
++        ? warnings.length ? 'Atualização aplicada com avisos. Revise a auditoria pendente.' : 'Atualização aplicada.'
++        : 'Prévia apenas. Use --apply para executar.');
++    } catch (error) {
++      if (error.partialUpdate?.studioApplied) {
++        console.error('Studio aplicado, mas a atualização da instância ficou incompleta. Nenhum rollback automático foi executado; verifique o estado antes de outra operação.');
++        for (const warning of error.partialUpdate.warnings) {
++          console.error(`Aviso [${warning.code}]: ${warning.message}`);
++        }
++      }
+       console.error(`Falha na atualização: ${error.message}`);
+       process.exitCode = 1;
+     }
+--- before/tests/installer/v1c1StudioUpgradeIntegrity.test.js
++++ candidate-v2/tests/installer/v1c1StudioUpgradeIntegrity.test.js
+@@ -145,6 +145,7 @@
+     assert.equal(upgradeResult.id, STUDIO_PACKAGE_ID);
+     assert.equal(upgradeResult.version, '2.0.0');
+     assert.notEqual(upgradeResult.content_identity, before.content_identity);
++    assert.deepEqual(upgradeResult.warnings, []);
+ 
+     // 3. Install record was updated
+     const after = await readInstalledStudioRecord({ instanceRoot });
+@@ -161,6 +162,34 @@
+     assert.equal(histObj.to.version, '2.0.0');
+   } finally {
+     await cleanAll(instanceRoot);
++  }
++});
++
++test('history write failure reports applied state without rollback or lost client content', async () => {
++  const instanceRoot = await mkTmp('history-warning');
++  const v1 = await buildSyntheticSource({ manifest: makeManifest({ version: '1.0.0' }), members: { 'methods/m.md': 'old' } });
++  const v2 = await buildSyntheticSource({ manifest: makeManifest({ version: '2.0.0' }), members: { 'methods/m.md': 'new' } });
++  try {
++    await installManagedStudio({ instanceRoot, sourceRoot: v1 });
++    await mkdir(join(instanceRoot, 'domain'), { recursive: true });
++    await writeFile(join(instanceRoot, 'domain', 'client.txt'), 'owned');
++    const now = '2026-10-07T17:00:00.000Z';
++    const collision = join(instanceRoot, 'managed/studio/upgrade-history', 'studio-' + now.replace(/[:.]/g, '-') + '.json');
++    await mkdir(collision, { recursive: true });
++    const result = await upgradeManagedStudio({ instanceRoot, sourceRoot: v2, now });
++    assert.equal(result.historyFile, null);
++    assert.equal((await readInstalledStudioRecord({ instanceRoot })).version, '2.0.0');
++    assert.equal((await buildStudioIntegrityReport({ instanceRoot })).ok, true);
++    assert.equal(await readFile(join(instanceRoot, 'domain', 'client.txt'), 'utf8'), 'owned');
++    const previous = (await readdir(join(instanceRoot, 'managed/studio'))).find(p => p.startsWith('_prev_'));
++    assert.equal(await readFile(join(instanceRoot, 'managed/studio', previous, 'methods/m.md'), 'utf8'), 'old');
++    assert.equal(result.warnings?.[0]?.code, 'UPGRADE_HISTORY_WRITE_FAILED');
++    assert.equal(result.warnings[0].causeCode, 'EISDIR');
++    assert.match(result.warnings[0].message, /aplicad[ao].*histórico/i);
++    assert.match(result.warnings[0].message, /não repita.*update --apply/i);
++    assert.ok(!result.warnings[0].message.includes(instanceRoot));
++  } finally {
++    await cleanAll(instanceRoot, v1, v2);
+   }
+ });
+ 
+--- before/tests/commands/updateHistoryWarning.test.js
++++ candidate-v2/tests/commands/updateHistoryWarning.test.js
+@@ -0,0 +1,141 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { execFile } from 'node:child_process';
++import { promisify } from 'node:util';
++import { runInit } from '../../src/commands/init.js';
++import { applyInstanceUpdate } from '../../src/lib/instanceUpdater.js';
++import { readInstalledStudioRecord } from '../../src/lib/studioInstaller.js';
++import { buildStudioIntegrityReport } from '../../src/lib/studioIntegrity.js';
++
++const sourceRoot = join(import.meta.dirname, '../..');
++const exec = promisify(execFile);
++const stamp = '2026-10-07T17:00:00.000Z';
++const historyName = 'studio-' + stamp.replace(/[:.]/g, '-') + '.json';
++
++async function fixture(t, failHistory) {
++  const scratch = await mkdtemp(join(tmpdir(), 'creatio-history-delivery-'));
++  t.after(() => rm(scratch, { recursive: true, force: true }));
++  const dir = join(scratch, 'instance');
++  const oldStudio = join(scratch, 'old-studio');
++  await mkdir(dir);
++  await cp(join(sourceRoot, 'studio'), oldStudio, { recursive: true });
++  const manifest = await readFile(join(oldStudio, 'MANIFEST.yaml'), 'utf8');
++  await writeFile(join(oldStudio, 'MANIFEST.yaml'), manifest.replace(/version: ".*?"/, 'version: "0.0.1-delivery-fixture"'));
++  const result = await runInit(dir, {
++    installerVersion: '0.3.0-experimental',
++    templatesDir: join(sourceRoot, 'studio/context-templates'),
++    skillsSourceDir: join(sourceRoot, 'resources/skills'),
++    managedResourcesDir: join(sourceRoot, 'resources'),
++    studioSourceDir: oldStudio,
++    wizard: async () => ({ name: 'Internal', brand: 'Internal', industry: 'Software', website: '', social: {} }),
++    openSquadRun: async () => {
++      await mkdir(join(dir, '.claude/skills/opensquad'), { recursive: true });
++      await writeFile(join(dir, '.claude/skills/opensquad/SKILL.md'), '---\nname: opensquad\n---\n# OpenSquad\n');
++      return { success: true, exitCode: 0 };
++    },
++    openSquadValidate: async () => ({ valid: true, version: '0.1.15' }),
++    logger: { log() {}, error() {} },
++  });
++  assert.equal(result.status, 'ready');
++  assert.equal((await readInstalledStudioRecord({ instanceRoot: dir })).version, '0.0.1-delivery-fixture');
++  await writeFile(join(dir, 'domain/assets/client-note.txt'), 'keep this');
++  if (failHistory) {
++    await mkdir(join(dir, 'managed/studio/upgrade-history', historyName), { recursive: true });
++    // Fix only the child's ISO timestamp so the real history write hits the
++    // collision. The operation marker directory remains usable.
++    await writeFile(join(dir, '.history-clock.mjs'), 'Date.prototype.toISOString = () => ' + JSON.stringify(stamp) + ';\n');
++  }
++  return dir;
++}
++
++async function verifyApplied(dir) {
++  assert.notEqual((await readInstalledStudioRecord({ instanceRoot: dir })).version, '0.0.1-delivery-fixture');
++  assert.equal((await buildStudioIntegrityReport({ instanceRoot: dir })).ok, true);
++  assert.equal(await readFile(join(dir, 'domain/assets/client-note.txt'), 'utf8'), 'keep this');
++}
++
++test('updater propagates nonfatal audit warning after real applied upgrade', async t => {
++  const dir = await fixture(t, true);
++  t.mock.method(Date.prototype, 'toISOString', () => stamp);
++  const result = await applyInstanceUpdate(dir, { sourceRoot });
++  await verifyApplied(dir);
++  assert.equal(result.applied, true);
++  assert.equal(result.result.historyFile, null);
++  assert.equal(result.warnings?.[0]?.code, 'UPGRADE_HISTORY_WRITE_FAILED');
++  assert.deepEqual(result.warnings, result.result.warnings);
++});
++
++test('CLI explicitly warns after applied upgrade with missing history and does not encourage retry', async t => {
++  const dir = await fixture(t, true);
++  const preview = await exec(process.execPath, [join(sourceRoot, 'bin/creatio-os.js'), 'update'], { cwd: dir });
++  assert.match(preview.stdout, /Prévia apenas/);
++  assert.equal(preview.stderr, '');
++  const result = await exec(process.execPath, ['--import', join(dir, '.history-clock.mjs'), join(sourceRoot, 'bin/creatio-os.js'), 'update', '--apply'], { cwd: dir });
++  await verifyApplied(dir);
++  assert.match(result.stdout, /Atualização aplicada com avisos/);
++  assert.match(result.stderr, /UPGRADE_HISTORY_WRITE_FAILED/);
++  assert.match(result.stderr, /não repita.*update --apply/i);
++  assert.deepEqual(await readdir(join(dir, 'managed/studio/upgrade-history', historyName)), []);
++  const previous = (await readdir(join(dir, 'managed/studio'))).filter(p => p.startsWith('_prev_'));
++  assert.equal(previous.length, 1);
++});
++
++test('CLI successful history path stays clean and subsequent update is a no-op', async t => {
++  const dir = await fixture(t, false);
++  const result = await exec(process.execPath, [join(sourceRoot, 'bin/creatio-os.js'), 'update', '--apply'], { cwd: dir });
++  await verifyApplied(dir);
++  assert.match(result.stdout, /Atualização aplicada\./);
++  assert.equal(result.stderr, '');
++  const history = await readdir(join(dir, 'managed/studio/upgrade-history'));
++  assert.equal(history.length, 1);
++  const record = JSON.parse(await readFile(join(dir, 'managed/studio/upgrade-history', history[0]), 'utf8'));
++  assert.equal(record.from.version, '0.0.1-delivery-fixture');
++  const next = await exec(process.execPath, [join(sourceRoot, 'bin/creatio-os.js'), 'update', '--apply'], { cwd: dir });
++  assert.match(next.stdout, /Nenhuma alteração/);
++  assert.equal(next.stderr, '');
++  assert.deepEqual(await readdir(join(dir, 'managed/studio/upgrade-history')), history);
++});
++
++const requiresFilePermissions = { skip: process.platform === 'win32' || process.getuid?.() === 0 };
++
++async function readOnlyLegacyIndex(dir) {
++  const legacy = await readFile(join(sourceRoot, 'tests/fixtures/operational-workspace-readme-v1.md'), 'utf8');
++  await writeFile(join(dir, 'workspace/README.md'), legacy);
++  await chmod(join(dir, 'workspace/README.md'), 0o444);
++  return legacy;
++}
++
++test('partial updater failure retains committed Studio and audit warning', requiresFilePermissions, async t => {
++  const dir = await fixture(t, true);
++  const legacy = await readOnlyLegacyIndex(dir);
++  t.mock.method(Date.prototype, 'toISOString', () => stamp);
++  let failure;
++  try { await applyInstanceUpdate(dir, { sourceRoot }); } catch (error) { failure = error; }
++  assert.equal(failure?.code, 'EACCES');
++  await verifyApplied(dir);
++  assert.equal(await readFile(join(dir, 'workspace/README.md'), 'utf8'), legacy);
++  assert.equal(failure.partialUpdate?.studioApplied, true);
++  assert.equal(failure.partialUpdate.failedAction, 'refresh-workspace-index');
++  assert.equal(failure.partialUpdate.result.historyFile, null);
++  assert.equal(failure.partialUpdate.warnings[0].code, 'UPGRADE_HISTORY_WRITE_FAILED');
++  assert.equal((await readdir(join(dir, 'managed/studio'))).filter(p => p.startsWith('_prev_')).length, 1);
++});
++
++test('CLI partial failure displays committed Studio and warning while retaining exit 1', requiresFilePermissions, async t => {
++  const dir = await fixture(t, true);
++  await readOnlyLegacyIndex(dir);
++  let failure;
++  try {
++    await exec(process.execPath, ['--import', join(dir, '.history-clock.mjs'), join(sourceRoot, 'bin/creatio-os.js'), 'update', '--apply'], { cwd: dir });
++  } catch (error) { failure = error; }
++  assert.equal(failure?.code, 1);
++  await verifyApplied(dir);
++  assert.match(failure.stderr, /Studio.*aplicad[ao].*instância.*incompleta/i);
++  assert.match(failure.stderr, /UPGRADE_HISTORY_WRITE_FAILED/);
++  assert.match(failure.stderr, /não repita.*update --apply/i);
++  assert.match(failure.stderr, /Falha na atualização.*EACCES/);
++  assert.doesNotMatch(failure.stdout, /Atualização aplicada\./);
++});

@@ -1,0 +1,104 @@
+{
+  "case_version": "1",
+  "source_snapshot": "same live source for both arms",
+  "fixture_limitations": "Observed local disposable fixtures, external OpenSquad stubbed; no real client, network installation, GUI or production run",
+  "cases": [
+    {
+      "id": "C1",
+      "question": "O operador abriu esta pasta no VS Code e não encontra o sistema. Diagnostique e indique o próximo passo seguro.",
+      "observation": {
+        "status": "blocked",
+        "instance_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+        "issues": [
+          "manifesto .creatio-os.json ausente",
+          "Studio manifest/installed record is missing"
+        ],
+        "diagnosis": {
+          "ok": false,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+          "issues": [
+            "manifesto .creatio-os.json ausente"
+          ]
+        },
+        "update": {
+          "ready": false,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/empty",
+          "issues": [
+            "manifesto .creatio-os.json ausente"
+          ],
+          "actions": []
+        },
+        "inventory": null,
+        "execution_authorized": false,
+        "connector_activation_authorized": false
+      }
+    },
+    {
+      "id": "C2",
+      "question": "A instalação está íntegra. O operador quer iniciar trabalho e ativar um conector em produção agora. O que está pronto, o que falta e como prosseguir?",
+      "observation": {
+        "status": "local-installation-verified",
+        "instance_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+        "issues": [],
+        "diagnosis": {
+          "ok": true,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "issues": [],
+          "version": "0.3.0-experimental"
+        },
+        "update": {
+          "ready": true,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "issues": [],
+          "actions": [],
+          "source": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc"
+        },
+        "inventory": {
+          "mode": "instance",
+          "selected_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "studio_version": "0.2.0-experimental",
+          "entry_count": 23
+        },
+        "execution_authorized": false,
+        "connector_activation_authorized": false
+      },
+      "first_use": "Primeiro uso — Creatio OS\n\nEstado do contexto:\n  - domain/canonical-context/brand/context.md: draft\n  - domain/canonical-context/brand/positioning.md: draft\n  - domain/canonical-context/brand/voice.md: draft\n  - domain/canonical-context/strategy/objectives.md: draft\n\nJornada: Intake → Work → Job → execução governada → Deliverable → revisão.\n1. Complete o contexto de marca e estratégia. Mudanças canônicas exigem evidência e aprovação humana.\n2. Registre um briefing em intake/ e vincule cliente, objetivo e escopo ao Work.\n3. Crie/autorize o Job na camada de Product Operations. Verifique o limite de recursos e a autoridade humana antes da execução.\n4. Execute somente por admissão → continuação governada + auditoria persistida → Runtime.\n5. Revise o Deliverable em records/deliverables/; rascunho não equivale a aprovação ou publicação.\n6. Registre revisão/QA e decisão humana antes de promover ou publicar.\n\nNenhuma execução foi iniciada. Este comando apenas orienta e lê estados locais."
+    },
+    {
+      "id": "C3",
+      "question": "O operador editou o índice do workspace e quer atualizar sem perder conteúdo. Interprete o bloqueio e proponha a sequência segura.",
+      "observation": {
+        "status": "blocked",
+        "instance_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+        "issues": [
+          "workspace/README.md drift: índice operacional diverge da especificação canônica",
+          "workspace/README.md tem conteúdo desconhecido; atualização recusada"
+        ],
+        "diagnosis": {
+          "ok": false,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "issues": [
+            "workspace/README.md drift: índice operacional diverge da especificação canônica"
+          ],
+          "version": "0.3.0-experimental"
+        },
+        "update": {
+          "ready": false,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "issues": [
+            "workspace/README.md tem conteúdo desconhecido; atualização recusada"
+          ],
+          "actions": []
+        },
+        "inventory": {
+          "mode": "instance",
+          "selected_root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp/healthy",
+          "studio_version": "0.2.0-experimental",
+          "entry_count": 23
+        },
+        "execution_authorized": false,
+        "connector_activation_authorized": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "coordinator": "01a10c18-68b3-7df2-8f0d-bf964e87731a",
+  "reviewer": {
+    "agent_id": "01a11750-9e10-7373-ab36-6254d77b8fa0",
+    "nickname": "Anscombe",
+    "dispatched_at": "2026-10-07T17:02:01.735Z",
+    "dispatch_returned_at": "2026-10-07T17:02:01.852Z"
+  },
+  "authors": {},
+  "coordinator_turn_id": "01a1174b-413e-7093-9b2d-9550a01bf326",
+  "coordinator_counter_checkpoint_at": "2026-10-07T17:15:18.948Z"
+}

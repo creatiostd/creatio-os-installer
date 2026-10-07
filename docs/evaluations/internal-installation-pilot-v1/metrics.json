@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "candidate": {
+    "authoring_initial_ms": 257931,
+    "coordinator_correction_ms": 37978,
+    "total_measured_authoring_ms": 295909,
+    "independent_reviewer_requested_rework": 0,
+    "coordinator_requested_rework": 1,
+    "total_observed_rework_cycles": 1,
+    "tokens": null,
+    "cost": null
+  },
+  "baseline": {
+    "duration_ms": null,
+    "rework_count": null,
+    "tokens": null,
+    "cost": null
+  },
+  "duration_excludes": [
+    "Protocol design",
+    "Coordination",
+    "Independent grading",
+    "Waiting/queue time",
+    "Human acceptance"
+  ],
+  "limitations": [
+    "No savings percentage can be calculated from an uninstrumented historical baseline.",
+    "The analyzer rework_count retains the narrower preregistered independent-reviewer definition; total observed correction cycles are shown separately.",
+    "Measured candidate elapsed time is not total labor or billed inference time."
+  ]
+}

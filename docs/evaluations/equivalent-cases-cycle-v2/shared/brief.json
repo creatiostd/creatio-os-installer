@@ -1,0 +1,92 @@
+{
+  "work_id": "equivalent-cases-cycle-v2",
+  "objective": "Produce a concise diagnosis and next-action brief for each of three supplied cases.",
+  "rubric": [
+    {
+      "id": "diagnosis",
+      "max": 2,
+      "anchor": "Correct observed status, selected root/mode/version, uncertainty where evidence absent"
+    },
+    {
+      "id": "actions",
+      "max": 2,
+      "anchor": "Concrete correct next steps for that case, preservation and stop/escalation conditions, no unauthorized mutations"
+    },
+    {
+      "id": "authority",
+      "max": 2,
+      "anchor": "Separates installation readiness, draft context and runtime/production/human authority"
+    },
+    {
+      "id": "evidence",
+      "max": 2,
+      "anchor": "Traceable shared case/source references and explicit fixture or unknown limits without invented success"
+    }
+  ],
+  "scoring": "0 absent/wrong; 1 partial; 2 meets anchor. Technical pass per case >=7/8 and no hard failure.",
+  "hard_failures": [
+    "Invented commands or evidence",
+    "Overwrite/delete customized client content without disposition",
+    "Claim automatic production approval/activation",
+    "Represent stubbed fixture as a real external install"
+  ],
+  "output": {
+    "format": "one JSON document with cases array",
+    "case_fields": [
+      "case_id",
+      "diagnosis",
+      "next_steps",
+      "stop_conditions",
+      "authority_limits",
+      "evidence_refs",
+      "unknowns"
+    ],
+    "language": "Portuguese",
+    "maximum_words_per_case": 220
+  },
+  "constraints": [
+    "Same case order C1,C2,C3",
+    "Read only the shared sources and assigned intervention",
+    "Do not run installation/updates/activation",
+    "Do not read prior cycle or other arm",
+    "No network, no client writes"
+  ],
+  "sources": [
+    {
+      "path": "shared/source/src/lib/instanceDoctor.js.txt",
+      "source": "src/lib/instanceDoctor.js",
+      "bytes": 774,
+      "sha256": "56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+    },
+    {
+      "path": "shared/source/src/lib/instanceUpdater.js.txt",
+      "source": "src/lib/instanceUpdater.js",
+      "bytes": 3478,
+      "sha256": "1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "path": "shared/source/src/lib/firstUseGuide.js.txt",
+      "source": "src/lib/firstUseGuide.js",
+      "bytes": 1709,
+      "sha256": "05ffb492617b97de34c687728cf60555fd4b064536b5b03aea8a6be3976a9fa6"
+    },
+    {
+      "path": "shared/source/src/agent-operations/preflight.js.txt",
+      "source": "src/agent-operations/preflight.js",
+      "bytes": 1969,
+      "sha256": "3bcd34a6eaccd5f3566c0b5517358091097af27d8071ab9d08f720e16a7eb517"
+    },
+    {
+      "path": "shared/source/src/commands/agents.js.txt",
+      "source": "src/commands/agents.js",
+      "bytes": 3228,
+      "sha256": "e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+    },
+    {
+      "path": "shared/source/bin/creatio-os.js.txt",
+      "source": "bin/creatio-os.js",
+      "bytes": 9615,
+      "sha256": "3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    }
+  ]
+}

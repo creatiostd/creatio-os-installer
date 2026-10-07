@@ -1,5 +1,13 @@
 # Creatio Agency Implementation Backlog
 
+## System Evolution V1 — authorized 2026-10-07
+
+The workspace-owner adopted the six-stage reusable installer construction
+program. Specification: `creatio-system-evolution-v1.md`; tracked execution:
+`../superpowers/plans/2026-10-07-system-evolution.md`. This is source development
+and local validation. Historical phase entries below remain evidence of their
+own checkpoints. Phase 10 connector activation still has its separate gate.
+
 Status: **active — Phase 3 calibration and governed promotions complete**
 
 Cross-environment implementation continuity is governed by

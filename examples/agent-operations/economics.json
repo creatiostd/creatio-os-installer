@@ -1,0 +1,14 @@
+{
+  "currency": "BRL",
+  "available_hours": 100,
+  "billable_fraction": 0.8,
+  "committed_hours": 40,
+  "labor_hourly_cost": 50,
+  "period_overhead": 800,
+  "tax_fraction": 0.1,
+  "target_margin": 0.2,
+  "revision_fraction": 0.1,
+  "variable_costs": 40,
+  "scope": [{ "item": "Synthetic example diagnosis", "hours": 10 }],
+  "evidence_refs": ["synthetic-fixture:costs", "synthetic-fixture:capacity"]
+}

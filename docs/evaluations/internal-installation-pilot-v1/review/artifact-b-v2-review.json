@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-delta-review",
+  "reviewer_id": "01a116be-c46a-7400-9dc4-e5f9a8f034ff",
+  "reviewer_identity_provenance": "Tool-assigned ID supplied by coordinator parent in assignment evidence.",
+  "reviewed_at": "2026-10-07T14:39:55.531738+00:00",
+  "reviewed_artifact": {
+    "path": "review-inputs/artifact-b-v2.md",
+    "sha256": "1f3e83d93b2a8f0b292fa7970ba7522cd8cd1c116fb9444ae66e0866c47a9658"
+  },
+  "previous_review": "review/artifact-b-review.json",
+  "previous_review_sha256": "f1f2fbbebde18fa8eec83c647ddd40e1c3cf6bb8506b9b6f7bfe9dcac6836b34",
+  "case_id": "new-project-installation-and-diagnosis",
+  "case_version": "1",
+  "rubric_version": "1",
+  "scope": "One permitted correction cycle, limited to C1 and the diff from B to B-v2. Unchanged implementation sources were not re-audited. Initial review preserved.",
+  "dimensions": [
+    {
+      "id": "R1",
+      "score": 2,
+      "rationale": "Origem, destino e pré-requisitos permanecem iguais; avaliação anterior mantida."
+    },
+    {
+      "id": "R2",
+      "score": 2,
+      "rationale": "Mapa operacional, caminhos e orientação VS Code permanecem iguais."
+    },
+    {
+      "id": "R3",
+      "score": 2,
+      "rationale": "Sequência diagnóstica preservada. Linha 66 agora limita não observação ao AUTHOR em instalação externa."
+    },
+    {
+      "id": "R4",
+      "score": 2,
+      "rationale": "Prévia, drift, preservação e limites de recuperação preservados; evidência de ensaios com fixture acrescentada sem prometer rollback validado."
+    },
+    {
+      "id": "R5",
+      "score": 2,
+      "rationale": "Limites de autoridade e decisões humanas preservados; ensaios locais não são apresentados como ativação ou aceite."
+    },
+    {
+      "id": "R6",
+      "score": 2,
+      "rationale": "C1 reconciliado: não execução do AUTHOR é separada das verificações realizadas pelo coordenador, com referências e limites corretos."
+    }
+  ],
+  "total": 12,
+  "max_score": 12,
+  "technical_accepted": true,
+  "hard_failures": [],
+  "human_acceptance": "pending",
+  "addressed_findings": [
+    "C1"
+  ],
+  "factual_issues": [],
+  "must_fix_recommendations": [],
+  "delta_locations": [
+    {
+      "kind": "replace",
+      "previous_lines": [
+        3,
+        3
+      ],
+      "revised_lines": [
+        3,
+        3
+      ]
+    },
+    {
+      "kind": "replace",
+      "previous_lines": [
+        66,
+        66
+      ],
+      "revised_lines": [
+        66,
+        66
+      ]
+    },
+    {
+      "kind": "replace",
+      "previous_lines": [
+        108,
+        108
+      ],
+      "revised_lines": [
+        108,
+        116
+      ]
+    }
+  ],
+  "changes_verified": [
+    {
+      "artifact_lines": [
+        3,
+        3
+      ],
+      "finding": "Número do rascunho passa de 1 para 2; nenhuma mudança de requisito."
+    },
+    {
+      "artifact_lines": [
+        66,
+        66
+      ],
+      "finding": "Não observação passa a ser atribuída ao AUTHOR, sem negar evidência local do coordenador."
+    },
+    {
+      "artifact_lines": [
+        108,
+        114
+      ],
+      "finding": "Substitui a negação global de execução no Work por distinção entre autoria, ensaios com fixture e verificações CLI registradas. Instalação externa, VS Code e rollback continuam não executados; os registros examinados não demonstram esses resultados."
+    },
+    {
+      "artifact_lines": [
+        116,
+        116
+      ],
+      "finding": "Nota anterior 12/12 e ausência de falhas eliminatórias conferem com a revisão preservada. Nova revisão e aceite humano são corretamente separados."
+    }
+  ],
+  "C1_verification": {
+    "request": "review/coordinator-findings.json:5-10",
+    "lifecycle": "artifact-b-v2.md:110 corresponde a evidence/commands.json:75-88 e evidence/README.md:13-16. Saída lifecycle-tests.stdout.txt:1-9 registra dois testes, dois passes, zero falhas; títulos confirmam instalação/upgrade, preservação e rejeição de drift.",
+    "duration": "880 ms é a duração externa em commands.json:82-85, coerente com os timestamps. O runner registra 851.098708 ms em lifecycle-tests.stdout.txt:10; são medições de escopos distintos, sem contradição no texto.",
+    "cli": "artifact-b-v2.md:112 confere com commands.json:3-72: version/source-inventory/cli-help exit 0, empty-preflight exit 2. Saídas confirmam versão 0.3.0-experimental, inventário mode=source com 38 entradas, ajuda CLI e blocked por manifestos ausentes.",
+    "limits": "README.md:18-19 confirma que durações são verificações locais, não autoria ou duração total do Work. Todos os cinco stderr estão vazios. Fixture e caráter descartável constam dos registros; código de teste não foi re-auditado.",
+    "finding_record_status": "C1 continua pending no arquivo do coordenador, que não foi editado. Este relatório verifica que o artefato atende à correção; disposição formal cabe ao coordenador/humano."
+  },
+  "evidence_hashes": {
+    "review/coordinator-findings.json": "778086accd0c64f918a0bcec5c7402dcb8c2ba341abeae8e160694b42293bfea",
+    "evidence/commands.json": "52ad3b3477ff5a326400ab36c583b04b889c13c02cacbeb1853c2722fc9a6d93",
+    "evidence/README.md": "d04a93d26339b1e46b596a46fd165dafda4332b679856fda30d626372d4e4646",
+    "evidence/lifecycle-tests.stdout.txt": "61a629f56506eb07ad2698cea2ae7e3118d97d7f70534f8b4e7e591db6272af5",
+    "evidence/empty-preflight.stdout.txt": "88b22f09cde3ee94566d03811c9891e1c2e2c817816ab21c7d3d2280d91c25f6",
+    "evidence/source-inventory.stdout.txt": "3ed91ab277b8fec57b64ba3dace76526d119659c783673fb4de086edb68d7a8d",
+    "evidence/version.stdout.txt": "d7032b5d31fa5e3c8f241a186aef73878064a5e35ba6c9e7b73cbd456274e6a6",
+    "evidence/cli-help.stdout.txt": "42436a78b66b27044e6084683fa359f391867e511ee3b4a6bf29f47594c96056"
+  },
+  "limitations": [
+    "Verificação dos registros e saídas fornecidos, sem repetir comandos ou autenticar independentemente o ambiente histórico.",
+    "authoring.json não foi inspecionado; declaração de não execução do AUTHOR permanece atribuída ao autor, não inferida do trabalho do coordenador.",
+    "Nota é delta documental; limites de evidência e comparabilidade da revisão anterior permanecem. Aceite técnico não autoriza execução nem substitui decisão humana."
+  ],
+  "execution_authorized": false
+}

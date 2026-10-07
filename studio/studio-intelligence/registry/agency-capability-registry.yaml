@@ -140,6 +140,188 @@ capabilities:
     evaluation_dimensions: [measurement-validity, causal-discipline, usefulness, scope-control]
     human_decisions: [direction, canonical-promotion]
 
+  # System Evolution: physical procedural realization only; instruction-ready.
+  # Professional quality and field calibration remain pending for these additions.
+  - id: system-design
+    family: business-strategy
+    definition: Produce a bounded architecture proposal connecting requirements to responsibility boundaries, interfaces, failure handling, and measurable acceptance.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [system-design]
+    evaluation_dimensions: [boundary-coherence, traceability, failure-containment, tradeoff-clarity]
+    human_decisions: [direction, commitment, risk]
+
+  - id: installation-diagnostics
+    family: review-quality
+    definition: Diagnose a selected installation and prepare a versioned lifecycle preview with contained, reproducible evidence.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [installation-diagnostics]
+    evaluation_dimensions: [root-isolation, version-fidelity, drift-classification, preservation-evidence]
+    human_decisions: [commitment, risk]
+
+  - id: integration-validation
+    family: review-quality
+    definition: Validate versioned interface compatibility and exact integration scope from contracts and bounded verification evidence.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [integration-validation]
+    evaluation_dimensions: [schema-compatibility, scope-isolation, health-evidence, failure-discipline]
+    human_decisions: [risk, commitment]
+
+  - id: evaluation-design
+    family: measurement-learning
+    definition: Define reproducible evaluation cases, acceptance criteria and independent grading before comparing specialist results.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [evaluation-design]
+    evaluation_dimensions: [case-coverage, rubric-specificity, grader-independence, metric-validity]
+    human_decisions: [direction, risk, canonical-promotion]
+
+  - id: operational-efficiency-analysis
+    family: measurement-learning
+    definition: Analyze observed flow, latency, resource use and rework with quality constraints and honest missing-data coverage.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [operational-efficiency-analysis]
+    evaluation_dimensions: [cohort-compatibility, denominator-integrity, unknown-preservation, quality-guardrails]
+    human_decisions: [direction, commitment, risk]
+
+  - id: delivery-verification
+    family: review-quality
+    definition: Prepare a draft delivery manifest by verifying contained artifacts, exact bytes, required files and acceptance evidence.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [delivery-verification]
+    evaluation_dimensions: [path-containment, artifact-integrity, acceptance-coverage, review-independence]
+    human_decisions: [commitment, risk, publication]
+
+  - id: requirements-refinement
+    family: business-strategy
+    definition: Turn a bounded request into traceable requirements, observable acceptance criteria and explicit unresolved decisions.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [requirements-refinement]
+    evaluation_dimensions: [intent-fidelity, acceptance-specificity, conflict-visibility, traceability]
+    human_decisions: [direction, commitment]
+
+  - id: structured-delegation
+    family: business-strategy
+    definition: Compile bounded task and handoff packets with explicit dependencies, write scopes, budgets and independent assurance.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [structured-delegation]
+    evaluation_dimensions: [requirement-coverage, dependency-validity, write-isolation, boundedness]
+    human_decisions: [direction, commitment, risk]
+
+  - id: context-engineering
+    family: research-intelligence
+    definition: Build a minimal, provenance-preserving context packet for a bounded task without promoting source content into authority.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [context-engineering]
+    evaluation_dimensions: [authority-preservation, scope-relevance, provenance, budget-transparency]
+    human_decisions: [risk, canonical-promotion]
+
+  - id: evidence-verification
+    family: review-quality
+    definition: Audit whether claims follow from inspectable evidence at the correct scope, version and observation time.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [evidence-verification]
+    evaluation_dimensions: [source-resolution, claim-entailment, counterevidence, calculation-integrity]
+    human_decisions: [risk, canonical-promotion]
+
+  - id: adversarial-review
+    family: review-quality
+    definition: Challenge a fixed proposal or artifact with concrete counterexamples, failure paths and disconfirming evidence.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [adversarial-review]
+    evaluation_dimensions: [independence, counterexample-specificity, impact-calibration, finding-traceability]
+    human_decisions: [risk, direction, publication]
+
+  - id: experiment-design
+    family: measurement-learning
+    definition: Design a bounded comparison that can distinguish a proposed improvement from noise, confounding and quality regression.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [experiment-design]
+    evaluation_dimensions: [falsifiability, comparability, guardrail-integrity, analysis-discipline]
+    human_decisions: [direction, commitment, risk]
+
+  - id: learning-synthesis
+    family: measurement-learning
+    definition: Convert versioned trial and delivery observations into bounded learning candidates with contrary evidence and transfer limits.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [learning-synthesis]
+    evaluation_dimensions: [observation-separation, counterevidence, transfer-discipline, testability]
+    human_decisions: [direction, canonical-promotion]
+
+  - id: business-discovery
+    family: business-strategy
+    definition: Structure supplied stakeholder evidence into a bounded problem, desired outcomes, constraints and unresolved commercial assumptions.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [business-discovery]
+    evaluation_dimensions: [problem-fidelity, stakeholder-coverage, evidence-separation, assumption-visibility]
+    human_decisions: [direction, commitment]
+
+  - id: opportunity-qualification
+    family: business-strategy
+    definition: Assess a candidate service opportunity against evidence of need, fit, feasibility, decision access and commercial uncertainty.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [opportunity-qualification]
+    evaluation_dimensions: [need-evidence, fit, feasibility, unknown-discipline]
+    human_decisions: [direction, commitment, risk]
+
+  - id: service-scoping
+    family: business-strategy
+    definition: Define a reviewable service scope with outcomes, boundaries, deliverables, dependencies and change conditions.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [service-scoping]
+    evaluation_dimensions: [boundary-clarity, acceptance-completeness, dependency-visibility, estimate-discipline]
+    human_decisions: [direction, commitment, risk]
+
+  - id: service-economics
+    family: business-strategy
+    definition: Model service contribution, effort and capacity scenarios using explicit cost evidence and transparent assumptions.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [service-economics]
+    evaluation_dimensions: [cost-coverage, unit-integrity, formula-correctness, sensitivity-transparency]
+    human_decisions: [commitment, direction, risk]
+
+  - id: case-evidence
+    family: research-intelligence
+    definition: Assemble a reusable case evidence draft connecting problem, intervention, observed outcome and limits without overstating attribution.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [case-evidence]
+    evaluation_dimensions: [claim-traceability, baseline-validity, attribution-discipline, reuse-scope]
+    human_decisions: [risk, publication, canonical-promotion]
+
+  - id: commercial-learning
+    family: measurement-learning
+    definition: Synthesize observed discovery, qualification, proposal and delivery economics into bounded commercial learning candidates.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [commercial-learning]
+    evaluation_dimensions: [cohort-validity, outcome-completeness, economic-traceability, learning-discipline]
+    human_decisions: [direction, commitment, canonical-promotion]
+
+  - id: decision-briefing
+    family: business-strategy
+    definition: Prepare a concise, evidence-linked decision brief with alternatives, consequences, uncertainty and the correct existing human owner.
+    maturity: realized
+    method_refs: [system-evolution-specialist-method]
+    skill_refs: [decision-briefing]
+    evaluation_dimensions: [decision-clarity, option-fairness, evidence-traceability, authority-preservation]
+    human_decisions: [direction, commitment, taste, risk, canonical-promotion, publication]
+
 services:
   - id: brand-strategy
     outcome: Evidence-grounded diagnosis, positioning, brand platform, and creative direction.
