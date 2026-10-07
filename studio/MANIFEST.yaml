@@ -134,6 +134,7 @@ manifest:
         - case-evidence/SKILL.md
         - commercial-learning/SKILL.md
         - decision-briefing/SKILL.md
+        - claim-verification/SKILL.md
 
     methods:
       description: >
@@ -153,6 +154,8 @@ manifest:
         - platform-metrics-analysis.md
         - competitive-evidence-discipline.md
         - system-evolution-specialist-method.md
+        - claim-verification-discipline.md
+        - client-input-discipline.md
 
     templates:
       description: >
@@ -172,6 +175,9 @@ manifest:
         - performance-insights.template.md
         - competitive-corpus.template.md
         - competitive-brief.template.md
+        - claim-ledger.template.md
+        - benchmark-register.template.md
+        - client-input-register.template.md
 
     qa:
       description: >

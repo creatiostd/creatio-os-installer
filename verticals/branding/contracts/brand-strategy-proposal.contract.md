@@ -1,6 +1,6 @@
 ---
 id: brand-strategy-proposal.contract
-version: "0.1.0-experimental"
+version: "0.2.0-experimental"
 description: >
   Contrato para a proposta de estratégia de marca (brand-strategy-proposal)
   produzida pelo skill `brand-strategy-formulation`. Não generaliza para
@@ -70,6 +70,7 @@ frontmatter_schema:
     - rework_reason
     - blocking_findings
     - supersedes
+    - view
 
 content_structure:
   body_sections:
@@ -89,9 +90,9 @@ content_structure:
     "Diferenciação", "Proposta de Valor" e "Proposta de Posicionamento" cita
     sua origem: um documento de context_refs aprovado, o brand_audit_report_ref
     (quando presente, com o nível de incerteza que a auditoria já atribuiu),
-    ou input explícito de Work. Premissas sem essa origem pertencem a
+    ou uma stone do client-input-register (in-NN). Opinions do cliente e premissas sem essa origem pertencem a
     "Suposições", nunca ao corpo do diagnóstico.
-  mandatory_citations: ["context_refs (quando existentes)", "brand_audit_report_ref (quando presente)", "explicit Work input"]
+  mandatory_citations: ["context_refs (quando existentes)", "brand_audit_report_ref (quando presente)", "stone do client-input-register (in-NN)"]
 
 # Sem registries_required / adapters_required: este Vertical não declara
 # registries nem adapters (ver manifest.creatio-vertical.json: adapters: []).
@@ -104,7 +105,7 @@ limitations:
 ---
 
 # Contract — brand-strategy-proposal.contract.md
-# Version: 0.1.0-experimental
+# Version: 0.2.0-experimental
 # Domain: brand-strategy (not generalizable to recurring content-communication pieces)
 # Source of truth for contracts: this file (not derived from blueprints or standards).
 # The blueprint applies this contract via the `contracts` field in

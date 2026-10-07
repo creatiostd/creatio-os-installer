@@ -18,7 +18,7 @@
 id: brand-strategy-formulation
 realizes_capability: brand-strategy-formulation
 applies_to_method: strategic-brand-development
-version: "0.2.0-experimental"
+version: "0.3.0-experimental"
 purpose: >
   Formular estratégia de marca durável — diagnóstico estratégico, prioridade
   de audiência, diferenciação, proposta de valor, proposta de posicionamento
@@ -31,6 +31,17 @@ applies_to_agents: [brand-strategist]
 enforced_by_standards: [evidence-before-assertion, context-grounded, human-checkpoint-always]
 source: "studio:skills/brand-strategy-formulation"
 changelog:
+  - version: "0.3.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Inputs do cliente deixam de ser evidência por origem: o novo passo 0
+      os classifica em stone / opinion / diretriz conforme
+      `client-input-discipline` e escreve o `client-input-register`.
+      Somente stones são evidência; diretrizes são restrições; opinions
+      viram suposições ou perguntas de pesquisa. A proposta passa a ser
+      escrita como `view: v1`, e o novo passo 11 (modo validação) escreve a
+      `view: v2` e a Matriz Two-Views quando há validação com o cliente.
+    issue: "stone-opinion two-views design spec (docs/superpowers/specs/2026-09-23-stone-opinion-two-views-design.md)"
   - version: "0.2.0-experimental"
     date: "2026-09-23"
     change: >
@@ -88,17 +99,25 @@ channel pieces) — those are served by `content-strategy-formulation`,
   evidência de posicionamento e diferenciação relativos aos concorrentes.
   Briefs em `draft` são ignorados; sua ausência nunca bloqueia esta
   formulação.
-- **Inputs estratégicos explícitos** fornecidos pelo operador (briefing,
-  decisões de negócio já tomadas, restrições declaradas) — tratados como
-  evidência de origem `WORK`/`CALLER`, nunca inferidos.
+- **Inputs do cliente** fornecidos pelo operador (briefing, decisões de
+  negócio já tomadas, restrições declaradas) — classificados em `stone` /
+  `opinion` / `diretriz` conforme `studio/methods/client-input-discipline.md`:
+  somente stones são evidência, diretrizes são restrições obrigatórias e
+  opinions nunca são evidência. Nunca inferidos.
 
 Este skill nunca lê nem depende de dados específicos de um cliente que
-não tenham sido fornecidos como Contexto aprovado ou input explícito do
-Work. Nunca fabrica fatos de negócio, dados de mercado ou pesquisa
-ausentes.
+não tenham sido fornecidos como Contexto aprovado ou como input do
+cliente classificado no `client-input-register`. Nunca fabrica fatos de
+negócio, dados de mercado ou pesquisa ausentes.
 
 ## 3. Framework operacional
 
+0. **Classificar os inputs do cliente.** Cada afirmação do cliente vira
+   uma linha `in-NN` do `client-input-register` (template
+   `studio/templates/client-input-register.template.md`), classificada
+   como `stone`, `opinion` ou `diretriz` conforme o Method
+   `client-input-discipline`. O registro é escrito com `state: draft` e
+   `validacao_cliente: pendente`.
 1. **Ler o Contexto canônico aprovado disponível.** Registrar
    explicitamente qual dos cinco documentos de `brand/` está presente e
    aprovado, e qual está ausente — a ausência é um gap declarado, nunca
@@ -113,7 +132,7 @@ ausentes.
    também um documento de Contexto aprovado.
 3. **Separar o que é evidência do que é interpretação.** Toda leitura
    direta de uma fonte (Contexto aprovado, brand-audit-report aprovado,
-   competitive-brief aprovado, input explícito do operador) é **evidência**/**observação**. Qualquer
+   competitive-brief aprovado, stone do registro (`in-NN`)) é **evidência**/**observação**. Qualquer
    inferência sobre o que essa evidência sugere é **interpretação**,
    e deve ser marcada como tal — nunca apresentada como fato.
 4. **Registrar suposições explicitamente.** Quando a formulação precisar
@@ -121,6 +140,8 @@ ausentes.
    premissa é uma **suposição** (assumption) e deve ser listada como tal,
    nunca silenciosamente incorporada ao diagnóstico como se fosse
    observação.
+   Toda opinion de que a formulação precise entra como suposição citando
+   seu `in-NN`; diretrizes entram como restrições, nunca como evidência.
 5. **Sintetizar o diagnóstico estratégico** a partir das evidências e
    interpretações reunidas nos passos 1–3: o que a marca é hoje, para
    quem, e que tensões ou lacunas o Contexto/evidência revelam.
@@ -139,10 +160,21 @@ ausentes.
    em que a formulação identificou mais de um caminho estratégico
    plausível e não há evidência suficiente para escolher entre eles sem
    uma decisão humana explícita.
-10. **Escrever a proposta candidata** (`brand-strategy-proposal`) com
-    `state: draft`. O path concreto de escrita é definido pelo Vertical
-    que consome este skill (W6 bindings layer); este skill não o
-    encodifica.
+10. **Escrever a proposta candidata** (`brand-strategy-proposal`) com `state: draft` e `view: v1`, preencher `proposal_v1` no registro.
+    A v1 é formulada somente com stones, diretrizes e evidência aprovada
+    ou pública; opinions entram na v1 somente como suposições ou perguntas
+    de pesquisa, nunca como evidência nem como base de uma decisão
+    proposta. O path concreto de escrita é definido pelo Vertical que
+    consome este skill (W6 bindings layer); este skill não o encodifica.
+11. **Modo validação** — somente quando existe feedback do cliente sobre a
+    v1. Classificar o feedback como novos `in-NN` no registro, escrever a
+    proposta validada com `state: draft` e `view: v2` como artefato
+    separado (a v1 nunca é sobrescrita), preencher `proposal_v2` no
+    registro, marcar `validacao_cliente: realizada` e preencher a seção 3
+    do registro (Matriz Two-Views) seguindo as regras da matriz do
+    template. Sem validação, o registro declara
+    `validacao_cliente: nao-realizada` e a v1 vai sozinha para o
+    checkpoint.
 
 ## 4. Output
 
@@ -164,14 +196,15 @@ proposta.
 
 - `evidence-before-assertion` — todo diagnóstico e toda interpretação
   cita a evidência (Contexto aprovado, brand-audit-report aprovado, ou
-  input explícito do operador) que a sustenta; suposições são marcadas
-  como tal, nunca misturadas com fato.
+  stone do registro) que a sustenta; suposições (incluindo opinions do
+  cliente) são marcadas como tal, nunca misturadas com fato.
 - `context-grounded` — toda referência ao Contexto do cliente cita o
   documento aprovado específico; um documento de Contexto ausente ou
   não aprovado é declarado abertamente, nunca preenchido com conteúdo
   genérico.
 - `human-checkpoint-always` — a proposta não avança de `draft`/`proposed`
-  para `approved` sem um checkpoint humano explícito.
+  para `approved` sem um checkpoint humano explícito, nem com linha da
+  Matriz Two-Views sem decisão humana.
 
 ## 6. What this skill does NOT do
 
@@ -185,7 +218,9 @@ proposta.
   pieces — those remain the responsibility of the existing Studio
   skills that already serve them.
 - It does not fabricate client facts, market data, or research findings
-  that were not provided as approved Context or explicit Work input.
+  that were not provided as approved Context or as a classified client
+  input in the `client-input-register` (only a `stone` counts as
+  evidence).
 - It does not replace Research, Review, QA, or Context Governance.
 
 ## 7. Composition with other Skills

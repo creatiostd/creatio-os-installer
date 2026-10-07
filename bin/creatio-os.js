@@ -12,6 +12,7 @@ import { startLoop, getLoopStatus, stopLoop } from '../src/lib/loopController.js
 import { LOOP_CONTROLLER_ERROR_CODES } from '../src/lib/loopController.js';
 import { runExecutionBridge } from '../src/lib/loopExecution.js';
 import { registerAgentCommands } from '../src/commands/agents.js';
+import { runClaimsCheck } from '../src/commands/claims.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -236,6 +237,24 @@ program
           console.error('❌ Erro ao desativar Loop:', err.message);
           process.exitCode = 1;
         }
+      }),
+  );
+
+program
+  .command('claims')
+  .description('Verificação de afirmações em deliverables do Studio')
+  .addCommand(
+    new Command('check')
+      .description('Extrai e verifica afirmações; escreve o registro de afirmações (ledger)')
+      .argument('[deliverable]', 'deliverable markdown a verificar')
+      .option('--benchmarks <yaml>', 'registro de benchmarks do cliente')
+      .option('--corpus <md>', 'competitive-corpus que o deliverable citou')
+      .option('--as-of <date>', 'data de referência ISO (padrão: hoje, UTC)')
+      .option('--out <path>', 'caminho do ledger (padrão: <deliverable>.claims.md)')
+      // Usage errors exit 2, not commander's default 1: exit 1 means "a claim blocks".
+      .exitOverride((err) => process.exit(err.exitCode === 0 ? 0 : 2))
+      .action(async (deliverable, opts) => {
+        process.exitCode = await runClaimsCheck(deliverable, opts);
       }),
   );
 

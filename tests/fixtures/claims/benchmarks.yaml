@@ -1,0 +1,14 @@
+state: approved
+approved_by: "operador"
+benchmarks:
+  - benchmark_id: "ctr-meta-br"
+    metric: "CTR médio de anúncios"
+    value: 1.2
+    unit: "%"
+    scope: "Meta · Brasil · varejo"
+    source_name: "Relatório setorial (fixture)"
+    source_url: "https://example.com/relatorio"
+    origin: public
+    as_of: "2026-09-01"
+    recorded_at: "2026-09-02"
+    recorded_by: manual

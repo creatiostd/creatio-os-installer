@@ -1,9 +1,19 @@
 ---
 id: evidence-before-assertion
-version: "0.4.0-experimental"
+version: "0.5.0-experimental"
 scope: universal
 enforced_by: [content-strategist, creative-director, multichannel-producer, quality-reviewer, performance-analyst, competitive-researcher]
 changelog:
+  - version: "0.5.0-experimental"
+    date: "2026-09-23"
+    change: >
+      Torna o standard verificável em todo deliverable do Studio: adiciona
+      uma linha à tabela semântica (benchmark de mercado só é evidência
+      com `bench:<id>` de um registro de benchmarks aprovado, com dado de
+      menos de 120 dias, conforme
+      `studio/methods/claim-verification-discipline.md`) e a regra do
+      registro de afirmações antes do checkpoint humano.
+    issue: "claim-verification design spec (docs/superpowers/specs/2026-09-23-claim-verification-design.md)"
   - version: "0.4.0-experimental"
     date: "2026-09-23"
     change: >
@@ -78,6 +88,7 @@ que elas implicitamente afirmam:
 | "o público", "os leitores" (sem qualificador) | comportamento único do público | o público é definido em `brand/audience.md`; se o trecho não cita esse doc, é generalização |
 | número de performance de plataforma (alcance, impressões, cliques, taxa de engajamento etc.) | medição real da plataforma na janela declarada | proveniência `tool_id` + `pulled_at` + janela, conforme `studio/methods/platform-metrics-analysis.md`; sem ela o número é suposição |
 | afirmação sobre concorrente (posicionamento, oferta, conteúdo, preço) | observação real do concorrente | `source_id` de um `competitive-corpus` aprovado, com nível de incerteza; origem `client-supplied` isolada nunca acima de `INDICATES`, conforme `studio/methods/competitive-evidence-discipline.md`; uma citação `brief:` de um `competitive-brief` aprovado também conta como evidência, preservando o nível do item do brief |
+| benchmark de mercado (média de setor, CPM, CTR, custo por lead de terceiros) | referência de mercado vigente | `bench:<benchmark_id>` de um registro de benchmarks do cliente aprovado, com `as_of` de menos de 120 dias na data da checagem, conforme `studio/methods/claim-verification-discipline.md`; estimativa de ferramenta de terceiros não conta |
 
 **Regra:** se uma dessas construções aparece em uma peça e o trecho
 apontado da peça não cita o documento de contexto que sustentaria o
@@ -88,6 +99,16 @@ apontando a construção exata e o trecho.
 exemplos rotulados como exemplo, e a formulação de problema/questão
 ("antes de produzir, qual versão vale como referência?"), que
 descrevem a situação, não afirmam frequência.
+
+## Registro de afirmações antes do checkpoint
+
+Todo deliverable do Studio chega ao checkpoint humano acompanhado de um
+registro de afirmações em `state: proposed` cujo `deliverable_sha256`
+bate com o texto entregue. O registro é produzido pela Skill
+`claim-verification` (comando `creatio-os claims check` mais o
+julgamento do agente), conforme
+`studio/methods/claim-verification-discipline.md`. Registro com
+bloqueio, ausente ou com hash diferente impede o checkpoint.
 
 ## Exemplo de falha (abstrato)
 

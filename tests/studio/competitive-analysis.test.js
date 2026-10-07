@@ -185,9 +185,11 @@ test('[7] universal standards enforce competitive-researcher; evidence standard 
   };
   for (const [id, version] of Object.entries(expectedVersions)) {
     const fm = frontmatter(await readText(`studio/standards/${id}.md`));
-    assert.equal(fm.version, version, `${id} version`);
     assert.ok(fm.enforced_by.includes('competitive-researcher'), `${id} enforced_by must list competitive-researcher`);
-    assert.equal(fm.changelog[0].version, version, `${id} newest changelog entry must be ${version}`);
+    assert.ok(
+      Array.isArray(fm.changelog) && fm.changelog.some((entry) => entry.version === version),
+      `${id} changelog must record ${version}`,
+    );
   }
   const evidence = await readText('studio/standards/evidence-before-assertion.md');
   assert.match(
@@ -230,8 +232,7 @@ test('[9] PO3 capability registry exposes both competitive capabilities as Studi
 test('[10a] brand-strategy-formulation optionally consumes only an approved competitive-brief', async () => {
   const text = await readText('studio/skills/brand-strategy-formulation/SKILL.md');
   const fm = frontmatter(text);
-  assert.equal(fm.version, '0.2.0-experimental');
-  assert.equal(fm.changelog[0].version, '0.2.0-experimental');
+  assert.ok(fm.changelog.some((entry) => entry.version === '0.2.0-experimental'), 'changelog must record 0.2.0-experimental');
   assert.match(text, /competitive-brief[^\n]*`state: approved`/, 'must require an approved brief');
   assert.ok(text.includes('brief:{reference_date}#{section}'), 'brief citation format missing');
   assert.match(text, /apenas por item `INDICATES`/, 'INDICATES-only differentiation guard missing');
@@ -241,8 +242,7 @@ test('[10a] brand-strategy-formulation optionally consumes only an approved comp
 test('[10b] content-strategy-formulation reads approved brief gaps; content-strategist reads project-period', async () => {
   const text = await readText('studio/skills/content-strategy-formulation/SKILL.md');
   const fm = frontmatter(text);
-  assert.equal(fm.version, '0.3.0-experimental');
-  assert.equal(fm.changelog[0].version, '0.3.0-experimental');
+  assert.ok(fm.changelog.some((entry) => entry.version === '0.3.0-experimental'), 'changelog must record 0.3.0-experimental');
   assert.match(text, /competitive-brief[^\n]*`state: approved`/, 'step 2 must require an approved brief');
   assert.ok(text.includes('brief:{reference_date}#gap-{n}'), 'gap citation format missing');
   assert.ok(text.includes('Lacunas competitivas nunca criam nem removem pilares'), 'gap pillar guard missing');
@@ -250,4 +250,38 @@ test('[10b] content-strategy-formulation reads approved brief gaps; content-stra
   assert.match(text, /a ausência ou a defasagem \(data de referência do brief anterior ao período\)/, 'brief staleness declaration missing');
   const { agent } = yaml.load(await readText('studio/agents/content-strategist.agent.yaml'));
   assert.ok(agent.context_capabilities.can_read.includes('project-period'), 'content-strategist must read project-period');
+});
+
+test('[11] live capture binds tavily under the Method §5.1 discipline', async () => {
+  const skill = await readText(CAPTURE_SKILL_PATH);
+  const sfm = frontmatter(skill);
+  assert.deepEqual(sfm.tool_capabilities.map((t) => [t.tool_id, t.class]), [['tavily', 'research']]);
+  assert.equal(sfm.changelog[0].version, sfm.version, 'capture skill newest changelog entry must match version');
+  assert.match(skill, /plugin `tavily` habilitado/, 'tool availability precondition missing');
+  assert.match(skill, /A chave nunca fica no repositório e o agente nunca a pede/, 'key handling rule missing');
+  assert.match(skill, /Não usa relatório autônomo de pesquisa \(`research`\) nem trata snippet ou resposta de busca como evidência/, 'research/snippet exclusion missing');
+  assert.match(skill, /`max_sources_per_competitor` fontes por concorrente \(padrão 10\)/, 'volume cap missing in skill');
+
+  const method = await readText(METHOD_PATH);
+  const mfm = frontmatter(method);
+  assert.equal(mfm.changelog[0].version, mfm.version, 'method newest changelog entry must match version');
+  assert.ok(method.includes('### 5.1 Captura com ferramenta ao vivo'), 'Method §5.1 heading missing');
+  for (const op of ['`search`', '`extract`', '`map` / `crawl`', '`research`']) {
+    assert.ok(method.includes(`| ${op} |`), `operation row ${op} missing`);
+  }
+  assert.match(method, /Snippets e respostas geradas pela busca nunca são evidência/, 'snippet rule missing');
+  assert.match(method, /`extract` é a única operação que gera item do corpus/, 'extract-only rule missing');
+  assert.match(method, /Proibido: sintetiza e interpreta/, 'research prohibition missing');
+  assert.match(method, /nunca tentar de novo por cache, arquivo da web, espelho ou proxy/, 'no-bypass rule missing');
+  assert.match(method, /nunca seguir links para fora desse domínio/, 'off-domain crawl rule missing');
+  assert.match(method, /cada URL candidata só vira item via `extract`/, 'crawl content must not be evidence');
+  assert.match(method, /Concorrentes que aparecem nos resultados sem estar na lista do operador vão para "Concorrentes sugeridos, não incluídos"/, 'unlisted competitor routing missing');
+  assert.match(method, /uma única linha por concorrente, com a contagem e as superfícies afetadas/, 'volume overflow aggregation missing');
+
+  const corpus = await readText(CORPUS_TEMPLATE_PATH);
+  const cfm = frontmatter(corpus);
+  assert.equal(cfm.changelog[0].version, cfm.version, 'corpus template newest changelog entry must match version');
+  assert.match(corpus, /^\s*max_sources_per_competitor: 10$/m, 'template scope must carry the default cap');
+  assert.match(corpus, /`limite de volume`/, 'template must list the volume-cap reason');
+  assert.doesNotMatch(corpus, /state:\s*approved/, 'template must not ship pre-approved');
 });

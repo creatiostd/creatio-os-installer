@@ -138,7 +138,7 @@ integration:
     - studio/studio-intelligence/registry/agency-capability-registry.yaml
     - studio/studio-intelligence/registry/agency-role-registry.yaml
   artifact_sha256:
-    studio/MANIFEST.yaml: 0069d6689a550f82d9c0eac32ced14b5cd025ebbcb59208e431fcc7aec0bb69b
+    studio/MANIFEST.yaml: 42516a96e2dfa56990d9ba36ed8b0de95fee8acdc3cf508063d13a8fe7280cc0
     studio/agents/delivery-engineer.agent.yaml: fb0b8f02688aa9e83f7c939b3eed7374c3a8825688f1f5a54fc788ea43b22304
     studio/agents/engagement-lead.agent.yaml: fd0d37a58d43aa8580f988ab15d3b191cb2f619c5188ef98fb58bdd52dde4672
     studio/agents/evaluation-engineer.agent.yaml: e7e38c607303bff055dd7cc716233805abd39ff946f69e1fa8ffac7bbf52ce19
@@ -147,7 +147,7 @@ integration:
     studio/agents/operations-analyst.agent.yaml: c5f8ba4aed7282040e04efd847799c006840e490bb7f61dc931c00bc22fb3387
     studio/agents/opportunity-analyst.agent.yaml: 2283d27a5affe53ce99a009ecb38bacc21f93673c0f9cc25371ba2823f9ab41a
     studio/agents/performance-analyst.agent.yaml: e73dceadf19585a55573f7a526b5f52fa6e24198ef983ee5e2558a58c1674c7e
-    studio/agents/quality-reviewer.agent.yaml: a7c67953dbcab76b2d13d18d3964a50b1a7e13f086d4ccc41f7a7ee7ebdae378
+    studio/agents/quality-reviewer.agent.yaml: 28bd31cbb689fb75afa3da92de11d56958a2b7fa6b2d1601a3d9348e4ea7c1a9
     studio/agents/service-economics-analyst.agent.yaml: df8c0d7adba8da1ab1d5dad7f63b6ef4c1ef90e69b716f8f4c4e7a74ba778bae
     studio/agents/systems-architect.agent.yaml: f93e513114e416049a946bf38db01cdf5d6bfd0e4ca92ef0390c7c866b7b8811
     studio/methods/system-evolution-specialist-method.md: dbafb16238224060ccd82d00a32a8f65112d55a9bab83902982578698b0b26d7
