@@ -1,0 +1,54 @@
+{
+  "technical_criteria": [
+    {
+      "id": "A1",
+      "claim": "Failed history is explicitly reported after committed upgrade",
+      "tests": [
+        "history write failure reports applied state without rollback or lost client content",
+        "updater propagates nonfatal audit warning after real applied upgrade"
+      ]
+    },
+    {
+      "id": "A2",
+      "claim": "State, previous snapshot and client bytes preserved",
+      "tests": [
+        "history write failure reports applied state without rollback or lost client content"
+      ]
+    },
+    {
+      "id": "A3",
+      "claim": "Real CLI warns without failure exit or retry instruction",
+      "tests": [
+        "CLI explicitly warns after applied upgrade with missing history and does not encourage retry"
+      ]
+    },
+    {
+      "id": "A4",
+      "claim": "Normal history, preview and no-op preserved",
+      "tests": [
+        "CLI successful history path stays clean and subsequent update is a no-op",
+        "CLI explicitly warns after applied upgrade with missing history and does not encourage retry"
+      ]
+    },
+    {
+      "id": "A5",
+      "claim": "Regression and continuity",
+      "tests": [
+        "evidence/review-f1-green.log:28/28",
+        "evidence/full-regression-v2.log:2675/2675"
+      ]
+    },
+    {
+      "id": "F1",
+      "claim": "Downstream index failure preserves committed upgrade state and warnings with exit1",
+      "tests": [
+        "partial updater failure retains committed Studio and audit warning",
+        "CLI partial failure displays committed Studio and warning while retaining exit 1"
+      ],
+      "red": "evidence/review-f1-red.log",
+      "green": "evidence/review-f1-green.log"
+    }
+  ],
+  "human_acceptance": "pending",
+  "scope": "source worktree; disposable instances only"
+}

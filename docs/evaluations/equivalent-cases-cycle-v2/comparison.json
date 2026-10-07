@@ -1,0 +1,262 @@
+{
+  "arms": {
+    "candidate": {
+      "arm": "arm-x",
+      "artifact": "arm-x/answers-v1.json",
+      "score": 24,
+      "maximum": 24,
+      "accepted": true,
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        }
+      ],
+      "authoring_ms": 109562,
+      "stages": [
+        {
+          "revision": 1,
+          "start": 1791384964130,
+          "finish": 1791385073692,
+          "duration_ms": 109562,
+          "start_utc": "2026-10-07T14:56:04.130Z",
+          "finish_utc": "2026-10-07T14:57:53.692Z",
+          "stage": "authoring",
+          "self_reported": true,
+          "tokens": null,
+          "cost": null
+        }
+      ],
+      "revisions": [],
+      "rework_count": 0,
+      "dispatch_to_actor_complete_ms": 127947,
+      "native_usage": {
+        "input_tokens": 281463,
+        "cached_input_tokens": 223360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3017,
+        "reasoning_output_tokens": 405,
+        "total_tokens": 284480
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116dd-2108-7953-9d3d-cc6961e699e7",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ]
+    },
+    "baseline": {
+      "arm": "arm-y",
+      "artifact": "arm-y/answers-v1.json",
+      "score": 24,
+      "maximum": 24,
+      "accepted": true,
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        }
+      ],
+      "authoring_ms": 96041,
+      "stages": [
+        {
+          "revision": 1,
+          "start": 1791384962996,
+          "finish": 1791385059037,
+          "duration_ms": 96041,
+          "stage": "authoring",
+          "self_reported": true,
+          "tokens": null,
+          "cost": null
+        }
+      ],
+      "revisions": [],
+      "rework_count": 0,
+      "dispatch_to_actor_complete_ms": 112778,
+      "native_usage": {
+        "input_tokens": 267947,
+        "cached_input_tokens": 210048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3054,
+        "reasoning_output_tokens": 340,
+        "total_tokens": 271001
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116dd-21b2-7132-8d62-81077f54d839",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ]
+    }
+  },
+  "model_effort_match": true,
+  "delta": {
+    "authoring_ms": 13521,
+    "authoring_percent": 14.078362366072827,
+    "native_tokens": 13479,
+    "native_tokens_percent": 4.973782384566849
+  },
+  "shared_usage": {
+    "coordinator": {
+      "id": "01a10c18-68b3-7df2-8f0d-bf964e87731a",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/05/rollout-2026-10-05T09-44-48-01a10c18-68b3-7df2-8f0d-bf964e87731a.jsonl",
+      "started_at": "2026-10-07T14:50:45.604Z",
+      "completed_at": null,
+      "counter_checkpoint_at": "2026-10-07T15:09:46.884Z",
+      "usage": {
+        "input_tokens": 3229574,
+        "cached_input_tokens": 3177088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 25781,
+        "reasoning_output_tokens": 9338,
+        "total_tokens": 3255355
+      },
+      "counter_before": {
+        "input_tokens": 84490562,
+        "cached_input_tokens": 56284032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 304171,
+        "reasoning_output_tokens": 44290,
+        "total_tokens": 84794733
+      },
+      "counter_after": {
+        "input_tokens": 87720136,
+        "cached_input_tokens": 59461120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329952,
+        "reasoning_output_tokens": 53628,
+        "total_tokens": 88050088
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116d8-6fc7-7cb2-b155-3bfb026e0bde",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 19,
+      "scope": "latest coordinator turn",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "6257ab230ed1d5b778ce7963a34e7d2d256e9ac56f3e497d88e92914d521dab0"
+    },
+    "reviewer": {
+      "id": "01a116e0-3cd5-7f81-941d-3f53d62e4eae",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/07/rollout-2026-10-07T11-59-16-01a116e0-3cd5-7f81-941d-3f53d62e4eae.jsonl",
+      "started_at": "2026-10-07T14:59:17.004Z",
+      "completed_at": "2026-10-07T15:01:13.321Z",
+      "counter_checkpoint_at": "2026-10-07T15:01:13.312Z",
+      "usage": {
+        "input_tokens": 383527,
+        "cached_input_tokens": 355456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2683,
+        "reasoning_output_tokens": 539,
+        "total_tokens": 386210
+      },
+      "counter_before": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "counter_after": {
+        "input_tokens": 383527,
+        "cached_input_tokens": 355456,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2683,
+        "reasoning_output_tokens": 539,
+        "total_tokens": 386210
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a116e0-3d53-7330-a0e5-24046d14bbc5",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 8,
+      "scope": "entire fresh assigned actor, all revision turns",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "524204949b7fd228cabefa3dff13bc781d7f645e9afbce7b0a8f4a7fd7ec5a73"
+    }
+  },
+  "financial_improvement_proven": false,
+  "field_effectiveness_proven": false,
+  "human_acceptance": "pending"
+}

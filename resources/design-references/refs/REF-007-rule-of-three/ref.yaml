@@ -1,0 +1,22 @@
+id: REF-007
+title: "Regra do Três no design gráfico (carrossel, 4 aplicações do número 3)"
+source: "carrossel visto no Instagram (capturas de tela de 2026-09-30); autor não identificado nas capturas"
+files: [00-cover.png, 01-color-60-30-10.png, 02-typography-3-fonts.png, 03-whitespace-3-areas.png]
+weight: apoio   # confirmado pelo usuário em 2026-09-30
+applies_to: [toda-peça, cor, tipografia, espaço-em-branco, grid]
+completeness: "completo: 4 slides (capa + 3 regras). Confirmado pelo usuário que não existe slide 5; a grade 3x3 só aparece como miniatura na capa, sem slide próprio."
+why_it_matters: "Dá números operacionais a princípios já aprovados: proporção de cor 60-30-10, máx. 3 papéis tipográficos, respiro em 3 áreas."
+rules_shown:
+  - {n: 1, claim: "3 estilos tipográficos", cover_only: true, note: "Capa diz 'three typography styles'; o slide 3 diz 'máx. 3 fontes' (Heading/Subheading/Body). Variação de formulação, não infração."}
+  - {n: 2, claim: "Cor 60-30-10: 60% dominante, 30% secundária, 10% acento", example: "hotel boutique fictício, creme 60 / vermelho-tijolo 30 / amarelo 10"}
+  - {n: 3, claim: "Respiro em 3 zonas: topo (calma), lateral (separa imagem e texto), base (assenta o design)", example: "'Bloom with intention', flor sobre bege, com contra-exemplo 'too crowded'"}
+  - {n: 4, claim: "Grade 3x3 de composição", cover_only: true, note: "sem slide próprio; capa mostra grade 3x3 com 4 pontos de interseção destacados (regra dos terços)"}
+format_devices:
+  - "numeral gigante em vermelho-tijolo sangrando na borda direita, título em serifa Didone + sans condensada ultra-bold"
+  - "barra de 4 mini-diagramas na base da capa (um por regra)"
+  - "cada slide: título serifa, régua fina vermelha, exemplo aplicado + miniatura de contra-exemplo com X"
+  - "anotações numeradas com linha pontilhada e manchas suaves marcando as zonas de respiro"
+  - "palavra do título atravessando círculo de acento (mesma técnica do REF-005)"
+style_tokens: {bg: "creme ~#E9E3D8", ink: "preto ~#151515", accent: "vermelho-tijolo ~#9A2B22", accent2: "mostarda ~#E3B23C (só como 10%)", type: "Didone bold (headings), sans condensada ultra-bold, grotesca neutra (corpo)"}
+caveats: "Exemplos claramente gerados por IA (marca 'Aurelia' fictícia); mesma paleta creme/vermelho/preto do REF-005, possivelmente mesma origem. Fontes e proporções são heurísticas populares, sem evidência empírica. Texto pequeno da base da capa e dos slides 2-3 é ilegível em tela (violaria DR-043)."
+do_not_copy: "marca Aurelia, ilustração do hotel, texto literal dos slides"

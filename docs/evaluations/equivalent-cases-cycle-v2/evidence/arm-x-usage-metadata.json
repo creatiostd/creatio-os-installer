@@ -1,0 +1,100 @@
+[
+  {
+    "line": 2,
+    "timestamp": "2026-10-07T14:55:53.180Z",
+    "type": "task_started"
+  },
+  {
+    "line": 6,
+    "timestamp": "2026-10-07T14:55:54.312Z",
+    "type": "context",
+    "context": {
+      "turn_id": "01a116dd-2108-7953-9d3d-cc6961e699e7",
+      "model": "gpt-6-astra",
+      "effort": "high"
+    }
+  },
+  {
+    "line": 16,
+    "timestamp": "2026-10-07T14:56:04.248Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 34956,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 35187
+    }
+  },
+  {
+    "line": 21,
+    "timestamp": "2026-10-07T14:56:10.447Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 72068,
+      "cached_input_tokens": 33536,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 345,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 72413
+    }
+  },
+  {
+    "line": 27,
+    "timestamp": "2026-10-07T14:56:18.653Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 116960,
+      "cached_input_tokens": 70528,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 559,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 117519
+    }
+  },
+  {
+    "line": 36,
+    "timestamp": "2026-10-07T14:57:35.809Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 170316,
+      "cached_input_tokens": 115200,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2406,
+      "reasoning_output_tokens": 292,
+      "total_tokens": 172722
+    }
+  },
+  {
+    "line": 44,
+    "timestamp": "2026-10-07T14:57:53.732Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 225576,
+      "cached_input_tokens": 168320,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2862,
+      "reasoning_output_tokens": 405,
+      "total_tokens": 228438
+    }
+  },
+  {
+    "line": 48,
+    "timestamp": "2026-10-07T14:58:00.906Z",
+    "type": "token_count",
+    "usage": {
+      "input_tokens": 281463,
+      "cached_input_tokens": 223360,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3017,
+      "reasoning_output_tokens": 405,
+      "total_tokens": 284480
+    }
+  },
+  {
+    "line": 49,
+    "timestamp": "2026-10-07T14:58:00.914Z",
+    "type": "task_complete"
+  }
+]

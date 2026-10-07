@@ -387,7 +387,9 @@ async function writeUpgradeHistory({ instanceRoot, record, previousRecord, stage
  *     differ, throws `SAME_VERSION_CONTENT_CONFLICT`.
  *   - If source version differs from current, applies the new
  *     snapshot via the stage/apply/rollback pipeline. On success
- *     writes a new install record and a new upgrade-history record.
+ *     writes a new install record and attempts an upgrade-history record.
+ *     A history write failure returns a warning without rolling back the
+ *     already applied package. Warnings describe this invocation only.
  *
  * @param {object} args
  * @param {string} args.instanceRoot
@@ -659,6 +661,7 @@ export async function upgradeManagedStudio({
 
   // 9) Write upgrade history.
   let historyFile = null;
+  const warnings = [];
   try {
     historyFile = await writeUpgradeHistory({
       instanceRoot,
@@ -669,9 +672,13 @@ export async function upgradeManagedStudio({
       now: timestamp,
     });
   } catch (err) {
-    // History is non-critical for the install correctness; the
-    // snapshot is already promoted. Surface as a warning via
-    // detail but do not roll back.
+    // The snapshot and install record are already committed. Report the audit
+    // gap explicitly without encouraging callers to replay the upgrade.
+    warnings.push({
+      code: 'UPGRADE_HISTORY_WRITE_FAILED',
+      causeCode: err.code ?? null,
+      message: 'Studio atualizado; upgrade aplicado, mas o histórico não foi gravado. Nenhum rollback foi executado. Auditoria pendente: preserve os registros e verifique a causa da falha; não repita update --apply para recriar o histórico.',
+    });
   }
 
   // 10) Remove the in-progress marker.
@@ -681,5 +688,5 @@ export async function upgradeManagedStudio({
     // best-effort
   }
 
-  return { ...newRecord, historyFile };
+  return { ...newRecord, historyFile, warnings };
 }

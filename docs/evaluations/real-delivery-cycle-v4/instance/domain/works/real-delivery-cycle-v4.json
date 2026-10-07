@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "workId": "real-delivery-cycle-v4",
+  "title": "Aviso de auditoria incompleta após upgrade aplicado",
+  "status": "active",
+  "createdAt": "2026-10-07T17:01:04.889Z",
+  "updatedAt": "2026-10-07T17:15:18.909Z",
+  "createdRevision": 1,
+  "revision": 3,
+  "objectives": [
+    "Corrigir lacuna real na comunicação de upgrade",
+    "Validar código e CLI reais",
+    "Medir contribuição da revisão independente"
+  ],
+  "description": "Real installer delivery completed in source worktree. Initial candidate corrected warning propagation; independent F1 identified warning loss after index failure. Corrected v2: 28 focused / 2675 full tests PASS; independent F1 verification accept-for-decision. RESULTADO.md and DECISAO-DE-USO.md record contribution and limitations. Human acceptance pending; no client install or release."
+}

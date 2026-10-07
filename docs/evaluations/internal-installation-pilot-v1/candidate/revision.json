@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-10-07T14:36:32.997Z",
+  "finished_at": "2026-10-07T14:37:10.975Z",
+  "duration_ms": 37978,
+  "revision": 2,
+  "parent_revision": 1,
+  "reason": "C1 scope reconciliation",
+  "changed_sections": [
+    "Abertura: identificação como rascunho 2.",
+    "Seção 3: não observação delimitada ao AUTHOR em instalação externa.",
+    "Seção 5, encerramento: separação AUTHOR/Work; dois testes descartáveis aprovados com runner OpenSquad stubbed e verificações CLI somente leitura, com referências aos registros do coordenador; limites não executados; nota independente da revisão 1 e revisão 2/aceite humano pendentes."
+  ],
+  "metrics_scope": "Correção C1 medida por Date.now(), desde antes da leitura dos três registros solicitados e do runbook original até após gravar runbook-v2.md e conferir limite de palavras/preservação dos originais. Exclui gravação deste metadado e conferência final, autoria da revisão 1, testes do coordenador e revisão independente. Reconciliação documental, sem nova auditoria nem execução de instalação.",
+  "creator_id": "01a116bd-bfcd-7cb2-985e-3a65c0ba8140",
+  "tokens": null,
+  "cost": null
+}

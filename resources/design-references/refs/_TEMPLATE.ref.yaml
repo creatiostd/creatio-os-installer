@@ -1,0 +1,9 @@
+id: REF-000
+title: ""
+source: ""            # autor, link ou origem
+file: ""              # arquivo nesta pasta
+weight: primordial    # primordial | apoio | contraexemplo
+applies_to: []        # ex.: carrossel, capa-video, apresentacao
+why_it_matters: ""    # por que é referência
+extract: []           # hierarquia, paleta, tipografia, grid, densidade, tom
+do_not_copy: []

@@ -163,7 +163,10 @@ test('[7] quality-review 0.3.0 invokes claim-verification; the agent lists it', 
   assert.ok(text.includes('## Cobertura semântica de generalizações'), 'semantic table stays as judgment reference');
 
   const { agent } = yaml.load(await readText(AGENT_PATH));
-  assert.deepEqual(agent.invokes_skills, ['quality-review', 'claim-verification']);
+  assert.deepEqual(agent.invokes_skills, [
+    'quality-review', 'evidence-verification', 'adversarial-review',
+    'delivery-verification', 'claim-verification',
+  ]);
 });
 
 const EXPECTED_MANIFEST_ENTRIES = {

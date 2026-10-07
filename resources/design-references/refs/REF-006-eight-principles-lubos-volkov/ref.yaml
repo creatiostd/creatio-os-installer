@@ -1,0 +1,27 @@
+id: REF-006
+title: "8 regras gerais de design (carrossel @lubos.volkov)"
+source: "carrossel @lubos.volkov (capturas de tela de 2026-09-29)"
+files: [01-explain-it.png, 02-whitespace.png, 03-contrast.png, 04-focal-point.png, 05-color.png, 06-simplicity.png, 07-typography.png, 08-solves-problem.png]
+weight: primordial   # princípios gerais, pedido do usuário: 'regras gerais para se pensar' (filosofia por trás das regras específicas)
+applies_to: [toda-peça, revisão-final, carrossel]
+completeness: "8 regras em 9 pontos de paginação; falta 1 slide (provavelmente a capa)"
+why_it_matters: "Camada de princípios: explica o 'porquê' das regras de layout/estilo (REF-001..005). Serve de checklist mental e de filtro quando regras específicas entram em conflito."
+principles:
+  - {n: 1, claim: "Se você precisa explicar, falhou", bullets: ["Bom design é óbvio", "Confusão é bug de design", "Se você defende, redesenhe"]}
+  - {n: 2, claim: "O espaço em branco é o design", bullets: ["Diz ao olho para onde ir", "Cheio = confuso", "Remova mais do que adiciona"]}
+  - {n: 3, claim: "Se tudo se destaca, nada se destaca", bullets: ["Contraste cria hierarquia", "Uma coisa deve vencer", "O resto apoia"]}
+  - {n: 4, claim: "Dois pontos focais = zero foco", bullets: ["O olho precisa de uma âncora", "Elementos concorrentes criam ruído", "Escolha um, mate o resto"]}
+  - {n: 5, claim: "A cor é sentida antes de ser entendida", bullets: ["Emoção vem antes da lógica", "Cor errada = mensagem errada", "Escolha por significado, não preferência"]}
+  - {n: 6, claim: "Simplicidade é conquistada", bullets: ["Qualquer um adiciona", "Poucos sabem remover", "Todo elemento precisa se justificar"]}
+  - {n: 7, claim: "A melhor tipografia é invisível", bullets: ["Se você nota, é demais", "Legibilidade > estilo", "Projete para leitura, não admiração"]}
+  - {n: 8, claim: "Bom design resolve o problema", bullets: ["Não é decoração", "Não é tendência", "Funciona"]}
+format_devices:
+  - "uma regra por slide: rótulo 'N. Rule' em serifa cinza + frase-título em sans condensada ultra-bold + 3 linhas com seta de acento"
+  - "alternância de slides claro (creme, acento vermelho) e escuro (grafite, acento amarelo)"
+  - "barra de progresso fina no topo com trecho em cor de acento avançando por slide"
+  - "caixa com diagonais cruzadas (placeholder de imagem) e marcas de registro/retícula nos cantos: estética de wireframe"
+  - "assinatura do autor pequena no rodapé esquerdo"
+  - "linhas curtas: no máximo ~5 palavras cada"
+style_tokens: {light_bg: "creme ~#F6F2EA", dark_bg: "grafite ~#2A2A2B", accent_light: "coral/vermelho ~#E5575A", accent_dark: "amarelo ~#F2E94B", type: "sans condensada ultra-bold (títulos), grotesca neutra (linhas), serifa (rótulo)"}
+caveats: "Os slides têm placeholders de imagem vazios (caixa com X); é modelo de formato, sem exemplos visuais das regras. Regras são aforismos; nenhuma tem fonte/evidência empírica."
+do_not_copy: "identidade e @ do autor, texto literal dos slides"

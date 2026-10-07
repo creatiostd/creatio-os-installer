@@ -1,0 +1,12 @@
+schema_version: 1
+promotion_id: calibration-promotion-brand-strategy-001
+task_id: gt-brand-strategy-001
+service_id: brand-strategy
+calibration_record_ref: evaluation/calibration/records/calibration-brand-strategy-001.yaml
+promoted_by: human-calibration-owner:workspace-owner
+promoted_at: "2026-09-23T10:39:00Z"
+from_status: human-reviewed
+to_status: calibration-approved
+non_effects:
+  - Does not approve a real client strategy or canonical brand direction
+  - Does not grant publication authority

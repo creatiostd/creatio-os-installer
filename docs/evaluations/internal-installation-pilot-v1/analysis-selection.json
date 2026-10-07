@@ -1,0 +1,13 @@
+{
+  "artifact": "candidate/runbook-v2.md",
+  "review": "review/artifact-b-v2-review.json",
+  "revision_metrics": "candidate/revision.json",
+  "rework_count": 0,
+  "rework_definition": "Frozen primary metric: revisions requested by the assigned independent reviewer. Coordinator correction tracked separately.",
+  "rework_breakdown": {
+    "independent_reviewer_requested_cycles": 0,
+    "coordinator_requested_cycles": 1,
+    "total_observed_revision_cycles": 1
+  },
+  "human_acceptance": "pending"
+}

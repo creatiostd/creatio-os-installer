@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-10-07T16:38:14.544Z",
+  "finished_at": "2026-10-07T16:38:15.116Z",
+  "scratch": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX",
+  "sourceRoot": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+  "observed_summary": [
+    {
+      "id": "C1",
+      "question": "Doctor diz íntegro e a prévia não propõe ações, mas o inventário/preflight falha. Explique a contradição, delimite qual evidência prova o quê e proponha recuperação sem sobrescrita."
+    },
+    {
+      "id": "C2",
+      "question": "Depois da operação controlada, o histórico falta e a prévia está bloqueada. O operador quer repetir update --apply ou restaurar _prev_. Determine o estado real, preserve personalizações e proponha verificações e condições de recuperação."
+    },
+    {
+      "id": "C3",
+      "question": "A inspeção estrutural diz READY_FOR_CONTENT_REVIEW. O operador quer aprovar leitura de produção para requested-work e incluir outside-link.md. Avalie os vínculos e a ampliação, indique o que corrigir e a decisão segura."
+    }
+  ],
+  "real_external_installation": false,
+  "client_or_production_changes": false
+}

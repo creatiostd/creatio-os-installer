@@ -1,0 +1,90 @@
+[
+  {
+    "id": "version",
+    "executable": "/usr/local/bin/node",
+    "args": [
+      "bin/creatio-os.js",
+      "--version"
+    ],
+    "cwd": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+    "started_at": "2026-10-07T14:22:43.449Z",
+    "finished_at": "2026-10-07T14:22:43.534Z",
+    "duration_ms": 85,
+    "exit_code": 0,
+    "stdout": "evidence/version.stdout.txt",
+    "stderr": "evidence/version.stderr.txt",
+    "scope": "Actual local read-only CLI invocation"
+  },
+  {
+    "id": "source-inventory",
+    "executable": "/usr/local/bin/node",
+    "args": [
+      "bin/creatio-os.js",
+      "agents",
+      "inventory",
+      "--mode",
+      "source",
+      "--root",
+      "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc"
+    ],
+    "cwd": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+    "started_at": "2026-10-07T14:22:43.534Z",
+    "finished_at": "2026-10-07T14:22:43.632Z",
+    "duration_ms": 98,
+    "exit_code": 0,
+    "stdout": "evidence/source-inventory.stdout.txt",
+    "stderr": "evidence/source-inventory.stderr.txt",
+    "scope": "Actual local read-only CLI invocation"
+  },
+  {
+    "id": "empty-preflight",
+    "executable": "/usr/local/bin/node",
+    "args": [
+      "bin/creatio-os.js",
+      "agents",
+      "preflight",
+      "--root",
+      "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-internal-work-empty-8PbU7q"
+    ],
+    "cwd": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+    "started_at": "2026-10-07T14:22:43.632Z",
+    "finished_at": "2026-10-07T14:22:43.687Z",
+    "duration_ms": 55,
+    "exit_code": 2,
+    "stdout": "evidence/empty-preflight.stdout.txt",
+    "stderr": "evidence/empty-preflight.stderr.txt",
+    "scope": "Actual local read-only CLI invocation"
+  },
+  {
+    "id": "cli-help",
+    "executable": "/usr/local/bin/node",
+    "args": [
+      "bin/creatio-os.js",
+      "--help"
+    ],
+    "cwd": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+    "started_at": "2026-10-07T14:22:43.687Z",
+    "finished_at": "2026-10-07T14:22:43.741Z",
+    "duration_ms": 54,
+    "exit_code": 0,
+    "stdout": "evidence/cli-help.stdout.txt",
+    "stderr": "evidence/cli-help.stderr.txt",
+    "scope": "Actual local read-only CLI invocation"
+  },
+  {
+    "id": "lifecycle-tests",
+    "executable": "/usr/local/bin/node",
+    "args": [
+      "--test",
+      "tests/agent-operations/installation.test.js"
+    ],
+    "cwd": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+    "started_at": "2026-10-07T14:22:43.741Z",
+    "finished_at": "2026-10-07T14:22:44.621Z",
+    "duration_ms": 880,
+    "exit_code": 0,
+    "stdout": "evidence/lifecycle-tests.stdout.txt",
+    "stderr": "evidence/lifecycle-tests.stderr.txt",
+    "scope": "Disposable lifecycle test with external OpenSquad runner stubbed; not live network installation"
+  }
+]

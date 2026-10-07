@@ -1,0 +1,26 @@
+id: REF-008
+title: "6 regras de espaço em branco que fazem o design parecer caro (carrossel @lubos.volkov)"
+source: "carrossel @lubos.volkov (capturas de tela de 2026-09-30); mesmo autor do REF-006"
+files: [00-cover.png, 01-rule1-signals-value.png, 02-rule2-isolation.png, 03-rule3-consistent-spacing.png, 04-myth-buster.png, 05-rule4-line-spacing.png, 06-rule5-macro-spacing.png, 07-rule6-margins.png]
+weight: primordial   # confirmado pelo usuário em 2026-09-30
+applies_to: [toda-peça, espaçamento, tipografia-corpo, margens, carrossel]
+completeness: "8 de 10 slides (10 pontos de paginação). Ordem dos capturados: capa, regras 1-3, 'myth buster' (posição 5), regras 4-6. Faltam 2 slides, provavelmente fechamento/resumo e CTA; não inferido."
+why_it_matters: "Operacionaliza o princípio 'espaço em branco é o design' (REF-006) com medidas e pares certo/errado: sinal de valor, isolamento, escala consistente, entrelinha, espaço macro/micro e margens."
+rules_shown:
+  - {n: 1, claim: "Espaço em branco sinaliza valor", compare: "apertado = 'budget feel'; intencional = 'premium feel'", note: "Você não desperdiça espaço, comunica qualidade"}
+  - {n: 2, claim: "Isolamento cria foco", compare: "um elemento central cercado de espaço nos quatro lados", note: "Se tudo compete, nada se destaca"}
+  - {n: 3, claim: "Espaçamento consistente gera confiança", compare: "valores aleatórios (20/32/16/120) vs repetidos (20/32/20/32)", note: "Consistência parece intencional; inconsistência parece acidente"}
+  - {n: "myth", claim: "Espaço branco não é vazio: é o sistema que controla a atenção"}
+  - {n: 4, claim: "Entrelinha controla legibilidade", compare: "1.1x apertado (difícil de escanear) vs 1.5x ideal", note: "Espaço não é decoração, é função"}
+  - {n: 5, claim: "Espaço macro guia a atenção", compare: "24px entre seções vs 8px dentro do grupo", note: "Espaço branco é estrutura, não ausência"}
+  - {n: 6, claim: "Margens comunicam confiança", compare: "margem apertada = amador; generosa = considerado", note: "Contenção sinaliza expertise"}
+format_devices:
+  - "alternância claro (creme) / escuro (grafite); acento coral no claro, amarelo/verde no escuro"
+  - "barra de progresso no topo com trecho de acento; régua de grade e marcas de registro nos cantos (estética de ferramenta de design)"
+  - "rótulo 'Rule N' em serifa cinza + título em condensada ultra-bold"
+  - "diagrama lado a lado: painel errado em vermelho, certo em verde, com legenda 'X → efeito'"
+  - "'Note:' em manuscrita com frase-síntese"
+  - "capa: título condensado + serifa de acento, espiral áurea/círculos sobre a grade com guias visíveis e interface de editor (cursor 'Find out')"
+style_tokens: {light_bg: "creme ~#F0EDE6", dark_bg: "grafite ~#222222", accent_light: "coral ~#E5575A", accent_dark: "amarelo ~#F2E94B", good: "verde ~#6CC36A", bad: "coral ~#E5575A", guides: "magenta ~#C040D0"}
+caveats: "Medidas (1.5x, 24px/8px) são heurísticas de interface/web; em post 1080x1350 escalar (ver DR-021). 1.5x vale para corpo de texto, não para títulos display (DR-030). Sem evidência empírica; 'premium vs budget' é percepção. Texto pequeno de rodapé/legendas ilegível. Falta 2 slides."
+do_not_copy: "@ do autor, texto literal, cursor 'Find out' e demais elementos de interface do Instagram"

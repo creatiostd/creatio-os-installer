@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-10-07T17:17:42.361586+00:00",
+  "status": "passed",
+  "candidate_hashes_verified": 5,
+  "reviewed_candidate_exact": true,
+  "initial_review_preserved": true,
+  "focused": {
+    "pass": 28,
+    "fail": 0,
+    "skip": 0
+  },
+  "full_regression": {
+    "pass": 2675,
+    "fail": 0,
+    "skip": 0
+  },
+  "continuity_final": {
+    "pass": 2,
+    "fail": 0
+  },
+  "red_to_green_f1": true,
+  "git_diff_check": "PASS",
+  "native_metadata_integrity": "PASS",
+  "human_acceptance": "pending",
+  "measurement_limit": "This final serialization/verification occurs after the explicitly pinned native checkpoint."
+}

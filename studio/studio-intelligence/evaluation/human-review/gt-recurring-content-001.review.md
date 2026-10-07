@@ -1,6 +1,10 @@
 # Revisão humana — GT Recurring Content 001
 
-Status: **PENDING HUMAN REVIEW**
+Status: **PROMOTED — HUMAN-REVIEWED**
+
+Review record: `evaluation/human-review/records/review-recurring-content-001/decision.yaml`
+
+Promotion record: `evaluation/human-review/records/review-recurring-content-001/promotion.yaml`
 
 ## Caso em revisão
 

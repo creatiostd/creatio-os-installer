@@ -1,0 +1,52 @@
+{
+  "dataset_id": "equivalent-cases-cycle-v2",
+  "unit": "one three-case bundle per arm",
+  "duration_scope": "Authoring and all author correction stages, not full workflow. End-to-end timeline recorded separately.",
+  "acceptance_scope": "Independent technical rubric, not human acceptance",
+  "trials": [
+    {
+      "id": "equivalent-cases-cycle-v2-candidate",
+      "case_id": "matched-three-case-bundle",
+      "case_version": "1",
+      "rubric_version": "1",
+      "conditions_ref": "shared-inputs-native-gpt-6-astra/high",
+      "variant": "candidate",
+      "environment": "controlled",
+      "accepted": true,
+      "acceptance_evidence_ref": "review/initial.json",
+      "evidence_refs": [
+        "review/initial.json",
+        "arm-x/answers-v1.json",
+        "input-manifest.json",
+        "usage.json",
+        "revisions.json"
+      ],
+      "duration_ms": 109562,
+      "tokens": 284480,
+      "cost": null,
+      "rework_count": 0
+    },
+    {
+      "id": "equivalent-cases-cycle-v2-baseline",
+      "case_id": "matched-three-case-bundle",
+      "case_version": "1",
+      "rubric_version": "1",
+      "conditions_ref": "shared-inputs-native-gpt-6-astra/high",
+      "variant": "baseline",
+      "environment": "controlled",
+      "accepted": true,
+      "acceptance_evidence_ref": "review/initial.json",
+      "evidence_refs": [
+        "review/initial.json",
+        "arm-y/answers-v1.json",
+        "input-manifest.json",
+        "usage.json",
+        "revisions.json"
+      ],
+      "duration_ms": 96041,
+      "tokens": 271001,
+      "cost": null,
+      "rework_count": 0
+    }
+  ]
+}

@@ -15,8 +15,10 @@ async function loadRegistry(name) {
 
 test('every Golden Task has exactly one governed human-review package', async () => {
   const golden = await loadRegistry('agency-golden-task-registry.yaml');
+  const adaptiveGolden = await loadRegistry('agency-adaptive-golden-task-registry.yaml');
   const reviews = await loadRegistry('agency-golden-task-review-registry.yaml');
-  assert.deepEqual(reviews.packages.map(({ task_id }) => task_id).sort(), golden.tasks.map(({ task_id }) => task_id).sort());
+  const allTasks = [...golden.tasks, ...adaptiveGolden.tasks];
+  assert.deepEqual(reviews.packages.map(({ task_id }) => task_id).sort(), allTasks.map(({ task_id }) => task_id).sort());
   assert.equal(new Set(reviews.packages.map(({ task_id }) => task_id)).size, reviews.packages.length);
   for (const entry of reviews.packages) {
     assert.ok(reviews.package_statuses.includes(entry.status));
@@ -47,21 +49,29 @@ test('package presentation reflects review state without claiming calibration', 
   }
 });
 
-test('promoted package preserves its fingerprint-bound decision and separate promotion record', async () => {
+test('every promoted package preserves its fingerprint-bound decision and separate promotion record', async () => {
   const reviews = await loadRegistry('agency-golden-task-review-registry.yaml');
-  const approved = reviews.packages.find(({ task_id }) => task_id === 'gt-brand-strategy-001');
-  assert.equal(approved.status, 'promoted');
-  const decision = yaml.load(await readFile(join(intelligenceRoot, approved.review_record_ref), 'utf8'));
-  const promotion = yaml.load(await readFile(join(intelligenceRoot, approved.promotion_record_ref), 'utf8'));
-  assert.equal(decision.task_fingerprint, promotion.pre_promotion_fingerprint);
-  assert.equal(decision.verdict, 'APPROVE');
-  assert.equal(decision.criteria.length, 8);
-  assert.ok(decision.criteria.every(({ verdict }) => verdict === 'PASS'));
-  assert.equal(decision.promotion_candidate, true);
-  assert.equal(decision.automatic_promotion_performed, false);
-  const taskSource = yaml.load(await readFile(join(intelligenceRoot, 'evaluation/golden-tasks/brand-strategy/gt-brand-strategy-001.yaml'), 'utf8'));
-  assert.equal(taskSource.status, 'human-reviewed');
-  assert.equal(taskSource.human_review.review_record_ref, approved.review_record_ref);
+  const promoted = reviews.packages.filter(({ status }) => status === 'promoted');
+  assert.deepEqual(promoted.map(({ task_id }) => task_id), [
+    'gt-brand-strategy-001',
+    'gt-recurring-content-001',
+    'gt-campaign-development-001',
+    'gt-digital-experience-001',
+    'gt-competitive-intelligence-001',
+    'gt-performance-learning-001',
+  ]);
+  for (const approved of promoted) {
+    const decision = yaml.load(await readFile(join(intelligenceRoot, approved.review_record_ref), 'utf8'));
+    const promotion = yaml.load(await readFile(join(intelligenceRoot, approved.promotion_record_ref), 'utf8'));
+    assert.equal(decision.task_fingerprint, promotion.pre_promotion_fingerprint);
+    assert.equal(decision.verdict, 'APPROVE');
+    assert.equal(decision.criteria.length, 8);
+    assert.ok(decision.criteria.every(({ verdict }) => verdict === 'PASS'));
+    assert.equal(decision.promotion_candidate, true);
+    assert.equal(decision.automatic_promotion_performed, false);
+  }
+  const pending = reviews.packages.filter(({ status }) => status === 'pending');
+  assert.deepEqual(pending, []);
 });
 
 test('Studio manifest exposes the Golden Task review authorities', async () => {

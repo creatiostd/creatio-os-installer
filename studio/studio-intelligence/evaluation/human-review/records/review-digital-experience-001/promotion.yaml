@@ -1,0 +1,17 @@
+schema_version: 1
+promotion_id: promotion-digital-experience-001
+task_id: gt-digital-experience-001
+service_id: digital-experience
+review_decision_ref: evaluation/human-review/records/review-digital-experience-001/decision.yaml
+pre_promotion_fingerprint: sha256:e82648c043e2985f6ae8399a3fe6f9ff9072cd70922c7aa59e9ce5b75be89c43
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T12:00:22Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Golden Task registry review reference activated
+  - Digital Experience benchmark suite set to review-ready
+non_effects:
+  - Evaluation profile remains uncalibrated
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No design direction, commitment, publication, or business decision is approved

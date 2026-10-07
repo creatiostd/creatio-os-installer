@@ -4,9 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Command } from 'commander';
 import { runInit } from '../src/commands/init.js';
+import { diagnoseInstance } from '../src/lib/instanceDoctor.js';
+import { applyInstanceUpdate, planInstanceUpdate } from '../src/lib/instanceUpdater.js';
+import { buildFirstUseGuide } from '../src/lib/firstUseGuide.js';
+import { inspectProductionRoot } from '../src/connectors/local-fs-production-root.js';
 import { startLoop, getLoopStatus, stopLoop } from '../src/lib/loopController.js';
 import { LOOP_CONTROLLER_ERROR_CODES } from '../src/lib/loopController.js';
 import { runExecutionBridge } from '../src/lib/loopExecution.js';
+import { registerAgentCommands } from '../src/commands/agents.js';
 import { runClaimsCheck } from '../src/commands/claims.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -17,6 +22,8 @@ program
   .name('creatio-os')
   .description('CLI interno da Creatio Studio para inicializar ambientes de cliente')
   .version(pkg.version);
+
+registerAgentCommands(program, { sourceRoot: join(__dirname, '..') });
 
 program
   .command('init')
@@ -47,6 +54,99 @@ program
       } else {
         console.error(`\n❌ Ocorreu um erro inesperado: ${err.message}\n`);
       }
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command('doctor')
+  .description('Verifica a instalação e o workspace da pasta atual sem alterar arquivos')
+  .action(async () => {
+    try {
+      const result = await diagnoseInstance(process.cwd());
+      console.log(result.ok ? 'Instância íntegra.' : `Instância com ${result.issues.length} problema(s):`);
+      for (const issue of result.issues) console.log(`  - ${issue}`);
+      if (!result.ok) process.exitCode = 1;
+    } catch (error) {
+      console.error(`Falha no diagnóstico: ${error.message}`);
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command('first-use')
+  .description('Mostra a jornada inicial e os pontos de decisão sem executar trabalho')
+  .action(async () => {
+    try {
+      const diagnosis = await diagnoseInstance(process.cwd());
+      if (!diagnosis.ok) {
+        console.error(`Instância precisa de diagnóstico: ${diagnosis.issues.join('; ')}`);
+        process.exitCode = 1;
+        return;
+      }
+      console.log(await buildFirstUseGuide(process.cwd()));
+    } catch (error) {
+      console.error(`Falha no guia: ${error.message}`);
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command('update')
+  .description('Planeja atualização do Studio gerenciado; use --apply para executar')
+  .option('--apply', 'Aplicar uma atualização de versão validada')
+  .action(async ({ apply }) => {
+    try {
+      const options = { sourceRoot: join(__dirname, '..') };
+      const plan = apply
+        ? await applyInstanceUpdate(process.cwd(), options)
+        : await planInstanceUpdate(process.cwd(), options);
+      if (!plan.ready) {
+        console.error(`Atualização bloqueada: ${plan.issues.join('; ')}`);
+        process.exitCode = 1;
+        return;
+      }
+      if (plan.actions.length === 0) {
+        console.log('Studio gerenciado já está na versão atual. Nenhuma alteração.');
+        return;
+      }
+      for (const action of plan.actions) console.log(`${action.kind}: ${action.from} -> ${action.to}`);
+      const warnings = plan.warnings ?? [];
+      for (const warning of warnings) console.error(`Aviso [${warning.code}]: ${warning.message}`);
+      console.log(apply
+        ? warnings.length ? 'Atualização aplicada com avisos. Revise a auditoria pendente.' : 'Atualização aplicada.'
+        : 'Prévia apenas. Use --apply para executar.');
+    } catch (error) {
+      if (error.partialUpdate?.studioApplied) {
+        console.error('Studio aplicado, mas a atualização da instância ficou incompleta. Nenhum rollback automático foi executado; verifique o estado antes de outra operação.');
+        for (const warning of error.partialUpdate.warnings) {
+          console.error(`Aviso [${warning.code}]: ${warning.message}`);
+        }
+      }
+      console.error(`Falha na atualização: ${error.message}`);
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command('verify-root')
+  .description('Inspeciona uma raiz candidata à leitura em produção, sem ativar conector')
+  .requiredOption('--root <absolute-path>', 'Diretório candidato')
+  .requiredOption('--client-id <id>', 'Cliente exato')
+  .requiredOption('--work-id <id>', 'Work exato')
+  .requiredOption('--path <relative-path>', 'Caminho relativo solicitado', (value, previous) => [...previous, value], [])
+  .action(async (options) => {
+    try {
+      const result = await inspectProductionRoot({
+        root: options.root,
+        paths: options.path,
+        clientId: options.clientId,
+        workId: options.workId,
+      });
+      console.log(JSON.stringify(result, null, 2));
+      console.log('Revisão de conteúdo e decisão de ativação continuam pendentes.');
+    } catch (error) {
+      console.error(`Raiz recusada: ${error.message}`);
       process.exitCode = 1;
     }
   });

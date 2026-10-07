@@ -12,6 +12,7 @@ import {
   GRADER_EXECUTION_ERROR_CODES,
   recordHumanReview,
 } from '../../src/execution-control/evaluation/grader-executor.js';
+import { createProviderModelExecutionAdapter } from '../../src/execution-control/evaluation/provider-model-execution-adapter.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -40,7 +41,7 @@ async function context() {
 const gateResults = () => [
   { gate_id: 'contract-completeness', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
   { gate_id: 'unsupported-claim', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
-  { gate_id: 'professional-quality', verdict: 'NOT_EVALUATED', evidence_refs: ['artifact://candidate'] },
+  { gate_id: 'professional-quality', verdict: 'PASS', evidence_refs: ['artifact://candidate'] },
 ];
 
 test('executes a non-human grader through an immutable provider-neutral envelope', async () => {
@@ -237,5 +238,63 @@ test('grader executor source contains no concrete provider identity', async () =
   const source = (await readFile(join(root, 'src/execution-control/evaluation/grader-executor.js'), 'utf8')).toLowerCase();
   for (const forbidden of ['openai', 'anthropic', 'claude', 'codex', 'gemini', 'opensquad']) {
     assert.equal(source.includes(forbidden), false, forbidden);
+  }
+});
+
+test('provider/model adapter plugs into grader execution while partial output fails closed', async () => {
+  const { instanceRoot, run, definition } = await context();
+  try {
+    const response = {
+      dimension_results: [
+        { dimension_id: 'decision-clarity', verdict: 'PASS', rationale: 'Explicit.', evidence_refs: ['artifact://candidate'] },
+        { dimension_id: 'provenance', verdict: 'PASS', rationale: 'Traceable.', evidence_refs: ['artifact://candidate'] },
+      ],
+      findings: [],
+      gate_results: gateResults(),
+      verdict: 'PASS',
+      limitations: [],
+    };
+    const productionAdapter = createProviderModelExecutionAdapter({
+      provider: 'provider-a',
+      model: 'model-a',
+      invocationRefFactory: () => 'provider-invocation:grader-001',
+      invoke: async () => ({ status: 'success', output: response, usage: { input_tokens: 12, output_tokens: 8 } }),
+    });
+    const succeeded = await executeAssignedGrader({
+      definition,
+      run,
+      graderId: 'brand-contract-check',
+      resultId: 'result-provider-001',
+      graderIdentityRef: 'provider-grader-001',
+      artifactRefs: ['artifact://candidate'],
+      artifactReader: async () => 'content',
+      executor: productionAdapter,
+    });
+    assert.equal(succeeded.execution.status, 'SUCCEEDED');
+    assert.equal(succeeded.execution.providerExecution.provider, 'provider-a');
+    assert.equal(succeeded.execution.providerExecution.model, 'model-a');
+
+    const partialAdapter = createProviderModelExecutionAdapter({
+      provider: 'provider-a',
+      model: 'model-a',
+      invocationRefFactory: () => 'provider-invocation:grader-002',
+      invoke: async () => ({ status: 'partial', output: response, response_ref: 'provider-response:partial' }),
+    });
+    const partial = await executeAssignedGrader({
+      definition,
+      run,
+      graderId: 'brand-evidence-review',
+      resultId: 'result-provider-002',
+      graderIdentityRef: 'provider-grader-002',
+      artifactRefs: ['artifact://candidate'],
+      artifactReader: async () => 'content',
+      executor: partialAdapter,
+    });
+    assert.equal(partial.execution.status, 'FAILED');
+    assert.equal(partial.execution.failureKind, 'partial');
+    assert.equal(partial.result.verdict, 'NOT_EVALUATED');
+    assert.equal(partial.execution.providerExecution.failure.kind, 'partial');
+  } finally {
+    await rm(instanceRoot, { recursive: true, force: true });
   }
 });

@@ -1,0 +1,8 @@
+{
+  "mapping": {
+    "arm-x": "baseline",
+    "arm-y": "candidate"
+  },
+  "randomized_label_assignment": true,
+  "fork_context": false
+}

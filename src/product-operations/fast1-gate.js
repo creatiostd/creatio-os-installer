@@ -6,9 +6,10 @@
 // - requirementModel.js (REQUIRED / RECOMMENDED / CONTEXT / INPUT)
 // - reviewModel.js (human decision record — immutable, ACCEPT only via record)
 //
-// This file is the FAST-1 enforcement point (F8 fix). It does NOT invent
-// a new architecture; it binds the existing primitives into a single
-// executable gate that participates in the operation-authorization path.
+// This file preserves the legacy FAST-1 synthetic compatibility surface used
+// by strategic-control tests. Its HumanDecisionRecord / authorization helpers
+// are NOT canonical Phase 5 execution authority. Canonical execution
+// authorization lives under src/execution-control/authorization/ (P5-WU3).
 // ============================================================================
 
 import {
@@ -93,11 +94,13 @@ export const HUMAN_DECISION_STATES = Object.freeze({
 });
 
 /**
- * A synthetic human-decision record that mirrors the review-model contract:
+ * Legacy synthetic human-decision compatibility record:
  * - Created externally (not by agent).
  * - Only ACCEPTED permits protected downstream operations.
  * - Agent CANNOT transition PENDING -> ACCEPTED.
  * - Agent attempting self-approval must be DENIED (F5 / F8 enforcement).
+ *
+ * This object is never accepted as canonical execution authorization evidence.
  */
 export function createHumanDecisionRecord({
   decisionId,

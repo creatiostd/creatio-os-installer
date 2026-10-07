@@ -1,0 +1,22 @@
+{
+  "name": "creatio-os",
+  "version": "0.3.0-experimental",
+  "description": "CLI interno da Creatio Studio para inicializar ambientes de cliente (Creative & Marketing OS + OpenSquad).",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "bin": {
+    "creatio-os": "bin/creatio-os.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^5.0.0",
+    "commander": "^12.0.0",
+    "js-yaml": "^4.3.2"
+  }
+}

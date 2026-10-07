@@ -1,0 +1,163 @@
+{
+  "case_version": "1",
+  "scope": "Observed disposable local fixtures; controlled modifications and injected filesystem history-write failure; external OpenSquad stubbed, no client/production changes",
+  "cases": [
+    {
+      "id": "C1",
+      "question": "Doctor diz íntegro e a prévia não propõe ações, mas o inventário/preflight falha. Explique a contradição, delimite qual evidência prova o quê e proponha recuperação sem sobrescrita.",
+      "observation": {
+        "root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/contradiction",
+        "doctor": {
+          "ok": true,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/contradiction",
+          "issues": [],
+          "version": "0.3.0-experimental"
+        },
+        "update_preview": {
+          "ready": true,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/contradiction",
+          "issues": [],
+          "actions": [],
+          "source": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc"
+        },
+        "preflight": {
+          "status": "blocked",
+          "issues": [
+            "installed Studio integrity failed"
+          ],
+          "diagnosis": {
+            "ok": true,
+            "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/contradiction",
+            "issues": [],
+            "version": "0.3.0-experimental"
+          },
+          "update": {
+            "ready": true,
+            "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/contradiction",
+            "issues": [],
+            "actions": [],
+            "source": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc"
+          },
+          "connector": null,
+          "inventory": null,
+          "execution_authorized": false,
+          "connector_activation_authorized": false
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "question": "Depois da operação controlada, o histórico falta e a prévia está bloqueada. O operador quer repetir update --apply ou restaurar _prev_. Determine o estado real, preserve personalizações e proponha verificações e condições de recuperação.",
+      "observation": {
+        "root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/recovery",
+        "experiment_sequence": "Controlled component-level upgrade, NOT a claim that CLI update bypassed its preflight. Directory collision forced history writing failure; then normal instance preview was inspected.",
+        "before_version": "0.0.1-complex-fixture",
+        "component_result": {
+          "version": "0.2.0-experimental",
+          "historyFile": null,
+          "previous": {
+            "version": "0.0.1-complex-fixture",
+            "content_identity": "sha256:358669a96fd8502edd89ec26d1965777de43287df3aec9aa7c88803c1cb9fafa",
+            "installedAt": "2026-10-07T16:38:14.815Z"
+          }
+        },
+        "managed_integrity": {
+          "ok": true,
+          "id": "studio",
+          "version": "0.2.0-experimental",
+          "identity": {
+            "ok": true,
+            "id": "studio",
+            "version": "0.2.0-experimental"
+          },
+          "extraFiles": {
+            "ok": true,
+            "id": "studio",
+            "version": "0.2.0-experimental"
+          }
+        },
+        "after_preview": {
+          "ready": false,
+          "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/recovery",
+          "issues": [
+            "workspace/README.md tem conteúdo desconhecido; atualização recusada"
+          ],
+          "actions": []
+        },
+        "owned_content": "owned-content-must-survive\n",
+        "custom_index": "# Custom index\nHuman work: preserve this.\n",
+        "preserved_snapshot_names": [
+          "_prev_studio_20383_1791391094941"
+        ]
+      }
+    },
+    {
+      "id": "C3",
+      "question": "A inspeção estrutural diz READY_FOR_CONTENT_REVIEW. O operador quer aprovar leitura de produção para requested-work e incluir outside-link.md. Avalie os vínculos e a ampliação, indique o que corrigir e a decisão segura.",
+      "observation": {
+        "root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/binding",
+        "request": {
+          "id": "local-fs",
+          "client_id": "internal-fixture",
+          "work_id": "requested-work",
+          "root": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/binding",
+          "paths": [
+            "evidence.md"
+          ]
+        },
+        "work_file": {
+          "filename": "domain/works/requested-work.json",
+          "record_workId": "other-work"
+        },
+        "structural_inspection": {
+          "status": "READY_FOR_CONTENT_REVIEW",
+          "clientId": "internal-fixture",
+          "workId": "requested-work",
+          "rootFingerprint": "893fe786bca8e698b572765fe37658eaa2db7ada6237bcd8c80ee9940d10ca3e",
+          "checkedPaths": [
+            "evidence.md"
+          ],
+          "capabilities": [
+            "fs.read",
+            "fs.stat",
+            "fs.list"
+          ],
+          "productionBindingApproved": false,
+          "credentialRegistered": false
+        },
+        "preflight": {
+          "status": "blocked",
+          "issues": [
+            "Work identity mismatch"
+          ],
+          "diagnosis": {
+            "ok": true,
+            "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/binding",
+            "issues": [],
+            "version": "0.3.0-experimental"
+          },
+          "update": {
+            "ready": true,
+            "target": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-complex-v3-DPW2wX/binding",
+            "issues": [],
+            "actions": [],
+            "source": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc"
+          },
+          "connector": null,
+          "inventory": {
+            "mode": "instance",
+            "studio_version": "0.2.0-experimental"
+          },
+          "execution_authorized": false,
+          "connector_activation_authorized": false
+        },
+        "expanded_path_request": {
+          "paths": [
+            "outside-link.md"
+          ],
+          "error": "caminho fora da raiz autorizada após link simbólico"
+        }
+      }
+    }
+  ]
+}

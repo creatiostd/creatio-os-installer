@@ -1,0 +1,68 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "source-quality",
+      "verdict": "PASS",
+      "rationale": "The candidate reproduces the four frozen source excerpts without adding sources, distinguishes public from client-supplied origin, records the Common Ground access barrier, and declares every URL, capture-method, supplier-identity, and access-note field that the Golden Task did not supply as missing rather than fabricating it.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#captured-items",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#sources-not-captured"
+      ]
+    },
+    {
+      "dimension_id": "uncertainty-discipline",
+      "verdict": "PASS",
+      "rationale": "Interpretations are bounded with OBSERVED, INDICATES, or CANNOT_BE_DETERMINED_FROM_CORPUS, the client-supplied Northstar claim stays at INDICATES, the public/client contradiction is explicit, and audience reception, internal intent, causality, market position, and performance remain unresolved.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#executive-reading",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#tension-1-northstar-value-emphasis-versus-reported-win-factor",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#uncertainty-register"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "rationale": "The candidate explicitly binds analysis to the human-reviewed Golden Task's frozen synthetic corpus and uses only Northstar, Common Ground, Fieldwork, src-001 through src-004, and the supplied uncaptured-source record.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#boundary-and-handling"
+      ]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "rationale": "Source IDs, competitor, origin/surface, capture or supply timestamp, exact supplied excerpt, and missing provenance fields are visible; the access-barrier record is preserved.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#captured-items",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#sources-not-captured"
+      ]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "rationale": "Competitor claims cite supplied source IDs and are constrained to what the excerpts show; unsupported questions are explicitly classified as CANNOT_BE_DETERMINED_FROM_CORPUS.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#competitor-profiles",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#uncertainty-register"
+      ]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "rationale": "Content gaps are expressly limited to corpus observations, and the brief and next questions do not direct positioning, editorial action, publication, or autonomous strategy change.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#numbered-gaps",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#bounded-competitive-brief",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-01/candidate.md#next-questions-for-additional-evidence"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "This evidence review evaluates only the frozen synthetic candidate; it does not validate the truth, completeness, accessibility, or currentness of real competitor sources.",
+    "The Golden Task does not supply URLs, capture actors, access notes for captured items, or supplier identity for src-004; the candidate declares these gaps, so their absence is not treated as fabricated provenance.",
+    "PASS is an evidence-grader result only and grants no human acceptance, canonical promotion, publication authority, or proof of business impact."
+  ]
+}

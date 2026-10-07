@@ -75,14 +75,14 @@ test('services reference known capabilities and declare human checkpoints', asyn
   }
 });
 
-test('only services with all required capabilities realized are executable', async () => {
+test('all four agency services now have their required capabilities realized', async () => {
   const registry = await loadRegistry();
   const maturity = new Map(registry.capabilities.map((capability) => [capability.id, capability.maturity]));
   const executable = registry.services
     .filter((service) => service.required_capabilities.every((id) => maturity.get(id) === 'realized'))
     .map((service) => service.id)
     .sort();
-  assert.deepEqual(executable, ['brand-strategy', 'recurring-content-operation']);
+  assert.deepEqual(executable, ['brand-strategy', 'campaign-development', 'digital-experience', 'recurring-content-operation']);
 });
 
 test('registry contains no provider or client coupling', async () => {
@@ -91,4 +91,3 @@ test('registry contains no provider or client coupling', async () => {
     assert.equal(source.includes(forbidden), false, `forbidden coupling: ${forbidden}`);
   }
 });
-

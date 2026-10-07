@@ -14,16 +14,19 @@ export function buildNextStepsMessage({ client, opensquadVersion, installedSkill
     '',
     'Criado:',
     '  - Client instance (scaffolding de client instance W3)',
+    '  - workspace/ como entrada operacional humana (não autoritativa)',
     `  - OpenSquad v${opensquadVersion}`,
     claudeSkills.length
       ? `  - Skills Claude: ${claudeSkills.join(', ')}`
       : '  - Skills Claude: nenhuma',
     '',
     'Próximos passos:',
-    '  1. Abra esta pasta no Claude Code.',
-    '  2. Preencha domain/canonical-context/brand/context.md, domain/canonical-context/brand/positioning.md ' +
+    '  1. Abra workspace/README.md como entrada operacional e rode creatio-os doctor.',
+    '  2. Rode creatio-os first-use para ver a jornada inicial e os pontos de aprovação.',
+    '  3. Preserve a única autoridade gravável nas estruturas canônicas; workspace/ é apenas navegação/materialização.',
+    '  4. Preencha domain/canonical-context/brand/context.md, domain/canonical-context/brand/positioning.md ' +
     'e domain/canonical-context/brand/voice.md com dados reais do cliente.',
-    '  3. Rode /opensquad para conhecer os squads disponíveis.',
+    '  5. Rode /opensquad para conhecer os squads disponíveis.',
     '',
   ].join('\n');
 }

@@ -1,0 +1,249 @@
+schema_version: 1
+control_id: creatio-implementation-control-v1
+project: creatio-os-installer
+last_updated: "2026-10-07"
+
+development_program:
+  id: SYSTEM-EVOLUTION-V1
+  owner: codex
+  authorized_by: workspace-owner
+  authorized_at: "2026-10-07"
+  scope: reusable-installer-six-stage-construction
+  status: implemented-awaiting-field-evaluation
+  specification: docs/architecture/creatio-system-evolution-v1.md
+  plan: docs/superpowers/plans/2026-10-07-system-evolution.md
+  verification: docs/architecture/reviews/system-evolution-v1-verification.md
+  internal_evaluation:
+    work_id: internal-installation-pilot-v1
+    scope: installer-product-only
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/internal-installation-pilot-v1/protocol.json
+    result: docs/evaluations/internal-installation-pilot-v1/RESULTADO.md
+  production_activation_granted: false
+  equivalent_case_evaluation:
+    work_id: equivalent-cases-cycle-v2
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/equivalent-cases-cycle-v2/protocol.json
+    result: docs/evaluations/equivalent-cases-cycle-v2/RESULTADO.md
+  complex_case_evaluation:
+    work_id: complex-cases-cycle-v3
+    status: completed-awaiting-human-review
+    protocol: docs/evaluations/complex-cases-cycle-v3/protocol.json
+    result: docs/evaluations/complex-cases-cycle-v3/RESULTADO.md
+    routing_recommendation: docs/evaluations/complex-cases-cycle-v3/DECISAO-DE-USO.md
+    production_policy_changed: false
+  real_delivery_evaluation:
+    work_id: real-delivery-cycle-v4
+    status: accepted-by-workspace-owner
+    acceptance: docs/architecture/reviews/system-evolution-human-acceptance-2026-10-07.md
+    specification: docs/evaluations/real-delivery-cycle-v4/SPEC.md
+    result: docs/evaluations/real-delivery-cycle-v4/RESULTADO.md
+    routing_recommendation: docs/evaluations/real-delivery-cycle-v4/DECISAO-DE-USO.md
+    production_policy_changed: false
+  operating_criteria:
+    status: accepted-by-workspace-owner
+    default: lean-procedure
+    specialist_trigger: concrete-capability-gap-or-partial-effects-across-operation-stages
+    decision: docs/architecture/reviews/system-evolution-human-acceptance-2026-10-07.md
+
+objective:
+  statement: >-
+    Build a self-sufficient marketing and design agency operating system that
+    combines strategy, creative development, execution, assurance, learning,
+    and governed human decisions.
+  authority_rule: >-
+    Models and agents may prepare work, evidence, and recommendations, but may
+    not assume human authority for direction, commitment, taste, risk,
+    canonical promotion, publication, spending, legal, or reputational decisions.
+
+source_of_truth:
+  physical_truth: live repository files and current Git worktree
+  architectural_model: docs/architecture/creatio-agency-operating-model-v1.md
+  implementation_backlog: docs/architecture/creatio-agency-implementation-backlog.md
+  continuity_protocol: docs/architecture/creatio-implementation-continuity-v1.md
+  active_control: docs/architecture/creatio-implementation-control.yaml
+  runtime_state: .ai-loop/
+  runtime_state_authoritative: false
+  rule: >-
+    Ignored or local runtime state may support execution but may not override
+    tracked architecture, evidence, human decisions, or the live worktree.
+
+execution_surfaces:
+  codex_desktop:
+    provider_policy: native-only
+    repository_role: implementer-or-reviewer
+  claude_desktop:
+    provider_policy: native-only
+    repository_role: implementer-or-reviewer
+  codex_vscode:
+    provider_policy: native-or-omniroute-by-explicit-selector
+    repository_role: implementer-or-reviewer
+  claude_vscode:
+    provider_policy: native-or-omniroute-by-explicit-selector
+    repository_role: implementer-or-reviewer
+
+vscode_policy:
+  separate_profiles_required: false
+  current_selector_preserved: true
+  rationale: >-
+    The existing Native/OmniRoute selectors are operational and sufficiently
+    isolated. Additional VS Code profiles are not justified at this checkpoint.
+
+provider_switch_policy:
+  mode: explicit-manual
+  automatic_fallback_allowed: false
+  desktop_configuration_must_remain_unchanged: true
+  global_shell_provider_variables_allowed: false
+  same_inflight_mutation_may_be_retried_automatically: false
+  requirements:
+    - stop at a safe work-unit boundary
+    - persist a tracked handoff when work is incomplete
+    - record changed paths and Git status
+    - record tests and unresolved failures
+    - record human decisions and pending human gates
+    - validate the destination model capabilities before resuming
+    - resume from the next safe action, never from conversational memory alone
+
+agent_instruction_adapters:
+  codex: AGENTS.md
+  claude: CLAUDE.md
+  rule: >-
+    Adapter files point to canonical controls and must not become independent
+    copies of the architecture.
+
+required_resume_capabilities:
+  - repository-read
+  - instruction-file-compliance
+  - path-scope-enforcement
+  - test-evidence-consumption
+  - human-gate-preservation
+  - write-capability-when-the-work-unit-requires-mutation
+  - structured-output-when-the-work-unit-contract-requires-it
+
+implementation_sequence:
+  - phase: 4
+    owner: codex
+    responsibility: adaptive intelligence
+  - phase: 5
+    owner: claude-code
+    responsibility: production execution plane
+  - phase: 6
+    owner: codex
+    responsibility: institutional context and memory
+  - phase: 7
+    owner: claude-code
+    responsibility: tool and connector plane
+  - phase: 8
+    owner: codex
+    responsibility: agency operations control plane
+  - phase: 9
+    owner: claude-code
+    responsibility: governed autonomy
+  - phase: 10
+    owner: codex
+    responsibility: production readiness, independent validation, and pilot
+
+current_checkpoint:
+  phase: 10
+  owner: workspace-owner
+  name: final-production-approval-recorded
+  checkpoint: P10-PROD3
+  status: production-approved-awaiting-controlled-activation
+  entry:
+    handoff: docs/architecture/handoffs/HANDOFF-9-TO-10-001.md
+    source_commit: 47b1cebe80c5dc222f618f014554c263e45b33e9
+    branch: cru1-prep-corrective
+  completed:
+    - Phase 5 closed and accepted; see HANDOFF-5-TO-6-001.md
+    - Phase 6 closure accepted by workspace-owner on 2026-09-26; HANDOFF-6-TO-7-001 accepted with all recorded technical limitations preserved
+    - Phase 7 connector contract and exact-binding registry implemented with fail-closed capability and health enforcement
+    - Phase 7 credential-reference boundary implemented with client, connector, environment, and capability isolation plus secret rejection
+    - Phase 7 provider/model adapter integrated with grader execution and normalized success, timeout, malformed response, refusal, rate limit, partial result, and provider failure
+    - Phase 7 provenance, protected-side-effect, no-fallback, and Context/Memory authority boundaries validated
+    - Phase 7 targeted validation 84/84 pass; git diff --check and secret-pattern scan pass
+    - Phase 7 full regression 2455 total, 2454 pass, 1 fail, 0 skip; sole failure is the preserved PO8 A1 branch gate on feat/agency-phase3
+    - HANDOFF-7-TO-8-001 created with no production-approved connector claim
+    - HANDOFF-7-TO-8-001 accepted by workspace-owner on 2026-09-28 with all recorded limitations preserved
+    - Phase 8 closed and handed off through HANDOFF-8-TO-9-001 with authority boundaries preserved
+    - Phase 9 Governed Autonomy final verification PASS
+    - Phase 9 targeted validation 67/67 pass with no Phase 9 regression
+    - Governed autonomous execution requires admission -> governed continuation + persisted audit -> Runtime
+    - Resource limits, provider/model enforcement, interruption/resume, human escalation, and client isolation remain enforced
+    - Self-approval remains prohibited and protected actions remain human-controlled
+    - Non-autonomous execution compatibility remains preserved
+    - Phase 9 source-branch regression recorded 2555 total, 2554 pass, 1 fail, 0 skip; the sole failure was the preserved PO8 A1 branch gate on feat/agency-phase3
+    - HANDOFF-9-TO-10-001 accepted by workspace-owner on 2026-09-29; Phase 9 formally closed
+    - Release Candidate integrated into the accepted cru1-prep-corrective lineage at commit 47b1cebe80c5dc222f618f014554c263e45b33e9
+    - po8RealUseReadiness A1 passed through legitimate lineage integration without changing or weakening the gate
+    - Implementation continuity validation passed on the Release Candidate
+    - Release Candidate full regression 2551 total, 2551 pass, 0 fail, 0 skip
+    - Release Candidate worktree was clean at Phase 10 entry
+    - Phase 10 minimum governed local-fs chain implemented with exact read-only capabilities fs.read, fs.stat, and fs.list
+    - Phase 10 validation matrix P10-V01 through P10-V21 recorded PASS on the current candidate
+    - Directed Phase 10 closure validation 31/31 pass after replay-correlation correction
+    - Phase 9 canonical preservation and governance set 67/67 pass after Phase 10 corrections
+    - Latest completed full regression 2617/2617 pass, 0 fail
+    - git diff --check passed after Phase 10 validation-matrix closure update
+    - P10-V21 explicitly accounts for and preserves separate Phase 10 and operational-workspace change groups
+    - P10-V22 semantic boundary resolved as READY_FOR_CONTROLLED_PILOT_DECISION; this records readiness for a separate human-controlled pilot decision only
+    - No connector production approval, pilot activation, commit, push, merge, or authority expansion occurred during Phase 10 closure validation
+    - Final independent read-only closure review ACCEPT on the stabilized C3 candidate; exact dirty-worktree accounting verified 24/24 with no missing, extra, or duplicated paths
+    - Phase 10 documentally closed at READY_FOR_CONTROLLED_PILOT_DECISION; the concrete pilot decision package remains outside Phase 10
+    - Phase 10 controlled pilot progression and exact P10-PILOT3 binding were subsequently approved by workspace-owner on 2026-10-05
+    - Controlled pilot P10-PILOT4 completed on the exact creatio-studio / p10-controlled-pilot-internal-strategy-brief-001 binding with execution exec-4df814a3-1770-4eca-af89-20479ff328d3
+    - Controlled pilot completed with exactly one Runtime attempt, exactly one draft RUNTIME_BUILD Deliverable, CONTINUE, WITHIN_LIMITS, no provider/model audit event, no side-effect receipt, and no external side effect
+    - Runtime explicit adapter:null handling was corrected without adapter inference; focused Runtime validation is 14/14 PASS
+    - Workspace-owner approved GO_PRODUCTION_READINESS_CLOSURE on 2026-10-05
+    - Production-readiness integration is on cru1-prep-corrective; PO8 real-use readiness is 41/41 PASS and A1 passes without weakening or bypassing the branch gate
+    - Governed-autonomy validation is 48/48 PASS and directed Phase 10 connector validation is 29/29 PASS after the Runtime correction
+    - Full regression after the Runtime correction is 2618/2618 PASS, 0 failures
+    - Production Readiness Closure verification is recorded in docs/architecture/reviews/p10-production-readiness-closure-verification-001.md
+    - Final production approval remains a separate human-controlled decision; no production authority was granted by readiness closure
+    - Workspace-owner explicitly recorded APPROVE_PRODUCTION on 2026-10-06 for the validated production candidate; operational activation remains a separate scoped action
+    - Workspace-owner approved all directories as eligible candidates on 2026-10-06, conditioned on verification of each exact canonical root before any production binding
+  pending:
+    - Complete docs/architecture/reviews/p10-production-activation-scope-001.md before enabling any connector/provider or live external side effect
+  production_readiness_closure:
+    progression_decision_record: docs/architecture/reviews/p10-production-progression-decision-001.md
+    closure_verification_record: docs/architecture/reviews/p10-production-readiness-closure-verification-001.md
+    final_decision_package: docs/architecture/reviews/p10-final-production-approval-decision-001.md
+    decision_owner: workspace-owner
+    progression_human_decision_recorded: true
+    progression_decision: GO_PRODUCTION_READINESS_CLOSURE
+    final_human_decision_recorded: true
+    final_decision: APPROVE_PRODUCTION
+    final_decision_recorded_at: "2026-10-06"
+    integration_branch: cru1-prep-corrective
+    po8_real_use_readiness: "41/41 PASS"
+    po8_a1_status: PASS
+    runtime_validation: "14/14 PASS"
+    governed_autonomy_validation: "48/48 PASS"
+    directed_phase10_connector_validation: "29/29 PASS"
+    full_regression: "2618/2618 PASS"
+    git_diff_check: PASS
+    production_approval_granted: true
+    ready_for_live_external_side_effects: false
+    live_external_side_effects_allowed: false
+    connector_production_approval_change_allowed: false
+    automatic_provider_fallback_allowed: false
+    same_inflight_mutation_automatic_retry_allowed: false
+    automatic_production_promotion_allowed: false
+    protected_actions_remain_human_controlled: true
+    self_approval_allowed: false
+  limitation: >-
+    The workspace owner approved the validated production candidate. No connector
+    or provider has been selected and activated for production; live external side
+    effects remain disabled. Publication, spending, destructive external actions,
+    credential expansion, fallback, and automatic promotion require separate
+    authority and controls.
+
+next_safe_action:
+  type: scoped-production-activation-planning
+  owner: workspace-owner
+  description: >-
+    Complete docs/architecture/reviews/p10-production-activation-scope-001.md.
+    Verify each proposed canonical root under the recorded directory policy,
+    select the Work and request paths, then implement and validate the
+    production-only binding path. Obtain a separate explicit activation
+    decision before enabling the connector or any live side effect.
+  automatic_execution_allowed: false

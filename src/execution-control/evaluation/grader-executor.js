@@ -1,4 +1,8 @@
 import { validateEvaluationResult } from '../../product-operations/agencyEvaluationHarness.js';
+import {
+  isProviderModelExecutionResult,
+  PROVIDER_MODEL_EXECUTION_STATUSES,
+} from './provider-model-execution-adapter.js';
 
 export const GRADER_EXECUTION_ERROR_CODES = Object.freeze({
   INVALID: 'CREATIO_OS_GRADER_EXECUTION_INVALID',
@@ -34,8 +38,10 @@ function baseResult({ definition, run, assignment, resultId, graderIdentityRef, 
     result_id: resultId,
     run_id: run.runId,
     task_id: run.taskId,
+    subject_type: run.subjectType,
     service_id: run.serviceId,
-    profile_version: `schema-${definition.profile.schema_version || 1}`,
+    loop_id: run.loopId,
+    profile_version: definition.profileVersion,
     grader_id: assignment.graderId,
     grader_type: assignment.graderType,
     creator_identity_ref: run.creatorIdentityRef,
@@ -131,7 +137,10 @@ export async function executeAssignedGrader({
     contractVersion: 1,
     runId: run.runId,
     taskId: run.taskId,
+    subjectType: run.subjectType,
+    subjectId: run.subjectId,
     serviceId: run.serviceId,
+    loopId: run.loopId,
     suiteId: run.suiteId,
     grader: { id: assignment.graderId, type: assignment.graderType, roleId: assignment.roleId },
     assignedDimensions: definition.profile.dimensions.filter(({ method }) => method === assignment.graderType),
@@ -141,7 +150,22 @@ export async function executeAssignedGrader({
     timeoutMs,
   });
   try {
-    const response = await withTimeout(Promise.resolve().then(() => executor(envelope)), timeoutMs);
+    const executionPromise = Promise.resolve().then(() => executor(envelope));
+    const rawResponse = executor.providerModelExecutionAdapter === true
+      ? await executionPromise
+      : await withTimeout(executionPromise, timeoutMs);
+    let response = rawResponse;
+    let providerExecution = null;
+    if (isProviderModelExecutionResult(rawResponse)) {
+      providerExecution = rawResponse.execution;
+      if (rawResponse.status !== PROVIDER_MODEL_EXECUTION_STATUSES.SUCCEEDED) {
+        const error = new Error(`provider model execution did not succeed: ${rawResponse.status}`);
+        error.executionFailureKind = rawResponse.execution?.failure?.kind || 'provider_failure';
+        error.providerExecution = providerExecution;
+        throw error;
+      }
+      response = rawResponse.output;
+    }
     const completedAt = now();
     const result = {
       ...baseResult({ definition, run, assignment, resultId, graderIdentityRef, artifactRefs, startedAt, completedAt }),
@@ -153,14 +177,30 @@ export async function executeAssignedGrader({
       human_decision_refs: [],
       human_review_attestation: null,
     };
-    return { result: assertResult(result, definition), execution: { status: 'SUCCEEDED', failureKind: null }, envelope };
+    return {
+      result: assertResult(result, definition),
+      execution: {
+        status: 'SUCCEEDED',
+        failureKind: null,
+        ...(providerExecution ? { providerExecution } : {}),
+      },
+      envelope,
+    };
   } catch (cause) {
     if (cause?.code === GRADER_EXECUTION_ERROR_CODES.INVALID_RESPONSE) throw cause;
     const failureKind = cause?.executionFailureKind || 'failure';
     const completedAt = now();
     const base = baseResult({ definition, run, assignment, resultId, graderIdentityRef, artifactRefs, startedAt, completedAt });
     const result = failureResult({ base, definition, failureKind, message: cause?.message || 'grader execution failed' });
-    return { result: assertResult(result, definition), execution: { status: 'FAILED', failureKind }, envelope };
+    return {
+      result: assertResult(result, definition),
+      execution: {
+        status: 'FAILED',
+        failureKind,
+        ...(cause?.providerExecution ? { providerExecution: cause.providerExecution } : {}),
+      },
+      envelope,
+    };
   }
 }
 
@@ -207,4 +247,3 @@ export function recordHumanReview({
   };
   return assertResult(result, definition);
 }
-

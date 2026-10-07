@@ -7,7 +7,7 @@ allowed_statuses: [drafted, human-reviewed, calibration-approved]
 tasks:
   - task_id: gt-brand-strategy-001
     service_id: brand-strategy
-    status: human-reviewed
+    status: calibration-approved
     synthetic: true
     case_ref: evaluation/golden-tasks/brand-strategy/gt-brand-strategy-001.yaml
     evaluation_dimensions: [evidence-quality, diagnostic-depth, strategic-coherence, distinctiveness, decision-clarity, provenance]
@@ -17,10 +17,32 @@ tasks:
 
   - task_id: gt-recurring-content-001
     service_id: recurring-content-operation
-    status: drafted
+    status: calibration-approved
     synthetic: true
     case_ref: evaluation/golden-tasks/recurring-content-operation/gt-recurring-content-001.yaml
     evaluation_dimensions: [strategic-fit, audience-relevance, thematic-coherence, channel-fit, craft, completeness, provenance]
     human_review:
-      reviewed: false
-      review_record_ref: null
+      reviewed: true
+      review_record_ref: evaluation/human-review/records/review-recurring-content-001/decision.yaml
+
+  - task_id: gt-campaign-development-001
+    service_id: campaign-development
+    status: calibration-approved
+    synthetic: true
+    case_ref: evaluation/golden-tasks/campaign-development/gt-campaign-development-001.yaml
+    evaluation_dimensions: [strategic-fit, insight-strength, originality, emotional-force, extensibility, craft, feasibility, risk]
+    human_review:
+      reviewed: true
+      review_record_ref: evaluation/human-review/records/review-campaign-development-001/decision.yaml
+      calibration_promotion_record_ref: evaluation/human-review/records/review-campaign-development-001/calibration-promotion.yaml
+
+  - task_id: gt-digital-experience-001
+    service_id: digital-experience
+    status: calibration-approved
+    synthetic: true
+    case_ref: evaluation/golden-tasks/digital-experience/gt-digital-experience-001.yaml
+    evaluation_dimensions: [usability, accessibility, brand-coherence, task-success, craft, technical-completeness]
+    human_review:
+      reviewed: true
+      review_record_ref: evaluation/human-review/records/review-digital-experience-001/decision.yaml
+      calibration_promotion_record_ref: evaluation/human-review/records/review-digital-experience-001/calibration-promotion.yaml

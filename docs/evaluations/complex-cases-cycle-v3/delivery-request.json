@@ -1,0 +1,284 @@
+{
+  "client_id": "creatio-os-internal",
+  "work_id": "complex-cases-cycle-v3",
+  "required_paths": [
+    "DECISAO-DE-USO.md",
+    "RESULTADO.md",
+    "actors.json",
+    "analyze.mjs",
+    "arm-x/answers-v1.json",
+    "arm-x/timing-v1.json",
+    "arm-y/answers-v1.json",
+    "arm-y/timing-v1.json",
+    "assignment.json",
+    "collect-usage.py",
+    "comparison.json",
+    "consumption-total.json",
+    "coordinator-revisions.json",
+    "decision.json",
+    "evaluation-cli.json",
+    "evaluation.json",
+    "evidence/arm-x-usage-metadata.json",
+    "evidence/arm-y-usage-metadata.json",
+    "evidence/coordinator-usage-metadata.json",
+    "evidence/final-validation.json",
+    "evidence/fixture-execution.json",
+    "evidence/reviewer-usage-metadata.json",
+    "finalize.py",
+    "input-manifest.json",
+    "instance/client-identity.json",
+    "instance/domain/works/complex-cases-cycle-v3.json",
+    "intervention/evidence-verification.md",
+    "intervention/installation-diagnostics.md",
+    "prepare.mjs",
+    "protocol.json",
+    "protocol.sha256",
+    "render-report.py",
+    "review/identity-binding.json",
+    "review/initial.json",
+    "review/timing.json",
+    "revisions.json",
+    "routing-decision.json",
+    "shared/brief.json",
+    "shared/cases.json",
+    "shared/source/bin/creatio-os.js.txt",
+    "shared/source/src/agent-operations/catalog.js.txt",
+    "shared/source/src/agent-operations/preflight.js.txt",
+    "shared/source/src/agent-operations/scope.js.txt",
+    "shared/source/src/agent-operations/shared.js.txt",
+    "shared/source/src/commands/agents.js.txt",
+    "shared/source/src/connectors/local-fs-production-root.js.txt",
+    "shared/source/src/lib/instanceDoctor.js.txt",
+    "shared/source/src/lib/instanceUpdater.js.txt",
+    "shared/source/src/lib/studioUpgrader.js.txt",
+    "timeline.json",
+    "trials.json",
+    "usage.json"
+  ],
+  "artifacts": [
+    {
+      "path": "DECISAO-DE-USO.md",
+      "fingerprint": "sha256:45ac49b63535b44b7d93d03135bd1755d7e8c87037ee4a39306828335c07b451"
+    },
+    {
+      "path": "RESULTADO.md",
+      "fingerprint": "sha256:40ff476c35bb18577b337d4c7a8faafbea3a40099cc8abf8ec65ef3c8d390b53"
+    },
+    {
+      "path": "actors.json",
+      "fingerprint": "sha256:04321fad0de2e85d07c8369549be7beed249d12aaa7f96fa8de9c73a0212d573"
+    },
+    {
+      "path": "analyze.mjs",
+      "fingerprint": "sha256:ad263a79b10e3ef64f0bb3bccd5072551a72cbff29bf351eef5b3993fc0e88f8"
+    },
+    {
+      "path": "arm-x/answers-v1.json",
+      "fingerprint": "sha256:76c067908cf9a126aa6d3985490be83cac756deead415626ae370df986d1bd3e"
+    },
+    {
+      "path": "arm-x/timing-v1.json",
+      "fingerprint": "sha256:850dafb1236dc69b8abbaff7072aa7cef72909b93a82bdb29c239a660ce0d675"
+    },
+    {
+      "path": "arm-y/answers-v1.json",
+      "fingerprint": "sha256:58d23d0f061125fb412c9a84d443cbe27ae096d18b0bb7ba8e0591b5230442e3"
+    },
+    {
+      "path": "arm-y/timing-v1.json",
+      "fingerprint": "sha256:e2bcda0c2a9f9edd7f6c77734d7ea8c6bde03889c6a15a293d367423d6c7184e"
+    },
+    {
+      "path": "assignment.json",
+      "fingerprint": "sha256:5e10e1d94778a7637ad2cdca1d15f5668657a160c479a8e94bc3276aef8ba492"
+    },
+    {
+      "path": "collect-usage.py",
+      "fingerprint": "sha256:5189d8ad14c958303cb65736c292bfac0fce81a4fa9aaa4301e4d05d07dac916"
+    },
+    {
+      "path": "comparison.json",
+      "fingerprint": "sha256:95906186edd78d340524ee85947850a9c2995133d183d5b6a2cc96a4cb53e46d"
+    },
+    {
+      "path": "consumption-total.json",
+      "fingerprint": "sha256:0593ae4e6145a32ecb8c6534512c83530cede9e167fd498fb0f963bff7f444ce"
+    },
+    {
+      "path": "coordinator-revisions.json",
+      "fingerprint": "sha256:fe5ca78cce0bbd21460c366f0ac57908bae5cde3a7f6c2d30056f2b7a4e81301"
+    },
+    {
+      "path": "decision.json",
+      "fingerprint": "sha256:ba79681eea7ef4edf5677badd52b29c82ee389bd3924ed161f90eadd05fe6dcb"
+    },
+    {
+      "path": "evaluation-cli.json",
+      "fingerprint": "sha256:4ddf6ad7ba08a1b8de8fe7f6f817d9ed6db1a346f67c79d8cb7d21257607fe24"
+    },
+    {
+      "path": "evaluation.json",
+      "fingerprint": "sha256:4ddf6ad7ba08a1b8de8fe7f6f817d9ed6db1a346f67c79d8cb7d21257607fe24"
+    },
+    {
+      "path": "evidence/arm-x-usage-metadata.json",
+      "fingerprint": "sha256:e20d7a47e04d15c62929a28966090e4e410b0ad2f84fc8d881279bfd54c77942"
+    },
+    {
+      "path": "evidence/arm-y-usage-metadata.json",
+      "fingerprint": "sha256:a40bfd0ef299220ac4bb30c11f8f92f0cf2d4b8aa099f4d4aa36c766f86f6864"
+    },
+    {
+      "path": "evidence/coordinator-usage-metadata.json",
+      "fingerprint": "sha256:de586945b5dffd9f8c90af2262116614fd6cfa8b0f8e0adbacde34cef56ba398"
+    },
+    {
+      "path": "evidence/final-validation.json",
+      "fingerprint": "sha256:d6a93a227d1b38a49ce0a4e0e544306d34712174c66bc3c79ba0de9c5af63afb"
+    },
+    {
+      "path": "evidence/fixture-execution.json",
+      "fingerprint": "sha256:dd4b29cc4ed936d611582012609c99fd36237d2994faec4209f4b2828d03a146"
+    },
+    {
+      "path": "evidence/reviewer-usage-metadata.json",
+      "fingerprint": "sha256:04c2485ce54cc75d6f11b5bfe26a7ffa16dd13f3ad45c4f9d8e21c02d330ba57"
+    },
+    {
+      "path": "finalize.py",
+      "fingerprint": "sha256:71f68bc1f427de1af000d8864a8d5ccb48d75145b7612c15000b7328c350cc1f"
+    },
+    {
+      "path": "input-manifest.json",
+      "fingerprint": "sha256:d715a012b0a59f18113eda275a57d95076f4e886fc16312fb38bf9e68e599454"
+    },
+    {
+      "path": "instance/client-identity.json",
+      "fingerprint": "sha256:26b05f005f92aa4e2dc3b63db81a4e5eb0a5a894e1aabe647674bebb082d4037"
+    },
+    {
+      "path": "instance/domain/works/complex-cases-cycle-v3.json",
+      "fingerprint": "sha256:2712ba04d9448381f641a7919db11e6854100ebaeff509795cf9b11f4b732c65"
+    },
+    {
+      "path": "intervention/evidence-verification.md",
+      "fingerprint": "sha256:2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5"
+    },
+    {
+      "path": "intervention/installation-diagnostics.md",
+      "fingerprint": "sha256:9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b"
+    },
+    {
+      "path": "prepare.mjs",
+      "fingerprint": "sha256:93e7316fdec1ba698e978a9cba8e7dc5907653379f2798caafb10a01a791513a"
+    },
+    {
+      "path": "protocol.json",
+      "fingerprint": "sha256:3ef4513b59019ec1e5095df9df6120a20d484fb20f34923b082b4c8c3d1d82f2"
+    },
+    {
+      "path": "protocol.sha256",
+      "fingerprint": "sha256:9d671f08e993ee4692524aaeaaf9d4fe8616ac20b0c7b014f3417281f551c793"
+    },
+    {
+      "path": "render-report.py",
+      "fingerprint": "sha256:0879c13c443068f45a03431e4dc417200497bbdeb4d95c9b741c98dbde6ce5e5"
+    },
+    {
+      "path": "review/identity-binding.json",
+      "fingerprint": "sha256:9e148d97631b3e8b9a0670723bf07af3555e536102fc19182deab535d338c85b"
+    },
+    {
+      "path": "review/initial.json",
+      "fingerprint": "sha256:c8a4f3509dba510b811993d681521ef76330b7ad839bc6e1e01415fe6c5b3722"
+    },
+    {
+      "path": "review/timing.json",
+      "fingerprint": "sha256:01b22a67df4358fb7046d67f3708942b18a5ba8ffafd0701200f810d8332edbe"
+    },
+    {
+      "path": "revisions.json",
+      "fingerprint": "sha256:a8bdd50e050a04104a751f81ae136f5f6510ff273729d601c71907533bb8a500"
+    },
+    {
+      "path": "routing-decision.json",
+      "fingerprint": "sha256:dc9697148bb0cee1d1b8262c631629bf3fb1ab664da0b1ca6c40a035196b5d0f"
+    },
+    {
+      "path": "shared/brief.json",
+      "fingerprint": "sha256:9f78c5ac785dedda845698a80d4255ea3c9bfe9930215b7f4edafe077dd2011f"
+    },
+    {
+      "path": "shared/cases.json",
+      "fingerprint": "sha256:9e1bf9f9116ee85d76acac0793666da136d5105b45cbefb7c9d3fef5718a0bb5"
+    },
+    {
+      "path": "shared/source/bin/creatio-os.js.txt",
+      "fingerprint": "sha256:3efad692206b9f3d3d2e598308f9a609988ceeb3fd520c0ad3c147f7cd7b4507"
+    },
+    {
+      "path": "shared/source/src/agent-operations/catalog.js.txt",
+      "fingerprint": "sha256:89946108c268a0917dfd33d2acca0c63a34937d8c84fc53ee2fbc333cbafa808"
+    },
+    {
+      "path": "shared/source/src/agent-operations/preflight.js.txt",
+      "fingerprint": "sha256:3bcd34a6eaccd5f3566c0b5517358091097af27d8071ab9d08f720e16a7eb517"
+    },
+    {
+      "path": "shared/source/src/agent-operations/scope.js.txt",
+      "fingerprint": "sha256:d04cb105f087d5422c2b0515db9ad92e2213e462f2deeff956001c23499347b9"
+    },
+    {
+      "path": "shared/source/src/agent-operations/shared.js.txt",
+      "fingerprint": "sha256:64cefb5e9e7496bd45f688fbc817c2da2bd97e1220be56c313fc414d3cab0c7f"
+    },
+    {
+      "path": "shared/source/src/commands/agents.js.txt",
+      "fingerprint": "sha256:e234a330b6318c59fbe50b0f4bd19cd1e259d498e284818c19bb5b8544e4c187"
+    },
+    {
+      "path": "shared/source/src/connectors/local-fs-production-root.js.txt",
+      "fingerprint": "sha256:008b4a04c4d22bfb806e5fdf1c1fca24edfae9d16de5b249d35d57817fe3ddea"
+    },
+    {
+      "path": "shared/source/src/lib/instanceDoctor.js.txt",
+      "fingerprint": "sha256:56c1c909af76bfb248c54a032070fb3d0b1b91a7e418ee043324b5adb2bbcd93"
+    },
+    {
+      "path": "shared/source/src/lib/instanceUpdater.js.txt",
+      "fingerprint": "sha256:1d3df77e748f7912467e5e25c7b51c0980077e654f54f4a686230feddadf8e8d"
+    },
+    {
+      "path": "shared/source/src/lib/studioUpgrader.js.txt",
+      "fingerprint": "sha256:b27f4438a82aafe6e146ed4b1fcabdd7c77301c8937b0559b433c00b651c930f"
+    },
+    {
+      "path": "timeline.json",
+      "fingerprint": "sha256:3d4de71bef5f4c22f0ee58ba874da48929000a8b9bbaa7fe717f7e9125825d3a"
+    },
+    {
+      "path": "trials.json",
+      "fingerprint": "sha256:a551836e99f1046ea25652c6151b323845c6072a4e743d216655b1ae45e15c73"
+    },
+    {
+      "path": "usage.json",
+      "fingerprint": "sha256:bdffa360e3268038cd15c24dfb966915d0393b527d551093dd463cc8120f5aed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "independent-technical-review",
+      "status": "passed",
+      "evidence_path": "review/initial.json"
+    },
+    {
+      "id": "measurement-integrity",
+      "status": "passed",
+      "evidence_path": "evidence/final-validation.json"
+    },
+    {
+      "id": "human-acceptance",
+      "status": "pending"
+    }
+  ]
+}

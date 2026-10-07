@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "client_id": "creatio-os-internal",
+  "work_id": "equivalent-cases-cycle-v2",
+  "status": "needs-review",
+  "artifacts": [
+    {
+      "path": "RESULTADO.md",
+      "bytes": 7400,
+      "fingerprint": "sha256:de21624d5124ba2bfb67dec564e74324eec12b0b974ede684ad7a889afab4132"
+    },
+    {
+      "path": "protocol.json",
+      "bytes": 5018,
+      "fingerprint": "sha256:7276f48be285ee1bfcabbb46046819a51983365c60b7cb86965cae43eb426d84"
+    },
+    {
+      "path": "protocol.sha256",
+      "bytes": 65,
+      "fingerprint": "sha256:7ef7030e68bf1d41aff655c75df149af3513fd689e3c9790e40828de98d86092"
+    },
+    {
+      "path": "input-manifest.json",
+      "bytes": 2494,
+      "fingerprint": "sha256:4e909aaf70e83aea398470771ffac99d598c0c740ea6525ad3e89a337564bad9"
+    },
+    {
+      "path": "shared/brief.json",
+      "bytes": 3105,
+      "fingerprint": "sha256:fc250de90919078f8874ff891cae52834e1923b1841c988c034874a45cb27404"
+    },
+    {
+      "path": "shared/cases.json",
+      "bytes": 5314,
+      "fingerprint": "sha256:aec802f5dd80556eb9a617295266da604104f27a92514d6c193e0c45f434dbf4"
+    },
+    {
+      "path": "actors.json",
+      "bytes": 852,
+      "fingerprint": "sha256:c4fe85967101c5c44e76cc955481b94337c856af9acee69ccde5e1f498ce90a1"
+    },
+    {
+      "path": "assignment.json",
+      "bytes": 241,
+      "fingerprint": "sha256:89e89c0157c73a80d402c6d31d48bd3bf4686fb187de7202038b12a5ca1e5b31"
+    },
+    {
+      "path": "arm-x/answers-v1.json",
+      "bytes": 6514,
+      "fingerprint": "sha256:1760682188dfc4e310dd2f76968d83430656cd78e4cb6b5ff3ce72fd769feeb6"
+    },
+    {
+      "path": "arm-x/timing-v1.json",
+      "bytes": 268,
+      "fingerprint": "sha256:8097f7a269dcfda483c2f132492aa85a22f41bb362c9e390f6b22f71e172f3a4"
+    },
+    {
+      "path": "arm-y/answers-v1.json",
+      "bytes": 6208,
+      "fingerprint": "sha256:fc118667ab8047cd4e2c7a88a331e8df4aafb6d082a076ebd19b5b759ce4ef4c"
+    },
+    {
+      "path": "arm-y/timing-v1.json",
+      "bytes": 180,
+      "fingerprint": "sha256:f375f8820fc5b9167f7b0e93d1367337b61244e0d4bd9e2a66f4f2e9027799f1"
+    },
+    {
+      "path": "review/initial.json",
+      "bytes": 3189,
+      "fingerprint": "sha256:25be4e6ec85c945f4d3590dc3e7187a85065430747d1df3a403a826ccd64ad9d"
+    },
+    {
+      "path": "review/timing.json",
+      "bytes": 117,
+      "fingerprint": "sha256:c160d72f3164363adfd2299446c91924b92b53696a4d83f8e8a4b85bb529d45f"
+    },
+    {
+      "path": "review/identity-binding.json",
+      "bytes": 328,
+      "fingerprint": "sha256:be6404976ced19a183a42684b56b46a2365ca4634b884d9c468ed43fe954f75e"
+    },
+    {
+      "path": "revisions.json",
+      "bytes": 1342,
+      "fingerprint": "sha256:0711153d3f1d7ec918c0182985b051548d22fd060369f99fe467cbf712b615df"
+    },
+    {
+      "path": "usage.json",
+      "bytes": 6703,
+      "fingerprint": "sha256:98364fe332ca3b8c1fb2ae47a86dc64fde3fb8a346c5a588095fba5782d5b48d"
+    },
+    {
+      "path": "timeline.json",
+      "bytes": 1754,
+      "fingerprint": "sha256:8f716a88dd426dbc08c518956ee8f93f60e4a9c92a741157cd5dc71f7c6dd6c2"
+    },
+    {
+      "path": "consumption-total.json",
+      "bytes": 886,
+      "fingerprint": "sha256:64acc5954465beaa99c351a4af20f3426d25729b9a9f0d3366cc1671ef718cc9"
+    },
+    {
+      "path": "comparison.json",
+      "bytes": 7466,
+      "fingerprint": "sha256:9e81cc5181a13f6620a67233ba39a897160bf9c0ea3f29c086fbfb577d0b6e8d"
+    },
+    {
+      "path": "trials.json",
+      "bytes": 1607,
+      "fingerprint": "sha256:24fd9e7d25d90c9d24d24c16a89b3b0c16a395bbbcd45213ead8b6736642ebd0"
+    },
+    {
+      "path": "evaluation.json",
+      "bytes": 1133,
+      "fingerprint": "sha256:79d238c990f449e291dcd68837ca8535c0af95ce9471a4a60f3cf34526aabccd"
+    },
+    {
+      "path": "evaluation-cli.json",
+      "bytes": 1133,
+      "fingerprint": "sha256:79d238c990f449e291dcd68837ca8535c0af95ce9471a4a60f3cf34526aabccd"
+    },
+    {
+      "path": "decision.json",
+      "bytes": 442,
+      "fingerprint": "sha256:947d1007c8abe830c1ab95eec4538fd306ed9f7e8e80ab9ca9dd6e516974bb1f"
+    },
+    {
+      "path": "evidence/fixture-execution.json",
+      "bytes": 530,
+      "fingerprint": "sha256:70b49f446a7141b806de0bb998c2264ce808920beab57e570d2e4612fe717798"
+    },
+    {
+      "path": "evidence/final-validation.json",
+      "bytes": 508,
+      "fingerprint": "sha256:878ccd115d2f057dee60a5971c212f35bb6218e42aa858ed707240016a82a9c1"
+    },
+    {
+      "path": "evidence/coordinator-usage-metadata.json",
+      "bytes": 6930,
+      "fingerprint": "sha256:6257ab230ed1d5b778ce7963a34e7d2d256e9ac56f3e497d88e92914d521dab0"
+    },
+    {
+      "path": "evidence/arm-x-usage-metadata.json",
+      "bytes": 2310,
+      "fingerprint": "sha256:1ed2288c4ae63f89e211fcf21df5bbb661e6a5383a827f5bfad4747d060ff253"
+    },
+    {
+      "path": "evidence/arm-y-usage-metadata.json",
+      "bytes": 2308,
+      "fingerprint": "sha256:69865747156877c0e0ae97bd8bab5a16cca7e1077057e2212ef10c2b63c1fc5d"
+    },
+    {
+      "path": "evidence/reviewer-usage-metadata.json",
+      "bytes": 2950,
+      "fingerprint": "sha256:524204949b7fd228cabefa3dff13bc781d7f645e9afbce7b0a8f4a7fd7ec5a73"
+    },
+    {
+      "path": "instance/domain/works/equivalent-cases-cycle-v2.json",
+      "bytes": 654,
+      "fingerprint": "sha256:2f537850f987fcbd2eefd5d2b662ff28ff60bd10008af8dc0ef7ac13ea098c07"
+    }
+  ],
+  "checks": [
+    {
+      "id": "independent-review",
+      "status": "passed",
+      "evidence_path": "review/initial.json",
+      "evidence_fingerprint": "sha256:25be4e6ec85c945f4d3590dc3e7187a85065430747d1df3a403a826ccd64ad9d"
+    },
+    {
+      "id": "measurement-integrity",
+      "status": "passed",
+      "evidence_path": "evidence/final-validation.json",
+      "evidence_fingerprint": "sha256:878ccd115d2f057dee60a5971c212f35bb6218e42aa858ed707240016a82a9c1"
+    },
+    {
+      "id": "human-acceptance",
+      "status": "pending"
+    }
+  ],
+  "issues": [],
+  "bytes_inspected": 83646,
+  "human_decision": "pending",
+  "publication_authorized": false,
+  "verification_scope": "file existence, digest and JSON syntax; check evidence presence, not semantic truth",
+  "decision_brief": {
+    "decision": "accept-delivery",
+    "artifact_count": 31,
+    "unresolved": [],
+    "pending_checks": [
+      "human-acceptance"
+    ]
+  }
+}

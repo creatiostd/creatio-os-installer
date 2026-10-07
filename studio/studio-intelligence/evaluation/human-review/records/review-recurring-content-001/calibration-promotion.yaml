@@ -1,0 +1,12 @@
+schema_version: 1
+promotion_id: calibration-promotion-recurring-content-001
+task_id: gt-recurring-content-001
+service_id: recurring-content-operation
+calibration_record_ref: evaluation/calibration/records/calibration-recurring-content-001.yaml
+promoted_by: human-calibration-owner:workspace-owner
+promoted_at: "2026-09-23T10:39:00Z"
+from_status: human-reviewed
+to_status: calibration-approved
+non_effects:
+  - Does not approve real client content or channel strategy
+  - Does not grant publication authority

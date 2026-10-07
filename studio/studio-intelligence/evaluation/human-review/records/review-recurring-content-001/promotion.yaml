@@ -1,0 +1,17 @@
+schema_version: 1
+promotion_id: promotion-recurring-content-001
+task_id: gt-recurring-content-001
+service_id: recurring-content-operation
+review_decision_ref: evaluation/human-review/records/review-recurring-content-001/decision.yaml
+pre_promotion_fingerprint: sha256:7e6b0ca953f3b3d33461f27e8fd3790c652fb6c80a38909241a40b174f49d1b9
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T10:00:00Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Golden Task registry review reference activated
+  - Recurring Content benchmark suite set to review-ready
+non_effects:
+  - Evaluation profile remains uncalibrated
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No Service deliverable or publication decision is approved

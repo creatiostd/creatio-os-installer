@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "dataset_id": "equivalent-cases-cycle-v2",
+  "groups": {
+    "baseline": {
+      "trials": 1,
+      "accepted": 1,
+      "unknown_acceptance": 0,
+      "accepted_rate": 1,
+      "mean_duration_ms": 96041,
+      "total_tokens": 271001,
+      "total_rework": 0,
+      "total_cost": null,
+      "currency": null,
+      "cost_coverage": 0,
+      "cost_per_accepted_delivery": null
+    },
+    "candidate": {
+      "trials": 1,
+      "accepted": 1,
+      "unknown_acceptance": 0,
+      "accepted_rate": 1,
+      "mean_duration_ms": 109562,
+      "total_tokens": 284480,
+      "total_rework": 0,
+      "total_cost": null,
+      "currency": null,
+      "cost_coverage": 0,
+      "cost_per_accepted_delivery": null
+    }
+  },
+  "comparison": {
+    "status": "inconclusive"
+  },
+  "evidence_basis": "operator-supplied trial records; acceptance references are not independently authenticated",
+  "field_effectiveness_proven": false,
+  "limitations": [
+    "Descriptive comparison, not statistical or causal proof.",
+    "Controlled trials do not establish field effectiveness."
+  ],
+  "execution_authorized": false
+}

@@ -47,6 +47,12 @@ human-reviewed Golden Tasks and valid repeated results. It may move to
 7. limitations are explicit;
 8. a human calibration owner approves the record.
 
+For an adaptive-loop profile, known failure-mode detection must be derived from
+immutable calibration controls covering `PASS`, `REVISE`, and `BLOCK`.
+Operator-authored claims cannot replace expected-versus-observed comparison.
+Any false pass, missing verdict class, or unmatched required control prevents
+approval until it is corrected and re-evaluated.
+
 No universal agreement percentage is imposed in V1. Thresholds must be
 empirically justified per profile and cannot erase critical errors.
 
@@ -80,6 +86,16 @@ classified and adjudicated disagreements, human-review evidence, and zero
 unresolved critical false passes. Changed campaign evidence makes the draft
 stale. Approval creates only a profile-promotion candidate; it never edits a
 profile or suite automatically.
+
+The evidence fingerprint covers the campaign, analysis, run manifests,
+artifact snapshots, aggregations, individual results, Golden Task sources, and
+the authority registries for the calibrated subject type. Service calibration
+binds the service benchmark, evaluation, and Golden Task registries. Adaptive
+calibration binds the adaptive intelligence, evaluation, and Golden Task
+registries. Unrelated registry families are excluded so unrelated changes do
+not stale a calibration. The human decision API receives the current
+`intelligenceRoot` so this authority snapshot can be recomputed before
+accepting a decision.
 
 A revised calibration is a new append-only calibration identity. Existing
 drafts and decisions are never overwritten.

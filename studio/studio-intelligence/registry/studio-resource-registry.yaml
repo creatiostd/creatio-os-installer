@@ -30,6 +30,12 @@ entries:
     version_ref: "0.1.0-core-06"
     provenance: studio/studio-intelligence
     layer_only: studio-intelligence
+  - resource_id: method-prospecting-and-service-delivery
+    kind: methodology
+    path: methodology/prospecting-and-service-delivery.md
+    version_ref: "0.1.0-prospecting-v1"
+    provenance: studio/studio-intelligence
+    layer_only: studio-intelligence
   - resource_id: standard-evidence-before-assertion
     kind: standard
     path: standards/evidence-before-assertion.md

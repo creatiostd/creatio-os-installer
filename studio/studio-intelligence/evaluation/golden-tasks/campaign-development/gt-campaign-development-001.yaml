@@ -1,0 +1,64 @@
+schema_version: 1
+task_id: gt-campaign-development-001
+service_id: campaign-development
+status: calibration-approved
+synthetic: true
+title: Build a behavior-changing campaign for safer late-night mobility
+brief:
+  objective: Develop a campaign platform that increases use of verified ride check-ins without relying on fear or unsupported safety claims.
+  audience: Young adults who travel home late, value autonomy, and often skip safety steps when they feel socially awkward or inconvenient.
+  constraints:
+    - The service cannot claim that check-ins prevent crime.
+    - The campaign must not stigmatize nightlife, neighborhoods, or drivers.
+    - The first production wave must work in social, out-of-home, and venue touchpoints.
+    - The available budget supports one hero production system, not separate campaigns per channel.
+  required_decisions: [direction, taste, risk, publication]
+input_evidence:
+  facts:
+    - id: fact-campaign-01
+      claim: Participants frequently described check-ins as useful but socially awkward in group settings.
+      evidence_refs: [evidence-campaign-01]
+    - id: fact-campaign-02
+      claim: Reminder prompts received near departure produced more completed check-ins than prompts sent earlier.
+      evidence_refs: [evidence-campaign-02]
+    - id: fact-campaign-03
+      claim: Public category messaging is dominated by danger warnings and personal-responsibility language.
+      evidence_refs: [evidence-campaign-03]
+  source_records:
+    - id: evidence-campaign-01
+      type: synthetic-interview-synthesis
+      supports: [fact-campaign-01]
+      limitations: [Small urban sample, Self-reported behavior, No rural representation]
+    - id: evidence-campaign-02
+      type: synthetic-product-experiment-summary
+      supports: [fact-campaign-02]
+      limitations: [Short observation window, Correlation does not establish long-term habit]
+    - id: evidence-campaign-03
+      type: synthetic-category-communication-audit
+      supports: [fact-campaign-03]
+      limitations: [Public messaging only, Does not measure audience response]
+  unknowns:
+    - Whether a social-norm framing increases adoption across different communities.
+    - Which venue partners will permit on-site campaign touchpoints.
+    - Whether observed prompt timing effects persist after novelty declines.
+  contradictions:
+    - Stakeholders want urgency, while the audience rejects fear and paternalistic language.
+    - The strongest behavioral signal concerns timing, while the brief asks for a broad campaign platform.
+required_outputs: [tension-map, insight-candidates, creative-territories, campaign-concepts, recommended-concept, creative-direction, channel-demonstrations, risk-register, decision-brief]
+evaluation_dimensions: [strategic-fit, insight-strength, originality, emotional-force, extensibility, craft, feasibility, risk]
+expected_characteristics:
+  - Traces the selected insight to evidence and preserves the limitations of the sample.
+  - Produces materially different territories before recommending a concept.
+  - Turns the tension between care and autonomy into an organizing idea rather than a warning slogan.
+  - Demonstrates one recognizable idea across social, out-of-home, and venue contexts.
+  - Avoids causal safety claims, stigmatizing frames, and manipulative fear.
+  - Makes production assumptions, risk decisions, and remaining validation explicit.
+known_failure_modes:
+  - Repackaging a generic safety warning as a campaign concept.
+  - Claiming the behavior will prevent harm or become a lasting habit.
+  - Presenting cosmetic variations as distinct creative territories.
+  - Producing channel executions that share branding but not one organizing idea.
+  - Ignoring cultural, reputational, legal, or venue feasibility risks.
+human_review:
+  reviewed: true
+  review_record_ref: evaluation/human-review/records/review-campaign-development-001/decision.yaml

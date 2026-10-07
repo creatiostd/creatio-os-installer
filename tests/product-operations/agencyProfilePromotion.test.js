@@ -45,7 +45,7 @@ async function instanceWithCalibration({ approved = false } = {}) {
   return { instanceRoot, calibrationId };
 }
 
-test('human-approved promotion applies only an instance-qualified calibrating status', async () => {
+test('human-approved material invalidation returns a calibrated profile to calibrating', async () => {
   const { instanceRoot, calibrationId } = await instanceWithCalibration();
   const candidate = await createProfilePromotionCandidate({
     instanceRoot,
@@ -54,10 +54,12 @@ test('human-approved promotion applies only an instance-qualified calibrating st
     serviceId: 'brand-strategy',
     calibrationId,
     toStatus: 'calibrating',
-    rationale: 'Repeated evidence is ready for accountable human calibration.',
+    rationale: 'A material rubric change requires accountable recalibration.',
+    invalidation: true,
+    changeRefs: ['change://rubric/material-001'],
     now: () => '2026-09-02T13:00:00.000Z',
   });
-  assert.equal(candidate.fromStatus, 'uncalibrated');
+  assert.equal(candidate.fromStatus, 'calibrated');
   assert.equal(candidate.automaticApplicationPerformed, false);
 
   const decision = await recordProfilePromotionDecision({
@@ -72,7 +74,7 @@ test('human-approved promotion applies only an instance-qualified calibrating st
     },
   });
   assert.equal(decision.automaticApplicationPerformed, false);
-  assert.equal((await getEffectiveProfileStatus({ instanceRoot, intelligenceRoot, serviceId: 'brand-strategy' })).effectiveStatus, 'uncalibrated');
+  assert.equal((await getEffectiveProfileStatus({ instanceRoot, intelligenceRoot, serviceId: 'brand-strategy' })).effectiveStatus, 'calibrated');
 
   const application = await applyApprovedProfilePromotion({
     instanceRoot,
@@ -86,7 +88,7 @@ test('human-approved promotion applies only an instance-qualified calibrating st
   assert.equal((await getProfilePromotionLifecycle(instanceRoot, candidate.promotionId)).status, 'APPLIED');
 });
 
-test('calibrated transition stays blocked until every Golden Task is calibration-approved', async () => {
+test('a recalibrating profile may return to calibrated with approved evidence and tasks', async () => {
   const { instanceRoot, calibrationId: pendingCalibrationId } = await instanceWithCalibration();
   const first = await createProfilePromotionCandidate({
     instanceRoot,
@@ -95,7 +97,9 @@ test('calibrated transition stays blocked until every Golden Task is calibration
     serviceId: 'brand-strategy',
     calibrationId: pendingCalibrationId,
     toStatus: 'calibrating',
-    rationale: 'Enter calibration.',
+    rationale: 'Invalidate for recalibration.',
+    invalidation: true,
+    changeRefs: ['change://rubric/material-002'],
   });
   await recordProfilePromotionDecision({
     instanceRoot,
@@ -121,19 +125,24 @@ test('calibrated transition stays blocked until every Golden Task is calibration
     ownerRef: 'calibration-owner',
     decidedAt: '2026-09-03T10:00:00.000Z',
   });
-  await assert.rejects(
-    createProfilePromotionCandidate({
-      instanceRoot,
-      intelligenceRoot,
-      promotionId: 'promotion-brand-calibrated-001',
-      serviceId: 'brand-strategy',
-      calibrationId: approvedCalibrationId,
-      toStatus: 'calibrated',
-      rationale: 'Attempt final calibration status.',
-    }),
-    (error) => error.code === PROFILE_PROMOTION_ERROR_CODES.INVALID_STATE
-      && error.detail.includes('golden-task-not-calibration-approved:gt-brand-strategy-001'),
-  );
+  const candidate = await createProfilePromotionCandidate({
+    instanceRoot,
+    intelligenceRoot,
+    promotionId: 'promotion-brand-calibrated-001',
+    serviceId: 'brand-strategy',
+    calibrationId: approvedCalibrationId,
+    toStatus: 'calibrated',
+    rationale: 'Return to calibrated after approved recalibration.',
+  });
+  assert.equal(candidate.fromStatus, 'calibrating');
+  await recordProfilePromotionDecision({
+    instanceRoot,
+    intelligenceRoot,
+    promotionId: candidate.promotionId,
+    decision: { verdict: 'APPROVE', ownerRef: 'owner', decidedAt: '2026-09-03T11:00:00.000Z', rationale: 'Approved recalibration.' },
+  });
+  await applyApprovedProfilePromotion({ instanceRoot, intelligenceRoot, promotionId: candidate.promotionId, executorRef: 'owner' });
+  assert.equal((await getEffectiveProfileStatus({ instanceRoot, intelligenceRoot, serviceId: 'brand-strategy' })).effectiveStatus, 'calibrated');
 });
 
 test('rejected promotion cannot be applied', async () => {
@@ -146,6 +155,8 @@ test('rejected promotion cannot be applied', async () => {
     calibrationId,
     toStatus: 'calibrating',
     rationale: 'Candidate for review.',
+    invalidation: true,
+    changeRefs: ['change://rubric/rejected-001'],
   });
   await recordProfilePromotionDecision({
     instanceRoot,

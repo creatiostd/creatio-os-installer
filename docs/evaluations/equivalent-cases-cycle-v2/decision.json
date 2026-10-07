@@ -1,0 +1,9 @@
+{
+  "work_id": "equivalent-cases-cycle-v2",
+  "owner": "workspace-owner",
+  "state": "pending",
+  "technical_result": "Both arms 24/24; specialist used more time and reported tokens in this pair",
+  "recommendation": "Prefer the simpler flow for these routine diagnosis cases; test specialist procedure on harder matched cases before changing routing policy.",
+  "publication_authorized": false,
+  "production_activation_authorized": false
+}

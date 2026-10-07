@@ -19,7 +19,7 @@
 manifest:
   layer: studio
   source_authority: studio/
-  version: "0.1.0-experimental"
+  version: "0.2.0-experimental"
   status: experimental
   source: new-in-w5
 
@@ -39,11 +39,11 @@ manifest:
   capability_families:
     agents:
       description: >
-        Studio-owned role definitions. Each agent names a role
-        (creative-direction, content-strategy, multichannel-production,
-        quality-review) and what it is responsible for in client-agnostic
-        terms. Studio agents MUST NOT hardcode one client, one period,
-        or one runtime instance — that coupling belongs to a vertical.
+        Studio-owned role definitions. Each agent names one bounded
+        professional responsibility across research, strategy, creation,
+        production, engagement, or independent assurance. Studio agents MUST
+        NOT hardcode one client, one period, or one runtime instance — that
+        coupling belongs to a vertical.
       source: studio/agents/
       files:
         - creative-director.agent.yaml
@@ -53,6 +53,20 @@ manifest:
         - brand-strategist.agent.yaml
         - performance-analyst.agent.yaml
         - competitive-researcher.agent.yaml
+        - engagement-lead.agent.yaml
+        - insight-strategist.agent.yaml
+        - campaign-concept-creator.agent.yaml
+        - strategic-critic.agent.yaml
+        - creative-critic.agent.yaml
+        - digital-experience-designer.agent.yaml
+        - systems-architect.agent.yaml
+        - installation-specialist.agent.yaml
+        - integration-engineer.agent.yaml
+        - evaluation-engineer.agent.yaml
+        - operations-analyst.agent.yaml
+        - delivery-engineer.agent.yaml
+        - service-economics-analyst.agent.yaml
+        - opportunity-analyst.agent.yaml
 
     standards:
       description: >
@@ -96,6 +110,30 @@ manifest:
         - performance-analysis/SKILL.md
         - competitive-source-capture/SKILL.md
         - competitive-analysis/SKILL.md
+        - evidence-research/SKILL.md
+        - insight-development/SKILL.md
+        - campaign-concept-development/SKILL.md
+        - digital-experience-design/SKILL.md
+        - system-design/SKILL.md
+        - installation-diagnostics/SKILL.md
+        - integration-validation/SKILL.md
+        - evaluation-design/SKILL.md
+        - operational-efficiency-analysis/SKILL.md
+        - delivery-verification/SKILL.md
+        - requirements-refinement/SKILL.md
+        - structured-delegation/SKILL.md
+        - context-engineering/SKILL.md
+        - evidence-verification/SKILL.md
+        - adversarial-review/SKILL.md
+        - experiment-design/SKILL.md
+        - learning-synthesis/SKILL.md
+        - business-discovery/SKILL.md
+        - opportunity-qualification/SKILL.md
+        - service-scoping/SKILL.md
+        - service-economics/SKILL.md
+        - case-evidence/SKILL.md
+        - commercial-learning/SKILL.md
+        - decision-briefing/SKILL.md
         - claim-verification/SKILL.md
 
     methods:
@@ -115,6 +153,7 @@ manifest:
         - strategic-brand-development.md
         - platform-metrics-analysis.md
         - competitive-evidence-discipline.md
+        - system-evolution-specialist-method.md
         - claim-verification-discipline.md
         - client-input-discipline.md
 
@@ -168,6 +207,7 @@ manifest:
       source: studio/references/
       files:
         - channel-adaptation-principles.md
+        - system-evolution-install-verification.yaml
 
     context_templates:
       description: >

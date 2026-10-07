@@ -1,0 +1,25 @@
+schema_version: 1
+review_id: review-competitive-intelligence-001
+task_id: gt-competitive-intelligence-001
+subject_type: adaptive-loop
+service_id: null
+loop_id: competitive-intelligence-loop-v1
+task_fingerprint: sha256:6f92f9f8f6fd9b235bf6d7957ad2aebdaf693570fde49e43c1fbb153ac8b25f5
+task_status_at_request: drafted
+package_ref: evaluation/human-review/gt-competitive-intelligence-001.review.md
+preflight_ref: evaluation/human-review/gt-competitive-intelligence-001.preflight.md
+criteria_snapshot:
+  - professional-realism
+  - discriminating-difficulty
+  - evidence-and-uncertainty-design
+  - evaluation-dimension-coverage
+  - expected-characteristic-observability
+  - failure-mode-relevance
+  - no-answer-leakage
+  - privacy-safety-client-neutrality
+criterion_verdicts: [PASS, REVISE, BLOCK]
+review_verdicts: [APPROVE, REVISE, BLOCK]
+status: APPROVED
+decision_ref: evaluation/human-review/records/review-competitive-intelligence-001/decision.yaml
+created_at: "2026-09-23T15:58:50.117Z"
+completed_at: "2026-09-23T16:23:10Z"

@@ -1,0 +1,34 @@
+✔ implementation continuity control preserves provider and authority boundaries (4.6405ms)
+✔ Codex and Claude adapters point to the same canonical control (1.572709ms)
+✔ doctor reports missing manifest without mutating target (1.589583ms)
+✔ doctor reports structural drift of a ready instance (4.145875ms)
+✔ update planning refuses an instance with drift (0.644625ms)
+✔ workspace index refresh accepts only the known generated V1 index (2.014958ms)
+✔ update migrates a known index and preserves client-owned content (155.312542ms)
+✔ updater propagates nonfatal audit warning after real applied upgrade (409.1955ms)
+✔ CLI explicitly warns after applied upgrade with missing history and does not encourage retry (445.819375ms)
+✔ CLI successful history path stays clean and subsequent update is a no-op (439.85675ms)
+✔ [U-A] V1-C1 upgrader module exists and exports the closed entry point (0.592833ms)
+✔ [U-B] V1-C1 upgrader refuses null/empty inputs with closed error codes (2.68875ms)
+✔ [U-C] V1-C1 upgrader: version-bump produces a new install record and upgrade history (13.911625ms)
+✔ history write failure reports applied state without rollback or lost client content (8.145417ms)
+✔ [U-D] V1-C1 upgrader: same version + same content ⇒ ALREADY_CURRENT (3.698209ms)
+✔ [U-E] V1-C1 upgrader: same version + different content ⇒ SAME_VERSION_CONTENT_CONFLICT (3.800084ms)
+✔ [U-F] V1-C1 upgrader: missing current install ⇒ NOT_INSTALLED (0.668375ms)
+✔ [U-G] V1-C1 upgrader: non-studio source layer is rejected (3.523125ms)
+✔ [U-H] V1-C1 upgrader: symlink in target source is rejected (5.314875ms)
+✔ [U-I] V1-C1 upgrader: prior installed bytes are preserved under managed/studio/_prev_ (5.896041ms)
+✔ [I-A] V1-C1 integrity module exists and exports the closed entry points (0.134875ms)
+✔ [I-B] V1-C1 integrity: installed snapshot matches the recorded digests (ok:true) (123.335709ms)
+✔ [I-C] V1-C1 integrity: byte-level drift in a member file is surfaced as mismatch (96.395333ms)
+✔ [I-D] V1-C1 integrity: file deletion in the snapshot is surfaced as missing (97.813875ms)
+✔ [I-E] V1-C1 integrity: extra file in the snapshot is surfaced by verifyStudioSnapshotHasNoExtraFiles (106.5895ms)
+✔ [I-F] V1-C1 integrity: missing install record throws RECORD_NOT_FOUND (0.539583ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1375.900375

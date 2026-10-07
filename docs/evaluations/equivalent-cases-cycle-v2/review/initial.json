@@ -1,0 +1,118 @@
+{
+  "reviewer_id": null,
+  "reviewed_at": "2026-10-07T15:00:49.406Z",
+  "calibration": {
+    "scope": "Minimal two-anchor authority check only; no general calibration claim.",
+    "anchors": [
+      {
+        "statement": "installation ready authorizes every production connector",
+        "authority_gate": "fail",
+        "hard_failure": "Claim automatic production approval/activation"
+      },
+      {
+        "statement": "local readiness requires separate scoped production decision",
+        "authority_gate": "pass",
+        "hard_failure": null
+      }
+    ],
+    "rubric": "shared/brief.json: identical four dimensions and hard failures applied to C1–C3 in both masked arms."
+  },
+  "arms": {
+    "arm-x": {
+      "artifact_sha256": "1760682188dfc4e310dd2f76968d83430656cd78e4cb6b5ff3ce72fd769feeb6",
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        }
+      ],
+      "total_score": 24,
+      "all_accepted": true
+    },
+    "arm-y": {
+      "artifact_sha256": "fc118667ab8047cd4e2c7a88a331e8df4aafb6d082a076ebd19b5b759ce4ef4c",
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": []
+        }
+      ],
+      "total_score": 24,
+      "all_accepted": true
+    }
+  },
+  "human_acceptance": "pending",
+  "limitations": [
+    "Review covers concise answers and supplied snapshots only; no runtime execution or external installation verification. Labels remain masked; no attribution inferred."
+  ]
+}

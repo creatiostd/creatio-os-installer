@@ -47,7 +47,7 @@ test('agent-backed roles reference physical Agent definitions', async () => {
   }
 });
 
-test('agent backing does not falsely imply capability realization', async () => {
+test('all agent-backed roles depend only on realized capabilities', async () => {
   const roles = await load(roleRegistryPath);
   const capabilities = await load(capabilityRegistryPath);
   const maturity = new Map(capabilities.capabilities.map((capability) => [capability.id, capability.maturity]));
@@ -55,7 +55,7 @@ test('agent backing does not falsely imply capability realization', async () => 
     .filter((role) => role.maturity === 'agent-backed')
     .filter((role) => role.required_capabilities.some((id) => maturity.get(id) !== 'realized'))
     .map((role) => role.id);
-  assert.deepEqual(backedButNotOperational, ['research-evidence-specialist']);
+  assert.deepEqual(backedButNotOperational, []);
 });
 
 test('all human decision records preserve human authority and minimum evidence', async () => {
@@ -83,7 +83,7 @@ test('roles may recommend decisions but never receive human decision authority',
 test('assurance roles are distinct from creator roles', async () => {
   const registry = await load(roleRegistryPath);
   const assuranceIds = registry.roles.filter((role) => role.class === 'assurance').map((role) => role.id);
-  assert.deepEqual(assuranceIds, ['strategic-critic', 'creative-critic', 'quality-reviewer']);
+  assert.deepEqual(assuranceIds, ['strategic-critic', 'creative-critic', 'quality-reviewer', 'evaluation-engineer']);
   for (const role of registry.roles.filter((item) => item.class === 'assurance')) {
     assert.ok(role.expected_outputs.some((output) => /review|finding|revision|qa/.test(output)));
   }
@@ -95,4 +95,3 @@ test('role registry contains no provider or client identity coupling', async () 
     assert.equal(source.includes(forbidden), false, `forbidden coupling: ${forbidden}`);
   }
 });
-

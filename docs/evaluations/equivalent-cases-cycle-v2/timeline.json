@@ -1,0 +1,52 @@
+{
+  "work_id": "equivalent-cases-cycle-v2",
+  "started_at": "2026-10-07T14:50:45.604Z",
+  "measurement_closed_at": "2026-10-07T15:10:43.025Z",
+  "total_wall_ms": 1197421,
+  "stages": [
+    {
+      "stage": "preparation",
+      "started_at": "2026-10-07T14:50:45.604Z",
+      "finished_at": "2026-10-07T14:55:52.967Z",
+      "duration_ms": 307363
+    },
+    {
+      "stage": "parallel-authorship",
+      "started_at": "2026-10-07T14:55:52.967Z",
+      "finished_at": "2026-10-07T14:58:00.914Z",
+      "duration_ms": 127947
+    },
+    {
+      "stage": "coordination-before-review",
+      "started_at": "2026-10-07T14:58:00.914Z",
+      "finished_at": "2026-10-07T14:59:16.810Z",
+      "duration_ms": 75896
+    },
+    {
+      "stage": "independent-review-dispatch-to-complete",
+      "started_at": "2026-10-07T14:59:16.810Z",
+      "finished_at": "2026-10-07T15:01:13.321Z",
+      "duration_ms": 116511
+    },
+    {
+      "stage": "analysis-instrumentation-and-report-preparation",
+      "started_at": "2026-10-07T15:01:13.321Z",
+      "finished_at": "2026-10-07T15:05:55.226Z",
+      "duration_ms": 281905
+    },
+    {
+      "stage": "delivery-finalization",
+      "started_at": "2026-10-07T15:05:55.226Z",
+      "finished_at": "2026-10-07T15:10:43.025Z",
+      "duration_ms": 287799
+    }
+  ],
+  "parallelism": "Authors overlap; total wall time is not sum of per-actor authoring time",
+  "scope": "Complete work interval through final technical checkpoint, including report preparation and consolidation; final serialization/check command and final chat/human acceptance excluded.",
+  "first_cycle_instrumentation_included": true,
+  "author_timings": [
+    "arm-x/timing-v1.json",
+    "arm-y/timing-v1.json"
+  ],
+  "review_timing": "review/timing.json"
+}

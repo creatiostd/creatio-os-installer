@@ -1,0 +1,8 @@
+{
+  "reviewer_agent_id": "01a11740-2700-7830-b743-4ea745170bdb",
+  "nickname": "Dewey",
+  "fresh_context": true,
+  "masked_arm_labels": true,
+  "role_assignment": "Independent reviewer; author identities/interventions/measurements withheld",
+  "rubric": "shared/brief.json"
+}

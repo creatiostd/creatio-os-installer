@@ -103,13 +103,13 @@ test('declared operational status is derived from capabilities, roles, assurance
   }
 });
 
-test('only the two currently proven agency services are operational', async () => {
+test('all four structurally complete agency services are operational', async () => {
   const { compositions } = await model();
   const operational = compositions.compositions
     .filter((composition) => composition.status === 'operational')
     .map((composition) => composition.service_id)
     .sort();
-  assert.deepEqual(operational, ['brand-strategy', 'recurring-content-operation']);
+  assert.deepEqual(operational, ['brand-strategy', 'campaign-development', 'digital-experience', 'recurring-content-operation']);
 });
 
 test('composition registry contains no provider, adapter, or client coupling', async () => {
@@ -118,4 +118,3 @@ test('composition registry contains no provider, adapter, or client coupling', a
     assert.equal(source.includes(forbidden), false, `forbidden coupling: ${forbidden}`);
   }
 });
-

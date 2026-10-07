@@ -16,7 +16,7 @@ disagreement_classes:
 suites:
   - suite_id: benchmark-brand-strategy-v1
     service_id: brand-strategy
-    status: review-ready
+    status: calibrated
     task_refs: [gt-brand-strategy-001]
     required_grader_types: [deterministic, evidence, specialist-critic, human]
     minimum_runs_per_task: 3
@@ -24,11 +24,11 @@ suites:
     result_template_ref: evaluation/results/evaluation-result.template.yaml
     calibration_contract_ref: contracts/agency-calibration.contract.md
     calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
-    calibration_record_ref: null
+    calibration_record_ref: evaluation/calibration/records/calibration-brand-strategy-001.yaml
 
   - suite_id: benchmark-recurring-content-v1
     service_id: recurring-content-operation
-    status: drafted
+    status: calibrated
     task_refs: [gt-recurring-content-001]
     required_grader_types: [deterministic, evidence, specialist-critic, human]
     minimum_runs_per_task: 3
@@ -36,4 +36,28 @@ suites:
     result_template_ref: evaluation/results/evaluation-result.template.yaml
     calibration_contract_ref: contracts/agency-calibration.contract.md
     calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
-    calibration_record_ref: null
+    calibration_record_ref: evaluation/calibration/records/calibration-recurring-content-001.yaml
+
+  - suite_id: benchmark-campaign-development-v1
+    service_id: campaign-development
+    status: calibrated
+    task_refs: [gt-campaign-development-001]
+    required_grader_types: [deterministic, evidence, specialist-critic, human]
+    minimum_runs_per_task: 3
+    result_contract_ref: contracts/agency-evaluation-result.contract.md
+    result_template_ref: evaluation/results/evaluation-result.template.yaml
+    calibration_contract_ref: contracts/agency-calibration.contract.md
+    calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
+    calibration_record_ref: evaluation/calibration/records/calibration-campaign-development-001.yaml
+
+  - suite_id: benchmark-digital-experience-v1
+    service_id: digital-experience
+    status: calibrated
+    task_refs: [gt-digital-experience-001]
+    required_grader_types: [deterministic, evidence, specialist-critic, human]
+    minimum_runs_per_task: 3
+    result_contract_ref: contracts/agency-evaluation-result.contract.md
+    result_template_ref: evaluation/results/evaluation-result.template.yaml
+    calibration_contract_ref: contracts/agency-calibration.contract.md
+    calibration_template_ref: evaluation/calibration/calibration-record.template.yaml
+    calibration_record_ref: evaluation/calibration/records/calibration-digital-experience-001.yaml

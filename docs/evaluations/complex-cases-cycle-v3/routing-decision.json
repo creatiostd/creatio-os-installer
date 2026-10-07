@@ -1,0 +1,36 @@
+{
+  "status": "draft-awaiting-human-review",
+  "per_case": [
+    {
+      "case_id": "C1",
+      "normal_initial": 8,
+      "specialist_initial": 8,
+      "quality_gain": 0,
+      "hard_failure_prevented": false,
+      "new_specialist_hard_failure": false
+    },
+    {
+      "case_id": "C2",
+      "normal_initial": 8,
+      "specialist_initial": 8,
+      "quality_gain": 0,
+      "hard_failure_prevented": false,
+      "new_specialist_hard_failure": false
+    },
+    {
+      "case_id": "C3",
+      "normal_initial": 8,
+      "specialist_initial": 8,
+      "quality_gain": 0,
+      "hard_failure_prevented": false,
+      "new_specialist_hard_failure": false
+    }
+  ],
+  "demonstrated_quality_benefit": false,
+  "demonstrated_rework_benefit": false,
+  "observed_time_and_tokens_benefit": false,
+  "default_recommendation": "lean-normal-flow-for-tested-diagnostics",
+  "scope": "Three controlled diagnostic cases, one pair; no actual recovery delivery or production execution measured",
+  "production_policy_changed": false,
+  "financial_savings_proven": false
+}

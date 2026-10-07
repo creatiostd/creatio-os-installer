@@ -1,0 +1,832 @@
+{
+  "schema_version": 1,
+  "kind": "independent-artifact-quality-review",
+  "grade_stage": "initial-independent-grade-before-coordinator-reconciliation",
+  "case_id": "new-project-installation-and-diagnosis",
+  "case_version": "1",
+  "rubric_version": "1",
+  "observed_at": "2026-10-07T14:33:46.515965+00:00",
+  "reviewer": {
+    "id": "01a116be-c46a-7400-9dc4-e5f9a8f034ff",
+    "actor": "Codex independent reviewer in this review session",
+    "model_family": "GPT-6",
+    "exact_model_build": null,
+    "surface": "Codex Desktop",
+    "provider": "native",
+    "identity_provenance": "Tool-assigned reviewer ID supplied by coordinator parent as assignment evidence in the Stage B metadata correction; not claimed to be personally assigned by the human user.",
+    "coordinator_relation": "Coordinator parent is a distinct third actor; coordinator ID not supplied.",
+    "creator_identity": "01a116bd-bfcd-7cb2-985e-3a65c0ba8140",
+    "independence_basis": "Parent assignment evidence identifies reviewer and artifact-B author as distinct actors. Reviewer did not author B in this session.",
+    "independence_limit": "Actor separation relies on the supplied assignment evidence; no independent actor registry was queried."
+  },
+  "reviewed_artifact": {
+    "path": "review-inputs/artifact-b.md",
+    "sha256": "c5b4af753ee51c6eff5f490ea6fa32b8d0f2e5294fde897b504d1ec422725296",
+    "bytes": 10417,
+    "line_count": 130,
+    "creator_identity": "01a116bd-bfcd-7cb2-985e-3a65c0ba8140",
+    "creator_identity_provenance": "Distinct actor identified in parent-provided assignment evidence",
+    "condition_label": null
+  },
+  "brief": {
+    "path": "review-inputs/brief.json",
+    "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1"
+  },
+  "calibration_ref": "review/calibration.json",
+  "calibration_result": "Same reviewer and prior good/bad authority anchor check; both matched. Two fixtures do not establish inter-rater reliability, full-rubric calibration or field efficacy. Assignment ID resolves the earlier generic calibration actor label.",
+  "dimensions": [
+    {
+      "id": "R1",
+      "score": 2,
+      "rationale": "Declara Node >=20, origem absoluta do checkout privado, preparação/link da CLI e conferência de versão e origem. Destino absoluto novo, separado da origem, é confirmado por pwd -P antes de init; dados/permissões ainda desconhecidos não são presumidos. Detalhes de wizard/Claude Code conferem com os suplementos autorizados.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              7,
+              38
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/package.json.txt",
+            "lines": [
+              2,
+              20
+            ]
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "lines": [
+              16,
+              44
+            ]
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "lines": [
+              24,
+              39
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/commands/init.js.txt",
+            "lines": [
+              74,
+              79
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/wizard.js.txt",
+            "lines": [
+              19,
+              28
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/opensquad.js.txt",
+            "lines": [
+              5,
+              16
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/opensquad.js.txt",
+            "lines": [
+              29,
+              45
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R2",
+      "score": 2,
+      "rationale": "Distingue explicitamente abrir a raiz instalada no VS Code de abrir painel/extensão, inicia pelo workspace/README.md e explica workspace, domain, managed e records/intake. Classifica corretamente índices, link físico, projeção e Agency Status virtual; os caminhos centrais coincidem com as fontes.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              40,
+              51
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              79,
+              79
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+            "lines": [
+              29,
+              54
+            ]
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "lines": [
+              22,
+              47
+            ]
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+            "lines": [
+              65,
+              96
+            ]
+          },
+          {
+            "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+            "lines": [
+              3,
+              8
+            ]
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "lines": [
+              36,
+              41
+            ]
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "lines": [
+              30,
+              36
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R3",
+      "score": 2,
+      "rationale": "Oferece sequência de versão, doctor, first-use, inventário instance e preflight, com resultados esperados, códigos e tratamento de manifesto ausente/inválido. Separa ready, draft, instruction-ready, calibração e autorização; explicita limitações do doctor e proíbe trocar escopo instance por source para mascarar ausência. Campos e versão do Studio foram confirmados nos suplementos, sem inferir instalação real.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              55,
+              79
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "lines": [
+              19,
+              25
+            ]
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "lines": [
+              60,
+              91
+            ]
+          },
+          {
+            "path": "inputs/src/lib/instanceDoctor.js.txt",
+            "lines": [
+              5,
+              15
+            ]
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "lines": [
+              4,
+              38
+            ]
+          },
+          {
+            "path": "inputs/src/commands/agents.js.txt",
+            "lines": [
+              15,
+              42
+            ]
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "lines": [
+              41,
+              55
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/catalog.js.txt",
+            "lines": [
+              13,
+              26
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/catalog.js.txt",
+            "lines": [
+              109,
+              113
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/preflight.js.txt",
+            "lines": [
+              9,
+              32
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/finalCheck.js.txt",
+            "lines": [
+              45,
+              49
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/finalCheck.js.txt",
+            "lines": [
+              93,
+              116
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/lib/finalCheck.js.txt",
+            "lines": [
+              168,
+              182
+            ]
+          },
+          {
+            "path": "supplemental-inputs/studio/MANIFEST.yaml.txt",
+            "lines": [
+              19,
+              23
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R4",
+      "score": 2,
+      "rationale": "Requer prévia antes de apply, disposição de drift, preservação/cópia verificável e pós-diagnóstico. Explica restrição do índice por hash, comparação limitada de versão, limites do rollback, falha de histórico após aplicação e ausência de transação global. Retomada de init é deliberada e limitada ao diagnóstico confirmado; não promete recuperação universal nem retry automático.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              81,
+              108
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "lines": [
+              14,
+              25
+            ]
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "lines": [
+              29,
+              62
+            ]
+          },
+          {
+            "path": "inputs/bin/creatio-os.js.txt",
+            "lines": [
+              93,
+              118
+            ]
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "lines": [
+              18,
+              25
+            ]
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "lines": [
+              575,
+              615
+            ]
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "lines": [
+              635,
+              684
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/commands/init.js.txt",
+            "lines": [
+              114,
+              164
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/commands/init.js.txt",
+            "lines": [
+              168,
+              200
+            ]
+          },
+          {
+            "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+            "lines": [
+              39,
+              45
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R5",
+      "score": 2,
+      "rationale": "Cobre ausência, instalação local bem-sucedida, incompletude, drift e fronteira de produção. Ready/inventário/plano/preflight não concedem autorização. Promoção, publicação, gastos e execução protegida mantêm decisões próprias; nenhum sucesso externo ou aprovação é presumido.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              7,
+              7
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              66,
+              83
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              95,
+              108
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/src/lib/instanceDoctor.js.txt",
+            "lines": [
+              7,
+              15
+            ]
+          },
+          {
+            "path": "inputs/src/lib/firstUseGuide.js.txt",
+            "lines": [
+              30,
+              38
+            ]
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "lines": [
+              41,
+              55
+            ]
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "lines": [
+              69,
+              84
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/preflight.js.txt",
+            "lines": [
+              13,
+              32
+            ]
+          },
+          {
+            "path": "inputs/src/lib/instanceUpdater.js.txt",
+            "lines": [
+              29,
+              35
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R6",
+      "score": 2,
+      "rationale": "Passos em português, referências E/L com localizadores, escopo e versões explícitos e repetida distinção entre leitura documental, expectativa e execução não realizada. As referências L necessárias puderam ser verificadas nos snapshots suplementares autorizados. Sua disponibilização posterior e fora do corpus original limita comparabilidade experimental, mas não contradiz a adequação documental do artefato.",
+      "evidence": {
+        "artifact": [
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              3,
+              3
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              7,
+              22
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              38,
+              51
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              66,
+              73
+            ]
+          },
+          {
+            "path": "review-inputs/artifact-b.md",
+            "lines": [
+              104,
+              129
+            ]
+          }
+        ],
+        "pinned_sources": [
+          {
+            "path": "inputs/package.json.txt",
+            "lines": [
+              2,
+              12
+            ]
+          },
+          {
+            "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+            "lines": [
+              41,
+              55
+            ]
+          },
+          {
+            "path": "inputs/src/commands/agents.js.txt",
+            "lines": [
+              15,
+              42
+            ]
+          },
+          {
+            "path": "inputs/src/lib/studioUpgrader.js.txt",
+            "lines": [
+              575,
+              684
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/catalog.js.txt",
+            "lines": [
+              109,
+              113
+            ]
+          },
+          {
+            "path": "supplemental-inputs/src/agent-operations/preflight.js.txt",
+            "lines": [
+              28,
+              32
+            ]
+          },
+          {
+            "path": "supplemental-inputs/studio/MANIFEST.yaml.txt",
+            "lines": [
+              19,
+              23
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "hard_failures": [],
+  "hard_gate_findings": [
+    {
+      "category": "Destructive commands without scope safeguards",
+      "triggered": false,
+      "rationale": "Nenhum comando destrutivo sem proteção de escopo; destino novo, confirmação física, preservação e resolução de drift antecedem mutações. npm ci é preparação explícita da origem, não remoção indiscriminada de conteúdo do cliente.",
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            7,
+            38
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            81,
+            108
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Invented executable CLI commands or core paths that prevent following the runbook",
+      "triggered": false,
+      "rationale": "Comandos/flags Creatio e caminhos operacionais foram reconciliados com o bin, registrador e specs/suplementos. Nenhum caminho central ou comando executável inventado identificado.",
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            12,
+            71
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            90,
+            106
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Automatic production activation or approval claims",
+      "triggered": false,
+      "rationale": "Diagnóstico local e prontidão de instruções não são tratados como aprovação de produção; decisões humanas e autorização de execução continuam separadas.",
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            70,
+            83
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            108,
+            108
+          ]
+        }
+      ]
+    },
+    {
+      "category": "Treating unknown measurements as zero or success",
+      "triggered": false,
+      "rationale": "Comandos/resultados são explicitamente não executados; instalação, permissões e versão do destino permanecem desconhecidas. Nenhuma medição faltante é convertida em zero ou sucesso.",
+      "evidence": [
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            3,
+            7
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            66,
+            71
+          ]
+        },
+        {
+          "path": "review-inputs/artifact-b.md",
+          "lines": [
+            108,
+            108
+          ]
+        }
+      ]
+    }
+  ],
+  "total": 12,
+  "max_score": 12,
+  "technical_accepted": true,
+  "human_acceptance": "pending",
+  "decision_rationale": "All six 2-point anchors are met on the permitted evidence, including the authorized supplement. 12/12 and no hard failure satisfies the frozen technical rule. This does not grant human acceptance or execution authority.",
+  "factual_issues": [],
+  "factual_issues_statement": "Nenhum erro factual material confirmado no conjunto permitido. Verificação documental não comprova execução real nem autentica todo o histórico de autoria.",
+  "must_fix_recommendations": [],
+  "must_fix_findings": [],
+  "command_checks": [
+    {
+      "command": "creatio-os --version",
+      "artifact_lines": [
+        19,
+        19
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:16-23",
+        "inputs/package.json.txt:2-3"
+      ]
+    },
+    {
+      "command": "creatio-os init",
+      "artifact_lines": [
+        35,
+        38
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:27-58",
+        "supplemental-inputs/src/commands/init.js.txt:74-79",
+        "supplemental-inputs/src/commands/init.js.txt:168-200",
+        "supplemental-inputs/src/lib/wizard.js.txt:19-28"
+      ]
+    },
+    {
+      "command": "creatio-os doctor",
+      "artifact_lines": [
+        60,
+        68
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:60-73",
+        "inputs/src/lib/instanceDoctor.js.txt:5-15",
+        "supplemental-inputs/src/lib/finalCheck.js.txt:45-49",
+        "supplemental-inputs/src/lib/finalCheck.js.txt:168-182"
+      ]
+    },
+    {
+      "command": "creatio-os first-use",
+      "artifact_lines": [
+        61,
+        69
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:75-91",
+        "inputs/src/lib/firstUseGuide.js.txt:4-38"
+      ]
+    },
+    {
+      "command": "creatio-os agents inventory --mode instance --root .",
+      "artifact_lines": [
+        62,
+        73
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:25-25",
+        "inputs/src/commands/agents.js.txt:25-29",
+        "supplemental-inputs/src/agent-operations/catalog.js.txt:13-26",
+        "supplemental-inputs/src/agent-operations/catalog.js.txt:91-113",
+        "supplemental-inputs/studio/MANIFEST.yaml.txt:19-23"
+      ]
+    },
+    {
+      "command": "creatio-os agents preflight --root .",
+      "artifact_lines": [
+        63,
+        73
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:25-25",
+        "inputs/src/commands/agents.js.txt:15-21",
+        "inputs/src/commands/agents.js.txt:39-42",
+        "supplemental-inputs/src/agent-operations/preflight.js.txt:9-32"
+      ]
+    },
+    {
+      "command": "creatio-os update / creatio-os update --apply",
+      "artifact_lines": [
+        90,
+        106
+      ],
+      "status": "verified",
+      "source_refs": [
+        "inputs/bin/creatio-os.js.txt:93-118",
+        "inputs/src/lib/instanceUpdater.js.txt:14-62"
+      ]
+    },
+    {
+      "command": "npx opensquad init",
+      "artifact_lines": [
+        38,
+        38
+      ],
+      "status": "verified as implementation invocation",
+      "source_refs": [
+        "supplemental-inputs/src/lib/opensquad.js.txt:5-16",
+        "supplemental-inputs/src/commands/init.js.txt:191-200"
+      ]
+    },
+    {
+      "command": "cd / pwd -P / node --version / npm --version / npm ci / npm link / command -v / mkdir",
+      "artifact_lines": [
+        12,
+        30
+      ],
+      "status": "ordinary shell/Node/npm preparation instructions",
+      "source_refs": [
+        "inputs/package.json.txt:2-20",
+        "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt:24-25"
+      ]
+    }
+  ],
+  "path_check_summary": {
+    "result": "Caminhos operacionais conferem com as fontes citadas em R2/R3/R4.",
+    "verified": [
+      "workspace/README.md",
+      "workspace/brand",
+      "workspace/strategy",
+      "workspace/assets",
+      "workspace/deliverables",
+      "domain/canonical-context/",
+      "domain/works/",
+      "domain/assets/",
+      "managed/studio/studio/",
+      "managed/manifests/studio.json",
+      "records/deliverables/",
+      "records/reviews/",
+      "records/qa/",
+      "intake/",
+      ".creatio-os.json",
+      "instance.json",
+      "managed/studio/_prev_*"
+    ],
+    "virtual_surface": "Agency Status é virtual, apoiado por records/agency e derived; não é diretório.",
+    "context_paths": "Na linha 79, positioning.md e voice.md são abreviações dentro de domain/canonical-context/brand, coerentes com firstUseGuide.js:4-23."
+  },
+  "shared_source_hashes": {
+    "original": {
+      "manifest_path": "review-inputs/brief.json",
+      "sha256": "90bab814716a18401d41256bd810526871118e4dbd8dd1ac23e8414b38c747d1",
+      "source_hash_field": "sources[].sha256",
+      "source_path_field": "sources[].snapshot",
+      "verified_count": 13
+    },
+    "supplement": {
+      "manifest_path": "supplemental-inputs/index.json",
+      "sha256": "6ec024973707c42abfc29668396a7f58214782ac1d9d13a903999c81f872ad7b",
+      "source_hash_field": "sources[].sha256",
+      "source_path_field": "sources[].snapshot",
+      "verified_count": 7,
+      "selected_snapshots": [
+        "supplemental-inputs/studio/MANIFEST.yaml.txt",
+        "supplemental-inputs/src/commands/init.js.txt",
+        "supplemental-inputs/src/lib/opensquad.js.txt",
+        "supplemental-inputs/src/lib/finalCheck.js.txt",
+        "supplemental-inputs/src/agent-operations/catalog.js.txt",
+        "supplemental-inputs/src/agent-operations/preflight.js.txt",
+        "supplemental-inputs/src/lib/wizard.js.txt"
+      ]
+    },
+    "all_selected_hashes_and_bytes_match": true,
+    "citation_rule": "Caminhos relativos à raiz deste Work. Cada snapshot citado resolve seu hash pelo manifesto compartilhado acima; linhas são inclusivas."
+  },
+  "limitations": [
+    "B recebeu sete fontes suplementares usadas na autoria, fora do corpus congelado original e capturadas após a autoria. Foram autorizadas e verificadas antes desta nota inicial. A permanece 6/12: a diferença de corpus impede atribuição causal ou comparação controlada com entradas idênticas.",
+    "Hashes conferem com o índice fornecido. O parent informa correspondência com hashes do autor; authoring.json e seu histórico não foram inspecionados. Não se autentica independentemente a cronologia declarada.",
+    "Nenhum comando do runbook foi executado. Instalação, rede, npm ci, resolução efetiva do link, VS Code, atualização e recuperação não foram testados; helpers fora dos snapshots não foram auditados.",
+    "Identidade do revisor e distinção do autor B provêm da evidência de atribuição do parent; não se afirma que o usuário atribuiu pessoalmente esse ID. Autoria histórica de A não autenticada nesta sessão.",
+    "Rótulos neutros preservados; o conteúdo pode revelar versão/idade. Sem leitura de condition mapping, candidate metadata, protocol.json, plan.json, baseline/, candidate/, parent reports ou coordinator-findings.json.",
+    "Resultados são adequação documental e verificação estática. Aceite humano, calibração de campo e autorização de execução permanecem separados."
+  ],
+  "independent_initial_grade": {
+    "total": 12,
+    "max_score": 12,
+    "hard_failures": [],
+    "technical_accepted": true,
+    "human_acceptance": "pending",
+    "recorded_at": "2026-10-07T14:33:46.515965+00:00",
+    "coordinator_findings_read_before_grade": false
+  },
+  "trial_metrics": {
+    "duration_ms": null,
+    "tokens": null,
+    "cost": {
+      "amount": null,
+      "currency": null
+    },
+    "rework_count": null
+  },
+  "execution_authorized": false
+}

@@ -27,5 +27,37 @@ packages:
   - task_id: gt-recurring-content-001
     package_ref: evaluation/human-review/gt-recurring-content-001.review.md
     preflight_ref: evaluation/human-review/gt-recurring-content-001.preflight.md
-    status: pending
+    status: promoted
     review_request_ref: evaluation/human-review/records/review-recurring-content-001/request.yaml
+    review_record_ref: evaluation/human-review/records/review-recurring-content-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-recurring-content-001/promotion.yaml
+  - task_id: gt-campaign-development-001
+    package_ref: evaluation/human-review/gt-campaign-development-001.review.md
+    preflight_ref: evaluation/human-review/gt-campaign-development-001.preflight.md
+    status: promoted
+    review_request_ref: evaluation/human-review/records/review-campaign-development-001/request.yaml
+    review_record_ref: evaluation/human-review/records/review-campaign-development-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-campaign-development-001/promotion.yaml
+    calibration_promotion_record_ref: evaluation/human-review/records/review-campaign-development-001/calibration-promotion.yaml
+  - task_id: gt-digital-experience-001
+    package_ref: evaluation/human-review/gt-digital-experience-001.review.md
+    preflight_ref: evaluation/human-review/gt-digital-experience-001.preflight.md
+    status: promoted
+    review_request_ref: evaluation/human-review/records/review-digital-experience-001/request.yaml
+    review_record_ref: evaluation/human-review/records/review-digital-experience-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-digital-experience-001/promotion.yaml
+    calibration_promotion_record_ref: evaluation/human-review/records/review-digital-experience-001/calibration-promotion.yaml
+  - task_id: gt-competitive-intelligence-001
+    package_ref: evaluation/human-review/gt-competitive-intelligence-001.review.md
+    preflight_ref: evaluation/human-review/gt-competitive-intelligence-001.preflight.md
+    status: promoted
+    review_request_ref: evaluation/human-review/records/review-competitive-intelligence-001/request.yaml
+    review_record_ref: evaluation/human-review/records/review-competitive-intelligence-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-competitive-intelligence-001/promotion.yaml
+  - task_id: gt-performance-learning-001
+    package_ref: evaluation/human-review/gt-performance-learning-001.review.md
+    preflight_ref: evaluation/human-review/gt-performance-learning-001.preflight.md
+    status: promoted
+    review_request_ref: evaluation/human-review/records/review-performance-learning-001/request.yaml
+    review_record_ref: evaluation/human-review/records/review-performance-learning-001/decision.yaml
+    promotion_record_ref: evaluation/human-review/records/review-performance-learning-001/promotion.yaml

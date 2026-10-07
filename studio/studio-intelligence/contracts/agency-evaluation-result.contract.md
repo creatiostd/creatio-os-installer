@@ -11,7 +11,9 @@ observations and never modify the evaluation profile that produced them.
 - `result_id`: unique result identity;
 - `run_id`: execution identity shared by results from the same benchmark run;
 - `task_id`: Golden Task or bounded task identity;
-- `service_id`: evaluated Agency Service;
+- `subject_type`: `service` or `adaptive-loop`;
+- exactly one governed subject identity: `service_id` for a Service or `loop_id`
+  for an adaptive loop; the other identity is null;
 - `profile_version`: evaluation profile version or registry schema version;
 - `grader_id` and `grader_type`;
 - `creator_identity_ref`: opaque execution identity used to verify separation;
@@ -39,6 +41,10 @@ authority to override a finding, gate, verdict, or human decision.
 ## Integrity rules
 
 - result identity must bind task, run, profile, grader, and artifact versions;
+- `subject_type`, subject identity, and `profile_version` must match the opened
+  run and current governed definition;
+- a result verdict cannot be less severe than any submitted dimension or gate
+  verdict;
 - a specialist critic cannot share the Creator execution identity;
 - missing required evidence produces `NOT_EVALUATED` or a declared failing
   gate, never a guessed result;

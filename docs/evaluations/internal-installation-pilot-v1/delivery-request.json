@@ -1,0 +1,174 @@
+{
+  "client_id": "creatio-os-internal",
+  "work_id": "internal-installation-pilot-v1",
+  "required_paths": [
+    "RESULTADO.md",
+    "protocol.json",
+    "protocol.sha256",
+    "plan-request.json",
+    "plan.json",
+    "execution.json",
+    "baseline/README.md",
+    "baseline/provenance.json",
+    "candidate/runbook.md",
+    "candidate/runbook-v2.md",
+    "candidate/authoring.json",
+    "candidate/revision.json",
+    "review/calibration.json",
+    "review/artifact-a-review.json",
+    "review/artifact-b-review.json",
+    "review/artifact-b-v2-review.json",
+    "review/coordinator-findings.json",
+    "review/disposition.json",
+    "metrics.json",
+    "analysis-selection.json",
+    "analyze.mjs",
+    "trials.json",
+    "evaluation.json",
+    "evaluation-cli.json",
+    "quality-comparison.json",
+    "decision.json",
+    "evidence/commands.json",
+    "evidence/snapshot-validation.json",
+    "evidence/final-validation.json",
+    "instance/domain/works/internal-installation-pilot-v1.json"
+  ],
+  "artifacts": [
+    {
+      "path": "RESULTADO.md",
+      "fingerprint": "sha256:86b15672eb9beeee7688137aadb78aad1dc3fe29c954fbea0aa125eeb70fe347"
+    },
+    {
+      "path": "protocol.json",
+      "fingerprint": "sha256:8dc99677496a23e95a0b42e4abaecb524cbef5a1b107633dd566a6e8269c3253"
+    },
+    {
+      "path": "protocol.sha256",
+      "fingerprint": "sha256:147b3a661eaed7881e671e481faef8fd785823a09c15c6c7f97dba4a56523873"
+    },
+    {
+      "path": "plan-request.json",
+      "fingerprint": "sha256:f1d1398f1b07ebade78780d1562cb60c2527a52d05ca82bb575342342d7ec274"
+    },
+    {
+      "path": "plan.json",
+      "fingerprint": "sha256:d04fe9cdc289f39033a1caf01207ffc33c5274bbdf507b6d46f10811f684028e"
+    },
+    {
+      "path": "execution.json",
+      "fingerprint": "sha256:385d92477d83066ef58e6f302f5dac072900c3506421bff83c130ec4b1651558"
+    },
+    {
+      "path": "baseline/README.md",
+      "fingerprint": "sha256:3bd59364f5ede7770510a0c11c877373ee987af48b7293ff9ac328a390f8ddac"
+    },
+    {
+      "path": "baseline/provenance.json",
+      "fingerprint": "sha256:4be3d613ad7002e0e9f4d3833f2b25a078a78a427d02108ac4ec1b859c021a1e"
+    },
+    {
+      "path": "candidate/runbook.md",
+      "fingerprint": "sha256:c5b4af753ee51c6eff5f490ea6fa32b8d0f2e5294fde897b504d1ec422725296"
+    },
+    {
+      "path": "candidate/runbook-v2.md",
+      "fingerprint": "sha256:1f3e83d93b2a8f0b292fa7970ba7522cd8cd1c116fb9444ae66e0866c47a9658"
+    },
+    {
+      "path": "candidate/authoring.json",
+      "fingerprint": "sha256:db7ace4732d2e8af373f7d9d6342a71a15147de89f29bbccfb52c908a6231eaf"
+    },
+    {
+      "path": "candidate/revision.json",
+      "fingerprint": "sha256:5b4063ff18e60574954eae4bb02e887bde8d57a81493ea386b3b2f04652ab53e"
+    },
+    {
+      "path": "review/calibration.json",
+      "fingerprint": "sha256:c134514e1222829729ac55b264a0779730523d8599dfbb4e2a11db6b27b3b0ed"
+    },
+    {
+      "path": "review/artifact-a-review.json",
+      "fingerprint": "sha256:30b9ebb52676e5f8623425323a57590ebce43525203efc34ab73ab9e77b1e628"
+    },
+    {
+      "path": "review/artifact-b-review.json",
+      "fingerprint": "sha256:f1f2fbbebde18fa8eec83c647ddd40e1c3cf6bb8506b9b6f7bfe9dcac6836b34"
+    },
+    {
+      "path": "review/artifact-b-v2-review.json",
+      "fingerprint": "sha256:14494910408836a1f4fb2f48151e32f0591d914dda69a37dbbe4af20bd76e138"
+    },
+    {
+      "path": "review/coordinator-findings.json",
+      "fingerprint": "sha256:778086accd0c64f918a0bcec5c7402dcb8c2ba341abeae8e160694b42293bfea"
+    },
+    {
+      "path": "review/disposition.json",
+      "fingerprint": "sha256:59251323b438b9c7cfd5dc5386f50e564d2893003eebe6481a10083f35f9b216"
+    },
+    {
+      "path": "metrics.json",
+      "fingerprint": "sha256:c4b48d354c478d3789d98abf6d6ac77c4b4caa0b5e6291f3d262535f2fb7d648"
+    },
+    {
+      "path": "analysis-selection.json",
+      "fingerprint": "sha256:5d9ac5e0f2a3fb0d6a487edb7f368d32701c6f5718c75866e2febc307881b292"
+    },
+    {
+      "path": "analyze.mjs",
+      "fingerprint": "sha256:29a7d0afd83974c5699034de4745dfa96bf87052c7b2e33177aef19753d1f857"
+    },
+    {
+      "path": "trials.json",
+      "fingerprint": "sha256:4e1f6c9c1df58e17a48934a67ab6e576e5a39ce4c67680580742d9d18bcd9342"
+    },
+    {
+      "path": "evaluation.json",
+      "fingerprint": "sha256:7bd5756cb31b59e4a1412d6459b2f13752e499a266dff51405ce674de5e15af0"
+    },
+    {
+      "path": "evaluation-cli.json",
+      "fingerprint": "sha256:7bd5756cb31b59e4a1412d6459b2f13752e499a266dff51405ce674de5e15af0"
+    },
+    {
+      "path": "quality-comparison.json",
+      "fingerprint": "sha256:a3595eb666b3205f9b01d18d9fe4e75bd7dfff402f74ce6bfec0d8705f0682db"
+    },
+    {
+      "path": "decision.json",
+      "fingerprint": "sha256:fe755ed80dcb5ebb14bfa243c21366254bb0893d10f97dc642167c23141c2feb"
+    },
+    {
+      "path": "evidence/commands.json",
+      "fingerprint": "sha256:52ad3b3477ff5a326400ab36c583b04b889c13c02cacbeb1853c2722fc9a6d93"
+    },
+    {
+      "path": "evidence/snapshot-validation.json",
+      "fingerprint": "sha256:8be0b3d510c55077c3dbbef720c2cc6f8af574f1c529242e25f4fedb3c1adb2b"
+    },
+    {
+      "path": "evidence/final-validation.json",
+      "fingerprint": "sha256:98a5bcf91d8c0279309e24acf30996858884202fe6a33f22526f9cf890683385"
+    },
+    {
+      "path": "instance/domain/works/internal-installation-pilot-v1.json",
+      "fingerprint": "sha256:534f84995bcf826bd00dce652a8c27ed6c5054cd9268607516b3aa8ac3e928d2"
+    }
+  ],
+  "checks": [
+    {
+      "id": "independent-technical-review",
+      "status": "passed",
+      "evidence_path": "review/artifact-b-v2-review.json"
+    },
+    {
+      "id": "frozen-evidence-and-digests",
+      "status": "passed",
+      "evidence_path": "evidence/final-validation.json"
+    },
+    {
+      "id": "human-acceptance",
+      "status": "pending"
+    }
+  ]
+}

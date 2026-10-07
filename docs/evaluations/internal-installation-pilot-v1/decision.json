@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "work_id": "internal-installation-pilot-v1",
+  "decision": "accept-internal-delivery",
+  "owner": "workspace-owner",
+  "state": "pending",
+  "artifact": "candidate/runbook-v2.md",
+  "artifact_sha256": "1f3e83d93b2a8f0b292fa7970ba7522cd8cd1c116fb9444ae66e0866c47a9658",
+  "technical_review": "review/artifact-b-v2-review.json",
+  "technical_review_passed": true,
+  "decided_at": null,
+  "publication_authorized": false,
+  "canonical_promotion_authorized": false,
+  "production_activation_authorized": false
+}

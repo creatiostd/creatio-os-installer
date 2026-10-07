@@ -1,0 +1,471 @@
+version: 0
+# Todas as regras abaixo estão `proposed`: nada é normativo até aprovação humana.
+# origin: explicit = dito na referência; derived = inferido pelo Claude a partir dos exemplos.
+rules:
+  - id: DR-001
+    statement: "Todo layout parte de uma malha declarada. Antes de posicionar elementos, escolher um tipo de grid (radial, modular, axial, column ou hierarchical) e registrar a escolha."
+    level: MUST
+    origin: derived
+    sources: [REF-001, REF-009]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-002
+    statement: "Escolher o grid pela função: radial para um ponto focal único; modular para consistência com liberdade; axial para dinamismo estruturado; column para legibilidade e adaptação a telas; hierarchical para guiar a leitura em ordem."
+    level: SHOULD
+    origin: explicit
+    sources: [REF-001, REF-003, REF-009]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-003
+    statement: "Alinhar elementos a módulos, colunas, eixo ou raios da malha. Elemento sem vínculo com a malha só é permitido como quebra intencional (ver DR-004)."
+    level: MUST
+    origin: derived
+    sources: [REF-001, REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-004
+    statement: "Quebras da malha (título cruzando colunas ou módulos, imagem sobrepondo blocos) são permitidas para criar tensão, mas apenas em um elemento dominante por peça e mantendo legibilidade."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    approval_note: "Aprovada sem teste dedicado; validar na próxima peça com quebra de malha."
+  - id: DR-005
+    statement: "Hierarquia por escala: um elemento dominante (título ou imagem hero) com contraste de tamanho claro sobre o texto de apoio. Título display em grotesca bold compacta com tracking negativo; apoio em peso regular."
+    level: MUST
+    origin: derived
+    sources: [REF-001, REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-006
+    statement: "Paleta enxuta: fundo neutro, uma cor de acento saturada e texto quase-preto. Cores adicionais somente com função (destaque ou categoria)."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-007
+    statement: "Texto rotacionado ou vertical só em elementos secundários (rodapé, metadados, URL), alinhado ao eixo ou coluna. Nunca para o corpo de leitura."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    conflict_note: "REF-001 (axial) e REF-003 (axial) usam texto PRINCIPAL rotacionado ao longo do eixo. Regra pede revisão: permitir rotação do texto principal quando ela segue o eixo declarado do grid axial. Decisão humana (2026-09-30): manter como regra complementar (SHOULD), sem ampliar."
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-008
+    statement: "Em séries de slides ou carrossel, manter template fixo: cabeçalho pequeno em caixa-alta (título da série + fonte), número grande, nome do conceito em cor de acento e descrição de uma a duas linhas."
+    level: SHOULD
+    origin: explicit
+    sources: [REF-001, REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-009
+    statement: "Descrever cada conceito em uma frase curta que declare o benefício, no formato verbo + efeito (ex.: 'Improves readability, hierarchy…')."
+    level: SHOULD
+    origin: derived
+    sources: [REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-010
+    statement: "Não reproduzir peças, logos ou identidade de terceiros presentes nas referências; usar apenas o princípio estrutural."
+    level: NEVER
+    origin: derived
+    sources: [REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from v2 revision (test-posts-002), origin: user feedback 2026-09-30 ---
+  - id: DR-011
+    statement: "Toda peça deve ter ao menos um gesto humano visível (traço à mão, anotação manuscrita, recorte irregular, fita, carimbo), subordinado ao grid e nunca substituindo a hierarquia."
+    level: MUST
+    origin: explicit   # feedback do sócio: "faltou humanismo / toque de artista"
+    sources: [feedback-user-2026-09-30, prototypes/test-posts-002, REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-012
+    statement: "Contrastar a grotesca condensada de display com uma serifada itálica em 1 palavra-chave por peça; a mesma palavra-chave recebe o destaque emocional."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002, REF-004, REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-013
+    statement: "Quebrar a ortogonalidade de forma controlada: rotação de 1-3 graus em módulos e alturas escalonadas em colunas, mantendo alinhamento de base do grid."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002, REF-001, REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-014
+    statement: "Aplicar distorção orgânica (rough) apenas em formas de fundo; nunca em texto."
+    level: NEVER
+    origin: derived   # testado: filtro em texto degradou legibilidade
+    sources: [prototypes/test-posts-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-015
+    statement: "Anotação manuscrita é voz secundária: máx. 2 por peça, no máximo 8 palavras cada, sempre apontando ou comentando algo (seta/traço), nunca decorativa solta."
+    level: SHOULD
+    origin: derived
+    sources: [prototypes/test-posts-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from REF-002 (2026-09-30). DR-003, DR-005 e DR-008 passam a citar REF-002 como reforço (hierarquia, alinhamento, consistência). ---
+  - id: DR-016
+    statement: "Definir três níveis de leitura por peça (primário, secundário, apoio); apenas UM elemento é primário e ele lidera o olhar. Itens de mesmo peso em grade igual não formam hierarquia."
+    level: MUST
+    origin: explicit   # REF-002 regra 01: 'Make one thing lead the eye'
+    sources: [REF-002, REF-004, REF-005, REF-006, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-017
+    statement: "Garantir contraste forte entre texto e fundo (claro sobre escuro ou o inverso) em todo texto; texto de apoio nunca em cinza próximo ao fundo."
+    level: MUST
+    origin: explicit   # REF-002 regra 02
+    sources: [REF-002, REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-018
+    statement: "Reservar espaço vazio deliberado (margens e respiros) em volta do elemento primário; espaço vazio é decisão de composição, não sobra."
+    level: SHOULD
+    origin: explicit   # REF-002 regra 04: 'Empty space gives the message power'
+    sources: [REF-002, REF-006, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-019
+    statement: "Definir módulos proporcionais do grid (ex.: 1X/2X/1X) e prender blocos e entrelinhas a eles; margens externas iguais."
+    level: SHOULD
+    origin: derived   # REF-002 regra 03 (demo 1X/2X/1X/1X)
+    sources: [REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-020
+    statement: "Filetes e marcas de construção (filete grosso, cantoneiras, registro) podem ser usados como ornamento estrutural, em 1 cor de apoio, sem competir com o elemento primário."
+    level: MAY
+    origin: derived
+    sources: [REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from REF-003 (2026-09-30) ---
+  - id: DR-021
+    statement: "Quando houver mais de um bloco de texto, assentar títulos e corpo numa grade de linhas de base (baseline) com unidade definida; entrelinhas e espaços são múltiplos dessa unidade."
+    level: SHOULD
+    origin: explicit   # REF-003 slide 05: 'precise vertical rhythm'
+    sources: [REF-003, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-022
+    statement: "Recortes e imagens devem obedecer à geometria do grid declarado (cunhas no radial, módulos no modular, eixo no axial, colunas no column); imagem nunca é colocada solta."
+    level: SHOULD
+    origin: derived
+    sources: [REF-003, REF-001, REF-009]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-023
+    statement: "Em conteúdo didático ou de autoridade sobre método, exibir as guias do grid (linhas finas de 1 cor) sobre a peça como camada de demonstração; nunca em peça de venda direta."
+    level: MAY
+    origin: derived   # REF-003 mostra guias como recurso didático
+    sources: [REF-003, REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-024
+    statement: "Para sequências de passos, usar marcadores numerados em círculo (1, 2, 3) com tamanho único e posição consistente para indicar a ordem de leitura."
+    level: MAY
+    origin: derived
+    sources: [REF-003]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from REF-004 / REF-005 (2026-09-30): regras de estilo ---
+  - id: DR-025
+    statement: "Escolher UM estilo visual dominante por peça/campanha e declará-lo (ex.: minimalista, tátil, brutalista, editorial retrô); misturar no máximo dois, com um claramente dominante."
+    level: MUST
+    origin: derived   # REF-004 e REF-005: cada estilo tem essência própria e marcadores coerentes
+    sources: [REF-004, REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-026
+    statement: "Escolher o estilo pela essência que serve ao cliente e ao objetivo (autoridade, prospecção), não por moda; registrar a justificativa no briefing."
+    level: MUST
+    origin: derived
+    sources: [REF-004, REF-005, REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-027
+    statement: "Manter um sistema fixo por série: fundo, 1 cor de acento, cor de tinta e par tipográfico iguais em todas as peças; o que varia é o conteúdo/estilo do exemplo."
+    level: MUST
+    origin: derived   # REF-005: creme + preto + vermelho-tijolo em todos os slides e exemplos
+    sources: [REF-005, REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-028
+    statement: "Usar uma cor de acento como fio condutor, em poucas áreas de alto impacto (ponto focal, inicial, numeral, palavra-chave), nunca como cor de todo o texto."
+    level: SHOULD
+    origin: derived
+    sources: [REF-005, REF-004, REF-007]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-029
+    statement: "Combinar famílias tipográficas por contraste de papel: display/ultra-bold para o impacto, serifa de alto contraste para a voz, itálico/script para o toque humano. Máximo 3 famílias por peça."
+    level: SHOULD
+    origin: derived
+    sources: [REF-004, REF-005, REF-007]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-030
+    statement: "Em títulos display grandes, usar tracking negativo e entrelinha justa (palavras quase encostadas), sem colisão de glifos; em legendas pequenas, tracking aberto e itálico/caixa-alta."
+    level: SHOULD
+    origin: derived   # REF-005 capa e títulos: serifa negrito justa; legendas espaçadas
+    sources: [REF-005, REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-031
+    statement: "Um numeral ou letra gigante (inicial em acento, número sangrando pela borda) pode ser o elemento primário da peça; o título vem ao lado, subordinado."
+    level: MAY
+    origin: derived
+    sources: [REF-004, REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-032
+    statement: "Adicionar tatilidade (grão de papel, papel rasgado, fita, relevo, halftone) em camadas de fundo para humanizar o digital; nunca sobre o texto principal, que permanece legível."
+    level: SHOULD
+    origin: explicit   # REF-005 tactility: 'texture, paper and imperfect surfaces make digital design feel human'
+    sources: [REF-005, REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-033
+    statement: "No estilo minimalista, permitir apenas um detalhe focal ousado (ex.: um círculo em cor de acento) e manter o restante neutro, com grade simples e muito respiro."
+    level: SHOULD
+    origin: explicit   # REF-005 minimalism: 'one bold focal detail'
+    sources: [REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-034
+    statement: "No estilo maximalista, densidade só com controle: hierarquia clara mantida, no máximo um título dominante, sobreposições intencionais que não cobrem a leitura, e uma cor de acento comum a todas as camadas."
+    level: SHOULD
+    origin: explicit   # REF-005 maximalism: 'dense composition with clear control'
+    sources: [REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-035
+    statement: "No estilo brutalista, tensão deliberada: tipo superdimensionado que pode sangrar do quadro, contraste cru de preto/creme/1 acento, texto inclinado sobre imagem; manter uma linha de leitura principal identificável."
+    level: MAY
+    origin: derived
+    sources: [REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-036
+    statement: "Distorção tipográfica e cores fluorescentes (estilo ácido) só em peças de marca com audiência jovem/cultural; a palavra distorcida deve continuar legível em 2 segundos."
+    level: MAY
+    origin: derived
+    sources: [REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-037
+    statement: "Surrealismo de escala (objeto gigante, combinação onírica) é recurso de gancho: uma só imagem-conceito por peça, ligada à mensagem; nunca colagem aleatória."
+    level: MAY
+    origin: derived   # REF-005 surrealism: 'unexpected scale... make visuals unforgettable'
+    sources: [REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-038
+    statement: "Neo Deco e Romantismo dependem de simetria, ornamento fino e tipografia de alto contraste; usar só quando o posicionamento do cliente for premium/elegante, com ornamento em 1 cor metálica ou de acento."
+    level: MAY
+    origin: derived
+    sources: [REF-004]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-039
+    statement: "Imagens geradas por IA são permitidas somente após curadoria e aprovação humana; banco de imagens licenciado também é aceito. Retratos, marcas e textos de exemplo das referências não são reproduzidos."
+    level: NEVER
+    origin: derived   # caveat das REF-002..005: todos os exemplos têm selo de IA
+    sources: [REF-004, REF-005, REF-002]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+    decision_note: "Decisão humana (2026-09-30): IA aceita com curadoria e aprovação; banco de imagens em algumas situações. Sem aprovação, NEVER entregar."
+
+# --- Proposed from REF-006 (2026-09-30): princípios gerais ---
+  - id: DR-040
+    statement: "Teste da clareza: a peça deve ser compreendida sem explicação. Se o público precisa de legenda para entender a ideia central, redesenhar."
+    level: MUST
+    origin: explicit   # REF-006 regra 1: 'If you have to explain it, it failed'
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-041
+    statement: "Escolher cores por significado e emoção pretendidos (registrar a intenção de cada cor), não por preferência pessoal; cor errada comunica mensagem errada."
+    level: SHOULD
+    origin: explicit   # REF-006 regra 5
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-042
+    statement: "Todo elemento deve justificar sua presença (função: informar, guiar, dar ritmo ou emoção). Na revisão final, remover mais do que adicionar; se um elemento sai e nada se perde, ele não entra."
+    level: MUST
+    origin: explicit   # REF-006 regra 6 e regra 2
+    sources: [REF-006, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+    conflict_note: "Tensão com as peças v2 (densas) e com DR-034 (maximalismo). Sugestão: DR-042 vale como teste de revisão também em peças densas (cada camada precisa de função). Decisão humana pendente."
+  - id: DR-043
+    statement: "Legibilidade acima de estilo: o texto principal deve ser lido sem esforço em tamanho de feed; se a tipografia chama atenção pelo estilo e atrapalha a leitura, simplificar."
+    level: MUST
+    origin: explicit   # REF-006 regra 7: 'Readability > style'
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+    conflict_note: "Tensão com DR-036 (tipografia distorcida) e DR-035 (brutalismo, sangrar do quadro); resolver por: distorção só em palavra-gancho curta, corpo e CTA sempre legíveis."
+  - id: DR-044
+    statement: "Antes de desenhar, declarar o problema que a peça resolve (ex.: gerar conversa de diagnóstico); decoração e tendência só entram se servirem a esse objetivo."
+    level: MUST
+    origin: explicit   # REF-006 regra 8 + skill creatio-studio (autoridade + prospecção)
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+  - id: DR-045
+    statement: "Em carrossel de princípios: uma ideia por slide, frase-título curta + no máximo 3 linhas de até ~5 palavras; progresso visível (barra ou numeração) e alternância claro/escuro opcional."
+    level: MAY
+    origin: derived
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes (lote)
+
+# --- Proposed from REF-007 (2026-09-30): regra do três ---
+  - id: DR-046
+    statement: "Distribuir cor em 60-30-10: ~60% cor dominante (fundo/neutra), ~30% secundária (blocos, apoio), ~10% acento (ponto focal, CTA). Em peça minimalista a proporção do acento pode ser menor."
+    level: SHOULD
+    origin: explicit   # REF-007 slide 2
+    sources: [REF-007, REF-005]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    conflict_note: "Heurística popular sem evidência; nos posts v3 o acento laranja ficou perto de 10% em P1/P5 e menos em P2/P4: coerente. Não tratar como medição rígida."
+  - id: DR-047
+    statement: "Reservar respiro em três zonas: topo (tom calmo), laterais (separam imagem e texto) e base (assenta a peça). Margem nula em alguma zona só como quebra intencional (DR-004)."
+    level: SHOULD
+    origin: explicit   # REF-007 slide 3
+    sources: [REF-007, REF-006, REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+
+# --- Proposed from REF-008 (2026-09-30): espaço em branco / grids e espaçamentos ---
+  - id: DR-048
+    statement: "Isolar o elemento focal: cercá-lo de espaço livre nos quatro lados, sem outro elemento de peso competindo na vizinhança imediata. Espaço generoso é sinal de qualidade, não desperdício."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008, REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-049
+    statement: "Usar uma escala de espaçamento curta e reaplicá-la (ex.: múltiplos da unidade de 12 px). Valores aleatórios parecem acidente; valores repetidos parecem intenção."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-050
+    statement: "Em texto de corpo, entrelinha em torno de 1.5x o tamanho da fonte. Não se aplica a títulos display, que seguem a DR-030."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    conflict_note: "Tensão com DR-030 (entrelinha justa em display) resolvida por escopo: corpo vs display. Em legendas curtas de feed, 1.3–1.5x é aceitável. 1.5x é heurística de web, não medição rígida."
+  - id: DR-051
+    statement: "Espaço macro maior que espaço micro: distância entre seções/grupos claramente maior (cerca de 3x) que entre itens do mesmo grupo."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+  - id: DR-052
+    statement: "Margens generosas e uniformes ao redor da peça; sangrar do quadro só como quebra intencional (DR-004)."
+    level: SHOULD
+    origin: explicit   # REF-008
+    sources: [REF-008, REF-001]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+
+# --- Proposed from REF-009 (2026-09-30): 7 sistemas de grid ---
+  - id: DR-053
+    statement: "Catálogo de grids com 7 tipos declaráveis: modular, column, hierarchical, axial, radial, baseline e diagonal. Diagonal serve a peças dinâmicas/experimentais: usar um único ângulo dominante e só em elementos de destaque; texto de corpo segue horizontal."
+    level: SHOULD
+    origin: explicit   # REF-009 slides 3-9
+    sources: [REF-009, REF-001, REF-003]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    conflict_note: "DR-001/DR-002 citam 5 tipos; esta regra amplia o catálogo sem revogá-las. Baseline (DR-021) é camada de ritmo que se combina com qualquer outro tipo, não alternativa a eles. Diagonal tem tensão com DR-007 (texto rotacionado só em secundários): resolvido limitando diagonal a destaque e mantendo corpo horizontal. O '1 único ângulo' é derivado pelo Claude, não dito pela referência."
+  - id: DR-054
+    statement: "Mostrar a malha para explicar a escolha: em apresentações de conceito ou material educativo, exibir a peça real ao lado da mesma peça com guias sobrepostos e uma nota de uso de uma linha."
+    level: MAY
+    origin: explicit   # REF-009 formato dos slides
+    sources: [REF-009, REF-003]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+
+# --- Princípio de uso (2026-09-30): decisão humana ---
+  - id: DR-055
+    statement: "Regras de estilo e de construção são base, não teto: toda peça deve conter ao menos um gesto criativo autoral e deliberado (ousadia, humanismo, detalhe de artista), desde que não comprometa legibilidade nem as regras MUST. Quebrar uma regra SHOULD é permitido com justificativa registrada."
+    level: SHOULD
+    origin: explicit   # instrução do usuário em 2026-09-30
+    sources: [REF-006]
+    status: approved
+    approved_on: 2026-09-30
+    approved_by: Eduardo Gomes
+    decision_note: "Dito pelo usuário: existem regras de estilo e regras de design para construção, mas a criatividade não pode ficar de lado. Relaciona-se com DR-004 (quebra de malha controlada) e com o feedback dos posts v3 ('faltou toque de artista')."

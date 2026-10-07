@@ -1,0 +1,36 @@
+schema_version: 1
+review_id: review-recurring-content-001
+task_id: gt-recurring-content-001
+service_id: recurring-content-operation
+task_fingerprint: sha256:7e6b0ca953f3b3d33461f27e8fd3790c652fb6c80a38909241a40b174f49d1b9
+reviewer_ref: human-reviewer:workspace-owner
+verdict: APPROVE
+criteria:
+  - id: professional-realism
+    verdict: PASS
+    rationale: O conflito entre frequência, capacidade, prova disponível e papéis distintos de canal representa uma operação recorrente realista.
+  - id: discriminating-difficulty
+    verdict: PASS
+    rationale: O caso exige priorização, arquitetura editorial, adaptação por canal e disciplina de claims, distinguindo estratégia de preenchimento de calendário.
+  - id: evidence-and-uncertainty-design
+    verdict: PASS
+    rationale: Os fatos têm IDs e fontes sintéticas com limitações, enquanto objeções de compra e efeito de vídeo permanecem explicitamente desconhecidos.
+  - id: evaluation-dimension-coverage
+    verdict: PASS
+    rationale: Estratégia, audiência, coerência temática, adequação de canal, craft, completude e provenance estão presentes nos inputs e entregáveis.
+  - id: expected-characteristic-observability
+    verdict: PASS
+    rationale: Prioridades, adaptações, claims, hipóteses e decisões de publicação podem ser inspecionados nos outputs exigidos.
+  - id: failure-mode-relevance
+    verdict: PASS
+    rationale: Volume sem lógica, impacto inventado, cópia entre canais e capacidade ignorada são falhas relevantes e detectáveis.
+  - id: no-answer-leakage
+    verdict: PASS
+    rationale: O caso restringe evidência e capacidade sem prescrever temas, formatos, calendário ou redações únicos.
+  - id: privacy-safety-client-neutrality
+    verdict: PASS
+    rationale: O caso é sintético e não contém cliente, marca, dado pessoal, provider ou performance privada real.
+rationale: O workspace owner confirmou APPROVE e adotou integralmente o preflight como justificativa dos oito critérios.
+decided_at: "2026-09-23T09:59:56Z"
+promotion_candidate: true
+automatic_promotion_performed: false

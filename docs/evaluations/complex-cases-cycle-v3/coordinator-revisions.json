@@ -1,0 +1,14 @@
+{
+  "author_rework_is_separate": true,
+  "events": [
+    {
+      "id": "C-001",
+      "stage": "instrumentation",
+      "path": "collect-usage.py",
+      "reason": "Compaction repeats turn_context for the same native turn; the reused collector assumed exactly one context.",
+      "change": "Accept repeated contexts for the pinned turn only inside the same task_started boundary; continue refusing cross-task ambiguity.",
+      "verification": "Native collection succeeded with repeated same-turn contexts and retained the original task start and preceding counter.",
+      "included_in_coordinator_time_and_usage": true
+    }
+  ]
+}

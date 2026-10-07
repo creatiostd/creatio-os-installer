@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "workId": "complex-cases-cycle-v3",
+  "title": "Casos complexos e decisão de uso dos especialistas",
+  "status": "active",
+  "createdAt": "2026-10-07T16:38:15.121Z",
+  "updatedAt": "2026-10-07T16:48:56.362Z",
+  "createdRevision": 1,
+  "revision": 3,
+  "objectives": [
+    "Testar valor incremental demonstrável",
+    "Medir tempo e consumo completos",
+    "Propor regra de seleção baseada em evidência"
+  ],
+  "description": "Third controlled cycle completed: both flows 24/24, zero author corrections. Draft routing recommendation and measured evidence in ../RESULTADO.md and ../DECISAO-DE-USO.md; independent technical review passed, human acceptance pending. No production activation."
+}

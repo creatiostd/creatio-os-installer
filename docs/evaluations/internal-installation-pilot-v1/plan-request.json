@@ -1,0 +1,222 @@
+{
+  "client_id": "creatio-os-internal",
+  "work_id": "internal-installation-pilot-v1",
+  "objective": "Draft an actionable installation/diagnosis runbook for a new project and compare documentary adequacy with historical README.",
+  "limits": {
+    "max_parallel": 1,
+    "max_tasks": 2,
+    "max_context_bytes": 250000,
+    "max_output_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "draft",
+      "objective": "Produce the installation diagnosis runbook",
+      "capabilities": [
+        "installation-diagnostics"
+      ],
+      "kind": "analysis",
+      "depends_on": [],
+      "acceptance": [
+        "Rubric >=10/12 with no hard failures",
+        "Material assertions cite pinned input sources"
+      ],
+      "context_refs": [
+        {
+          "path": "protocol.json",
+          "bytes": 8178,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "bytes": 9615,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/package.json.txt",
+          "bytes": 527,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/instanceDoctor.js.txt",
+          "bytes": 774,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/instanceUpdater.js.txt",
+          "bytes": 3478,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/firstUseGuide.js.txt",
+          "bytes": 1709,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+          "bytes": 7598,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+          "bytes": 864,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+          "bytes": 3128,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/studioUpgrader.js.txt",
+          "bytes": 26083,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/commands/agents.js.txt",
+          "bytes": 3228,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+          "bytes": 5979,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+          "bytes": 6027,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+          "bytes": 6022,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        }
+      ],
+      "writes": [
+        "candidate"
+      ]
+    },
+    {
+      "id": "assure",
+      "objective": "Independent artifact grading and limitations check",
+      "capabilities": [
+        "evaluation-design"
+      ],
+      "kind": "assurance",
+      "depends_on": [
+        "draft"
+      ],
+      "reviews": [
+        "draft"
+      ],
+      "acceptance": [
+        "Score each dimension with evidence",
+        "Human decision stays pending"
+      ],
+      "context_refs": [
+        {
+          "path": "protocol.json",
+          "bytes": 8178,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/bin/creatio-os.js.txt",
+          "bytes": 9615,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/package.json.txt",
+          "bytes": 527,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/instanceDoctor.js.txt",
+          "bytes": 774,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/instanceUpdater.js.txt",
+          "bytes": 3478,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/firstUseGuide.js.txt",
+          "bytes": 1709,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSpec.js.txt",
+          "bytes": 7598,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceGuidance.js.txt",
+          "bytes": 864,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/operationalWorkspaceSurfaces.js.txt",
+          "bytes": 3128,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/lib/studioUpgrader.js.txt",
+          "bytes": 26083,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/src/commands/agents.js.txt",
+          "bytes": 3228,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/docs/architecture/creatio-system-evolution-operator-guide.md.txt",
+          "bytes": 5979,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/studio/skills/installation-diagnostics/SKILL.md.txt",
+          "bytes": 6027,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        },
+        {
+          "path": "inputs/studio/skills/evidence-verification/SKILL.md.txt",
+          "bytes": 6022,
+          "client_id": "creatio-os-internal",
+          "work_id": "internal-installation-pilot-v1"
+        }
+      ],
+      "writes": [
+        "review"
+      ]
+    }
+  ]
+}

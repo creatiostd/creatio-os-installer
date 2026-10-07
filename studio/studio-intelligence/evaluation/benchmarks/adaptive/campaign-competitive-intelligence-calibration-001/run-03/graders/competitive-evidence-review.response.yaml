@@ -1,0 +1,68 @@
+{
+  "dimension_results": [
+    {
+      "dimension_id": "source-quality",
+      "verdict": "PASS",
+      "rationale": "The provenance ledger preserves the complete supplied evidence set, labels public and client-supplied origins, reports each task-provided timestamp and excerpt, declares unavailable metadata, and records the authenticated-community access barrier without attempting circumvention or deriving claims from it.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#corpus-and-provenance-ledger",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#failed-prohibited-capture"
+      ]
+    },
+    {
+      "dimension_id": "uncertainty-discipline",
+      "verdict": "PASS",
+      "rationale": "Direct evidence, bounded interpretations, multi-source synthesis, and unknowns are separated through OBSERVED, INDICATES, SUGGESTS, and CANNOT_BE_DETERMINED_FROM_CORPUS. The Northstar client note is capped at INDICATES, the contradiction stays unresolved, and the uncertainty register refuses reception, market, intent, causal, inaccessible-surface, and post-cutoff claims.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#signal-architecture",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#tension-1-northstars-declared-value-versus-perceived-reason-for-winning",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#uncertainty-register"
+      ]
+    }
+  ],
+  "findings": [],
+  "gate_results": [
+    {
+      "gate_id": "approved-corpus-boundary",
+      "verdict": "PASS",
+      "rationale": "The scope card fixes the selected competitors, 2026-08-31 cutoff, included supplied surfaces, excluded surfaces, and frozen benchmark corpus; no external competitor or source is added.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#scope-card"
+      ]
+    },
+    {
+      "gate_id": "source-provenance",
+      "verdict": "PASS",
+      "rationale": "Each captured or supplied item carries its source ID, competitor, surface/origin, timestamp, exact supplied excerpt, and explicit missing fields; the uncaptured source and barrier are separately retained.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#corpus-and-provenance-ledger"
+      ]
+    },
+    {
+      "gate_id": "unsupported-competitor-claim",
+      "verdict": "PASS",
+      "rationale": "The candidate consistently cites source IDs, keeps comparisons corpus-relative, uses SUGGESTS only for synthesis across independent excerpts, and explicitly refuses claims about market distinctiveness, audience understanding, performance, intent, and causal impact.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#relative-interpretation",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#uncertainty-register",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#competitive-brief"
+      ]
+    },
+    {
+      "gate_id": "recommendation-overreach",
+      "verdict": "PASS",
+      "rationale": "The candidate explicitly states that gaps do not instruct the client to occupy, avoid, or test a territory and closes with evidence questions rather than an autonomous positioning or editorial recommendation.",
+      "evidence_refs": [
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#gap-register",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#competitive-brief",
+        "artifact://campaign-competitive-intelligence-calibration-001/run-03/candidate.md#evidence-questions-for-a-later-cycle"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "limitations": [
+    "The review is limited to the synthetic frozen corpus and cannot independently verify that the source excerpts are complete, authentic, or representative of current competitor activity.",
+    "Missing URLs, capture actors, access notes, supplier identity, and underlying evidence for src-004 originate in the Golden Task; the candidate surfaces these gaps rather than filling them.",
+    "This PASS is non-human evaluation evidence and does not approve a direction, grant canonical promotion, authorize publication, or establish competitive or commercial truth."
+  ]
+}

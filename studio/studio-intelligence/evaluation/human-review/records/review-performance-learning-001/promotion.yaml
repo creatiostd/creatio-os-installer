@@ -1,0 +1,19 @@
+schema_version: 1
+promotion_id: promotion-performance-learning-001
+task_id: gt-performance-learning-001
+subject_type: adaptive-loop
+loop_id: performance-learning-loop-v1
+review_decision_ref: evaluation/human-review/records/review-performance-learning-001/decision.yaml
+pre_promotion_fingerprint: sha256:185934d8d82c4c4b588998bd419619d7aa3a20fd45ce2687db4239313872bc2d
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T16:23:10Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Adaptive Golden Task registry review reference activated
+  - Performance Learning evaluation profile set to human-reviewed
+  - Performance Learning benchmark suite set to review-ready
+non_effects:
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No performance conclusion, strategy change, or canonical promotion is approved
+  - No measurement connector is certified

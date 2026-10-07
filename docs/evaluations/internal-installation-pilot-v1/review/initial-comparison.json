@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "score": 6,
+    "max_score": 12,
+    "technical_accepted": false,
+    "sha256": "3bd59364f5ede7770510a0c11c877373ee987af48b7293ff9ac328a390f8ddac"
+  },
+  "candidate_revision_1": {
+    "score": 12,
+    "max_score": 12,
+    "technical_accepted": true,
+    "sha256": "c5b4af753ee51c6eff5f490ea6fa32b8d0f2e5294fde897b504d1ec422725296"
+  },
+  "rework_requested_by": "coordinator",
+  "reason": "C1: reconcile author-only non-execution disclaimer with coordinator command evidence",
+  "reviewer_requested_changes": 0,
+  "coordinator_requested_revision_cycles": 1,
+  "human_acceptance": "pending"
+}

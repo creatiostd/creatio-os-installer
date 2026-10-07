@@ -1,6 +1,6 @@
 # Creatio Agency Operating Model V1
 
-Status: **PHASE 1 CLOSED — STRUCTURALLY OPERATIONAL, NOT YET QUALITY-CERTIFIED**
+Status: **PHASE 3 CALIBRATED — PHASE 4 ADAPTIVE INTELLIGENCE ACTIVE**
 
 ## 1. Purpose
 
@@ -40,16 +40,25 @@ No link may be inferred from a provider, model, tool, or role title.
 
 ## 4. Current model
 
-The V1 operating model contains:
+The Phase 3 baseline of the V1 operating model contains:
 
 - 9 capability families;
-- 12 professional capabilities;
+- 13 professional capabilities;
 - 4 client-facing services;
-- 12 professional roles;
+- 15 professional roles;
 - 5 role classes;
 - 6 human-decision classes;
 - 4 service compositions;
 - mandatory Creator / Assurance separation.
+
+System Evolution V1 adds 20 reusable capabilities and eight specialist roles,
+bringing the source registries to 33 capabilities and 23 professional roles.
+The four calibrated service compositions retain their existing scope. The added
+specialists are instruction-ready with field calibration pending; registry
+`realized` continues to mean a physical skill and evaluation dimensions, not
+an empirical professional-performance claim. The source/instance inventory
+provides a separate explicit maturity projection. See
+`creatio-system-evolution-v1.md` and `creatio-system-evolution-operator-guide.md`.
 
 ## 5. Maturity semantics
 
@@ -121,14 +130,72 @@ Human checkpoints:
 - taste;
 - publication.
 
-## 7. Candidate services
+### Campaign Development
 
-Campaign Development remains a candidate because insight development,
-campaign concept development, Engagement Lead, Insight Strategist, Campaign
-Concept Creator, Strategic Critic, and Creative Critic are not all operational.
+Required realized capabilities:
 
-Digital Experience remains a candidate because digital experience design and
-its accountable production role are not yet realized.
+- insight development;
+- campaign concept development;
+- creative direction;
+- multichannel adaptation;
+- quality review.
+
+Required team:
+
+- Chief Orchestrator;
+- Engagement Lead;
+- Insight Strategist;
+- Campaign Concept Creator;
+- Creative Director;
+- Multichannel Producer;
+- Strategic Critic;
+- Creative Critic;
+- Quality Reviewer.
+
+Human checkpoints:
+
+- direction;
+- taste;
+- risk;
+- publication.
+
+### Digital Experience
+
+Required realized capabilities:
+
+- brand strategy formulation;
+- creative direction;
+- digital experience design;
+- quality review.
+
+Required team:
+
+- Chief Orchestrator;
+- Engagement Lead;
+- Brand Strategist;
+- Creative Director;
+- Digital Experience Designer;
+- Quality Reviewer.
+
+Human checkpoints:
+
+- direction;
+- taste;
+- commitment;
+- publication.
+
+## 7. Phase 3 maturity boundary
+
+All four services are now structurally `operational`: their required Skills,
+Roles, Agent definitions, assurance separation, workflows, evaluation
+dimensions, and human checkpoints exist.
+
+This status does not imply equal proof. Brand Strategy and Recurring Content
+Operation are calibrated. Campaign Development and Digital Experience are also
+`calibrated`, with benchmark suites `calibrated` and Golden Tasks promoted to
+`calibration-approved` through separate governed applications. This is bounded
+by the synthetic benchmark evidence and does not certify professional quality
+or any real-client outcome.
 
 ## 8. Human authority
 
@@ -145,141 +212,118 @@ Roles and agents may prepare recommendations and evidence. They do not receive
 authority to accept these decisions on behalf of a human. Each decision defines
 minimum evidence and the downstream operation it blocks.
 
-## 9. What Phase 1 does not prove
+## 9. Meaning of `operational`
 
-`operational` means the service can be structurally composed from existing
-capabilities and roles. It does not prove that its output reaches the expected
-professional standard.
+`operational` means a service can be structurally composed from realized
+capabilities, Agent-backed roles, independent assurance, evaluation dimensions,
+and explicit human checkpoints. It does not certify professional quality.
 
-Phase 1 does not yet provide:
+Quality proof is tracked separately through Golden Task maturity, repeated
+benchmark evidence, human verdicts, calibration records, and effective profile
+status. A calibrated service still requires human direction, taste, risk,
+commitment, and publication decisions.
 
-- detailed rubrics;
-- golden tasks;
-- benchmark cases;
-- grader contracts;
-- acceptance thresholds;
-- comparative quality evidence;
-- measured improvement after critique;
-- real-client outcome evidence.
+## 10. Phase 2 closure
 
-Those belong to the Agency Evaluation System in Phase 2.
+Phase 2 delivered the evaluation control plane: immutable run identity,
+isolated graders, deterministic aggregation, human-review intake, repeated
+benchmark campaigns, disagreement analysis, calibration records, governed
+profile promotion, invalidation, and a read-only operator status surface.
 
-## 10. Phase decision
+Brand Strategy and Recurring Content Operation each completed three benchmark
+runs with one human `PASS`, one `REVISE`, and one `BLOCK`. All observed
+variations were adjudicated, no false pass or false block was recorded, both
+calibrations were explicitly approved, both Golden Tasks reached
+`calibration-approved`, and both profiles completed
+`uncalibrated -> calibrating -> calibrated`.
 
-The Agency Operating Model V1 is closed as a structural composition baseline.
+The evidence and limitations are recorded in:
 
-The next phase must build evaluation before adding further autonomy, Agents,
-Skills, or operational Services.
+- `docs/architecture/agency-benchmark-human-review-001.md`;
+- `docs/architecture/agency-calibration-approval-001.md`.
 
-## 11. Phase 2 entry state
+The workflow registry fixes the Phase 2 closure cohort as Brand Strategy and
+Recurring Content Operation. Adding a new operational service cannot rewrite
+that historical gate. The operator reports Phase 2 closed while tracking
+uncalibrated expansion separately.
 
-Phase 2 has started with the Agency Evaluation Contract and evaluation profiles
-for the two operational services. Both profiles are intentionally
-`uncalibrated`: they define dimensions, evidence, independent graders, gates,
-and human acceptance boundaries, but make no benchmark-backed quality claim.
+## 11. Phase 3 foundation
 
-The Golden Task Contract and the first synthetic cases now exist for Brand
-Strategy and Recurring Content Operation. Their benchmark suites are `drafted`
-and their cases are not yet human-reviewed.
+Phase 3 expands the agency through the same governed chain rather than by
+adding generic prompts. Four capabilities are now newly realized as executable
+Studio Skills:
 
-The Evaluation Result and Calibration contracts, benchmark registry, and
-result/calibration templates now define how repeated evidence must be captured.
-Both benchmark suites require at least three runs per task and all four grader
-types. They remain `drafted`, with no fabricated execution or calibration
-record.
+- evidence research;
+- insight development;
+- campaign concept development;
+- digital experience design.
 
-The first executable evaluation harness now loads Studio authorities, validates
-result identity and content, enforces Creator / specialist-critic identity
-separation, persists results append-only under an explicit instance root, and
-starts structural dry runs without inventing professional evaluation or human
-decisions.
+The Engagement Lead, Insight Strategist, Campaign Concept Creator, Strategic
+Critic, Creative Critic, and Digital Experience Designer now have physical
+Agent definitions. Campaign Development and Digital Experience have complete
+compositions, workflows, independent assurance, evaluation profiles, benchmark
+suites, and one synthetic Golden Task each.
 
-Isolated grader orchestration and run lifecycle are now implemented: opening a
-run snapshots exact grader assignments, submission is controlled per grader,
-incomplete runs fail closed, completion is deterministic, and aggregation uses
-the conservative verdict precedence defined by the Evaluation Run Contract.
-Aggregation explicitly cannot grant human acceptance.
+Their current maturity is intentionally bounded:
 
-The executable grader boundary now provides an immutable provider-neutral
-request envelope, explicit read-only artifact snapshots, protected run and
-grader identity, per-grader timeouts, failure-as-`NOT_EVALUATED` evidence, and a
-separate human-review intake requiring reviewer attestation. Automated
-execution cannot enter the human-review path.
+- workflow/composition: `operational`;
+- evaluation profile: `calibrated`;
+- benchmark suite: `calibrated`;
+- Golden Task: `calibration-approved`;
+- human review: `APPROVED` and separately promoted.
 
-The end-to-end evaluation coordinator now preflights every pending executor,
-executes and submits non-human assignments, resumes without repeating completed
-work, pauses explicitly for human review, rejects attempts to bypass unfinished
-automated assignments, and resumes to deterministic aggregation. Missing
-executor bindings produce `NEEDS_EXECUTOR` without silent fallback or partial
-grader execution.
+The Golden Task and benchmark human-review gates are complete. Both three-run
+campaigns reached `ANALYZED` with a human distribution of one `PASS`, one
+`REVISE`, and one `BLOCK`. Campaign Development produced 29 and Digital
+Experience 27 adjudicated variations; no false pass, false block, or unresolved
+critical false pass was observed. Both calibrations were explicitly approved
+with zero validation blockers. Their governed promotion records now document
+the full transition to calibrated status. No Phase 2 evidence is inherited as
+proof for these new services.
 
-Benchmark campaign orchestration now materializes the configured minimum run
-set, performs campaign-wide executor preflight, tracks automated and human
-coverage, compares aggregate, grader, dimension, and gate stability, and emits
-a draft disagreement report. Variation is left
-`PENDING_HUMAN_ADJUDICATION`; the system does not infer its cause. Campaign
-analysis always keeps `calibrationEligible: false` at this stage.
+## 12. Phase 4 adaptive intelligence
 
-The executable infrastructure of Phase 2 is now complete. The next milestone
-is governed calibration evidence: human review of the Golden Tasks, explicit
-classification/adjudication of disagreements, false-pass analysis, and an
-approved calibration record. Until those human activities occur, both service
-profiles remain `uncalibrated` and suites remain `drafted`.
+Phase 4 closes the operating loop between market evidence, delivery, measured
+outcomes, and the next strategic cycle. It adds three exact executable
+capabilities to the Agency Model:
 
-Human-review packages and the durable Golden Task review mechanism are now
-available for both cases. Requests bind the exact task fingerprint and the
-closed eight-criterion review set. Decisions are append-only; stale,
-incomplete, or internally inconsistent decisions fail closed. An `APPROVE`
-decision creates only a promotion candidate and never edits Studio authority
-automatically.
+- competitive source capture;
+- competitive analysis;
+- performance analysis.
 
-Phase 2 is therefore at its first explicit human-authority gate. Progression
-requires a human verdict for each Golden Task review package before source
-promotion or calibration evidence can proceed.
+The Competitive Researcher and Performance Analyst are now Agent-backed
+professional roles available as optional specialists in the four calibrated
+services. Their work is governed by two explicit loops:
 
-The Brand Strategy Golden Task has now received an explicit fingerprint-bound
-human `APPROVE` decision with all eight criteria at `PASS`. The decision is
-append-only and produces a promotion candidate; automatic source promotion was
-not performed. The Recurring Content Golden Task remains pending human review,
-so no suite or profile maturity changed.
+- `competitive-intelligence-loop-v1`;
+- `performance-learning-loop-v1`.
 
-The promotion candidate was subsequently applied through a separate promotion
-record after fingerprint verification. Brand Strategy is now `human-reviewed`
-and its benchmark suite is `review-ready`; its evaluation profile remains
-`uncalibrated`. Recurring Content remains `drafted`, with a completed
-non-authoritative preflight awaiting human verdict.
+The loop definitions remain `structurally-ready`, not `calibrated`. In the
+authorized pilot, competitive intelligence is effectively `bound`, while
+performance learning remains `structurally-ready` until a real measurement
+connector is available. Positive-path repeated benchmark runs and human
+benchmark verdicts are complete. The controlled `PASS`, `REVISE`, and `BLOCK`
+candidates are materialized, all eighteen non-human discrimination graders and
+all six explicit human benchmark verdicts are complete, and both campaigns are
+`ANALYZED`. Each confusion matrix matches `PASS`, `REVISE`, and `BLOCK` exactly,
+with zero false passes and zero false blocks. Both new calibration drafts are
+ready for approval, but their decisions and governed promotions remain separate
+and pending. Learning artifacts cannot rewrite approved strategy, become
+canonical context, or make the next-cycle decision automatically.
 
-The read-only calibration preflight is now executable. It distinguishes a
-blocked suite from one ready to draft a calibration record and one eligible for
-promotion review, while preserving the human calibration decision as a
-separate authority. No profile status is changed by the preflight.
+In the authorized pilot instance, competitive intelligence is `bound` through
+a verified manual-capture fallback and local destinations. Performance
+learning has a verified publication ledger and destination but remains
+`unbound` until a real measurement connector is available. Binding records
+store opaque references only and never store authentication material.
 
-The future Brand Strategy benchmark execution is recorded as
-`AGENCY-EVAL-001 — PENDING_USER_SCHEDULE` in
-`docs/architecture/creatio-agency-implementation-backlog.md`. It will run only
-against an explicit client instance root, never against this Product Source
-repository.
-
-The Phase 2 control plane is now structurally complete. Durable calibration
-drafts bind the exact campaign evidence fingerprint and require explicit human
-analysis of failure-mode detection, false passes/blocks, disagreements,
-stability, and limitations. Calibration decisions are append-only and cannot
-promote a profile automatically.
-
-Profile maturity is governed separately. The only normal transitions are
-`uncalibrated -> calibrating -> calibrated`; material changes invalidate a
-calibrated profile back to `calibrating`. Candidate, human decision, and
-application are distinct append-only records. The effective maturity is scoped
-to the client instance, while central Studio registries remain immutable.
-
-The read-only Agency Status surface now joins workflow maturity, Golden Task
-state, benchmark campaigns, calibration progress, profile promotions,
-limitations, blockers, and pending human actions. It reports Phase 2 as
-`PHASE_2_CALIBRATION_PENDING` until both operational services are explicitly
-calibrated.
-
-Accordingly, architecture steps 1–3 are complete. Step 4 remains the deferred
-Brand Strategy benchmark (`AGENCY-EVAL-001`); step 5 remains the explicit human
-review and promotion path for Recurring Content; step 6 remains blocked until
-Phase 2 closure. No benchmark, human verdict, calibration approval, or
-candidate-service promotion has been fabricated to advance the roadmap.
+Each loop now has one synthetic Golden Task, a four-layer evaluation profile,
+blocking gates, and a three-run benchmark suite. The workspace owner approved
+all eight Golden Task review criteria for both loops. Their Golden Tasks and
+evaluation profiles are `human-reviewed`, and both benchmark suites are
+`review-ready`. The first three-run campaigns produced stable `PASS` evidence;
+that evidence does not prove failure-mode discrimination. The contract now
+requires fingerprinted `PASS`, `REVISE`, and `BLOCK` controls and derives the
+confusion matrix from observed results. No adaptive calibration,
+connector-quality claim, canonical promotion, or autonomous learning authority
+has been granted.

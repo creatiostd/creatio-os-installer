@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-10-07T14:55:08.023Z",
+  "finished_at": "2026-10-07T14:55:08.276Z",
+  "scratch": "/var/folders/3x/3qp2dt0j26bb8zjwkvg9tl1r0000gn/T/creatio-equivalent-v2-u6SgSp",
+  "sourceRoot": "/Users/eduardogomes/Documents/Projetos/creatio-os-installer/.worktrees/p10-rc",
+  "init_status": "ready",
+  "external_runner": "stubbed OpenSquad run/validation; local lifecycle exercised",
+  "modification": "Only disposable healthy fixture workspace/README.md changed for drift case",
+  "production_or_client_changes": false
+}

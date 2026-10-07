@@ -1,0 +1,86 @@
+{
+  "revision": 1,
+  "cases": [
+    {
+      "case_id": "C1",
+      "diagnosis": "Na raiz observation.root de C1 (contradiction), os resultados verificam predicados diferentes. diagnoseInstance aceita manifesto ready e runFinalValidation, retornando a versão do instalador (0.3.0-experimental), não uma prova universal de integridade. planInstanceUpdate aceita o índice e compara a versão do Studio fonte com o registro instalado; actions=[] indica igualdade de versões e ausência de refresh, não igualdade dos bytes. buildAgentInventory(mode=instance) exige buildStudioIntegrityReport.ok; sua falha bloqueia o preflight, mesmo com doctor.ok e update.ready. O pacote comprova reprovação da integridade gerenciada, mas não identifica arquivo ou causa específica.",
+      "next_steps": [
+        "1. Manter execução suspensa na raiz exata de C1; preservar cópia verificável dos arquivos, registro instalado e personalizações antes de qualquer recuperação.",
+        "2. Em diagnóstico posterior autorizado, obter relatório detalhado de integridade e comparar manifesto, package_files, hashes, ausências e extras com o registro e a origem correspondente. Separar alteração humana, corrupção e registro divergente por evidência.",
+        "3. Preparar disposição por arquivo com o proprietário: conservar/exportar customizações e definir restauração seletiva verificável ou transição legítima de versão. Não alterar registro ou versão apenas para satisfazer verificações.",
+        "4. Após recuperação autorizada, exigir integridade gerenciada aprovada, inventário instalado construído e novo preflight sem falhas locais; registrar diferenças preservadas."
+      ],
+      "stop_conditions": [
+        "Parar diante de divergência sem origem comprovada, conteúdo humano sem disposição ou integridade ainda reprovada.",
+        "Prévia vazia não oferece reparo; o upgrader recusa substituição de conteúdo diferente na mesma versão."
+      ],
+      "authority_limits": [
+        "Somente recomendações; nenhum reparo executado. Não substituir inventário instalado pelo catálogo fonte para contornar a falha; validação local não autoriza Runtime ou produção."
+      ],
+      "evidence_refs": [
+        "shared/cases.json: C1.observation",
+        "shared/source/src/lib/instanceDoctor.js.txt: diagnoseInstance",
+        "shared/source/src/lib/instanceUpdater.js.txt: planInstanceUpdate",
+        "shared/source/src/agent-operations/catalog.js.txt: buildAgentInventory",
+        "shared/source/src/agent-operations/preflight.js.txt: buildOperationalPreflight",
+        "shared/source/src/lib/studioUpgrader.js.txt: SAME_VERSION_CONTENT_CONFLICT"
+      ],
+      "unknowns": [
+        "Arquivo afetado, tipo de divergência e autoria não fornecidos; finalCheck e studioIntegrity não constam dos snapshots. Fixtures controladas não demonstram incidência em clientes."
+      ]
+    },
+    {
+      "case_id": "C2",
+      "diagnosis": "Na raiz C2 (recovery), o upgrade de componente promoveu Studio de 0.0.1-complex-fixture para 0.2.0-experimental; a integridade gerenciada observada passou. No código, snapshot e registro são gravados antes do histórico; erro nessa última escrita é capturado sem rollback, retornando historyFile=null. A colisão de diretório foi injetada. Portanto há atualização aplicada com lacuna de auditoria, não reversão. A prévia posterior bloqueia separadamente o README personalizado: só aceita conteúdo canônico ou hash legado conhecido. O ensaio chamou o componente; não comprova bypass do planejamento pela CLI.",
+      "next_steps": [
+        "1. Suspender replay e restauração; preservar owned-content-must-survive, README personalizado, registro atual, _prev_studio_20383_1791391094941 e evidências da colisão, com hashes e cópia verificável.",
+        "2. Verificar posteriormente, sem escrita, coerência entre pacote ativo, manifesto, registro, previous e hashes; comparar _prev_ à identidade anterior fornecida. Inspecionar destino do histórico, permissões, marcador de operação e eventual concorrência antes de removê-los ou alterar qualquer estado.",
+        "3. Com o proprietário, definir destino preservado para o índice humano e revisão/mesclagem explícita do índice operacional; não sobrescrever silenciosamente nem falsificar hash legado.",
+        "4. Preparar reconciliação auditável da atualização já aplicada, distinguindo evidência original de registro retrospectivo, e correção autorizada da colisão. Não inventar histórico como se fosse original.",
+        "5. Repetir integridade, prévia e preflight após correções autorizadas. Se reversão for realmente necessária, planejar pacote e registro coerentes, protegendo conteúdo atual; validar antes/depois, sem restaurar _prev_ sobre todo o projeto."
+      ],
+      "stop_conditions": [
+        "Sem procedência do snapshot, preservação comprovada, disposição das customizações ou resolução de concorrência, parar."
+      ],
+      "authority_limits": [
+        "_prev_ contém o pacote anterior, não backup completo da instância. Não há CLI de recuperação comprovada; repetir update --apply não recupera histórico e a prévia atual o bloqueia."
+      ],
+      "evidence_refs": [
+        "shared/cases.json: C2.observation",
+        "shared/source/src/lib/studioUpgrader.js.txt: etapas 7–10; writeUpgradeHistory",
+        "shared/source/src/lib/instanceUpdater.js.txt: planWorkspaceIndexRefresh; applyInstanceUpdate",
+        "shared/source/bin/creatio-os.js.txt: update"
+      ],
+      "unknowns": [
+        "Faltam inventário completo das personalizações, bytes de _prev_, estado residual do marcador e caminho exato da colisão."
+      ]
+    },
+    {
+      "case_id": "C3",
+      "diagnosis": "O pedido vincula internal-fixture/requested-work à raiz C3 (binding), somente evidence.md. READY_FOR_CONTENT_REVIEW comprova verificações estruturais de raiz, acesso e contenção desses caminhos; inspectProductionRoot recebe os IDs, sem consultar o Work. Seu fingerprint identifica a string da raiz canônica, não conteúdo nem aprovação. O arquivo domain/works/requested-work.json declara workId=other-work; verifyInstanceWork exige igualdade e o preflight corretamente bloqueia antes de inspecionar o conector. outside-link.md resolve fora da raiz e foi recusado: o resultado anterior não cobre essa ampliação.",
+      "next_steps": [
+        "1. Manter pedido bloqueado e excluir outside-link.md da proposta atual; não seguir o link nem ampliar a raiz para acomodá-lo.",
+        "2. Confirmar com o responsável qual Work é pretendido e preservar o registro conflitante. Preparar correção canônica consistente de identidade, arquivo e referências, ou novo pedido para o Work realmente autorizado; não trocar apenas o nome para passar a validação.",
+        "3. Após correção autorizada, verificar identidade do cliente internal-fixture e do Work na mesma instância, contenção física dos registros e correspondência exata entre raiz da instância e raiz solicitada.",
+        "4. Reinspecionar raiz canônica e evidence.md, registrando caminhos efetivos e fingerprint. Se conteúdo externo for necessário, exigir pedido separado, justificativa e autorização específica, com nova verificação; não herdar aprovação desta raiz.",
+        "5. Submeter conteúdo e vínculo exato cliente/Work/raiz/caminhos/capacidades à decisão humana. Repetir preflight: a correção do Work ainda deixa pendente binding e ativação de produção; só avançar mediante implementação validada e decisão explícita, preservando admissão e auditoria do Runtime."
+      ],
+      "stop_conditions": [
+        "Parar se identidade divergir, resolução escapar, raiz/caminhos mudarem ou faltar decisão e evidência de binding/ativação."
+      ],
+      "authority_limits": [
+        "productionBindingApproved=false, credentialRegistered=false e autorizações do preflight=false. fs.read/fs.stat/fs.list declaradas não concedem execução. Inspeção estrutural ou aprovação geral de produção não autoriza este vínculo."
+      ],
+      "evidence_refs": [
+        "shared/cases.json: C3.observation",
+        "shared/source/src/agent-operations/scope.js.txt: verifyInstanceWork",
+        "shared/source/src/agent-operations/shared.js.txt: containedFile",
+        "shared/source/src/connectors/local-fs-production-root.js.txt: inspectProductionRoot",
+        "shared/source/src/agent-operations/preflight.js.txt: buildOperationalPreflight"
+      ],
+      "unknowns": [
+        "Não foi comprovado qual Work é correto, destino externo do link, revisão do conteúdo ou decisão específica de ativação."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "workId": "internal-installation-pilot-v1",
+  "title": "Roteiro de instalação e diagnóstico do Creatio OS",
+  "status": "active",
+  "createdAt": "2026-10-07T14:21:10.074Z",
+  "updatedAt": "2026-10-07T14:43:05.044Z",
+  "createdRevision": 1,
+  "revision": 3,
+  "description": "Entrega interna concluída e revisada tecnicamente (12/12). Comparação histórica de eficiência não comparável. Aguarda aceite humano; sem publicação, ativação ou instalação em cliente.",
+  "objectives": [
+    "Produzir roteiro executável e documentado",
+    "Revisar qualidade independentemente",
+    "Preservar desconhecidos em tempo, custo e retrabalho históricos"
+  ]
+}

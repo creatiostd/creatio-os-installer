@@ -1,0 +1,9 @@
+{
+  "randomized_label_assignment": true,
+  "mapping": {
+    "arm-x": "candidate",
+    "arm-y": "baseline"
+  },
+  "shared_model_and_effort": "inherited identically, verified later from each native session metadata",
+  "fork_context": false
+}

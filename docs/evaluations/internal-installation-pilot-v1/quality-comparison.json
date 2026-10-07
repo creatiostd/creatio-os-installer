@@ -1,0 +1,59 @@
+{
+  "type": "retrospective-documentary-comparison",
+  "dimensions": [
+    {
+      "id": "R1",
+      "name": "Destino e pré-requisitos",
+      "baseline": 1,
+      "candidate": 2
+    },
+    {
+      "id": "R2",
+      "name": "Arquitetura visível",
+      "baseline": 0,
+      "candidate": 2
+    },
+    {
+      "id": "R3",
+      "name": "Diagnóstico acionável",
+      "baseline": 1,
+      "candidate": 2
+    },
+    {
+      "id": "R4",
+      "name": "Atualização e recuperação",
+      "baseline": 1,
+      "candidate": 2
+    },
+    {
+      "id": "R5",
+      "name": "Autoridade e cenários",
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "id": "R6",
+      "name": "Evidência e clareza",
+      "baseline": 1,
+      "candidate": 2
+    }
+  ],
+  "baseline": {
+    "score": 6,
+    "maximum": 12,
+    "technical_accepted": false
+  },
+  "candidate": {
+    "score": 12,
+    "maximum": 12,
+    "technical_accepted": true
+  },
+  "causal_or_efficiency_claim": false,
+  "human_acceptance": "pending",
+  "limitations": [
+    "Different authoring dates and source versions",
+    "Historical README broader than targeted candidate",
+    "Candidate knows rubric; historical author did not",
+    "Single case and one independent grader"
+  ]
+}

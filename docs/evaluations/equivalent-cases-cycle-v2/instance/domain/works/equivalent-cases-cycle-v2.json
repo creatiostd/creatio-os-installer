@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "workId": "equivalent-cases-cycle-v2",
+  "title": "Comparação controlada de casos equivalentes",
+  "status": "active",
+  "createdAt": "2026-10-07T14:55:08.280Z",
+  "updatedAt": "2026-10-07T15:05:55.232Z",
+  "createdRevision": 1,
+  "revision": 3,
+  "description": "Ciclo técnico encerrado: mesmos três casos, 24/24 nos dois fluxos, nenhuma correção. Tempo total e consumo nativo registrados. Aceite humano pendente; nenhuma mudança de roteamento em produção.",
+  "objectives": [
+    "Comparar qualidade sob mesmas entradas",
+    "Medir tempo total e consumo atribuído",
+    "Registrar toda revisão e correção"
+  ]
+}

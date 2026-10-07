@@ -97,17 +97,25 @@ test('human acceptance matches service decisions and remains non-automatable', a
   }
 });
 
-test('profiles remain honestly uncalibrated while suites are drafted or review-ready', async () => {
+test('profiles and suites reflect governed Phase 3 calibration promotion', async () => {
   const { evaluations } = await model();
-  const expectedSuiteStatus = new Map([
-    ['brand-strategy', 'review-ready'],
-    ['recurring-content-operation', 'drafted'],
+  const expected = new Map([
+    ['brand-strategy', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
+    ['recurring-content-operation', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
+    ['campaign-development', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
+    ['digital-experience', { profile: 'calibrated', suite: 'calibrated', calibration: true }],
   ]);
   for (const profile of evaluations.profiles) {
-    assert.equal(profile.status, 'uncalibrated');
-    assert.equal(profile.benchmark_suite.status, expectedSuiteStatus.get(profile.service_id));
+    const state = expected.get(profile.service_id);
+    assert.ok(state, profile.service_id);
+    assert.equal(profile.status, state.profile);
+    assert.equal(profile.benchmark_suite.status, state.suite);
     assert.ok(profile.benchmark_suite.golden_task_refs.length > 0);
-    assert.equal(profile.benchmark_suite.calibration_record_ref, null);
+    if (state.calibration) {
+      assert.ok(profile.benchmark_suite.calibration_record_ref.startsWith('evaluation/calibration/records/'));
+    } else {
+      assert.equal(profile.benchmark_suite.calibration_record_ref, null);
+    }
   }
 });
 

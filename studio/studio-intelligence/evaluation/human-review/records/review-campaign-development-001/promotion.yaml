@@ -1,0 +1,17 @@
+schema_version: 1
+promotion_id: promotion-campaign-development-001
+task_id: gt-campaign-development-001
+service_id: campaign-development
+review_decision_ref: evaluation/human-review/records/review-campaign-development-001/decision.yaml
+pre_promotion_fingerprint: sha256:4f28bee6fe906bb85bfc3cb55d415e37a20f184a12618b083acedd73fd7b3083
+promoted_by: human-reviewer:workspace-owner
+promoted_at: "2026-09-23T12:00:22Z"
+source_changes:
+  - Golden Task status set to human-reviewed
+  - Golden Task registry review reference activated
+  - Campaign Development benchmark suite set to review-ready
+non_effects:
+  - Evaluation profile remains uncalibrated
+  - No benchmark execution is claimed
+  - No calibration record is created
+  - No campaign direction, risk, publication, or business decision is approved

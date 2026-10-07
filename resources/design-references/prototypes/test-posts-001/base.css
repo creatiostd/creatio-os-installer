@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600&display=swap');
+:root{--ink:#0F1013;--ink2:#1A1C21;--bone:#F1EDE4;--mute:#8B8A86;--acc:#FF4B1F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#333}
+.post{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--ink);color:var(--bone);font-family:'Inter',sans-serif}
+.disp{font-family:'Archivo',sans-serif;font-stretch:68%;font-weight:850;letter-spacing:-0.035em;line-height:.9;text-transform:uppercase}
+.hdr{position:absolute;left:72px;right:72px;top:56px;display:flex;justify-content:space-between;font:600 20px/1 'Inter';letter-spacing:.14em;text-transform:uppercase;color:var(--mute);z-index:5}
+.hdr b{color:var(--bone)}
+.ftr{position:absolute;left:72px;right:72px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;font:500 22px/1.35 'Inter';z-index:5}
+.acc{color:var(--acc)}

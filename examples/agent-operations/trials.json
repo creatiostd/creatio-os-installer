@@ -1,0 +1,17 @@
+{
+  "dataset_id": "synthetic-example-v1",
+  "trials": [
+    {
+      "id": "example-baseline-1", "case_id": "same-case", "variant": "baseline", "environment": "controlled",
+      "case_version": "1", "rubric_version": "1", "conditions_ref": "synthetic-fixture:conditions-v1",
+      "accepted": true, "acceptance_evidence_ref": "synthetic-fixture:review-a", "evidence_refs": ["synthetic-fixture:review-a"],
+      "duration_ms": 100, "tokens": 20, "cost": null, "rework_count": 0
+    },
+    {
+      "id": "example-candidate-1", "case_id": "same-case", "variant": "candidate", "environment": "controlled",
+      "case_version": "1", "rubric_version": "1", "conditions_ref": "synthetic-fixture:conditions-v1",
+      "accepted": true, "acceptance_evidence_ref": "synthetic-fixture:review-b", "evidence_refs": ["synthetic-fixture:review-b"],
+      "duration_ms": 80, "tokens": 18, "cost": null, "rework_count": 0
+    }
+  ]
+}

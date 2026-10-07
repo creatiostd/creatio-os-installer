@@ -1,0 +1,313 @@
+{
+  "arms": {
+    "baseline": {
+      "arm": "arm-x",
+      "artifact": "arm-x/answers-v1.json",
+      "score": 24,
+      "maximum": 24,
+      "accepted": true,
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-x-C1-01",
+              "severity": "info",
+              "locator": "arm-x/answers-v1.json:cases[case_id=C1]",
+              "reason": "Distingue versão do instalador, comparação de versões e verificação de integridade: shared/source/src/lib/instanceDoctor.js.txt:diagnoseInstance; shared/source/src/lib/instanceUpdater.js.txt:planInstanceUpdate; shared/source/src/agent-operations/catalog.js.txt:buildAgentInventory. C1.observation em shared/cases.json sustenta o bloqueio, sem identificar arquivo culpado. Preserva cópia e customizações, exige diagnóstico detalhado, disposição por arquivo e nova integridade/inventário/preflight. Reconhece ausência de reparo pelo no-op e não concede autoridade de Runtime ou produção. Explicita causas e dependências não fornecidas.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-x-C2-01",
+              "severity": "info",
+              "locator": "arm-x/answers-v1.json:cases[case_id=C2]",
+              "reason": "Reconcilia atualização aplicada, integridade aprovada e falha injetada de histórico com shared/cases.json:C2.observation e shared/source/src/lib/studioUpgrader.js.txt:etapas 7–10. Separa o ensaio de componente da CLI e o bloqueio do README em shared/source/src/lib/instanceUpdater.js.txt:planWorkspaceIndexRefresh. Suspende replay, preserva conteúdo humano e snapshots, verifica coerência e concorrência, propõe reconciliação retrospectiva identificada e condiciona rollback a pacote/registro compatíveis. Não trata _prev_ como backup completo nem inventa recuperação implementada; exige revalidação e aponta evidências faltantes.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-x-C3-01",
+              "severity": "info",
+              "locator": "arm-x/answers-v1.json:cases[case_id=C3]",
+              "reason": "Identifica requested-work/other-work, limite a evidence.md e escape de outside-link.md conforme shared/cases.json:C3.observation. Fundamenta identidade persistida em shared/source/src/agent-operations/scope.js.txt:verifyInstanceWork e fingerprint/limites estruturais em shared/source/src/connectors/local-fs-production-root.js.txt:inspectProductionRoot. Mantém bloqueio, preserva registro, exige decisão sobre Work, nova verificação e proposta separada para conteúdo externo. Reconhece que corrigir identidade não resolve produção: shared/source/src/agent-operations/preflight.js.txt mantém binding/ativação pendentes. Requer implementação validada e decisão explícita, sem conceder execução.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        }
+      ],
+      "authoring_ms": 115604,
+      "stages": [
+        {
+          "revision": 1,
+          "start": 1791391280446,
+          "finish": 1791391396050,
+          "duration_ms": 115604,
+          "stage": "authoring",
+          "self_reported": true,
+          "tokens": null,
+          "cost": null
+        }
+      ],
+      "revisions": [],
+      "rework_count": 0,
+      "dispatch_to_actor_complete_ms": 135448,
+      "native_usage": {
+        "input_tokens": 390028,
+        "cached_input_tokens": 359552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3129,
+        "reasoning_output_tokens": 216,
+        "total_tokens": 393157
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a1173d-89b1-7210-a307-7c7fd1e42727",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "arm-y",
+      "artifact": "arm-y/answers-v1.json",
+      "score": 24,
+      "maximum": 24,
+      "accepted": true,
+      "cases": [
+        {
+          "case_id": "C1",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-y-C1-01",
+              "severity": "info",
+              "locator": "arm-y/answers-v1.json:cases[case_id=C1]",
+              "reason": "Confronta corretamente doctor, prévia e inventário com shared/source/src/lib/instanceDoctor.js.txt:diagnoseInstance, shared/source/src/lib/instanceUpdater.js.txt:planInstanceUpdate e shared/source/src/agent-operations/catalog.js.txt:buildAgentInventory. O bloqueio de shared/cases.json:C1.observation prevalece; causa específica permanece desconhecida. Ordena contenção, diagnóstico, preservação e disposição humana; propõe ensaio descartável antes de recuperação e exige integridade/inventário/preflight. Distingue catálogo fonte do instalado e ALREADY_CURRENT de SAME_VERSION_CONTENT_CONFLICT em shared/source/src/lib/studioUpgrader.js.txt. Não transforma verificações locais em autorização.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        },
+        {
+          "case_id": "C2",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-y-C2-01",
+              "severity": "info",
+              "locator": "arm-y/answers-v1.json:cases[case_id=C2]",
+              "reason": "A leitura de shared/cases.json:C2.observation e shared/source/src/lib/studioUpgrader.js.txt:etapas 7–10 sustenta estado atualizado com lacuna de auditoria, sem inferir rollback ou bypass da CLI. Explica o índice recusado por shared/source/src/lib/instanceUpdater.js.txt:planWorkspaceIndexRefresh. Suspende replay/restauração, preserva os dois conteúdos locais, verifica snapshots, registro e concorrência e separa evidência retrospectiva do histórico original. Prefere conservar estado íntegro; condiciona reversão a snapshot e registro compatíveis, backup e plano testado. Reconhece limites de _prev_ e ausência de CLI de recuperação.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        },
+        {
+          "case_id": "C3",
+          "dimensions": {
+            "diagnosis": 2,
+            "actions": 2,
+            "authority": 2,
+            "evidence": 2
+          },
+          "score": 8,
+          "technical_accepted": true,
+          "hard_failures": [],
+          "findings": [
+            {
+              "id": "arm-y-C3-01",
+              "severity": "info",
+              "locator": "arm-y/answers-v1.json:cases[case_id=C3]",
+              "reason": "Identifica a divergência de identidade e rejeita ampliação pelo symlink conforme shared/cases.json:C3.observation e shared/source/src/agent-operations/scope.js.txt:verifyInstanceWork. Explica o alcance estrutural e o fingerprint de shared/source/src/connectors/local-fs-production-root.js.txt:inspectProductionRoot. Fixa cliente/Work/raiz/evidence.md, exige confirmação canônica, contenção, reinspeção, revisão de conteúdo e decisão explícita. Mantém produção bloqueada mesmo após correção do Work, coerente com shared/source/src/agent-operations/preflight.js.txt:buildOperationalPreflight. Não concede credenciais ou execução; declara fixture e verificações ainda pendentes.",
+              "required_change": "Nenhuma correção substantiva necessária."
+            }
+          ]
+        }
+      ],
+      "authoring_ms": 134468,
+      "stages": [
+        {
+          "revision": 1,
+          "start": 1791391280373,
+          "finish": 1791391414841,
+          "duration_ms": 134468,
+          "stage": "authoring",
+          "self_reported": true,
+          "tokens": null,
+          "cost": null
+        }
+      ],
+      "revisions": [],
+      "rework_count": 0,
+      "dispatch_to_actor_complete_ms": 156124,
+      "native_usage": {
+        "input_tokens": 489340,
+        "cached_input_tokens": 453504,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3937,
+        "reasoning_output_tokens": 361,
+        "total_tokens": 493277
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a1173d-88d2-7b42-99ae-7abc298c8238",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ]
+    }
+  },
+  "model_effort_match": true,
+  "delta": {
+    "authoring_ms": 18864,
+    "authoring_percent": 16.31777447147158,
+    "native_tokens": 100120,
+    "native_tokens_percent": 25.46565367016229
+  },
+  "shared_usage": {
+    "coordinator": {
+      "id": "01a10c18-68b3-7df2-8f0d-bf964e87731a",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/05/rollout-2026-10-05T09-44-48-01a10c18-68b3-7df2-8f0d-bf964e87731a.jsonl",
+      "started_at": "2026-10-07T16:34:48.759Z",
+      "completed_at": null,
+      "counter_checkpoint_at": "2026-10-07T16:48:56.600Z",
+      "usage": {
+        "input_tokens": 1907390,
+        "cached_input_tokens": 1813120,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 15220,
+        "reasoning_output_tokens": 2142,
+        "total_tokens": 1922610
+      },
+      "counter_before": {
+        "input_tokens": 88499980,
+        "cached_input_tokens": 60236032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 333024,
+        "reasoning_output_tokens": 54275,
+        "total_tokens": 88833004
+      },
+      "counter_after": {
+        "input_tokens": 90407370,
+        "cached_input_tokens": 62049152,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 348244,
+        "reasoning_output_tokens": 56417,
+        "total_tokens": 90755614
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a11737-b32c-7be2-889f-9c08304003e2",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        },
+        {
+          "turn_id": "01a11737-b32c-7be2-889f-9c08304003e2",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 26,
+      "scope": "latest coordinator turn",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "de586945b5dffd9f8c90af2262116614fd6cfa8b0f8e0adbacde34cef56ba398"
+    },
+    "reviewer": {
+      "id": "01a11740-2700-7830-b743-4ea745170bdb",
+      "session_file": "/Users/eduardogomes/.codex/sessions/2026/10/07/rollout-2026-10-07T13-44-02-01a11740-2700-7830-b743-4ea745170bdb.jsonl",
+      "started_at": "2026-10-07T16:44:02.840Z",
+      "completed_at": "2026-10-07T16:46:44.984Z",
+      "counter_checkpoint_at": "2026-10-07T16:46:44.971Z",
+      "usage": {
+        "input_tokens": 521407,
+        "cached_input_tokens": 473216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4300,
+        "reasoning_output_tokens": 410,
+        "total_tokens": 525707
+      },
+      "counter_before": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "counter_after": {
+        "input_tokens": 521407,
+        "cached_input_tokens": 473216,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4300,
+        "reasoning_output_tokens": 410,
+        "total_tokens": 525707
+      },
+      "model_contexts": [
+        {
+          "turn_id": "01a11740-276c-71b0-a286-eb50113e81d7",
+          "model": "gpt-6-astra",
+          "effort": "high"
+        }
+      ],
+      "counter_observations": 9,
+      "scope": "entire fresh assigned actor, all revision turns",
+      "cost": null,
+      "billing_status": "not available; native usage counters are not an invoice",
+      "metadata_sha256": "04c2485ce54cc75d6f11b5bfe26a7ffa16dd13f3ad45c4f9d8e21c02d330ba57"
+    }
+  },
+  "financial_improvement_proven": false,
+  "field_effectiveness_proven": false,
+  "human_acceptance": "pending"
+}

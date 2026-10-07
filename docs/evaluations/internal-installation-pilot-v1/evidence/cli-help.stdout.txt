@@ -1,0 +1,23 @@
+Usage: creatio-os [options] [command]
+
+CLI interno da Creatio Studio para inicializar ambientes de cliente
+
+Options:
+  -V, --version          output the version number
+  -h, --help             display help for command
+
+Commands:
+  agents                 Inventário, planejamento, avaliação e verificação dos
+                         agentes
+  init                   Inicializa o Creative & Marketing OS e o OpenSquad na
+                         pasta atual
+  doctor                 Verifica a instalação e o workspace da pasta atual sem
+                         alterar arquivos
+  first-use              Mostra a jornada inicial e os pontos de decisão sem
+                         executar trabalho
+  update [options]       Planeja atualização do Studio gerenciado; use --apply
+                         para executar
+  verify-root [options]  Inspeciona uma raiz candidata à leitura em produção,
+                         sem ativar conector
+  loop                   Controle explícito do AI Loop por tarefa (não global)
+  help [command]         display help for command

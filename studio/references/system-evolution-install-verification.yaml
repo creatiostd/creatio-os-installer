@@ -1,0 +1,184 @@
+schema_version: 1
+id: system-evolution-install-verification
+package_version: 0.2.0-experimental
+previous_version: 0.1.1-experimental
+status: instruction-ready-awaiting-field-calibration
+automatic_execution_allowed: false
+field_calibration:
+  status: pending
+  empirical_trials: 0
+  improvement_claim: null
+package_counts:
+  new_agents: 8
+  new_skills: 20
+  extended_agents: 3
+  new_methods: 1
+staging_validation:
+  status: passed
+  verified_at: '2026-10-07T13:58:15.014Z'
+  mode: read-only staged-file overlay with original source fallback
+  assertions_passed: 1461
+  staged_files: 36
+  new_files: 30
+  modified_files: 6
+  manifest_file_refs: 72
+  total_manifest_agents: 21
+  total_manifest_skills: 33
+  total_roles: 23
+  total_capabilities: 33
+  checks:
+    - YAML/frontmatter and every new output example parse
+    - New and combined manifest, role, capability, method, skill, standard and specialization refs resolve
+    - Unique capability, role and procedural skill IDs
+    - Every added and extended agent covers its required capabilities
+    - Exact system-design and evaluation-design integration identities
+    - Existing legacy skill bodies and procedure IDs untouched
+    - Service section and human decision section preserved byte-for-byte
+    - Existing capability families and human decision classes unchanged
+    - Six source baseline hashes unchanged during staged authoring
+    - Only studio-relative regular files in staging; no source or test writes
+    - No trailing whitespace or concrete client-path coupling
+  known_preexisting_coverage_gaps:
+    - >-
+      brand-strategist requires brand-assessment but its original agent invokes only
+      brand-strategy-formulation
+  existing_registry_tests:
+    capability_model:
+      passed: 8
+      failed: 0
+    role_model:
+      passed: 7
+      failed: 1
+    failure: Existing assurance-role exact array omits newly added evaluation-engineer; parent owns test adaptation.
+    test_files_edited: false
+  author_review:
+    status: completed-self-review
+    independent: false
+    scope: >-
+      Procedures, authority limits, refs, example calculations, targeted registry changes and six-stage
+      coverage
+  limitations:
+    - Structural assertions do not execute professional Skill procedures.
+    - Good/bad cases are authored fixtures, not empirically graded trials.
+    - No full regression or lifecycle install/upgrade run was performed in this isolated package task.
+installation_verification:
+  fresh_install:
+    status: passed-disposable-instance
+    evidence_refs:
+      - tests/agent-operations/installation.test.js
+  versioned_upgrade:
+    status: passed-disposable-instance
+    evidence_refs:
+      - tests/agent-operations/installation.test.js
+  scope: Disposable installation mechanics only; no client or production evidence.
+independent_review:
+  status: completed-findings-addressed
+  reviewer_ref: Pasteur/01a116a6-7df3-7e52-86db-a27b1ef34c0c
+  findings: { P1: 1, P2: 3 }
+  correction_verification: regression-tests-by-implementer
+  evidence_ref: docs/architecture/reviews/system-evolution-v1-verification.md
+integration:
+  service_compositions: unchanged
+  core_declarations: unchanged
+  provider_changes: false
+  source_writes: true
+  source_write_scope: Integrated Studio files in the isolated p10-rc worktree.
+  baseline_sha256:
+    studio/agents/engagement-lead.agent.yaml: 8e4c51239bb9ec7fbc35d1cd7002ec5823f04d074e92c8fc883462db0ee30059
+    studio/agents/performance-analyst.agent.yaml: ee9738e00b40bdb61e3cb2c70113f0f1c8d29de3c60b616025c549bbd6218346
+    studio/agents/quality-reviewer.agent.yaml: 534cdc783df82d8d8228c96fd88bd75d0ee44594d1cddfde14e4295374fa4736
+    studio/MANIFEST.yaml: 68b7c10c6f48150bd21ad06ddb69fae947e5ff14a7b0bbf0eff2508e8e013d41
+    studio/studio-intelligence/registry/agency-capability-registry.yaml: fd69bec5d2addb42dd7ee33cc0f806bf10e8c00d2f716f250472572abd0bb844
+    studio/studio-intelligence/registry/agency-role-registry.yaml: 8bcdc9744b0952df27d43c384c40e082c47ad7626e46001ffcaecc491c7ebb55
+  caveats:
+    - Historical staging validation above predates integration; final verification is linked in independent_review.
+    - Installation tests stub the external OpenSquad runner; they validate the local lifecycle, not its network installation.
+    - Source quoting and exact version/agent-extension assertions were updated during integration and passed regression.
+    - >-
+      Core opportunity remains a declaration; the Studio specialization does not resolve a missing core
+      physical definition.
+    - >-
+      Existing brand-strategist/brand-assessment invocation coverage gap is outside this package and was
+      preserved.
+  changed_paths:
+    - studio/MANIFEST.yaml
+    - studio/agents/delivery-engineer.agent.yaml
+    - studio/agents/engagement-lead.agent.yaml
+    - studio/agents/evaluation-engineer.agent.yaml
+    - studio/agents/installation-specialist.agent.yaml
+    - studio/agents/integration-engineer.agent.yaml
+    - studio/agents/operations-analyst.agent.yaml
+    - studio/agents/opportunity-analyst.agent.yaml
+    - studio/agents/performance-analyst.agent.yaml
+    - studio/agents/quality-reviewer.agent.yaml
+    - studio/agents/service-economics-analyst.agent.yaml
+    - studio/agents/systems-architect.agent.yaml
+    - studio/methods/system-evolution-specialist-method.md
+    - studio/references/system-evolution-install-verification.yaml
+    - studio/skills/adversarial-review/SKILL.md
+    - studio/skills/business-discovery/SKILL.md
+    - studio/skills/case-evidence/SKILL.md
+    - studio/skills/commercial-learning/SKILL.md
+    - studio/skills/context-engineering/SKILL.md
+    - studio/skills/decision-briefing/SKILL.md
+    - studio/skills/delivery-verification/SKILL.md
+    - studio/skills/evaluation-design/SKILL.md
+    - studio/skills/evidence-verification/SKILL.md
+    - studio/skills/experiment-design/SKILL.md
+    - studio/skills/installation-diagnostics/SKILL.md
+    - studio/skills/integration-validation/SKILL.md
+    - studio/skills/learning-synthesis/SKILL.md
+    - studio/skills/operational-efficiency-analysis/SKILL.md
+    - studio/skills/opportunity-qualification/SKILL.md
+    - studio/skills/requirements-refinement/SKILL.md
+    - studio/skills/service-economics/SKILL.md
+    - studio/skills/service-scoping/SKILL.md
+    - studio/skills/structured-delegation/SKILL.md
+    - studio/skills/system-design/SKILL.md
+    - studio/studio-intelligence/registry/agency-capability-registry.yaml
+    - studio/studio-intelligence/registry/agency-role-registry.yaml
+  artifact_sha256:
+    studio/MANIFEST.yaml: 42516a96e2dfa56990d9ba36ed8b0de95fee8acdc3cf508063d13a8fe7280cc0
+    studio/agents/delivery-engineer.agent.yaml: fb0b8f02688aa9e83f7c939b3eed7374c3a8825688f1f5a54fc788ea43b22304
+    studio/agents/engagement-lead.agent.yaml: fd0d37a58d43aa8580f988ab15d3b191cb2f619c5188ef98fb58bdd52dde4672
+    studio/agents/evaluation-engineer.agent.yaml: e7e38c607303bff055dd7cc716233805abd39ff946f69e1fa8ffac7bbf52ce19
+    studio/agents/installation-specialist.agent.yaml: ce3666c138bb6aebed9ffe769837a5cda4aeb38e7959d3ed7a6e1ebbd0c177fd
+    studio/agents/integration-engineer.agent.yaml: 73f01b576f09cdb9020d1562ea277eaed7cb3237aae64b3d44683b397a0f696f
+    studio/agents/operations-analyst.agent.yaml: c5f8ba4aed7282040e04efd847799c006840e490bb7f61dc931c00bc22fb3387
+    studio/agents/opportunity-analyst.agent.yaml: 2283d27a5affe53ce99a009ecb38bacc21f93673c0f9cc25371ba2823f9ab41a
+    studio/agents/performance-analyst.agent.yaml: e73dceadf19585a55573f7a526b5f52fa6e24198ef983ee5e2558a58c1674c7e
+    studio/agents/quality-reviewer.agent.yaml: 28bd31cbb689fb75afa3da92de11d56958a2b7fa6b2d1601a3d9348e4ea7c1a9
+    studio/agents/service-economics-analyst.agent.yaml: df8c0d7adba8da1ab1d5dad7f63b6ef4c1ef90e69b716f8f4c4e7a74ba778bae
+    studio/agents/systems-architect.agent.yaml: f93e513114e416049a946bf38db01cdf5d6bfd0e4ca92ef0390c7c866b7b8811
+    studio/methods/system-evolution-specialist-method.md: dbafb16238224060ccd82d00a32a8f65112d55a9bab83902982578698b0b26d7
+    studio/skills/adversarial-review/SKILL.md: bb58f0aec4c63a41b441a61769bc3f340c19e80f7a2c7299d1346ce5d00b4d06
+    studio/skills/business-discovery/SKILL.md: 7d9cfaf531847fb6fce1c0a4a4f517f76a6ac336cf02da0a3c23afe9b6e6be5a
+    studio/skills/case-evidence/SKILL.md: 533854a7e6c8930c75256850077b3d9e584ae12c5ac9139e531a71ea92247ec8
+    studio/skills/commercial-learning/SKILL.md: 280c55b51e46e89cddb15147d351d699f856d246673f0321cd4797d89e2839e0
+    studio/skills/context-engineering/SKILL.md: e30f87609d5d537e1ec2e96525edca83cb032a10f6a79c3ad799588af6b4693e
+    studio/skills/decision-briefing/SKILL.md: ecf87759414dd9ea77f9ebbf72fef81f5acd5624b417eec35eb8c687abc9ae98
+    studio/skills/delivery-verification/SKILL.md: 5df2ab6501ace056695b7b7e52266dd22df47662f7303d365892c18a352e5023
+    studio/skills/evaluation-design/SKILL.md: 3b4db6de0f5d41c295d57cc2b592caddde443018a1ee7fc85cff83b5e7ac1dfb
+    studio/skills/evidence-verification/SKILL.md: 2c92b438d22ee5fa081df0f6d2d9b1a6cd11462569c36cf3bd4e085d2c665cc5
+    studio/skills/experiment-design/SKILL.md: 0d97b18c9560ee0b66a2e0789d8e62fb9395386e0a1ff19955c0f451bd08bb93
+    studio/skills/installation-diagnostics/SKILL.md: 9d8a04e00128e22f6033d60a9929e8548cd3487a872342bfcd1cf3c5ebd0d42b
+    studio/skills/integration-validation/SKILL.md: a3c0d9f798af06aba664aa19c4737436654345b3252b253f207e2963e4a9283b
+    studio/skills/learning-synthesis/SKILL.md: da2fe35840b491f6e09da798d4b67714a033081f90329545bd0f4fac7efc2fca
+    studio/skills/operational-efficiency-analysis/SKILL.md: 0ee40a4222591d38fffcbb79bbe9d0df322db610af6d53d3027ca83f050753b0
+    studio/skills/opportunity-qualification/SKILL.md: c5468d5823d14b3d9f69348c30175d29459567756461b3ae01332d595a4761a0
+    studio/skills/requirements-refinement/SKILL.md: ab47e6bbc1b17cd2cf017eb98f20e1973b012171c122bbfadf8af226bcb63ad9
+    studio/skills/service-economics/SKILL.md: eebb5795009dcc59b58deeded985764fd8979c7431c1d5f0a21f62fccec8fe8d
+    studio/skills/service-scoping/SKILL.md: b88ffb2625378f72b11ad9c23e5160da1232bcac5a605af5ff5f0c165befcf64
+    studio/skills/structured-delegation/SKILL.md: 5864edc39f6090d1ef90fde9c46a5d1821ebf5ceef449ca7883a7e5175b8bf5e
+    studio/skills/system-design/SKILL.md: e2da56adbeebdeba2d4b098fd1cd0326d352c64fe76dcd981e9e9fea41193e2c
+    studio/studio-intelligence/registry/agency-capability-registry.yaml: 1a631659779d1d4b41058efa14d932f1bc55c3e839f77f9387edbbc852ccb9f6
+    studio/studio-intelligence/registry/agency-role-registry.yaml: 2b901cc797e582da5315b45d2dc422c71cc445a76b6455bb7056d6cbf9aeabfc
+  hash_scope: All 35 other integrated Studio artifacts after authoring corrections; this evidence document is excluded to avoid a self-referential digest.
+
+post_evaluation_acceptance:
+  date: "2026-10-07"
+  owner: workspace-owner
+  operating_criteria: lean-default-targeted-specialist-review
+  evidence_scope: internal-controlled-and-one-real-installer-delivery
+  causal_efficiency_claim: false
+  authority_expansion: false

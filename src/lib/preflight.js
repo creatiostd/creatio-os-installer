@@ -1,6 +1,7 @@
-import { readdir, stat } from 'node:fs/promises';
+import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CREATIO_INSTANCE_SPEC, CANONICAL_CONTEXT_GROUPS } from './instanceSpec.js';
+import { listOperationalWorkspaceIntendedPaths } from './operationalWorkspaceSpec.js';
 import { listManagedResourceRootPaths } from './managedResources.js';
 import {
   MANAGED_DIR,
@@ -95,6 +96,8 @@ export function listIntendedPaths(installedSkillIds) {
   // Pre-existing file does NOT block fresh install — it is handled by
   // the writer at write time.
 
+  paths.push(...listOperationalWorkspaceIntendedPaths());
+
   return paths;
 }
 
@@ -116,9 +119,10 @@ export async function findCollisions(targetDir, intendedPaths) {
   for (const { path: p, kind } of intendedPaths) {
     let st;
     try {
-      st = await stat(join(targetDir, p));
-    } catch {
-      continue; // doesn't exist — no collision
+      st = await lstat(join(targetDir, p));
+    } catch (error) {
+      if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') continue;
+      throw error;
     }
 
     if (kind === 'file') {
@@ -129,7 +133,12 @@ export async function findCollisions(targetDir, intendedPaths) {
       // A pre-existing directory here is fine (mkdir recursive no-ops).
       // A pre-existing FILE where we need a directory is a real conflict.
       if (!st.isDirectory()) collisions.push(p);
-    } else if (kind === 'skill-root') {
+    } else if (
+      kind === 'skill-root'
+      || kind === 'workspace-root'
+      || kind === 'workspace-link'
+      || kind === 'workspace-projection'
+    ) {
       // Skills are installed as whole units (recursive force-copy). We cannot
       // safely know if pre-existing content there is client-customized, so
       // ANY existing path here — file or directory — is a collision. The

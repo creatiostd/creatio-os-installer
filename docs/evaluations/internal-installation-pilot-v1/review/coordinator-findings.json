@@ -1,0 +1,13 @@
+{
+  "artifact": "candidate/runbook.md",
+  "review_basis": "Cross-actor evidence reconciliation, separate from blinded quality rubric",
+  "findings": [
+    {
+      "id": "C1",
+      "status": "pending",
+      "location": "Section 5 final paragraph; authoring validation_limitations",
+      "issue": "Author states disposable lifecycle tests were not executed in this Work, but coordinator executed two such tests in evidence/commands.json while author wrote. Restrict non-execution statement to AUTHOR packet; distinguish stubbed lifecycle tests from unperformed external installation and VS Code checks.",
+      "evidence": "evidence/commands.json"
+    }
+  ]
+}

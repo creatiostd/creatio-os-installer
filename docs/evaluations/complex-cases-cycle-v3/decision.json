@@ -1,0 +1,9 @@
+{
+  "work_id": "complex-cases-cycle-v3",
+  "owner": "workspace-owner",
+  "state": "pending",
+  "recommendation": "Procedimento enxuto como padrão dos diagnósticos testados; especialista pontual diante de lacuna e benefício mensurável.",
+  "details": "DECISAO-DE-USO.md",
+  "production_policy_changed": false,
+  "production_activation_authorized": false
+}

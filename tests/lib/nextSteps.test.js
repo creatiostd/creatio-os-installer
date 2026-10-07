@@ -23,3 +23,16 @@ test('buildNextStepsMessage handles no installed claude skills gracefully', () =
 
   assert.match(message, /nenhuma/);
 });
+
+test('buildNextStepsMessage presents workspace/ as the operator entry without moving canonical authority', () => {
+  const message = buildNextStepsMessage({
+    client: { name: 'Acme', brand: 'Acme Co' },
+    opensquadVersion: '0.1.15',
+    installedSkills: { claude: { 'creatio-studio': '1.0.0' }, opensquad: {} },
+  });
+
+  assert.match(message, /workspace\//);
+  assert.match(message, /entrada operacional/i);
+  assert.match(message, /one writable authority|única autoridade gravável/i);
+  assert.match(message, /domain\/canonical-context\/brand/);
+});
