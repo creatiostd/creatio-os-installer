@@ -22,3 +22,11 @@ test('vendored creatio-studio has all 4 reference files', async () => {
     ['briefing-diario.md', 'checklist-qualidade.md', 'contexto-cliente.md', 'roteiro-autoridade.md']
   );
 });
+
+test('vendored vidiq SKILL.md has name and version in front-matter', async () => {
+  const content = await readFile(join(__dirname, '..', 'resources', 'skills', 'claude', 'vidiq', 'SKILL.md'), 'utf-8');
+  const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  assert.ok(fmMatch, 'front-matter block not found');
+  assert.match(fmMatch[1], /^name:\s*vidiq$/m);
+  assert.match(fmMatch[1], /^version:\s*1\.0\.0$/m);
+});
