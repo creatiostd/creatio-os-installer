@@ -1,5 +1,5 @@
 // Exporta cada <section data-out> de pecas.html como PNG em ../export
-// e o livro da campanha (livro.html, que usa esses PNGs) como PDF 16:9.
+// e o PDF de visualização rápida (livro.html, que usa esses PNGs), em 16:9.
 // Uso: NODE_PATH=$(npm root -g) node render.mjs   (playwright local ou global; fontes vêm do Google Fonts)
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

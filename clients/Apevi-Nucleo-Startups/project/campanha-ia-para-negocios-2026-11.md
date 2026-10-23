@@ -2,7 +2,7 @@
 
 Status: **rascunho para checkpoint humano.** Nada foi publicado nem enviado.
 Peças: `deliverables/ia-para-negocios-2026-11/export/` · Fonte editável: `deliverables/ia-para-negocios-2026-11/src/`
-Livro da campanha (PDF 16:9, 15 páginas, para apresentar ao Núcleo): `deliverables/ia-para-negocios-2026-11/Campanha-IA-para-Negocios-Apevi.pdf`
+PDF de visualização rápida (16:9, 5 páginas: capa, WhatsApp, carrossel e textos): `deliverables/ia-para-negocios-2026-11/Campanha-IA-para-Negocios-Apevi.pdf`
 
 ## 1. Briefing
 
