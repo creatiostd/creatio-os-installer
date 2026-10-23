@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@700&display=swap');
+/* Sistema fixo da campanha "IA para Negócios" (DR-027).
+   Cores amostradas da logo e dos fundos da Apevi; nenhuma cor nova de marca.
+   Famílias (DR-029, máx. 3): Montserrat = display e texto (geométrica pesada, parente da tipografia da logo);
+   JetBrains Mono = metadados e interface (sinal de tecnologia); Caveat = gesto humano (DR-011/015). */
+:root{
+  --ink:#32225C;     /* texto da logo: tinta sobre fundo claro */
+  --night:#1F093B;   /* base do fundo escuro */
+  --paper:#FEFEFE;   /* base do fundo claro */
+  --orange:#EF5226;  /* "Apevi": acento único (DR-028) */
+  --red:#E62927;
+  --purple:#4C2A72;
+  --plum:#69266C;
+  --lav:#E9E2F8;     /* texto de apoio sobre escuro, contraste alto (DR-017) */
+  --grad:linear-gradient(100deg,#4C2A72 0%,#69266C 28%,#E62927 64%,#EF5226 100%); /* gradiente do símbolo */
+  --grad-hot:linear-gradient(100deg,#E62927 0%,#EF5226 70%);                      /* metade quente, legível sobre escuro */
+  --u:12px;          /* unidade de espaçamento (DR-049) */
+  --m:72px;          /* margem externa = 6u (DR-052) */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#2a2a2a}
+body{display:flex;flex-direction:column;align-items:center;gap:48px;padding:48px 0}
+
+.post{position:relative;overflow:hidden;width:1080px;height:1350px;font-family:'Montserrat',sans-serif;
+  background-repeat:no-repeat;background-size:var(--bgsize,cover);background-position:var(--bgpos,center)}
+.post.story{height:1920px}
+.dark{background-color:var(--night);background-image:url(../assets/fundo-escuro.webp);color:#fff}
+.light{background-color:var(--paper);background-image:url(../assets/fundo-claro.webp);color:var(--ink)}
+/* véu de leitura: protege o texto sem tocar na logo nem nas cores da marca */
+.veil::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--veil)}
+
+.abs{position:absolute;z-index:3}
+.disp{font-weight:900;letter-spacing:-.045em;line-height:.9}
+.h2{font-weight:800;letter-spacing:-.03em;line-height:1}
+.sub{font-weight:500;font-size:36px;line-height:1.36}
+.dark .sub{color:var(--lav)}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.hand{font-family:'Caveat',cursive;font-weight:700;line-height:1;color:var(--orange);z-index:6}
+.acc{color:var(--orange)}
+.hot{background:var(--grad-hot);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+
+/* cabeçalho fixo da série (DR-008) */
+.logo{position:absolute;left:var(--m);top:var(--m);width:264px;z-index:5}
+.logo.lg{width:336px}
+.count{position:absolute;right:var(--m);top:84px;z-index:5;font:700 24px/1 'JetBrains Mono',monospace;letter-spacing:.14em}
+.count{padding:12px 20px;border-radius:999px;top:68px}
+.dark .count{color:#fff;background:rgba(31,9,59,.72);border:2px solid rgba(233,226,248,.28)}
+.light .count{background:rgba(254,254,254,.86);border:2px solid rgba(50,34,92,.18)}
+.count b{color:var(--orange)}
+
+/* barra de progresso do carrossel (DR-045) */
+.progress{position:absolute;left:var(--m);right:var(--m);bottom:var(--m);height:6px;display:flex;gap:12px;z-index:5}
+.progress i{flex:1;border-radius:3px;background:currentColor;opacity:.22}
+.progress i.on{opacity:1;background:var(--grad-hot)}
+
+/* campo de prompt: metáfora de interface de IA */
+.prompt{display:flex;align-items:center;gap:24px;height:108px;padding:0 18px 0 40px;border-radius:54px;
+  font-size:34px;font-weight:600;letter-spacing:-.01em;z-index:4}
+.dark .prompt{background:rgba(31,9,59,.62);border:2px solid rgba(233,226,248,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.light .prompt{background:rgba(254,254,254,.86);border:2px solid rgba(50,34,92,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.prompt .spark{font:700 30px/1 'JetBrains Mono',monospace;color:var(--orange)}
+.prompt .q{flex:1;white-space:nowrap}
+.prompt .cursor{display:inline-block;width:4px;height:40px;margin-left:6px;vertical-align:-6px;background:var(--orange)}
+.prompt .send{width:72px;height:72px;border-radius:50%;background:var(--grad-hot);display:grid;place-items:center}
+.prompt .send svg{width:34px;height:34px}
+
+.chip{display:inline-flex;align-items:center;gap:12px;padding:16px 24px;border-radius:999px;font:700 24px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.dark .chip{border:2px solid rgba(233,226,248,.5);color:#fff}
+.light .chip{border:2px solid rgba(50,34,92,.35);color:var(--ink)}
+
+.cta{display:inline-flex;align-items:center;gap:18px;padding:0 40px;height:96px;border-radius:48px;background:var(--grad-hot);color:#fff;font-weight:800;font-size:36px;letter-spacing:-.01em;z-index:4}
+.cta svg{width:34px;height:34px}
+
+.meta dt{font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+.meta dd{font-weight:700;font-size:38px;line-height:1.15;letter-spacing:-.01em}
+.dark .meta dd{color:#fff}
+
+svg.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:6}

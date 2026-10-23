@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>IA para Negócios — peças da campanha</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<!--
+  Campanha "IA para Negócios" — Núcleo de Startups e Tecnologia Apevi — 05.11.2026, 19h.
+  Fundo escuro => logo branca. Fundo claro => logo escura. Logos só recortadas na margem transparente, sem alteração.
+  Estilo dominante (DR-025): tecnológico editorial — fundos de marca + interface de IA + traço de marcador à mão.
+-->
+
+<!-- ============ CONVITE WHATSAPP — FEED 4:5 (grid hierárquico) ============ -->
+<section class="post dark veil" id="convite" data-out="whatsapp-convite-1080x1350"
+  style="--veil:linear-gradient(180deg,rgba(31,9,59,0) 30%,rgba(31,9,59,.55) 52%,rgba(31,9,59,.9) 70%)">
+  <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count">Convite</div>
+  <div class="abs mono" style="left:72px;top:282px;font-size:24px;color:var(--lav)">// Palestra</div>
+  <h1 class="abs disp" style="left:68px;top:330px;font-size:176px"><span class="hot">IA</span> para<br>negócios</h1>
+  <p class="abs sub" style="left:72px;top:670px;width:760px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
+  <div class="abs" style="left:72px;top:850px;display:flex;align-items:center;gap:84px">
+    <div class="disp" id="cv-data" style="font-size:132px" data-bind="data"></div>
+    <div style="font-weight:700;font-size:40px;line-height:1.15"><span data-bind="dia"></span><br><span class="acc" data-bind="hora"></span></div>
+  </div>
+  <dl class="abs meta" style="left:72px;top:1036px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+    <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
+    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+  </dl>
+  <div class="abs cta" style="left:72px;bottom:72px">Confirme sua presença
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+</section>
+
+<!-- ============ CONVITE WHATSAPP — STATUS / STORIES 9:16 ============ -->
+<section class="post story dark veil" id="status" data-out="whatsapp-status-1080x1920"
+  style="--bgsize:auto 1560px;--bgpos:right -40px top 0;--veil:linear-gradient(180deg,rgba(31,9,59,0) 34%,rgba(31,9,59,.6) 50%,rgba(31,9,59,.92) 62%)">
+  <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi" style="top:200px">
+  <div class="abs prompt" style="left:72px;top:520px">
+    <span class="spark">✦</span><span class="q">Como a IA entra no meu negócio?<span class="cursor"></span></span>
+    <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+  </div>
+  <div class="abs hand" id="st-nota" style="left:104px;top:672px;font-size:52px;transform:rotate(-4deg)">a resposta é ao vivo</div>
+  <h1 class="abs disp" style="left:68px;top:800px;font-size:176px"><span class="hot">IA</span> para<br>negócios</h1>
+  <p class="abs sub" style="left:72px;top:1136px;width:820px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
+  <div class="abs" style="left:72px;top:1290px;display:flex;align-items:center;gap:84px">
+    <div class="disp" id="st-data" style="font-size:132px" data-bind="data"></div>
+    <div style="font-weight:700;font-size:40px;line-height:1.15"><span data-bind="dia"></span><br><span class="acc" data-bind="hora"></span></div>
+  </div>
+  <dl class="abs meta" style="left:72px;top:1470px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+    <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
+    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+  </dl>
+  <div class="abs mono" style="left:72px;top:1606px;font-size:24px;color:var(--lav)">↩ Responda para confirmar presença</div>
+</section>
+
+<!-- ============ CARROSSEL 01 — CAPA (escuro) ============ -->
+<section class="post dark veil" id="s1" data-out="instagram-carrossel-01-capa"
+  style="--veil:linear-gradient(180deg,rgba(31,9,59,0) 34%,rgba(31,9,59,.55) 50%,rgba(31,9,59,.88) 64%)">
+  <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>01</b>/07</div>
+  <div class="abs prompt" id="s1-prompt" style="left:72px;top:318px">
+    <span class="spark">✦</span><span class="q">Como a IA entra no meu negócio?<span class="cursor"></span></span>
+    <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+  </div>
+  <h1 class="abs disp" id="s1-title" style="left:68px;top:620px;font-size:200px"><span class="hot">IA</span> para<br>negócios</h1>
+  <p class="abs sub" style="left:72px;top:1010px;width:820px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
+  <div class="abs chip" style="left:72px;top:1150px"><span data-bind="data"></span>&nbsp;·&nbsp;<span data-bind="dia"></span>&nbsp;·&nbsp;<span data-bind="hora"></span></div>
+  <div class="abs hand" id="s1-nota" style="left:104px;top:470px;font-size:52px;transform:rotate(-4deg)">a resposta é ao vivo</div>
+  <div class="progress" data-n="7" data-i="1"></div>
+</section>
+
+<!-- ============ CARROSSEL 02 — GANCHO (claro) ============ -->
+<section class="post light" id="s2" data-out="instagram-carrossel-02-gancho" style="--bgsize:auto 100%;--bgpos:left 260px top 0">
+  <img class="logo" src="../assets/logo-escura-fundo-claro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>02</b>/07</div>
+  <p class="abs h2" style="left:72px;top:372px;font-size:52px">Todo mundo fala de IA.</p>
+  <h2 class="abs disp" style="left:68px;top:476px;font-size:108px;line-height:.98">Mas o que<br>ela faz<br><span id="s2-key" class="grad" style="display:inline-block;margin:22px 0 18px">de verdade</span><br>pelo seu<br>negócio?</h2>
+  <p class="abs sub" style="left:72px;top:1108px;width:620px">Essa é a conversa do dia <b data-bind="data"></b>.</p>
+  <div class="progress" data-n="7" data-i="2"></div>
+</section>
+
+<!-- ============ CARROSSEL 03 — TEMA 01 (escuro) ============ -->
+<section class="post dark veil" id="s3" data-out="instagram-carrossel-03-aplicacoes-reais"
+  style="--veil:linear-gradient(90deg,rgba(31,9,59,.92) 0%,rgba(31,9,59,.7) 50%,rgba(31,9,59,.1) 85%)">
+  <img class="logo" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>03</b>/07</div>
+  <div class="abs mono" style="left:72px;top:300px;font-size:24px;color:var(--lav)">IA para negócios · Em pauta</div>
+  <div class="abs disp hot" style="left:52px;top:350px;font-size:400px;line-height:.86">01</div>
+  <h2 class="abs h2 acc" style="left:72px;top:760px;font-size:104px;line-height:.96">Aplicações<br>reais</h2>
+  <p class="abs sub" style="left:72px;top:1000px;width:760px">Descubra como a IA já é usada <span id="s3-key" style="white-space:nowrap;color:#fff;font-weight:700">no dia a dia</span> das empresas.</p>
+  <div class="progress" data-n="7" data-i="3"></div>
+</section>
+
+<!-- ============ CARROSSEL 04 — TEMA 02 (claro) ============ -->
+<section class="post light" id="s4" data-out="instagram-carrossel-04-novas-oportunidades" style="--bgsize:auto 100%;--bgpos:left 260px top 0">
+  <img class="logo" src="../assets/logo-escura-fundo-claro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>04</b>/07</div>
+  <div class="abs mono" style="left:72px;top:300px;font-size:24px">IA para negócios · Em pauta</div>
+  <div class="abs disp grad" style="left:52px;top:350px;font-size:400px;line-height:.86">02</div>
+  <h2 class="abs h2 acc" style="left:72px;top:760px;font-size:104px;line-height:.96">Novas<br>oportunidades</h2>
+  <p class="abs sub" style="left:72px;top:1000px;width:700px">Enxergue onde a IA abre espaço para inovar <span id="s4-key" style="white-space:nowrap;font-weight:700">no seu negócio</span>.</p>
+  <div class="progress" data-n="7" data-i="4"></div>
+</section>
+
+<!-- ============ CARROSSEL 05 — TEMA 03 (escuro) ============ -->
+<section class="post dark veil" id="s5" data-out="instagram-carrossel-05-futuro-da-ia"
+  style="--veil:linear-gradient(90deg,rgba(31,9,59,.92) 0%,rgba(31,9,59,.7) 50%,rgba(31,9,59,.1) 85%)">
+  <img class="logo" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>05</b>/07</div>
+  <div class="abs mono" style="left:72px;top:300px;font-size:24px;color:var(--lav)">IA para negócios · Em pauta</div>
+  <div class="abs disp hot" style="left:52px;top:350px;font-size:400px;line-height:.86">03</div>
+  <h2 class="abs h2 acc" style="left:72px;top:760px;font-size:104px;line-height:.96">O futuro<br>da IA</h2>
+  <p class="abs sub" style="left:72px;top:1000px;width:760px">Entenda o que vem por aí e como se preparar <span id="s5-key" style="white-space:nowrap;color:#fff;font-weight:700">desde já</span>.</p>
+  <div class="progress" data-n="7" data-i="5"></div>
+</section>
+
+<!-- ============ CARROSSEL 06 — PALESTRANTE (claro) ============ -->
+<section class="post light" id="s6" data-out="instagram-carrossel-06-palestrante" style="--bgsize:auto 100%;--bgpos:left 260px top 0">
+  <img class="logo" src="../assets/logo-escura-fundo-claro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>06</b>/07</div>
+  <div class="abs mono" style="left:72px;top:300px;font-size:24px">Quem conduz a noite</div>
+  <h2 class="abs disp" style="left:66px;top:400px;font-size:150px">Marcelo<br><span id="s6-key">Kelbert</span></h2>
+  <div class="abs chip" style="left:72px;top:760px">Palestrante</div>
+  <p class="abs sub" style="left:72px;top:880px;width:680px">Uma conversa direta sobre IA aplicada aos negócios, para empresários e profissionais que querem ir além do discurso.</p>
+  <div class="progress" data-n="7" data-i="6"></div>
+</section>
+
+<!-- ============ CARROSSEL 07 — CTA (escuro) ============ -->
+<section class="post dark veil" id="s7" data-out="instagram-carrossel-07-cta"
+  style="--veil:linear-gradient(90deg,rgba(31,9,59,.9) 0%,rgba(31,9,59,.62) 55%,rgba(31,9,59,.15) 90%)">
+  <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
+  <div class="count"><b>07</b>/07</div>
+  <div class="abs mono" style="left:72px;top:276px;font-size:24px;color:var(--lav)">Anote na agenda</div>
+  <div class="abs disp" id="s7-data" style="left:104px;top:368px;font-size:250px" data-bind="data"></div>
+  <div class="abs mono acc" style="left:72px;top:672px;font-size:32px"><span data-bind="dia"></span> · <span data-bind="hora"></span></div>
+  <p class="abs h2" style="left:72px;top:756px;font-size:66px;line-height:1.02">Descubra.<br>Experimente.<br><span class="hot">Aplique.</span></p>
+  <dl class="abs meta" style="left:72px;top:1004px;width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+    <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
+    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+  </dl>
+  <div class="abs cta" style="left:72px;top:1144px;height:84px;font-size:32px">Confirme presença · link na bio</div>
+  <div class="progress" data-n="7" data-i="7"></div>
+</section>
+
+<script src="marcas.js"></script>
+<script>
+function desenhar() {
+  circle($('#cv-data'), { padX: 30, padY: 12, tilt: -4, seed: .3, n: 2.8, dx: 10 });
+  circle($('#st-data'), { padX: 30, padY: 12, tilt: -4, seed: .7, n: 2.8, dx: 10 });
+  // Nota manuscrita responde ao prompt e aponta para o título (capa e status).
+  for (const id of ['#s1-nota', '#st-nota']) {
+    const n = box($(id));
+    arrow(n.post, { x: n.x + n.w + 28, y: n.y + n.h * .45 }, { x: n.x + n.w + 70, y: n.y + n.h + 96 }, { bend: -.45 });
+  }
+  circle($('#s2-key'), { padX: 28, padY: 6, tilt: -2, seed: .5, n: 3, dx: 8 });
+  underline($('#s3-key'));
+  underline($('#s4-key'));
+  underline($('#s5-key'));
+  underline($('#s6-key'), { off: 4, w: 9 });
+  circle($('#s7-data'), { padX: 36, padY: 4, tilt: -3, seed: .2, w: 8, n: 3, dx: 14 });
+}
+</script>
+</body>
+</html>
