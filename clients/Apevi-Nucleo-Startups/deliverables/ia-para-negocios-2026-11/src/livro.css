@@ -1,0 +1,60 @@
+/* Livro da campanha (PDF 16:9). Reaproveita tokens e componentes de base.css; mesma regra de logo por fundo. */
+@page{size:1920px 1080px;margin:0}
+body{gap:40px;padding:40px 0}
+@media print{html,body{background:none}body{display:block;padding:0;gap:0}}
+
+.post.page{width:1920px;height:1080px;break-after:page;page-break-after:always;background-image:none}
+.page.light{background-color:var(--paper)}
+.page.dark{background-color:var(--night)}
+/* Texto com gradiente (background-clip) gera filetes na impressão em PDF: no livro, o acento é laranja sólido. */
+.page .hot,.page .grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--orange)}
+.page.bg-dark{background-image:url(../assets/fundo-escuro.webp);background-size:auto 150%;background-position:right -140px top -150px}
+.page.bg-light{background-image:url(../assets/fundo-claro.webp);background-size:auto 115%;background-position:right -80px center}
+
+.plogo{position:absolute;left:96px;top:64px;width:220px;z-index:5}
+.phead{position:absolute;right:96px;top:90px;font-size:20px;z-index:5}
+.dark .phead{color:var(--lav)}
+.phead b{color:var(--orange)}
+.pfoot{position:absolute;left:96px;right:96px;bottom:44px;display:flex;justify-content:space-between;font-size:16px;z-index:5;opacity:.72}
+.pbody{position:absolute;left:96px;right:96px;top:196px;bottom:112px;z-index:3}
+
+.snum{font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:20px}
+.stitle{font-weight:900;font-size:84px;letter-spacing:-.045em;line-height:.95}
+.lead{font-size:28px;font-weight:500;line-height:1.45}
+.dark .lead{color:var(--lav)}
+.body{font-size:24px;font-weight:500;line-height:1.5}
+.dark .body{color:var(--lav)}
+.body b,.lead b{font-weight:700}
+.dark .body b,.dark .lead b{color:#fff}
+
+.shot{display:block;border-radius:14px}
+.dark .shot{box-shadow:0 24px 60px rgba(0,0,0,.35),0 0 0 1px rgba(233,226,248,.12)}
+.light .shot{box-shadow:0 18px 48px rgba(50,34,92,.18),0 0 0 1px rgba(50,34,92,.08)}
+.cap{font-size:22px;font-weight:700;margin-top:18px;letter-spacing:-.01em}
+.cap small{display:block;font-size:19px;font-weight:500;margin-top:6px;opacity:.78}
+
+.card{border-radius:20px;padding:32px 34px}
+.light .card{background:rgba(76,42,114,.055)}
+.dark .card{background:rgba(233,226,248,.06);border:1.5px solid rgba(233,226,248,.16)}
+.card h3{font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-bottom:14px}
+
+.grid{display:grid;gap:32px}
+.kv dt{font:700 18px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+.kv dd{font-weight:600;font-size:27px;line-height:1.3;letter-spacing:-.01em}
+
+.bubble{border-radius:26px 26px 26px 6px;padding:26px 30px;font-size:21px;font-weight:500;line-height:1.45;white-space:pre-line}
+.light .bubble{background:rgba(76,42,114,.07)}
+.bubble b{font-weight:800}
+.blabel{font:700 17px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin:0 0 12px 4px}
+
+.tag{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;flex:none;font:700 18px/1 'JetBrains Mono',monospace;color:#fff;background:var(--grad-hot)}
+.tag.b{background:var(--plum)}
+.tag.c{background:none;border:2px solid currentColor;color:inherit;opacity:.7}
+.item{display:flex;gap:16px;align-items:flex-start;margin-top:20px}
+.item p{font-size:21px;line-height:1.35;font-weight:500}
+.item p b{display:block;font-weight:800;font-size:22px;margin-bottom:2px}
+
+.date{display:inline-block;font:700 18px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.step{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--grad-hot);color:#fff;font-weight:900;font-size:30px;flex:none}
+.check{font-size:23px;font-weight:500;line-height:1.35;display:flex;gap:16px;margin-top:18px}
+.check i{font-style:normal;flex:none;width:30px;height:30px;border-radius:8px;border:2.5px solid var(--orange);display:grid;place-items:center;font-size:18px;font-weight:900;color:var(--orange);margin-top:2px}

@@ -2,6 +2,7 @@
 
 Status: **rascunho para checkpoint humano.** Nada foi publicado nem enviado.
 Peças: `deliverables/ia-para-negocios-2026-11/export/` · Fonte editável: `deliverables/ia-para-negocios-2026-11/src/`
+Livro da campanha (PDF 16:9, 15 páginas, para apresentar ao Núcleo): `deliverables/ia-para-negocios-2026-11/Campanha-IA-para-Negocios-Apevi.pdf`
 
 ## 1. Briefing
 
@@ -55,7 +56,7 @@ Hoje, quem tem um negócio pergunta tudo para a IA. A campanha abre com essa cen
 | `instagram-carrossel-06-palestrante.png` | Palestrante | claro / escura |
 | `instagram-carrossel-07-cta.png` | Data, chamada para ação e confirmação | escuro / branca |
 
-**Para atualizar local, link ou data:** edite o objeto `EVENTO` em `src/marcas.js` e rode `NODE_PATH=$(npm root -g) node render.mjs` dentro de `src/`. As 9 peças são exportadas de novo.
+**Para atualizar local, link ou data:** edite o objeto `EVENTO` em `src/marcas.js` e rode `NODE_PATH=$(npm root -g) node render.mjs` dentro de `src/`. As 9 peças e o PDF (`src/livro.html`) são exportados de novo.
 
 ## 5. Textos
 
