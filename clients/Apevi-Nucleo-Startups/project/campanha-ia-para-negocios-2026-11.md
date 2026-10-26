@@ -14,7 +14,9 @@ PDF de visualização rápida (16:9, 5 páginas: capa, WhatsApp, carrossel e tex
 | Objetivo | Inspirar empresários e profissionais a descobrir, experimentar e aplicar a IA nos seus negócios |
 | Problema da peça (DR-044) | Fazer quem tem um negócio confirmar presença e chegar ao dia 05/11 com uma pergunta na cabeça |
 | Objetivo duplo Creatio | **Prospecção:** confirmações agora e novos membros para o Núcleo depois. **Autoridade:** o Núcleo como lugar onde a IA é tratada na prática |
-| Local / link | **Pendentes.** As peças mostram "A confirmar" |
+| Local | CEJAS: R. Octaviano Lombardi, 100 - Czerniewicz, Jaraguá do Sul, 89255-055 |
+| Entrada | Gratuita, limite de 40 vagas (confirmado pelo cliente em 26/10) |
+| Link de inscrição | **Pendente.** Os textos mostram [LINK] |
 
 ## 2. Conceito: "a resposta é ao vivo"
 
@@ -27,6 +29,7 @@ Hoje, quem tem um negócio pergunta tudo para a IA. A campanha abre com essa cen
 ## 3. Sistema visual (fixo em todas as peças, DR-027)
 
 - **Estilo dominante (DR-025/026):** tecnológico editorial. Fundos de marca e uma interface de IA (prompt, cursor, botão de envio) dão o sinal de inovação. O traço de marcador laranja dá a mão humana. A escolha vem do tema (tecnologia aplicada) e do público (empresários, que precisam de clareza e não de efeito).
+- **Logo Apevi (rodapé):** recebida em 26/10 só na versão colorida. Vai no canto inferior direito de todas as peças, sobre uma placa branca, para manter a leitura no fundo escuro sem alterar a logo. Se houver versão branca, ela pode substituir a placa nos fundos escuros.
 - **Logo:** sem alteração. A branca vai sobre o fundo escuro e a escura sobre o fundo claro. Fica sempre no canto superior esquerdo, com 264 px (336 px na capa, no CTA e no convite).
 - **Cores:** todas amostradas da logo. O laranja `#EF5226` é o único acento (DR-028) e o gradiente do símbolo aparece só nos numerais e na palavra-chave. Um véu na cor `#1F093B` protege o texto sobre as fitas de luz (DR-017), sem tocar na logo.
 - **Tipografia (DR-029, 3 famílias):**
@@ -73,9 +76,10 @@ _Aplicações reais, novas oportunidades e o futuro da inteligência artificial.
 🎤 Palestrante: *Marcelo Kelbert*
 📅 Quinta-feira, *05/11*
 🕖 *19h*
-📍 [LOCAL]
+📍 CEJAS: R. Octaviano Lombardi, 100 - Czerniewicz, Jaraguá do Sul, 89255-055
+🎟️ Entrada gratuita · apenas 40 vagas
 
-👉 Confirme sua presença: [LINK]
+👉 Garanta sua vaga: [LINK]
 
 Conhece alguém que precisa estar nessa conversa? Encaminhe este convite. 🚀
 ```
@@ -86,7 +90,8 @@ Conhece alguém que precisa estar nessa conversa? Encaminhe este convite. 🚀
 🤖 *IA para Negócios* | 05/11, 19h
 Aplicações reais, novas oportunidades e o futuro da IA, com *Marcelo Kelbert*.
 Uma noite do Núcleo de Startups e Tecnologia da Apevi.
-📍 [LOCAL] · Confirme: [LINK]
+📍 CEJAS, Jaraguá do Sul · entrada gratuita, 40 vagas
+Confirme: [LINK]
 ```
 
 ### 5.3 WhatsApp: lembretes
@@ -94,7 +99,7 @@ Uma noite do Núcleo de Startups e Tecnologia da Apevi.
 D-1 (quarta, 04/11), para quem confirmou:
 ```
 ⏰ É amanhã! *IA para Negócios* com Marcelo Kelbert.
-📅 05/11, às 19h · 📍 [LOCAL]
+📅 05/11, às 19h · 📍 CEJAS
 Nos vemos lá!
 ```
 
@@ -102,7 +107,7 @@ D0 (quinta, 05/11, de manhã):
 ```
 Hoje é dia de *IA para Negócios* 🚀
 A partir das 19h, com Marcelo Kelbert.
-📍 [LOCAL]
+📍 CEJAS: R. Octaviano Lombardi, 100 - Czerniewicz, Jaraguá do Sul
 ```
 
 ### 5.4 Instagram: legenda do carrossel
@@ -119,14 +124,15 @@ Em pauta:
 
 Uma noite para empresários e profissionais que querem descobrir, experimentar e aplicar a inteligência artificial no próprio negócio.
 
-📍 [LOCAL]
-🔗 Confirme sua presença pelo link na bio.
+📍 CEJAS: R. Octaviano Lombardi, 100 - Czerniewicz, Jaraguá do Sul
+🎟️ Entrada gratuita · apenas 40 vagas
+🔗 Garanta sua vaga pelo link na bio.
 
 Marque quem precisa estar nessa conversa 👇
 
 #InteligenciaArtificial #IAparaNegocios #Inovacao #Startups #Empreendedorismo #Tecnologia #Apevi #JaraguaDoSul #ValeDoItapocu
 ```
-As hashtags regionais dependem de confirmar a cidade do evento.
+Com o limite de 40 vagas, a chamada das peças passou de "confirme presença" para "garanta sua vaga".
 
 ### 5.5 Texto alternativo (acessibilidade), slide 1
 
@@ -136,7 +142,7 @@ As hashtags regionais dependem de confirmar a cidade do evento.
 
 | Data | Ação | Canal |
 |---|---|---|
-| Sex 23/10 | Aprovação das peças pelo Núcleo; definir local e link | interno |
+| Sex 23/10 | Aprovação das peças pelo Núcleo; definir local e link (local definido em 26/10) | interno |
 | Seg 26/10 (D-10) | Lançamento: carrossel no feed, convite 5.1 nas listas, 5.2 nos grupos, status | Instagram, WhatsApp |
 | Ter 27/10 | Stories com enquete "Você já usa IA no seu negócio?" e caixinha "O que você quer perguntar sobre IA?" (as respostas vão para o palestrante) | Instagram |
 | Qui 29/10 (D-7) | Card do palestrante com foto e vídeo-convite curto do Marcelo | Instagram, WhatsApp |
@@ -174,17 +180,18 @@ Prioridade: **A** = alto impacto com pouco esforço; **B** = vale fazer; **C** =
 
 ## 8. Pendências para o checkpoint humano
 
-- [ ] **Local do evento** (aparece como "A confirmar" no convite, no status e no slide 7).
+- [x] Local do evento: CEJAS (aplicado em 26/10).
 - [ ] **Link de confirmação/inscrição** e @ oficial do Instagram do Núcleo.
 - [ ] **Foto e minibio do palestrante.** O slide 6 está sem foto e sem afirmações sobre a carreira dele, porque nenhuma foi fornecida.
-- [ ] Confirmar se a entrada é gratuita. As peças não dizem nada sobre isso.
-- [ ] Confirmar a cidade para as hashtags regionais.
+- [x] Entrada gratuita, 40 vagas (aplicado em 26/10).
+- [x] Cidade: Jaraguá do Sul.
+- [ ] Com 40 vagas, definir como controlar as inscrições (formulário com limite ou lista manual) e quando avisar "vagas esgotadas".
 - [ ] Validar com o Núcleo as hipóteses de `contexto-cliente.md` (tom, ICP, posicionamento).
 - [ ] Revisão de um sócio com o `checklist-qualidade.md` antes de qualquer envio.
 
 ## 9. Checklist de qualidade Creatio
 
-1. **Evidência real:** sem números, tendências ou afirmações de mercado. O único dado externo (o Núcleo em Jaraguá do Sul) tem fonte em `contexto-cliente.md` e está marcado como "a confirmar". ✔
+1. **Evidência real:** sem números, tendências ou afirmações de mercado. Local, gratuidade e número de vagas foram informados pelo cliente. ✔
 2. **Zero genérico:** as peças partem do tema, dos três verbos do objetivo e dos ativos reais da marca. O conceito "a resposta é ao vivo" responde ao dilema específico de um evento presencial sobre IA. ✔
 3. **Voz e posicionamento:** coerentes com o briefing ("aplicações reais"). O tom ainda é hipótese e precisa ser validado. ◐
 4. **Objetivo duplo:** as peças de agora servem à prospecção (confirmações). A autoridade se completa com os itens 2, 13 e 14 da seção 7. ◐ (sinalizado)

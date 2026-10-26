@@ -13,29 +13,30 @@
 -->
 
 <!-- ============ CONVITE WHATSAPP — FEED 4:5 (grid hierárquico) ============ -->
-<section class="post dark veil" id="convite" data-out="whatsapp-convite-1080x1350"
+<section class="post dark veil" id="convite" data-out="whatsapp-convite-1080x1350" data-apevi="bottom:80px"
   style="--veil:linear-gradient(180deg,rgba(31,9,59,0) 30%,rgba(31,9,59,.55) 52%,rgba(31,9,59,.9) 70%)">
   <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi">
-  <div class="count">Convite</div>
+  <div class="count" data-bind="vagas"></div>
   <div class="abs mono" style="left:72px;top:282px;font-size:24px;color:var(--lav)">// Palestra</div>
   <h1 class="abs disp" style="left:68px;top:330px;font-size:176px"><span class="hot">IA</span> para<br>negócios</h1>
   <p class="abs sub" style="left:72px;top:670px;width:760px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
-  <div class="abs" style="left:72px;top:850px;display:flex;align-items:center;gap:84px">
+  <div class="abs" style="left:72px;top:820px;display:flex;align-items:center;gap:84px">
     <div class="disp" id="cv-data" style="font-size:132px" data-bind="data"></div>
     <div style="font-weight:700;font-size:40px;line-height:1.15"><span data-bind="dia"></span><br><span class="acc" data-bind="hora"></span></div>
   </div>
-  <dl class="abs meta" style="left:72px;top:1036px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+  <dl class="abs meta" style="left:72px;top:990px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
     <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
-    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+    <div><dt>Local</dt><dd><span data-bind="local"></span><small><span data-bind="endereco1"></span><br><span data-bind="endereco2"></span></small></dd></div>
   </dl>
-  <div class="abs cta" style="left:72px;bottom:72px">Confirme sua presença
+  <div class="abs cta" style="left:72px;bottom:72px">Garanta sua vaga
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
 </section>
 
 <!-- ============ CONVITE WHATSAPP — STATUS / STORIES 9:16 ============ -->
-<section class="post story dark veil" id="status" data-out="whatsapp-status-1080x1920"
+<section class="post story dark veil" id="status" data-out="whatsapp-status-1080x1920" data-apevi="bottom:250px"
   style="--bgsize:auto 1560px;--bgpos:right -40px top 0;--veil:linear-gradient(180deg,rgba(31,9,59,0) 34%,rgba(31,9,59,.6) 50%,rgba(31,9,59,.92) 62%)">
   <img class="logo lg" src="../assets/logo-branca-fundo-escuro.png" alt="Núcleo de Startups e Tecnologia Apevi" style="top:200px">
+  <div class="count" style="top:228px" data-bind="vagas"></div>
   <div class="abs prompt" style="left:72px;top:520px">
     <span class="spark">✦</span><span class="q">Como a IA entra no meu negócio?<span class="cursor"></span></span>
     <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
@@ -43,15 +44,15 @@
   <div class="abs hand" id="st-nota" style="left:104px;top:672px;font-size:52px;transform:rotate(-4deg)">a resposta é ao vivo</div>
   <h1 class="abs disp" style="left:68px;top:800px;font-size:176px"><span class="hot">IA</span> para<br>negócios</h1>
   <p class="abs sub" style="left:72px;top:1136px;width:820px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
-  <div class="abs" style="left:72px;top:1290px;display:flex;align-items:center;gap:84px">
+  <div class="abs" style="left:72px;top:1262px;display:flex;align-items:center;gap:84px">
     <div class="disp" id="st-data" style="font-size:132px" data-bind="data"></div>
     <div style="font-weight:700;font-size:40px;line-height:1.15"><span data-bind="dia"></span><br><span class="acc" data-bind="hora"></span></div>
   </div>
-  <dl class="abs meta" style="left:72px;top:1470px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+  <dl class="abs meta" style="left:72px;top:1420px;width:936px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
     <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
-    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+    <div><dt>Local</dt><dd><span data-bind="local"></span><small><span data-bind="endereco1"></span><br><span data-bind="endereco2"></span></small></dd></div>
   </dl>
-  <div class="abs mono" style="left:72px;top:1606px;font-size:24px;color:var(--lav)">↩ Responda para confirmar presença</div>
+  <div class="abs mono" style="left:72px;top:1618px;font-size:24px;color:var(--lav)">↩ Responda para garantir sua vaga</div>
 </section>
 
 <!-- ============ CARROSSEL 01 — CAPA (escuro) ============ -->
@@ -65,7 +66,7 @@
   </div>
   <h1 class="abs disp" id="s1-title" style="left:68px;top:620px;font-size:200px"><span class="hot">IA</span> para<br>negócios</h1>
   <p class="abs sub" style="left:72px;top:1010px;width:820px">Aplicações reais, novas oportunidades e o futuro da inteligência artificial.</p>
-  <div class="abs chip" style="left:72px;top:1150px"><span data-bind="data"></span>&nbsp;·&nbsp;<span data-bind="dia"></span>&nbsp;·&nbsp;<span data-bind="hora"></span></div>
+  <div class="abs" style="left:72px;top:1132px;display:flex;gap:16px"><span class="chip"><span data-bind="data"></span>&nbsp;·&nbsp;<span data-bind="dia"></span>&nbsp;·&nbsp;<span data-bind="hora"></span></span><span class="chip" style="border-color:var(--orange)" data-bind="vagas"></span></div>
   <div class="abs hand" id="s1-nota" style="left:104px;top:470px;font-size:52px;transform:rotate(-4deg)">a resposta é ao vivo</div>
   <div class="progress" data-n="7" data-i="1"></div>
 </section>
@@ -133,13 +134,13 @@
   <div class="count"><b>07</b>/07</div>
   <div class="abs mono" style="left:72px;top:276px;font-size:24px;color:var(--lav)">Anote na agenda</div>
   <div class="abs disp" id="s7-data" style="left:104px;top:368px;font-size:250px" data-bind="data"></div>
-  <div class="abs mono acc" style="left:72px;top:672px;font-size:32px"><span data-bind="dia"></span> · <span data-bind="hora"></span></div>
-  <p class="abs h2" style="left:72px;top:756px;font-size:66px;line-height:1.02">Descubra.<br>Experimente.<br><span class="hot">Aplique.</span></p>
-  <dl class="abs meta" style="left:72px;top:1004px;width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
+  <div class="abs mono acc" style="left:72px;top:674px;font-size:27px;letter-spacing:.1em"><span data-bind="dia"></span> · <span data-bind="hora"></span> · Entrada gratuita</div>
+  <p class="abs h2" style="left:72px;top:740px;font-size:62px;line-height:1.02">Descubra.<br>Experimente.<br><span class="hot">Aplique.</span></p>
+  <dl class="abs meta" style="left:72px;top:966px;width:900px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px">
     <div><dt>Palestrante</dt><dd data-bind="palestrante"></dd></div>
-    <div><dt>Local</dt><dd data-bind="local"></dd></div>
+    <div><dt>Local</dt><dd><span data-bind="local"></span><small><span data-bind="endereco1"></span><br><span data-bind="endereco2"></span></small></dd></div>
   </dl>
-  <div class="abs cta" style="left:72px;top:1144px;height:84px;font-size:32px">Confirme presença · link na bio</div>
+  <div class="abs cta" style="left:72px;top:1150px;height:84px;font-size:32px">Garanta uma das 40 vagas · link na bio</div>
   <div class="progress" data-n="7" data-i="7"></div>
 </section>
 

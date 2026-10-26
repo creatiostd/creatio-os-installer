@@ -1,10 +1,13 @@
-// Dados do evento: fonte única para todas as peças. Ao confirmar local/link, editar aqui e rodar render.mjs.
+// Dados do evento: fonte única para todas as peças. Ao mudar algo, editar aqui e rodar render.mjs.
 const EVENTO = {
   data: '05.11',
   dataCompleta: '05.11.2026',
   dia: 'Quinta-feira',
   hora: '19h',
-  local: 'A confirmar',
+  local: 'CEJAS',
+  endereco1: 'R. Octaviano Lombardi, 100',
+  endereco2: 'Czerniewicz · Jaraguá do Sul',
+  vagas: 'Gratuito · 40 vagas',
   palestrante: 'Marcelo Kelbert',
 };
 
@@ -12,6 +15,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const LARANJA = '#EF5226';
 
 document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = EVENTO[el.dataset.bind]; });
+document.querySelectorAll('section[data-out]').forEach(p => p.insertAdjacentHTML('beforeend',
+  `<div class="apevi" style="${p.dataset.apevi || ''}"><img src="../assets/logo-apevi.png" alt="Apevi"></div>`));
 document.querySelectorAll('.progress').forEach(p => {
   const n = +p.dataset.n, i = +p.dataset.i;
   p.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('');
