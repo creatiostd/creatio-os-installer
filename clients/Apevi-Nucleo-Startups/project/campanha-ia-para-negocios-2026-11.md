@@ -29,7 +29,7 @@ Hoje, quem tem um negócio pergunta tudo para a IA. A campanha abre com essa cen
 ## 3. Sistema visual (fixo em todas as peças, DR-027)
 
 - **Estilo dominante (DR-025/026):** tecnológico editorial. Fundos de marca e uma interface de IA (prompt, cursor, botão de envio) dão o sinal de inovação. O traço de marcador laranja dá a mão humana. A escolha vem do tema (tecnologia aplicada) e do público (empresários, que precisam de clareza e não de efeito).
-- **Logo Apevi (rodapé):** recebida em 26/10 só na versão colorida. Vai no canto inferior direito de todas as peças, sobre uma placa branca, para manter a leitura no fundo escuro sem alterar a logo. Se houver versão branca, ela pode substituir a placa nos fundos escuros.
+- **Logos Apevi e Fampesc (rodapé):** recebidas em 26/10 só em versão colorida. Ficam lado a lado no canto inferior direito de todas as peças, sobre uma placa branca com um filete divisor, para manter a leitura no fundo escuro sem alterar as logos. Se houver versões brancas, elas podem substituir a placa nos fundos escuros.
 - **Logo:** sem alteração. A branca vai sobre o fundo escuro e a escura sobre o fundo claro. Fica sempre no canto superior esquerdo, com 264 px (336 px na capa, no CTA e no convite).
 - **Cores:** todas amostradas da logo. O laranja `#EF5226` é o único acento (DR-028) e o gradiente do símbolo aparece só nos numerais e na palavra-chave. Um véu na cor `#1F093B` protege o texto sobre as fitas de luz (DR-017), sem tocar na logo.
 - **Tipografia (DR-029, 3 famílias):**

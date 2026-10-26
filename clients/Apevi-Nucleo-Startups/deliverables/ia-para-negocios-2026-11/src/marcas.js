@@ -16,7 +16,7 @@ const LARANJA = '#EF5226';
 
 document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = EVENTO[el.dataset.bind]; });
 document.querySelectorAll('section[data-out]').forEach(p => p.insertAdjacentHTML('beforeend',
-  `<div class="apevi" style="${p.dataset.apevi || ''}"><img src="../assets/logo-apevi.png" alt="Apevi"></div>`));
+  `<div class="apevi" style="${p.dataset.apevi || ''}"><img src="../assets/logo-apevi.png" alt="Apevi"><i></i><img class="fampesc" src="../assets/logo-fampesc.png" alt="Fampesc"></div>`));
 document.querySelectorAll('.progress').forEach(p => {
   const n = +p.dataset.n, i = +p.dataset.i;
   p.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('');

@@ -49,13 +49,15 @@ body{display:flex;flex-direction:column;align-items:center;gap:48px;padding:48px
 .light .count{background:rgba(254,254,254,.86);border:2px solid rgba(50,34,92,.18)}
 .count b{color:var(--orange)}
 
-/* Logo Apevi no rodapé: só existe a versão colorida, então vai sobre placa branca em qualquer fundo (logo intacta). */
-.apevi{position:absolute;right:var(--m);bottom:var(--m);z-index:5;background:#fff;border-radius:16px;padding:12px 20px}
+/* Logos Apevi e Fampesc no rodapé: só existem em versão colorida, então vão juntas sobre placa branca em qualquer fundo (logos intactas). */
+.apevi{position:absolute;right:var(--m);bottom:var(--m);z-index:5;background:#fff;border-radius:16px;padding:12px 20px;display:flex;align-items:center;gap:20px}
 .apevi img{display:block;height:56px}
+.apevi img.fampesc{height:34px}
+.apevi i{width:2px;align-self:stretch;background:rgba(50,34,92,.15)}
 .light .apevi{box-shadow:0 0 0 2px rgba(50,34,92,.12)}
 
-/* barra de progresso do carrossel (DR-045); termina antes da logo Apevi */
-.progress{position:absolute;left:var(--m);right:calc(var(--m) + 156px);bottom:var(--m);height:6px;display:flex;gap:12px;z-index:5}
+/* barra de progresso do carrossel (DR-045); termina antes da placa de logos */
+.progress{position:absolute;left:var(--m);right:calc(var(--m) + 328px);bottom:var(--m);height:6px;display:flex;gap:12px;z-index:5}
 .progress i{flex:1;border-radius:3px;background:currentColor;opacity:.22}
 .progress i.on{opacity:1;background:var(--grad-hot)}
 
