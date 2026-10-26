@@ -134,6 +134,43 @@ Marque quem precisa estar nessa conversa 👇
 ```
 Com o limite de 40 vagas, a chamada das peças passou de "confirme presença" para "garanta sua vaga".
 
+### 5.4b Legenda para Instagram e Facebook (versão "a resposta é ao vivo")
+
+Base comum:
+```
+Você já perguntou para a IA como ela pode ajudar o seu negócio? 🤖
+A gente tem uma sugestão melhor: venha ouvir a resposta ao vivo.
+
+No dia 05/11, às 19h, o Núcleo de Startups e Tecnologia da Apevi recebe Marcelo Kelbert para a palestra "IA para Negócios: aplicações reais, novas oportunidades e o futuro da inteligência artificial".
+
+O que vai estar em pauta:
+✅ Aplicações reais: como a IA já é usada no dia a dia das empresas
+✅ Novas oportunidades: onde ela abre espaço para inovar no seu negócio
+✅ O futuro da IA: o que vem por aí e como se preparar desde já
+
+Para empresários e profissionais que querem sair do discurso e partir para a prática. Descubra. Experimente. Aplique.
+
+📅 Quinta-feira, 05/11 · 19h
+📍 CEJAS: R. Octaviano Lombardi, 100 - Czerniewicz, Jaraguá do Sul
+🎟️ Entrada gratuita · apenas 40 vagas
+```
+
+Fechamento no Instagram:
+```
+🔗 Garanta sua vaga pelo link na bio.
+Marque aqui quem precisa estar nessa conversa 👇
+
+#InteligenciaArtificial #IAparaNegocios #Inovacao #Startups #Empreendedorismo #Tecnologia #Apevi #JaraguaDoSul #ValeDoItapocu
+```
+
+Fechamento no Facebook (o link é clicável e menos hashtags funcionam melhor na leitura):
+```
+👉 Garanta sua vaga: [LINK]
+Compartilhe com quem precisa estar nessa conversa.
+
+#IAparaNegocios #JaraguaDoSul #Apevi
+```
+
 ### 5.5 Texto alternativo (acessibilidade), slide 1
 
 "Arte em roxo e laranja com a logo do Núcleo de Startups e Tecnologia Apevi. Um campo de pergunta de IA diz 'Como a IA entra no meu negócio?', e uma nota escrita à mão responde 'a resposta é ao vivo'. Título: IA para negócios. 05/11, quinta-feira, 19h."
